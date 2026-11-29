@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFriendRequestRequest;
 use App\Models\FriendRequest;
+use App\Models\User;
 use App\Services\Friends;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,5 +45,16 @@ class FriendController extends Controller
         $friends->reject($friendRequest, $request->user());
 
         return redirect()->route('friends.index')->with('status', 'Solicitud rechazada');
+    }
+
+    /** Elimina a un amigo por su nick; quien no es amigo del jugador (o no existe) da 404. */
+    public function destroy(Request $request, string $nick, Friends $friends): RedirectResponse
+    {
+        $friend = User::whereRaw('lower(nick) = ?', [mb_strtolower($nick)])->first();
+        abort_unless($friend && $friends->areFriends($request->user(), $friend), 404);
+
+        $friends->remove($request->user(), $friend);
+
+        return redirect()->route('friends.index')->with('status', 'Amigo eliminado');
     }
 }

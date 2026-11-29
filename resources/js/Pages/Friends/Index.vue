@@ -1,6 +1,6 @@
 <script setup>
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import GameLayout from '@/Layouts/GameLayout.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
@@ -16,6 +16,21 @@ const status = computed(() => page.props.flash?.status);
 const form = useForm({ nick: '' });
 
 const respond = (request, action) => router.post(route(`friends.requests.${action}`, request.id), {}, { preserveScroll: true });
+
+// Eliminar pide confirmación: primero se marca al amigo y después se confirma.
+const confirming = ref(null);
+const removing = ref(false);
+
+const remove = (friend) => {
+    removing.value = true;
+    router.delete(route('friends.destroy', friend.nick), {
+        preserveScroll: true,
+        onFinish: () => {
+            removing.value = false;
+            confirming.value = null;
+        },
+    });
+};
 
 const send = () => form.post(route('friends.requests.store'), { preserveScroll: true, onSuccess: () => form.reset('nick') });
 
@@ -65,7 +80,19 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
             <h2 class="font-display text-[10px]">Tus amigos</h2>
             <p v-if="friends.length === 0" class="mt-2 text-muted" data-testid="friends-empty">Todavía no tienes amigos</p>
             <ul v-else class="mt-3 space-y-2">
-                <li v-for="friend in friends" :key="friend.id" class="border-[3px] border-line bg-panel-2 p-2" data-testid="friend">{{ friend.nick }}</li>
+                <li v-for="friend in friends" :key="friend.id" class="border-[3px] border-line bg-panel-2 p-2" data-testid="friend">
+                    <p class="font-display text-[10px]" data-testid="friend-nick-label">{{ friend.nick }}</p>
+                    <div v-if="confirming === friend.id" class="mt-2" data-testid="confirm">
+                        <p class="mb-2 text-live">¿Eliminar a {{ friend.nick }} de tus amigos? Dejaréis de ser amigos los dos.</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <PixelButton primary :disabled="removing" data-testid="confirm-yes" @click="remove(friend)">Sí, eliminar</PixelButton>
+                            <PixelButton data-testid="confirm-no" @click="confirming = null">Cancelar</PixelButton>
+                        </div>
+                    </div>
+                    <div v-else class="mt-2">
+                        <PixelButton data-testid="remove" @click="confirming = friend.id">Eliminar</PixelButton>
+                    </div>
+                </li>
             </ul>
         </Panel>
 
