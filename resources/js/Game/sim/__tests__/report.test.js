@@ -12,5 +12,10 @@ describe('informe de equilibrio', () => {
         expect(report.rows).toHaveLength(cards.filter((c) => c.obtainable).length);
         cards.filter((c) => c.obtainable).forEach((c) => expect(a).toContain(`\`${c.slug}\``));
         expect(a).toContain('Victorias de quien empieza');
+        expect(a).toContain('Mazos con la carta | Victoria en mazo | Canales que la jugaron | Victoria jugada');
+        expect(report.rows[0]).toHaveProperty('deckG');
+        expect(report.rows[0]).toHaveProperty('deckW');
+        expect(report.rows[0]).toHaveProperty('playG');
+        expect(report.rows[0]).toHaveProperty('playW');
     });
 });
