@@ -37,7 +37,9 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             // Aviso de una sola vez (por ejemplo, «Elige un mazo» al redirigir al menú).
-            'flash' => fn () => ['warning' => $request->session()->get('warning')],
+            'flash' => fn () => ['warning' => $request->session()->get('warning'), 'status' => $request->session()->get('status')],
+            // Notificaciones sin leer del jugador, para el icono del menú (CAP10-F01-AC01).
+            'notifications' => fn () => $request->user() ? ['unread' => $request->user()->unreadNotifications()->count()] : null,
             // Saldo de monedas del jugador, siempre leído de la base (CAP04-F02-AC01).
             'coins' => fn () => $request->user()?->fresh()?->coins,
         ]);

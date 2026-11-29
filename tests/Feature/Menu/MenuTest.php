@@ -44,9 +44,7 @@ class MenuTest extends TestCase
         $this->assertStringContainsString('"collection.index"', $routes);
         $this->assertStringContainsString('"decks.index"', $routes);
         $this->assertStringContainsString('"match.play"', $routes);
-        foreach (['friends.index'] as $future) {
-            $this->assertStringNotContainsString('"'.$future.'"', $routes);
-        }
+        $this->assertStringContainsString('"friends.index"', $routes);
     }
 
     public function test_ca_p01_f01_a_c04_cerrar_sesion_vuelve_a_bienvenida(): void

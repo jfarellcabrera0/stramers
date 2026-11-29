@@ -75,3 +75,10 @@ Formato:
 - Hueco: una carta nueva «no es obtenible hasta que un administrador la marque como obtenible», pero ni el PRD ni la unidad dicen en qué pantalla se hace; sin ello, ninguna carta creada desde administración podría salir en sobres.
 - Defecto aplicado: casilla «Obtenible» en el formulario de edición (no en el de alta, que sigue naciendo no obtenible). Una invocación nunca puede ser obtenible (CAP02-F01-AC03): la casilla sale desactivada y el servidor lo fuerza a falso.
 - Estado: abierto
+
+## GAP-010: La comprobación «ya es amigo» exige la tabla de amistades antes de poder aceptar solicitudes
+- Ref: CAP09-F01-AC02
+- Detectado en: v0.1/20 / `database/migrations/*_create_friendships_table.php`
+- Hueco: el AC02 de la solicitud de amistad exige rechazar a «alguien que ya es amigo», pero las amistades (tabla `friendships`) las crea el plan en v0.1/21, que es posterior.
+- Defecto aplicado: v0.1/20 crea el esquema de `friendships` (una fila por sentido, índice único) y la consulta `Friends::areFriends`; v0.1/21 añade aceptar y rechazar sobre esa tabla sin crear otra migración.
+- Estado: abierto

@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Solicitudes de amistad: 20 por minuto y jugador (v0.1/20), para no inundar de notificaciones.
+        RateLimiter::for('friend-requests', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
         // Registro de partidas: 30 peticiones por minuto y jugador (v0.1/19).
         RateLimiter::for('match', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
     }
