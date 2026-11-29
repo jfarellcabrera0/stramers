@@ -40,7 +40,7 @@ Logro, Recompensa, Notificación.
 Rejilla de iconos pixelados; los bloqueados, atenuados.
 
 ## Relaciones y prerrequisitos
-**OQ-015 (lista).** Sin resolver, se usa el defecto (12 logros) y se anota como GAP.
+OQ-015 (resuelta: los 12 logros propuestos, con tramos de 100, 250 y 500 monedas que se revisan en el PR).
 
 ## Primer checkpoint
 Falla primero `test_CAP14_F01_AC02_pantalla_muestra_desbloqueados_y_contador`.

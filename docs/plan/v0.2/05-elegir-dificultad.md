@@ -1,15 +1,15 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.2/05", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 5, "tier": "M", "dependencies": [{"task": "v0.2/01", "gate": "start"}], "domains": ["CMB", "IDN", "PLT"], "paths": ["database/migrations/*_add_last_difficulty_to_users_table.php", "app/Enums/Difficulty.php", "resources/js/Pages/Menu.vue", "app/Http/Controllers/MatchController.php", "resources/js/Game/ai/index.js", "resources/js/Game/replay/cli.js", "tests/Feature/Match/DifficultyTest.php"], "hotspots": ["resources/js/Pages/Menu.vue", "app/Models/User.php", "database/migrations/"]}}
+{"scheduling": {"version": 1, "id": "v0.2/05", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 5, "tier": "M", "dependencies": [{"task": "v0.2/01", "gate": "start"}], "domains": ["CMB", "IDN", "PLT"], "paths": ["database/migrations/*_add_last_difficulty_to_users_table.php", "app/Enums/Difficulty.php", "resources/js/Pages/Menu.vue", "app/Http/Controllers/MatchController.php", "resources/js/Game/ai/index.js", "resources/js/Game/server/cli.js", "tests/Feature/Match/DifficultyTest.php"], "hotspots": ["resources/js/Pages/Menu.vue", "app/Models/User.php", "database/migrations/"]}}
 ---
 # Unidad v0.2/05: El jugador elige Fácil, Normal o Difícil antes de jugar
 
 ## Identidad y resultado
 - **Tipo:** feat. **Rama:** `feat/v0.2-05-elegir-dificultad`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.2/01](01-tracer-partida-validada.md) (start).
+- **Depende de:** [v0.2/01](01-tracer-servidor-dirige-partida.md) (start).
 
 ## Qué construir
-El selector de dificultad, que se guarda en la partida y en el jugador. La IA recibe el parámetro. En esta unidad, Fácil y Difícil todavía se comportan como Normal; la diferencia llega en v0.2/06. El historial y el menú muestran V/D por dificultad.
+El selector de dificultad, que se guarda en la partida y en el jugador. La IA del servidor recibe el parámetro. En esta unidad, Fácil y Difícil todavía se comportan como Normal; la diferencia llega en v0.2/06. El historial y el menú muestran V/D por dificultad.
 
 ## Alcance y camino
 Base de datos, menú, controlador y la firma de la IA.
@@ -21,9 +21,9 @@ CMB (Combate), IDN (Identidad), PLT (Plataforma). Antes de tocar algo compartido
 - `database/migrations/*_add_last_difficulty_to_users_table.php`: última dificultad usada (planificada)
 - `app/Enums/Difficulty.php`: easy/normal/hard (planificada)
 - `resources/js/Pages/Menu.vue`: selector junto a «Jugar» (existente)
-- `app/Http/Controllers/MatchController.php`: dificultad en el inicio (existente)
+- `app/Http/Controllers/MatchController.php`: dificultad en POST /partidas (existente)
 - `resources/js/Game/ai/index.js`: chooseAction(state, { difficulty }); normal = v0.1 (existente)
-- `resources/js/Game/replay/cli.js`: pasar la dificultad (existente)
+- `resources/js/Game/server/cli.js`: pasar la dificultad (existente)
 - `tests/Feature/Match/DifficultyTest.php`: tests (planificada)
 
 ## Criterios de aceptación
@@ -32,7 +32,7 @@ CMB (Combate), IDN (Identidad), PLT (Plataforma). Antes de tocar algo compartido
 - **CAP12-F01-AC04:** Dada una partida registrada, entonces su dificultad se guarda, y el historial y el perfil muestran las victorias y derrotas por dificultad.
 
 ## Contratos de implementación
-Una dificultad que no sea `easy`, `normal` o `hard` devuelve 422. La firma `chooseAction(state, options)` es un contrato compartido por el navegador, la repetición y la simulación.
+Una dificultad que no sea `easy`, `normal` o `hard` devuelve 422. La firma `chooseAction(state, options)` es un contrato compartido por el servidor y la simulación.
 
 ## Ajustes y glosario
 Dificultad, IA.
@@ -53,7 +53,7 @@ Falla primero `CAP12_F01_AC02 normal reproduce partidas grabadas de v0.1` (Vites
 - [ ] CI en verde
 
 ## Tamaño y planificación
-Tier **M**. M: cambia la interfaz pública de la IA (3 consumidores), pero sin comportamiento nuevo.
+Tier **M**. M: cambia la interfaz pública de la IA, pero sin comportamiento nuevo.
 
 ## Fuera de alcance
 Comportamiento distinto de Fácil y Difícil.
