@@ -13,4 +13,9 @@ Formato:
 - Estado: abierto | convertido en OQ-NNN | resuelto en PRD
 ```
 
-Todavía no hay huecos registrados.
+## GAP-001: Coste de las invocaciones
+- Ref: CAP02-F01-AC02
+- Detectado en: v0.1/01 / `database/data/cartas.json`
+- Hueco: el AC pide que toda carta tenga coste en bits, pero el prototipo da `cost: null` a las 4 invocaciones (IlloJuan, Golem NFT, Roedor y Espectador).
+- Defecto aplicado: coste 0 en la base de datos. No afecta al juego: una invocación no es obtenible ni va en mazos (CAP02-F01-AC03), y el motor no la juega desde la mano.
+- Estado: abierto
