@@ -11,7 +11,6 @@ use App\Services\SeedGenerator;
 use App\Services\StarterKit;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 /**
@@ -30,7 +29,6 @@ class ServerMatchRobustnessTest extends TestCase
         parent::setUp();
 
         $this->seed(CardSeeder::class);
-        RateLimiter::clear('match');
     }
 
     private function player(): User
@@ -64,6 +62,7 @@ class ServerMatchRobustnessTest extends TestCase
 
     public function test_ca_p11_f01_a_c07_lo_que_gana_la_ia_con_millor_no_llega_al_navegador(): void
     {
+        $this->fixedSeeds([1]);
         $match = $this->start($user = $this->player());
         // La IA tiene solo a Millor en la mano y bits de sobra: lo jugará en su turno.
         $state = $match->state;
@@ -142,31 +141,59 @@ class ServerMatchRobustnessTest extends TestCase
         $this->assertSame(0, GameMatch::count());
     }
 
-    public function test_el_motor_corre_con_entorno_minimo_y_valida_la_salida(): void
+    /** Escribe un script de Node de prueba que responde `$json` (expresión JS) y lo apunta en la configuración. */
+    private function scriptReplying(string $json): string
     {
-        $dir = sys_get_temp_dir().'/stramers-engine-'.uniqid();
-        mkdir($dir);
-        $ok = $dir.'/env.cjs';
-        $bad = $dir.'/bad.cjs';
-        $js = fn (string $json) => 'process.stdin.resume().on("end",()=>process.stdout.write('.$json.'));';
-        file_put_contents($ok, $js('JSON.stringify({state:{},events:[],view:{},legalActions:[],over:null,env:Object.keys(process.env)})'));
-        file_put_contents($bad, $js('JSON.stringify({state:{}})'));
-        putenv('STRAMERS_SECRETO_PRUEBA=1');
+        $file = sys_get_temp_dir().'/stramers-engine-'.uniqid().'.cjs';
+        file_put_contents($file, 'process.stdin.resume().on("end",()=>process.stdout.write('.$json.'));');
+        config(['stramers.engine.script' => $file]);
 
-        config(['stramers.engine.script' => $ok]);
-        $env = (new MatchEngine)->create([], [], 'normal', 1)['env'];
+        return $file;
+    }
+
+    public function test_ca_p11_f01_a_c07_el_motor_corre_con_entorno_minimo(): void
+    {
+        $script = $this->scriptReplying('JSON.stringify({state:{},events:[],view:{},legalActions:[],over:null,env:Object.keys(process.env)})');
+        // Process hereda getenv() cruzado con $_SERVER y $_ENV: la variable de prueba se pone en los tres sitios.
+        putenv('STRAMERS_SECRETO_PRUEBA=1');
+        $_ENV['STRAMERS_SECRETO_PRUEBA'] = $_SERVER['STRAMERS_SECRETO_PRUEBA'] = '1';
+
+        try {
+            $env = (new MatchEngine)->create([], [], 'normal', 1)['env'];
+        } finally {
+            putenv('STRAMERS_SECRETO_PRUEBA');
+            unset($_ENV['STRAMERS_SECRETO_PRUEBA'], $_SERVER['STRAMERS_SECRETO_PRUEBA']);
+            unlink($script);
+        }
+
         $this->assertContains('PATH', $env);
         $this->assertNotContains('STRAMERS_SECRETO_PRUEBA', $env);
         $this->assertNotContains('APP_KEY', $env);
+    }
 
-        config(['stramers.engine.script' => $bad]);
-        $this->expectException(MatchEngineFailed::class);
+    public function test_ca_p11_f01_a_c09_una_salida_incompleta_del_motor_lanza_motor_failed(): void
+    {
+        $script = $this->scriptReplying('JSON.stringify({state:{}})');
+
         try {
+            $this->expectException(MatchEngineFailed::class);
             (new MatchEngine)->create([], [], 'normal', 1);
         } finally {
-            putenv('STRAMERS_SECRETO_PRUEBA');
-            array_map('unlink', [$ok, $bad]);
-            rmdir($dir);
+            unlink($script);
+        }
+    }
+
+    public function test_ca_p11_f01_a_c01_si_create_devuelve_error_no_hay_partida_y_se_avisa(): void
+    {
+        $script = $this->scriptReplying('JSON.stringify({error:"boom"})');
+
+        try {
+            $this->actingAs($this->player())->post('/partidas')->assertRedirect('/menu')->assertSessionHas('warning');
+            $this->assertSame(0, GameMatch::count());
+            $this->expectException(MatchEngineFailed::class);
+            (new MatchEngine)->create([], [], 'normal', 1);
+        } finally {
+            unlink($script);
         }
     }
 
