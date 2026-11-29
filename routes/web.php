@@ -38,6 +38,9 @@ Route::middleware([
     Route::get('/mazos', [DeckController::class, 'index'])->name('decks.index');
     Route::get('/mazos/nuevo', [DeckController::class, 'create'])->name('decks.create');
     Route::post('/mazos', [DeckController::class, 'store'])->name('decks.store');
+    Route::get('/mazos/{deck}/editar', [DeckController::class, 'edit'])->name('decks.edit');
+    Route::put('/mazos/{deck}', [DeckController::class, 'update'])->name('decks.update');
+    Route::delete('/mazos/{deck}', [DeckController::class, 'destroy'])->name('decks.destroy');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');

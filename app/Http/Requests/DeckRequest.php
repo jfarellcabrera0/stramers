@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Deck;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Reglas de construcción de un mazo (CAP06-F01-AC03, OQ-005 opción A): nombre de 1 a 30 caracteres y
@@ -14,6 +15,11 @@ class DeckRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        // Al editar, solo el dueño pasa; para el resto responde 404 antes de validar nada.
+        if ($deck = $this->route('deck')) {
+            Gate::forUser($this->user())->authorize('update', $deck);
+        }
+
         return $this->user() !== null;
     }
 
