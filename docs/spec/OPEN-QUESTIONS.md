@@ -27,7 +27,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Otros valores.
 - **Defecto propuesto:** A. Con él, un jugador nuevo puede abrir 2 sobres normales.
 - **Bloquea:** v0.1/09 (saldo inicial) y v0.1/10 (precios).
-- **Estado:** abierta.
+- **Decisión:** opción A (Normal 1000, Súper 2500, Mega 5000; saldo inicial 2000). Los valores viven en la configuración del juego, no en el código.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-003: Contenido del kit inicial
 - **Contexto / ref:** CAP04-F01-AC03. En V2 un jugador nuevo empezaba sin cartas y no podía crear ningún mazo.
@@ -37,7 +38,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - C) Un mazo de inicio ya montado y seleccionado.
 - **Defecto propuesto:** C, usando las cartas de A, con el mazo ya creado y seleccionado para poder jugar desde el primer minuto.
 - **Bloquea:** v0.1/08.
-- **Estado:** abierta.
+- **Decisión:** opción C, con las cartas de A: las 16 comunes y 4 raras fijas, con el mazo ya creado y seleccionado. Las 4 raras concretas las eligió la implementación (GAP-008) y siguen pendientes de confirmar.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-004: Probabilidades dentro de cada sobre
 - **Contexto / ref:** CAP05-F02-AC02. V2 elegía 5 cartas al azar y de forma uniforme entre las cartas de las rarezas permitidas.
@@ -46,7 +48,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Pesos por rareza; por ejemplo, Normal 75 % comun y 25 % rara.
 - **Defecto propuesto:** A. Es lo que hacía V2 y los pesos se pueden añadir después sin romper nada.
 - **Bloquea:** v0.1/11.
-- **Estado:** abierta.
+- **Decisión:** opción A: sorteo uniforme entre las cartas obtenibles que no son invocación, dentro de las rarezas permitidas de cada sobre. Los pesos por rareza se pueden añadir después.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-005: Reglas de construcción de mazos
 - **Contexto / ref:** CAP06-F01. V2: 20 cartas distintas, sin límites de rareza. El prototipo usa para la IA 1 legendaria, 3 épicas, 9 raras y 7 comunes.
@@ -111,7 +114,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Contexto / ref:** CAP08, ADR-0002.
 - **Tensión:** portar el motor JavaScript del prototipo es rápido, pero el cliente puede hacer trampas. Reescribirlo en PHP da autoridad al servidor, pero duplica el trabajo y empeora la respuesta de la partida.
 - **Defecto propuesto:** motor en JavaScript puro, determinista y con semilla, ejecutado en el cliente (ADR-0002, propuesto). El servidor solo guarda el historial.
-- **Estado:** abierta hasta que se acepte ADR-0002.
+- **Decisión:** motor en JavaScript puro, determinista y con semilla, en el cliente; el servidor solo guarda el historial. ADR-0002 aceptado.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OT-002: Notificaciones: consulta periódica o websockets
 - **Contexto / ref:** CAP10-F01-AC04.
