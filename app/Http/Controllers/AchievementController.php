@@ -26,7 +26,8 @@ class AchievementController extends Controller
 
         return Inertia::render('Achievements/Index', [
             'achievements' => $list,
-            'unlockedCount' => $unlocked->count(),
+            // Se cuenta sobre la lista, no sobre las filas: un slug que ya no esté en logros.json no suma.
+            'unlockedCount' => collect($list)->whereNotNull('unlocked_at')->count(),
             'total' => count($list),
         ]);
     }

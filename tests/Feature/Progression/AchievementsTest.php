@@ -7,6 +7,7 @@ use App\Models\CoinTransaction;
 use App\Models\User;
 use App\Services\Achievements;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -99,9 +100,20 @@ class AchievementsTest extends TestCase
         }
     }
 
-    public function test_menu_ofrece_acceso_a_logros(): void
+    public function test_ca_p14_f01_a_c02_menu_ofrece_acceso_a_logros(): void
     {
+        // Pendiente de integración: la comprobación visual del menú se hace con Playwright (GAP-002).
         $this->actingAs(User::factory()->create())->get('/menu')
             ->assertSee('"achievements.index"', false);
+    }
+
+    public function test_ca_p14_f01_a_c02_contador_ignora_slugs_que_ya_no_existen(): void
+    {
+        $user = User::factory()->create();
+        app(Achievements::class)->unlock($user, 'primera_victoria');
+        DB::table('achievement_user')->insert(['user_id' => $user->id, 'achievement_slug' => 'retirado', 'unlocked_at' => now()]);
+
+        $this->actingAs($user)->get('/logros')
+            ->assertInertia(fn ($page) => $page->where('unlockedCount', 1)->where('total', 12));
     }
 }

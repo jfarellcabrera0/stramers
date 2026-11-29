@@ -12,8 +12,8 @@ use InvalidArgumentException;
 /**
  * Logros: carga de la lista (database/data/logros.json), consulta de los desbloqueados y desbloqueo
  * idempotente con recompensa y notificación. No decide cuándo se cumple una condición (v0.2/12 y 13).
+ * La lista (12 logros) es el defecto de OQ-015, aún abierta: ver GAP-012.
  */
-// GAP-012: la lista (12 logros) es el defecto de OQ-015, aún abierta.
 class Achievements
 {
     /** @var array<string, array<string, mixed>>|null */

@@ -34,10 +34,10 @@
     {
         "slug": "record_grefg",
         "name": "El récord de TheGrefg",
-        "description": "Gana una partida con TheGrefg en la mesa.",
+        "description": "Gana una partida con el récord de TheGrefg.",
         "icon": "📈",
         "reward": 300,
-        "trigger": { "type": "win_with_card", "card": "grefg" }
+        "trigger": { "type": "record", "card": "grefg" }
     },
     {
         "slug": "combo_illojuan",
@@ -53,7 +53,7 @@
         "description": "Gana una partida tras ir 10 o más viewers por detrás.",
         "icon": "⚡",
         "reward": 400,
-        "trigger": { "type": "comeback", "deficit": 10 }
+        "trigger": { "type": "win_from_behind", "deficit": 10 }
     },
     {
         "slug": "primer_sobre",
