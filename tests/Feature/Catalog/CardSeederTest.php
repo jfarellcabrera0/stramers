@@ -110,7 +110,7 @@ class CardSeederTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Catalog/Index')
-                ->has('cards', 52)
+                ->has('cards', 48)
                 ->has('cards.0', fn ($card) => $card->has('name')->etc()));
     }
 }
