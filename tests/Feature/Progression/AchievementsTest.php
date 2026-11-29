@@ -19,7 +19,7 @@ class AchievementsTest extends TestCase
     {
         $all = json_decode(file_get_contents(database_path('data/logros.json')), true, flags: JSON_THROW_ON_ERROR);
 
-        // GAP-012: 12 logros (OQ-015 abierta).
+        // OQ-015: 12 logros con recompensa por tramos; GAP-012 recoge la asignación.
         $this->assertCount(12, $all);
         $this->assertSame(array_unique(array_column($all, 'slug')), array_column($all, 'slug'), 'Slugs únicos');
 
@@ -30,8 +30,7 @@ class AchievementsTest extends TestCase
             }
             $this->assertMatchesRegularExpression('/^[a-z0-9_]+$/', $achievement['slug']);
             $this->assertIsInt($achievement['reward']);
-            $this->assertGreaterThanOrEqual(100, $achievement['reward']);
-            $this->assertLessThanOrEqual(500, $achievement['reward']);
+            $this->assertContains($achievement['reward'], [100, 250, 500], 'Tramos de OQ-015: 100, 250 o 500');
             $this->assertIsString($achievement['trigger']['type'] ?? null, "{$achievement['slug']}: condición");
         }
 

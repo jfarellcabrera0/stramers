@@ -90,9 +90,9 @@ Formato:
 - Defecto aplicado: leer y escribir exigen la amistad (`Friends::areFriends`): sin ella, `GET` y `POST /mensajes/{nick}` dan 403 y la conversación deja de verse. Los mensajes siguen en la base de datos; si se vuelven a hacer amigos, reaparecen. Es lo más estrecho y reversible: relajar la lectura más adelante no pierde datos.
 - Estado: resuelto (2026-11-29, defecto aplicado confirmado por la persona responsable del proyecto, en sesión)
 
-## GAP-012: Lista de logros y recompensas mientras OQ-015 sigue abierta
+## GAP-012: Asignación de tramos de recompensa y nombres mostrados de los logros
 - Ref: CAP14-F01-AC01, OQ-015
 - Detectado en: v0.2/11 / `database/data/logros.json`
-- Hueco: OQ-015 (lista inicial de logros) está abierta y sus cantidades las fija la persona responsable al revisar v0.2/11.
-- Defecto aplicado: los 12 logros del defecto propuesto en OQ-015, con recompensas de 100 a 500 monedas (victorias 100/200/500, Difícil 300, récord de TheGrefg 300, combo de IlloJuan 300, remontada 400, primer sobre 100, mitad del catálogo 300, catálogo completo 500, mazo propio 100, primer amigo 100). Los nombres mostrados («Duro de roer», «Diez sobre diez», «Remontada», «Medio catálogo», «Mazo propio»…) y las cantidades son inventados: la persona responsable debe validarlos al revisar el PR de v0.2/11. El nombre «Remontada» del logro no es el término `comeback` del GLOSSARY (bit extra a partir de 5 viewers); su condición es `win_from_behind`. Los slugs y las condiciones (`trigger`) son datos; cambiar la lista o las cantidades solo toca `logros.json`. Los slugs no deben cambiar una vez fusionados.
-- Estado: abierto (OQ-015 sin resolver)
+- Hueco: OQ-015 (resuelta) fija la lista de 12 logros y tres tramos de recompensa (100 fáciles, 250 medios, 500 difíciles), pero no dice qué logro va en cada tramo ni cómo se llaman en pantalla.
+- Defecto aplicado: 100 monedas (primera victoria, primer sobre, mazo propio, primer amigo); 250 (10 victorias, ganar en Difícil, récord de TheGrefg, combo de IlloJuan, mitad del catálogo); 500 (50 victorias, remontada, catálogo completo). Los nombres mostrados («Duro de roer», «Diez sobre diez», «Remontada», «Medio catálogo», «Mazo propio»…) son inventados. El nombre «Remontada» no es el término `comeback` del GLOSSARY; su condición es `win_from_behind`. Cambiar tramos o nombres solo toca `logros.json`; los slugs no deben cambiar.
+- Estado: pendiente de revisión por la persona responsable del proyecto en el PR de v0.2/11

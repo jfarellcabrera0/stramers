@@ -12,7 +12,7 @@
         "name": "Diez victorias",
         "description": "Gana 10 partidas.",
         "icon": "🥇",
-        "reward": 200,
+        "reward": 250,
         "trigger": { "type": "wins", "count": 10 }
     },
     {
@@ -28,7 +28,7 @@
         "name": "Duro de roer",
         "description": "Gana una partida en dificultad Difícil.",
         "icon": "🔥",
-        "reward": 300,
+        "reward": 250,
         "trigger": { "type": "win_on_difficulty", "difficulty": "hard" }
     },
     {
@@ -36,7 +36,7 @@
         "name": "El récord de TheGrefg",
         "description": "Gana una partida con el récord de TheGrefg.",
         "icon": "📈",
-        "reward": 300,
+        "reward": 250,
         "trigger": { "type": "record", "card": "grefg" }
     },
     {
@@ -44,7 +44,7 @@
         "name": "Diez sobre diez",
         "description": "Haz el combo de IlloJuan.",
         "icon": "🎬",
-        "reward": 300,
+        "reward": 250,
         "trigger": { "type": "combo", "card": "illojuan" }
     },
     {
@@ -52,7 +52,7 @@
         "name": "Remontada",
         "description": "Gana una partida tras ir 10 o más viewers por detrás.",
         "icon": "⚡",
-        "reward": 400,
+        "reward": 500,
         "trigger": { "type": "win_from_behind", "deficit": 10 }
     },
     {
@@ -68,7 +68,7 @@
         "name": "Medio catálogo",
         "description": "Consigue la mitad de las cartas del catálogo.",
         "icon": "🗂️",
-        "reward": 300,
+        "reward": 250,
         "trigger": { "type": "catalog_share", "share": 0.5 }
     },
     {
