@@ -36,7 +36,8 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [
-            //
+            // Saldo de monedas del jugador, siempre leído de la base (CAP04-F02-AC01).
+            'coins' => fn () => $request->user()?->fresh()?->coins,
         ]);
     }
 }

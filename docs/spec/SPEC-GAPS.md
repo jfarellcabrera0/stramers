@@ -54,3 +54,10 @@ Formato:
 - Hueco: el AC limita el peso (2 MB) pero no las dimensiones; un PNG de 2 MB puede descomprimirse a decenas de miles de píxeles por lado y agotar la memoria al redimensionar.
 - Defecto aplicado: se rechazan imágenes de más de 4000 × 4000 píxeles, con un mensaje de error en el campo.
 - Estado: abierto
+
+## GAP-007: Saldo no negativo reforzado solo en la aplicación
+- Ref: CAP04-F02-AC02
+- Detectado en: v0.1/09 / `database/migrations/*_add_coins_to_users_table.php`
+- Hueco: el AC pide que el saldo nunca quede negativo, pero SQLite no aplica `unsigned` y las migraciones no usan nada exclusivo de un motor (OT-004), así que la base de datos no tiene una restricción CHECK.
+- Defecto aplicado: la garantía vive en `Wallet` (relectura con bloqueo y excepción `InsufficientCoins`), que es el único código que escribe `users.coins`. Si se despliega sobre un motor con CHECK, se puede añadir en una migración nueva.
+- Estado: abierto
