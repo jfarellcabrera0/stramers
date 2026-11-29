@@ -17,10 +17,11 @@ class CardRequest extends FormRequest
     public function rules(): array
     {
         $needsStats = fn () => $this->input('category') !== 'meme';
+        $card = $this->route('card');
 
-        return [
-            'name' => ['required', 'string', 'min:2', 'max:255', Rule::unique('cards', 'name')],
-            'slug' => ['required', 'string', 'regex:/^[a-z0-9-]{2,40}$/', Rule::unique('cards', 'slug')],
+        $rules = [
+            // Al editar, la unicidad no cuenta a la propia carta.
+            'name' => ['required', 'string', 'min:2', 'max:255', Rule::unique('cards', 'name')->ignore($card)],
             'category' => ['required', Rule::in(Card::CATEGORIES)],
             'rarity' => ['required', Rule::in(Card::RARITIES)],
             'cost' => ['required', 'integer', 'between:0,30'],
@@ -30,6 +31,15 @@ class CardRequest extends FormRequest
             // 2 MB como máximo. El límite de dimensiones evita imágenes enormes que agotarían la memoria al redimensionar.
             'image' => ['nullable', 'bail', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048', 'dimensions:max_width=4000,max_height=4000'],
         ];
+
+        if ($card) {
+            // El slug es inmutable (ADR-0003): no se valida ni se usa; si llega, se ignora.
+            $rules['obtainable'] = ['sometimes', 'boolean'];
+        } else {
+            $rules['slug'] = ['required', 'string', 'regex:/^[a-z0-9-]{2,40}$/', Rule::unique('cards', 'slug')];
+        }
+
+        return $rules;
     }
 
     /** @return array<string, string> */
@@ -40,6 +50,7 @@ class CardRequest extends FormRequest
             'name.min' => 'El nombre debe tener entre 2 y 255 caracteres',
             'name.max' => 'El nombre debe tener entre 2 y 255 caracteres',
             'name.unique' => 'Ya existe una carta con ese nombre',
+            'obtainable.boolean' => 'El valor de «obtenible» no es válido',
             'slug.required' => 'El slug es obligatorio',
             'slug.unique' => 'Ya existe una carta con ese slug',
             'slug.regex' => 'El slug debe tener de 2 a 40 caracteres: minúsculas, números y guion',

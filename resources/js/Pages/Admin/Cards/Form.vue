@@ -10,17 +10,21 @@ import { CATEGORY_LABEL, RARITY_LABEL } from '@/Components/Card/labels.js';
 const props = defineProps({
     categories: Array,
     rarities: Array,
+    // Solo al editar: la carta existente. El slug es inmutable: se muestra pero no se envía.
+    card: { type: Object, default: null },
 });
 
+const editing = props.card !== null;
+
 const form = useForm({
-    name: '',
-    slug: '',
-    category: 'streamer',
-    rarity: 'comun',
-    cost: 1,
-    atk: 1,
-    hp: 1,
-    text: '',
+    name: props.card?.name ?? '',
+    ...(editing ? { obtainable: props.card.obtainable } : { slug: '' }),
+    category: props.card?.category ?? 'streamer',
+    rarity: props.card?.rarity ?? 'comun',
+    cost: props.card?.cost ?? 1,
+    atk: props.card?.atk ?? 1,
+    hp: props.card?.hp ?? 1,
+    text: props.card?.text ?? '',
     image: null,
 });
 
@@ -28,7 +32,7 @@ const isMeme = computed(() => form.category === 'meme');
 
 // Vista previa con el mismo componente que el catálogo (sin imagen usa el sprite).
 const preview = computed(() => ({
-    slug: form.slug || 'nueva-carta',
+    slug: props.card?.slug ?? (form.slug || 'nueva-carta'),
     name: form.name || 'Nueva carta',
     category: form.category,
     rarity: form.rarity,
@@ -36,19 +40,27 @@ const preview = computed(() => ({
     atk: isMeme.value ? null : form.atk,
     hp: isMeme.value ? null : form.hp,
     text: form.text,
-    image_url: null,
+    image_url: props.card?.image_url ?? null,
 }));
 
-const submit = () => form.post(route('admin.cards.store'), { forceFormData: true });
+// PHP no lee un PUT con archivos: al editar se envía por POST con _method=put.
+const submit = () => {
+    if (editing) {
+        form.transform((data) => ({ ...data, _method: 'put' })).post(route('admin.cards.update', props.card.id), { forceFormData: true });
+    } else {
+        form.post(route('admin.cards.store'), { forceFormData: true });
+    }
+};
 
 const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font-body text-[19px] text-text';
 </script>
 
 <template>
-    <GameLayout title="Nueva carta">
+    <GameLayout :title="editing ? 'Editar carta' : 'Nueva carta'">
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]">Nueva carta</h1>
-            <p class="mt-2 text-muted">Nace no obtenible: no sale en sobres hasta que se marque como obtenible.</p>
+            <h1 class="font-display text-[12px]">{{ editing ? 'Editar carta' : 'Nueva carta' }}</h1>
+            <p v-if="!editing" class="mt-2 text-muted">Nace no obtenible: no sale en sobres hasta que se marque como obtenible.</p>
+            <p v-else class="mt-2 text-muted">El slug no se puede cambiar. Las colecciones y los mazos conservan la carta.</p>
         </Panel>
 
         <form class="grid gap-3" novalidate @submit.prevent="submit">
@@ -58,10 +70,16 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
                 <span v-if="form.errors.name" class="block text-live" data-error="name">{{ form.errors.name }}</span>
             </label>
 
-            <label class="block text-muted">
+            <label v-if="!editing" class="block text-muted">
                 Slug
                 <input id="slug" v-model="form.slug" type="text" :class="field" required maxlength="40" />
                 <span v-if="form.errors.slug" class="block text-live" data-error="slug">{{ form.errors.slug }}</span>
+            </label>
+            <p v-else class="text-muted">Slug: <span class="text-text" data-testid="slug">{{ card.slug }}</span></p>
+
+            <label v-if="editing" class="flex min-h-[44px] items-center gap-2 text-muted">
+                <input id="obtainable" v-model="form.obtainable" type="checkbox" :disabled="card.is_token" class="size-5" />
+                <span>Obtenible (puede salir en sobres)<span v-if="card.is_token"> · una invocación nunca lo es</span></span>
             </label>
 
             <div class="grid grid-cols-2 gap-3">
@@ -126,7 +144,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
                 :disabled="form.processing"
                 class="flex min-h-[44px] w-full items-center justify-center border-[3px] border-[#f07a6a] bg-live px-3 py-2 font-display text-[10px] text-white shadow-pixel disabled:opacity-50"
             >
-                Crear carta
+                {{ editing ? 'Guardar cambios' : 'Crear carta' }}
             </button>
             <PixelButton :href="route('admin.cards.index')">Cancelar</PixelButton>
         </form>
