@@ -77,6 +77,11 @@ class User extends Authenticatable
         return $this->belongsTo(Deck::class, 'selected_deck_id');
     }
 
+    public function matches(): HasMany
+    {
+        return $this->hasMany(GameMatch::class);
+    }
+
     public function decks(): HasMany
     {
         return $this->hasMany(Deck::class);

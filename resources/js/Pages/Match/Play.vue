@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
+import { useMatchReport } from '@/Game/ui/useMatchReport.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
@@ -17,12 +18,16 @@ const props = defineProps({
     cards: { type: Array, required: true },
     deck: { type: Array, default: null },
     seed: { type: Number, required: true },
+    deckId: { type: Number, required: true },
 });
 
 const root = ref(null);
 const layer = ref(null);
 const m = useMatch({ cards: props.cards, deck: props.deck, seed: props.seed, root, layer });
 const st = computed(() => m.state.value);
+
+// Al terminar la partida se registra en el historial (una partida abandonada no se envía).
+useMatchReport({ state: m.state, deckId: props.deckId, send: (payload) => window.axios.post(route('match.store'), payload) });
 const arts = Object.fromEntries(props.cards.filter((c) => c.image_url).map((c) => [c.slug, c.image_url]));
 
 const targets = computed(() => (st.value ? m.validTargets() : new Set()));
