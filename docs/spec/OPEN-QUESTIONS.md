@@ -18,7 +18,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - D) Otro nombre temático.
 - **Defecto propuesto:** A. Es neutro y no se confunde con los bits.
 - **Bloquea:** solo los textos de la interfaz de v0.1/09 en adelante. El identificador en el código es `coins` en cualquier caso.
-- **Estado:** abierta.
+- **Decisión:** opción A, «Monedas». El identificador en el código es `coins`.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-002: Precio de los sobres y saldo inicial
 - **Contexto / ref:** CAP05-F01-AC01, CAP04-F02. En V2 los sobres eran gratis (no se cobraban) y las repetidas daban 300/400/1000/2000.
@@ -58,7 +59,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Añadir límites de rareza.
 - **Defecto propuesto:** A. Los límites de rareza están en `LATER.md`.
 - **Bloquea:** nada. El PRD ya refleja A; esta pregunta sirve para confirmarlo.
-- **Estado:** abierta.
+- **Decisión:** opción A, como V2: 20 cartas distintas de la colección, sin límites de rareza. Implementado en v0.1/13.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-006: Recompensa por partida
 - **Contexto / ref:** CAP08-F02. El resultado lo calcula el cliente (ver ADR-0002), así que una recompensa en monedas se podría falsificar.
@@ -68,7 +70,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - C) Recompensa solo cuando el servidor pueda validar la partida (repetición por semilla y acciones).
 - **Defecto propuesto:** A. Si se elige B o C, se añade CAP08-F02-AC03 y una unidad nueva.
 - **Bloquea:** nada en v0.1 con el defecto A.
-- **Estado:** abierta.
+- **Decisión:** opción A: sin recompensa por partida en v0.1. El resultado lo envía el cliente y no se valida, así que solo se guarda en el historial. Si se quiere recompensa, hace falta otra decisión (B o C) y una unidad nueva.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-007: Efectos de las cartas creadas desde administración
 - **Contexto / ref:** CAP03-F01, CAP08-F01-AC05. Los efectos están programados en el motor por slug. Una carta nueva creada desde administración no tiene efecto programado.
@@ -77,7 +80,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Solo se pueden crear creadores sin efecto.
 - **Defecto propuesto:** A, reforzado por CAP03-F01-AC04.
 - **Bloquea:** nada. Afecta a qué se comunica al administrador.
-- **Estado:** abierta.
+- **Decisión:** opción A: una carta creada desde administración puede existir, pero no es obtenible mientras no tenga efecto programado; en la partida se avisa de las cartas sin efecto.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-008: Nombres e imágenes de personas reales
 - **Contexto / ref:** todo el catálogo. Muchas cartas llevan nombres de creadores reales.
@@ -97,7 +101,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - C) Desactivar ambas.
 - **Defecto propuesto:** A.
 - **Bloquea:** nada (no se toca la configuración).
-- **Estado:** abierta.
+- **Decisión:** opción A: se mantienen el borrado de cuenta y la verificación en dos pasos.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-010: ¿Se exige verificar el email?
 - **Contexto / ref:** CAP01-F01-AC01. V3 tiene `emailVerification` desactivado y no hay servidor de correo configurado.
@@ -106,7 +111,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Sí.
 - **Defecto propuesto:** A.
 - **Bloquea:** nada con el defecto A.
-- **Estado:** abierta.
+- **Decisión:** opción A: no se exige verificar el email en v0.1.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ---
 
@@ -120,17 +126,20 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 ## OT-002: Notificaciones: consulta periódica o websockets
 - **Contexto / ref:** CAP10-F01-AC04.
 - **Defecto propuesto:** consulta periódica cada 20 s mientras la página está visible. Reverb y websockets quedan en `LATER.md`.
-- **Estado:** abierta.
+- **Decisión:** consulta periódica cada 20 s mientras la página está visible (`GET /notificaciones?count=1`, pausada con la pestaña oculta); websockets quedan en `LATER.md`. Implementado en v0.1/23 y en la conversación de v0.1/24.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OT-003: Tests de JavaScript
 - **Contexto / ref:** CAP08-F01-AC04. V3 no tiene ningún runner de tests de JavaScript.
 - **Defecto propuesto:** añadir Vitest en v0.1/16 (cambia `package.json` y el lockfile).
-- **Estado:** abierta.
+- **Decisión:** Vitest, con `happy-dom` y `@vue/test-utils`, desde v0.1/16.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OT-004: Base de datos de producción
 - **Contexto / ref:** `.env.example` usa SQLite.
 - **Defecto propuesto:** SQLite en desarrollo y tests. La base de producción se decide al desplegar (fuera de v0.1). Las migraciones no usan nada exclusivo de un motor de base de datos.
-- **Estado:** abierta.
+- **Decisión:** SQLite en desarrollo y tests. La base de producción se decide al desplegar (fuera de v0.1); las migraciones no usan nada exclusivo de un motor.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OT-005: ¿La siembra actualiza las cartas que ya existen?
 - **Contexto / ref:** CAP02-F01-AC04, ADR-0003. Si la siembra sobrescribe, se pierden los cambios hechos desde administración. Si solo crea las que faltan, un cambio de equilibrio en el JSON no llega a las bases de datos ya sembradas.
