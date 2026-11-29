@@ -16,7 +16,7 @@
 | Compilar la interfaz | `npm run build` |
 | Validación completa | `./vendor/bin/pint --test && php artisan test && npm run build`, más `npx vitest run` desde v0.1/16 |
 
-Verificados el 2026-11-29 en PHP 8.3 y Node 22: `composer install` (lento tras el proxy: unos 10 min), `pint --test`, `npm ci` y `npm run build` funcionan. `php artisan migrate` y `php artisan test` fallan sobre el código heredado porque hay dos migraciones que añaden las columnas de doble factor a `users` (`2025_01_08_201444_…` y `2025_01_08_201637_…`); ver el informe de v0.1/00. En un `cp` con `-n` usa `--update=none`.
+Verificados el 2026-11-29 en PHP 8.3 y Node 22: `composer install` (lento tras el proxy: unos 10 min), `pint --test`, `npm ci` y `npm run build` funcionan. `php artisan migrate --seed` y `php artisan test` (24 correctos, 7 omitidos) funcionan tras eliminar una migración duplicada de doble factor (PR #1). En un `cp` con `-n` usa `--update=none`.
 
 ## Umbrales
 - Todo test nuevo nombra su AC.
