@@ -30,6 +30,7 @@ const player = computed(() => page.props.auth.user.nick);
 const coins = computed(() => page.props.coins);
 const selectedDeck = computed(() => page.props.selectedDeck);
 const warning = computed(() => page.props.flash?.warning);
+const record = computed(() => page.props.record);
 </script>
 
 <template>
@@ -41,6 +42,7 @@ const warning = computed(() => page.props.flash?.warning);
                 <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
             </p>
             <p class="mt-2">
+                <Chip data-testid="record">V {{ record.wins }} · D {{ record.losses }}</Chip>
                 <Chip data-testid="selected-deck">{{ selectedDeck ? `Mazo: ${selectedDeck}` : 'Sin mazo seleccionado' }}</Chip>
             </p>
         </Panel>
