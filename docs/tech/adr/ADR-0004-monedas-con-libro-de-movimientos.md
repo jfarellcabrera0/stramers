@@ -1,6 +1,6 @@
 # ADR-0004: Las monedas se cambian solo con Wallet y cada cambio queda registrado
 
-- **Estado:** propuesto.
+- **Estado:** aceptado (2026-11-29, por la persona responsable del proyecto, en sesión).
 - **Fecha:** 2026-11-29
 
 ## Contexto

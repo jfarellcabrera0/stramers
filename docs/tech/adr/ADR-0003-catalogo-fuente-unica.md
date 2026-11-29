@@ -1,6 +1,6 @@
 # ADR-0003: El catálogo vive en la base de datos, se siembra desde JSON y se identifica por slug
 
-- **Estado:** propuesto.
+- **Estado:** aceptado (2026-11-29, por la persona responsable del proyecto, en sesión).
 - **Fecha:** 2026-11-29
 
 ## Contexto

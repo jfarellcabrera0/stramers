@@ -91,7 +91,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - C) Mantenerlos mientras el juego sea privado.
 - **Defecto propuesto:** C, sin publicar nada en abierto hasta decidir.
 - **Bloquea:** cualquier despliegue público (fuera de v0.1).
-- **Estado:** abierta.
+- **Decisión:** opción C: se mantienen los nombres reales mientras el juego sea privado, y no se publica nada en abierto hasta decidir otra cosa. Cualquier despliegue público vuelve a abrir esta pregunta.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-009: Funciones de cuenta de Jetstream
 - **Contexto / ref:** CAP01. V3 trae activos el borrado de cuenta y la verificación en dos pasos.
@@ -145,4 +146,5 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Contexto / ref:** CAP02-F01-AC04, ADR-0003. Si la siembra sobrescribe, se pierden los cambios hechos desde administración. Si solo crea las que faltan, un cambio de equilibrio en el JSON no llega a las bases de datos ya sembradas.
 - **Defecto propuesto:** por defecto solo crea las que faltan. La opción `--force` (`php artisan db:seed --class=CardSeeder` con la variable `STRAMERS_SEED_FORCE=1`) también actualiza las existentes.
 - **Bloquea:** v0.1/01 solo en el detalle de la opción. El defecto es seguro.
-- **Estado:** abierta.
+- **Decisión:** por defecto la siembra solo crea las cartas que faltan; no hay opción `--force`. Si más adelante hace falta actualizar las existentes, se plantea una OT nueva.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
