@@ -41,6 +41,7 @@ class CardsFromCatalogTest extends TestCase
     /** @return Collection<string, array<string, mixed>> cartas de la instantánea de la partida nueva, por slug */
     private function props(User $user): Collection
     {
+        GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
         $this->actingAs($user->fresh())->post('/partidas')->assertRedirect();
 
         return collect(GameMatch::latest('id')->firstOrFail()->catalog_snapshot)->keyBy('slug');

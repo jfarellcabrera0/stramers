@@ -137,4 +137,11 @@ Formato:
 - Detectado en: v0.2/02 / `app/Http/Controllers/MatchController.php`
 - Hueco: la unidad v0.2/03 retoma y abandona la partida en curso. Hasta entonces «Jugar» crea una partida nueva aunque haya otra `started`.
 - Defecto aplicado: ninguno; se deja a v0.2/03. Las demás cotas de OT-007 sí están: 3 s por ejecución, 4 KB por acción (422) y 120 acciones por minuto (429).
+- Estado: resuelto en v0.2/03 (`MatchLifecycle`, `MatchController::store`)
+
+## GAP-021: Qué cuenta como «partida en curso» y las 24 horas
+- Ref: CAP11-F01-AC05, CAP11-F01-AC10, OT-007
+- Detectado en: v0.2/03 / `app/Services/MatchLifecycle.php`
+- Hueco: la spec no dice desde cuándo corren las 24 horas ni qué pasa con una `started` caducada que la tarea programada aún no ha marcado, ni si se puede abrir una abandonada. La tarea corre cada hora, así que una partida puede estar caducada hasta 1 h sin marcar.
+- Defecto aplicado: las 24 horas cuentan desde `created_at` (ADR-0006, decisión 7: «desde su inicio»; no hay `updated_at`). «En curso» es `started`, con estado de servidor y de menos de 24 h; «Jugar» abandona antes las caducadas del jugador y retoma o crea. Abrir una abandonada responde 404. La tarea `matches:abandon-stale` es cada hora. Una carrera de dos «Jugar» simultáneos podría crear dos `started` (sin índice único parcial por portabilidad); `current()` devuelve la más reciente.
 - Estado: abierto

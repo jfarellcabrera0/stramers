@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MatchStatus;
 use App\Exceptions\MatchEngineFailed;
 use App\Http\Requests\MatchActionRequest;
 use App\Models\Card;
 use App\Models\GameMatch;
+use App\Services\MatchLifecycle;
 use App\Services\MatchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,9 +21,15 @@ use Inertia\Response;
  */
 class MatchController extends Controller
 {
-    /** «Jugar»: crea la partida con el mazo seleccionado, nunca uno de la petición. */
-    public function store(Request $request, MatchService $matches): RedirectResponse
+    /** «Jugar»: retoma la partida en curso o crea una con el mazo seleccionado, nunca uno de la petición. */
+    public function store(Request $request, MatchService $matches, MatchLifecycle $lifecycle): RedirectResponse
     {
+        // Una sola partida en curso por jugador (OT-007, CAP11-F01-AC10, GAP-019).
+        $lifecycle->abandonStale($request->user());
+        if ($current = $lifecycle->current($request->user())) {
+            return redirect()->route('match.show', $current);
+        }
+
         $deck = $request->user()->selectedDeck;
 
         if (! $deck) {
@@ -43,7 +51,7 @@ class MatchController extends Controller
     {
         Gate::forUser($request->user())->authorize('play', $match);
         $last = $match->last_response;
-        abort_if($last === null, 404); // partida de v0.1: no hay nada que retomar
+        abort_if($last === null || $match->status === MatchStatus::Abandoned, 404); // v0.1 o abandonada: nada que retomar
 
         return Inertia::render('Match/Play', [
             'matchId' => $match->id,
