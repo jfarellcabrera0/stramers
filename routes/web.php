@@ -35,6 +35,7 @@ Route::middleware([
 
     Route::get('/coleccion', [CollectionController::class, 'index'])->name('collection.index');
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
+    Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
 });
