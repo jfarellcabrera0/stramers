@@ -6,6 +6,7 @@ use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\DeckController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -23,7 +24,10 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    Route::get('/menu', fn () => Inertia::render('Menu'))->name('menu');
+    Route::get('/menu', fn (Request $request) => Inertia::render('Menu', [
+        // Nombre del mazo seleccionado, o null si no tiene (CAP06-F03-AC02).
+        'selectedDeck' => $request->user()->selectedDeck()->value('name'),
+    ]))->name('menu');
 
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
     Route::redirect('/dashboard', '/menu')->name('dashboard');
@@ -41,6 +45,7 @@ Route::middleware([
     Route::get('/mazos/{deck}/editar', [DeckController::class, 'edit'])->name('decks.edit');
     Route::put('/mazos/{deck}', [DeckController::class, 'update'])->name('decks.update');
     Route::delete('/mazos/{deck}', [DeckController::class, 'destroy'])->name('decks.destroy');
+    Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
