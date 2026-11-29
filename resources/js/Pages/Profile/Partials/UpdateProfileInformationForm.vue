@@ -16,6 +16,7 @@ const props = defineProps({
 const form = useForm({
     _method: 'PUT',
     name: props.user.name,
+    nick: props.user.nick,
     email: props.user.email,
     photo: null,
 });
@@ -140,6 +141,23 @@ const clearPhotoFileInput = () => {
                     autocomplete="name"
                 />
                 <InputError :message="form.errors.name" class="mt-2" />
+            </div>
+
+            <!-- Nick -->
+            <div class="col-span-6 sm:col-span-4">
+                <InputLabel for="nick" value="Nick" />
+                <TextInput
+                    id="nick"
+                    v-model="form.nick"
+                    type="text"
+                    class="mt-1 block w-full"
+                    required
+                    minlength="3"
+                    maxlength="20"
+                    pattern="[A-Za-z0-9_]{3,20}"
+                    autocomplete="nickname"
+                />
+                <InputError :message="form.errors.nick" class="mt-2" />
             </div>
 
             <!-- Email -->

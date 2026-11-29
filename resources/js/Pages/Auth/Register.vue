@@ -10,6 +10,7 @@ import TextInput from '@/Components/TextInput.vue';
 
 const form = useForm({
     name: '',
+    nick: '',
     email: '',
     password: '',
     password_confirmation: '',
@@ -44,6 +45,22 @@ const submit = () => {
                     autocomplete="name"
                 />
                 <InputError class="mt-2" :message="form.errors.name" />
+            </div>
+
+            <div class="mt-4">
+                <InputLabel for="nick" value="Nick" />
+                <TextInput
+                    id="nick"
+                    v-model="form.nick"
+                    type="text"
+                    class="mt-1 block w-full"
+                    required
+                    minlength="3"
+                    maxlength="20"
+                    pattern="[A-Za-z0-9_]{3,20}"
+                    autocomplete="nickname"
+                />
+                <InputError class="mt-2" :message="form.errors.nick" />
             </div>
 
             <div class="mt-4">

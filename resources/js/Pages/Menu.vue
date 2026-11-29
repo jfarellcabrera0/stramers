@@ -18,7 +18,7 @@ const visibleEntries = computed(() =>
     entries.filter((entry) => route().has(entry.route)).map((entry) => ({ ...entry, href: route(entry.route) })),
 );
 
-const player = computed(() => page.props.auth.user.name);
+const player = computed(() => page.props.auth.user.nick);
 </script>
 
 <template>
