@@ -24,6 +24,10 @@
     --c-lugar: #5a9a4a;
 }
 
+body {
+    background: var(--ink);
+}
+
 .game-root {
     background: var(--ink);
     color: var(--text);

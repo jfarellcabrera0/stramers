@@ -15,7 +15,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['VT323', ...defaultTheme.fontFamily.mono],
                 display: ['"Press Start 2P"', '"Courier New"', 'monospace'],
                 body: ['VT323', '"Courier New"', 'monospace'],
             },

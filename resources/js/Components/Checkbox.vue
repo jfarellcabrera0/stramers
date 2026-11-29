@@ -31,6 +31,6 @@ const proxyChecked = computed({
         v-model="proxyChecked"
         type="checkbox"
         :value="value"
-        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+        class="size-6 shrink-0 border-[3px] border-line bg-ink text-live focus:ring-0 focus:ring-offset-0 focus-visible:border-text"
     >
 </template>

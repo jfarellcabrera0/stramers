@@ -1,11 +1,11 @@
 <template>
-    <div class="md:col-span-1 flex justify-between">
+    <div class="flex justify-between">
         <div class="px-4 sm:px-0">
-            <h3 class="text-lg font-medium text-gray-900">
+            <h3 class="font-display text-[12px] leading-relaxed text-text">
                 <slot name="title" />
             </h3>
 
-            <p class="mt-1 text-sm text-gray-600">
+            <p class="mt-2 font-body text-[19px] text-muted">
                 <slot name="description" />
             </p>
         </div>
