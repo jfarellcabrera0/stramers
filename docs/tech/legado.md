@@ -9,6 +9,7 @@ Inventario de las tres versiones del proyecto, hecho el 2026-11-29. Sirve para s
 | V1 | `jfarellcabrera0/Stramers_Frontend` y `jfarellcabrera0/Stramers_Backend` | Angular 13 + Phaser 3. El backend está vacío (solo README), pero los datos de cartas venían de MongoDB. | Esqueleto: una escena Phaser de ejemplo y un componente vacío. |
 | V2 | `Jorextror/Stramers` (50 commits, nov 2022 – abr 2023) | Laravel 9 + Blade + Bootstrap + jQuery, laravel-websockets e intervention/image | La más completa. Se recupera de aquí. |
 | V3 | `jfarellcabrera0/stramers` (esta) | Laravel 11 + Jetstream 5 + Inertia + Vue 3 + Tailwind, PHP 8.2 y SQLite (en v0.1/25 pasa a Laravel 13 y PHP 8.3+) | Base limpia: autenticación, perfil y tests de Jetstream. Es la base de v0.1 (ADR-0001). |
+| V3 (ramas 2025) | `jfarellcabrera0/stramers`, ramas `joel` y `jordi` (ene – ago 2025, sin fusionar) | Laravel 11 + Jetstream + Inertia + Vue, más Phaser y canales de presencia | Rediseño de V2 a medio hacer, con ideas nuevas (ver más abajo). No se fusiona. |
 | Prototipo | Este repo, `prototipo/` | HTML y JavaScript en un único fichero | Combate jugable contra la IA, 52 cartas, simulación de equilibrio y versión para móvil (v0.10). |
 
 ## V1: qué se aprovecha
@@ -57,3 +58,38 @@ Cada uno queda cubierto por un AC concreto:
 - **Tests de esas funciones** en `tests/Feature`, con PHPUnit.
 - **Rutas:** `/` (Welcome) y `/dashboard`. No hay nada específico del juego.
 - **`.env.example`:** SQLite, `QUEUE_CONNECTION=database` y `BROADCAST_CONNECTION=log`.
+
+## V3: ramas `joel` y `jordi` (2025)
+Inventario añadido el 2026-11-29. Son dos ramas de `main` anteriores a v0.1, con unos 50 commits cada una, de Joel, Jordi, Jorextror y Terminator-True:
+- `jordi` comparte casi toda la historia de `joel`, pero añade un `routes/web.php` con muchas rutas de funciones aún sin implementar (mayo de 2025).
+- `joel` es la más avanzada (agosto de 2025).
+
+Ninguna de las dos se fusiona: v0.1 ya cubre lo básico con otro diseño, y su código repite varios errores de V2. Sirven como **lista de ideas de producto**.
+
+### Qué tenían y cómo queda respecto a v0.1
+
+| Idea | Dónde estaba | Estado | En v0.1 |
+|---|---|---|---|
+| Crear, editar y borrar mazos, con filtros y contador | `DeckController`, `Pages/Deck/*` (joel) | Funcional | Cubierto (CAP06) |
+| Tienda con sobres configurables en base de datos (`sobres`: coste, rareza y número de cartas) | `Sobre`, `SobreController` | Funcional | Cubierto con otra forma: los sobres viven en la configuración (CAP05, ADR-0004) |
+| **Ruleta:** pagas 50 monedas, eliges rareza y te sale una carta que aún no tengas repetida | `ShopController::get_ruleta_card` | Funcional | No |
+| **Escaparate rotativo:** 3 cartas sueltas al azar a la venta | `ShopController::randomShopCards` | Funcional | No |
+| **Hasta 2 copias por carta** (`card_user.quantity`, `card_deck.quantity`) | migraciones | Esquema | No (`LATER.md`: varias copias) |
+| **Logros** con icono y puntos (`achievements`, `user_achievement`) | migraciones y perfil | Solo esquema | No |
+| **Fondos de perfil** comprables (`backgrounds`, `background_user`) y avatar | migraciones, `SettingsController` | Solo esquema | No |
+| **Nivel y experiencia** (`users.level`, `experience_points`) | migración de `users` | Solo esquema | No |
+| **Perfil público** de un jugador (mazos, cartas y logros) | `UserController::show`, `/player/{id}` | Parcial | No |
+| **Emparejamiento entre jugadores** con canales de presencia (`match_making`, `game.{id}`) y tablas `games`, `game_user` y `game_logs` | `PrePartidaController`, `Events/*`, `Game/index.js` (Phaser) | Al 50 % | No (`LATER.md`: partidas entre jugadores) |
+| **Estado en línea** (conectado, jugando) y panel de administración con esos recuentos | `users.is_online`, `AdminController` | Parcial | No |
+| **Baneos** con motivo y caducidad | migración de `users` | Solo esquema | No |
+| Historial de compras (`store_transactions`) | migración | Solo esquema | Equivale a los movimientos de monedas (ADR-0004) |
+| Ranking, rendirse, historial y estadísticas de partidas, compartir e importar mazos, preferencias, idioma, tema, FAQ, ayuda y reportes | `routes/web.php` de `jordi` | Solo rutas o controladores vacíos | Historial cubierto (CAP08-F02). El resto, no. |
+| Bienvenida y menú con animaciones, y el layout `MainLayout` | `Pages/Welcome.vue`, `Pages/Menu.vue` | Funcional | Sustituido por el estilo retro del prototipo |
+
+### Errores que repiten de V2
+- **La ruleta descuenta monedas antes de validar la rareza** y sin transacción: si falla la validación o no hay carta, se pierden 50 monedas. Además, el código mezcla `money` y `coins`.
+- **El emparejamiento recibe el `nick` del cliente:** cualquiera puede meter en cola a otro jugador.
+- **El perfil público expone el modelo `User` completo** (email, estado de baneo…) a cualquier jugador.
+
+Si alguna de estas ideas entra en v0.2, se especifica de nuevo en el PRD y se implementa sobre los servicios de v0.1 (`Wallet`, `PackOpener` y las políticas), no copiando estas ramas.
+
