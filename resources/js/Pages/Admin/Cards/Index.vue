@@ -28,6 +28,9 @@ defineProps({
                     <span v-if="card.is_token"> · invocación</span>
                     <span v-else-if="!card.obtainable"> · no obtenible</span>
                 </p>
+                <div class="mt-2">
+                    <PixelButton :href="route('admin.cards.edit', card.id)">Editar</PixelButton>
+                </div>
             </li>
         </ul>
 

@@ -68,3 +68,10 @@ Formato:
 - Hueco: la decisión sobre OQ-003 fija «las 16 comunes y 4 raras fijas» pero no nombra las raras. Elegirlas es equilibrio de cartas, que decide un humano.
 - Defecto aplicado: `horcus` y `mixwell` (creadores) y `asmr` y `lag` (memes): ninguna depende de una combo ni de una carta concreta. Las 16 comunes son todas las comunes no invocación del catálogo. La lista vive en `config/stramers.php` (`starter_kit`), así que cambiarla no toca código; el test de la configuración comprueba que son 20, sin repetidas ni invocaciones y que existen en el catálogo.
 - Estado: abierto
+
+## GAP-009: Dónde marca un administrador una carta como obtenible
+- Ref: CAP03-F01-AC04, CAP03-F02-AC01
+- Detectado en: v0.1/07 / `app/Services/CardUpdater.php`
+- Hueco: una carta nueva «no es obtenible hasta que un administrador la marque como obtenible», pero ni el PRD ni la unidad dicen en qué pantalla se hace; sin ello, ninguna carta creada desde administración podría salir en sobres.
+- Defecto aplicado: casilla «Obtenible» en el formulario de edición (no en el de alta, que sigue naciendo no obtenible). Una invocación nunca puede ser obtenible (CAP02-F01-AC03): la casilla sale desactivada y el servidor lo fuerza a falso.
+- Estado: abierto

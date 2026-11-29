@@ -37,6 +37,8 @@ Route::middleware([
         Route::get('/cartas', [AdminCardController::class, 'index'])->name('cards.index');
         Route::get('/cartas/nueva', [AdminCardController::class, 'create'])->name('cards.create');
         Route::post('/cartas', [AdminCardController::class, 'store'])->name('cards.store');
+        Route::get('/cartas/{card}/editar', [AdminCardController::class, 'edit'])->name('cards.edit');
+        Route::put('/cartas/{card}', [AdminCardController::class, 'update'])->name('cards.update');
     });
 
     Route::get('/coleccion', [CollectionController::class, 'index'])->name('collection.index');
