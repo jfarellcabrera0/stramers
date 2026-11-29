@@ -1,0 +1,71 @@
+# Perfil: tareas web en Laravel + Inertia + Vue
+
+## Repositorio
+- **Repositorio:** `jfarellcabrera0/stramers`.
+- **Rama base:** `main`.
+- **Requisitos:** PHP 8.2 o superior, Composer, Node 20 o superior y SQLite.
+
+## Comandos
+
+| Para qué | Comando |
+|---|---|
+| Preparación | `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate --seed` y `npm ci` |
+| Test focalizado (PHP) | `php artisan test --filter=CAP05_F02` |
+| Test focalizado (JavaScript, desde v0.1/16) | `npx vitest run -t CAP08_F01` |
+| Formato | `./vendor/bin/pint` (comprobar sin cambiar: `./vendor/bin/pint --test`) |
+| Compilar la interfaz | `npm run build` |
+| Validación completa | `./vendor/bin/pint --test && php artisan test && npm run build`, más `npx vitest run` desde v0.1/16 |
+
+Estos comandos son los estándar de Laravel 11, Jetstream y Vite. Todavía no se han ejecutado en este repositorio porque la sesión que escribió esta documentación no pudo descargar las dependencias. La unidad v0.1/00 los verifica en CI.
+
+## Umbrales
+- Todo test nuevo nombra su AC.
+- No se fija cobertura mínima en v0.1, para no crear checks que no se mantengan.
+- Ficheros de 300 líneas como máximo. Si una responsabilidad crece, va a un fichero nuevo.
+- El motor de combate se divide por responsabilidad (reglas, efectos por slug, azar con semilla), nunca en un único fichero.
+
+## Convenciones
+- **Servidor:**
+  - controladores finos;
+  - las reglas van en `app/Services/`;
+  - la validación va en Form Requests (`app/Http/Requests/`);
+  - la autorización va en Policies (`app/Policies/`);
+  - las rutas tienen nombre en inglés (`shop.index`) y URL en español (`/tienda`).
+- **Base de datos:**
+  - una migración por cambio y nunca se edita una migración ya fusionada;
+  - claves foráneas e índices únicos según `docs/tech/arquitectura.md`.
+- **Interfaz:**
+  - una página Inertia por pantalla en `resources/js/Pages/<Dominio>/`;
+  - los componentes compartidos van en `resources/js/Components/`;
+  - estilo según `docs/design/estilo.md`;
+  - textos en español.
+- **Tests:**
+  - PHPUnit con `RefreshDatabase`;
+  - en el sorteo de sobres el azar se inyecta (`Random\Randomizer` con semilla), nunca se usa `inRandomOrder` sin controlar;
+  - los dobles de test se declaran en la unidad.
+- **Idioma de la aplicación:** `APP_LOCALE=es`. Los mensajes de validación van en `lang/es/` (punto caliente).
+
+## Puntos calientes
+`routes/web.php`, `resources/js/Pages/Menu.vue`, `app/Models/User.php`, `database/migrations/`, `database/data/cartas.json`, `config/stramers.php`, los lockfiles, `lang/es/` y `docs/spec/SPEC-GAPS.md`.
+
+## Señales de tier
+Ver `docs/process/work-unit-template.md`. En este proyecto son siempre L:
+- `Wallet` y `PackOpener`;
+- el registro y los permisos;
+- el contrato de notificaciones;
+- el port del motor de combate (por tamaño).
+
+## Foco de la revisión
+- La autorización por ruta y por dueño (mazos, notificaciones, mensajes).
+- Que nada que deba decidir el servidor llegue del cliente.
+- Transacciones con `lockForUpdate` en las monedas.
+- Que los slugs no cambian.
+
+## Extras del PR
+- Título con el formato `tipo(dominio): …` y el id de la unidad.
+- En el cuerpo: el mapa AC → test, los huecos añadidos y lo pendiente de integración.
+- Si hay interfaz, captura en móvil (390 px de ancho) y en escritorio.
+
+## Entorno
+- Solo local y CI. No hay entornos desplegados en v0.1.
+- Fuente del contrato: `docs/tech/arquitectura.md`.

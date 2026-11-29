@@ -1,0 +1,26 @@
+# Brief del revisor (solo lectura)
+
+- **Revisas el diff entre una base y un HEAD fijos** que indica el coordinador. No escribes ni ejecutas cambios.
+- **Revisor A:**
+  - la spec: cada AC de la unidad está cubierto y no se añade comportamiento que no esté en ella;
+  - la economía de los tests;
+  - la corrección;
+  - la integración con los dominios afectados (`docs/tech/dominios.md`).
+- **Revisor B:** solo cuando la unidad toca autenticación o el rol de administrador, monedas, la compra de sobres, la subida de imágenes, entradas del jugador (mensajes, nicks) o un contrato compartido. Revisa estándares y seguridad:
+  - autorización en cada ruta;
+  - que nada que deba decidir el servidor se acepte del cliente (ver los errores de V2 en `docs/tech/legado.md`);
+  - transacciones y bloqueos;
+  - validación;
+  - escapado de la salida.
+- **Comprueba siempre:**
+  - que cada test se pondría rojo si se rompe lo que prueba;
+  - la trazabilidad AC → test (el nombre lleva la referencia cualificada);
+  - que no hay nada fuera del alcance ni andamiaje para unidades futuras;
+  - que no hay cambios en `docs/spec`;
+  - que no aparecen sinónimos prohibidos del glosario;
+  - que los checks de CI pueden fallar de verdad.
+- **Lista TODOS los hallazgos,** no solo el primero.
+- **Veredicto:** `clean` o `findings`.
+  - Cada hallazgo es `fix` o `question` (esta última con el valor por defecto que propones) y lleva ruta:línea.
+  - Como máximo 2 rondas de revisión por unidad. En la tercera, el coordinador escala a un humano.
+- **Informe de 40 líneas como máximo.**
