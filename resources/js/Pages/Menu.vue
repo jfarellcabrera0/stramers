@@ -18,6 +18,7 @@ const entries = [
     { key: 'decks', label: 'Mis mazos', route: 'decks.index' },
     { key: 'friends', label: 'Amigos', route: 'friends.index' },
     { key: 'shop', label: 'Tienda', route: 'shop.index' },
+    { key: 'achievements', label: 'Logros', route: 'achievements.index' },
     { key: 'profile', label: 'Perfil', route: 'profile.show' },
     { key: 'admin-cards', label: 'Administrar cartas', route: 'admin.cards.index', adminOnly: true },
 ];

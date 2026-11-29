@@ -1,0 +1,98 @@
+[
+    {
+        "slug": "primera_victoria",
+        "name": "Primera victoria",
+        "description": "Gana tu primera partida.",
+        "icon": "🏆",
+        "reward": 100,
+        "trigger": { "type": "wins", "count": 1 }
+    },
+    {
+        "slug": "diez_victorias",
+        "name": "Diez victorias",
+        "description": "Gana 10 partidas.",
+        "icon": "🥇",
+        "reward": 200,
+        "trigger": { "type": "wins", "count": 10 }
+    },
+    {
+        "slug": "cincuenta_victorias",
+        "name": "Cincuenta victorias",
+        "description": "Gana 50 partidas.",
+        "icon": "👑",
+        "reward": 500,
+        "trigger": { "type": "wins", "count": 50 }
+    },
+    {
+        "slug": "victoria_dificil",
+        "name": "Duro de roer",
+        "description": "Gana una partida en dificultad Difícil.",
+        "icon": "🔥",
+        "reward": 300,
+        "trigger": { "type": "win_on_difficulty", "difficulty": "hard" }
+    },
+    {
+        "slug": "record_grefg",
+        "name": "El récord de TheGrefg",
+        "description": "Gana una partida con TheGrefg en la mesa.",
+        "icon": "📈",
+        "reward": 300,
+        "trigger": { "type": "win_with_card", "card": "grefg" }
+    },
+    {
+        "slug": "combo_illojuan",
+        "name": "Diez sobre diez",
+        "description": "Haz el combo de IlloJuan.",
+        "icon": "🎬",
+        "reward": 300,
+        "trigger": { "type": "combo", "card": "illojuan" }
+    },
+    {
+        "slug": "remontada",
+        "name": "Remontada",
+        "description": "Gana una partida tras ir 10 o más viewers por detrás.",
+        "icon": "⚡",
+        "reward": 400,
+        "trigger": { "type": "comeback", "deficit": 10 }
+    },
+    {
+        "slug": "primer_sobre",
+        "name": "Primer sobre",
+        "description": "Abre tu primer sobre.",
+        "icon": "🎁",
+        "reward": 100,
+        "trigger": { "type": "open_pack", "count": 1 }
+    },
+    {
+        "slug": "mitad_catalogo",
+        "name": "Medio catálogo",
+        "description": "Consigue la mitad de las cartas del catálogo.",
+        "icon": "🗂️",
+        "reward": 300,
+        "trigger": { "type": "catalog_share", "share": 0.5 }
+    },
+    {
+        "slug": "catalogo_completo",
+        "name": "Catálogo completo",
+        "description": "Consigue todas las cartas del catálogo.",
+        "icon": "💎",
+        "reward": 500,
+        "trigger": { "type": "catalog_share", "share": 1 }
+    },
+    {
+        "slug": "primer_mazo",
+        "name": "Mazo propio",
+        "description": "Crea un mazo propio (no el inicial).",
+        "icon": "🃏",
+        "reward": 100,
+        "trigger": { "type": "create_deck" }
+    },
+    {
+        "slug": "primer_amigo",
+        "name": "Primer amigo",
+        "description": "Haz tu primer amigo.",
+        "icon": "🤝",
+        "reward": 100,
+        "trigger": { "type": "make_friend", "count": 1 }
+    }
+]

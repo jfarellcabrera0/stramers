@@ -89,3 +89,10 @@ Formato:
 - Hueco: eliminar a un amigo conserva los mensajes ya enviados y bloquea los nuevos, pero la spec no dice si los dos participantes pueden seguir leyendo la conversación antigua.
 - Defecto aplicado: leer y escribir exigen la amistad (`Friends::areFriends`): sin ella, `GET` y `POST /mensajes/{nick}` dan 403 y la conversación deja de verse. Los mensajes siguen en la base de datos; si se vuelven a hacer amigos, reaparecen. Es lo más estrecho y reversible: relajar la lectura más adelante no pierde datos.
 - Estado: resuelto (2026-11-29, defecto aplicado confirmado por la persona responsable del proyecto, en sesión)
+
+## GAP-012: Lista de logros y recompensas mientras OQ-015 sigue abierta
+- Ref: CAP14-F01-AC01, OQ-015
+- Detectado en: v0.2/11 / `database/data/logros.json`
+- Hueco: OQ-015 (lista inicial de logros) está abierta y sus cantidades las fija la persona responsable al revisar v0.2/11.
+- Defecto aplicado: los 12 logros del defecto propuesto en OQ-015, con recompensas de 100 a 500 monedas (victorias 100/200/500, Difícil 300, récord de TheGrefg 300, combo de IlloJuan 300, remontada 400, primer sobre 100, mitad del catálogo 300, catálogo completo 500, mazo propio 100, primer amigo 100). Los slugs y las condiciones (`trigger`) son datos; cambiar la lista o las cantidades solo toca `logros.json`. Los slugs no deben cambiar una vez fusionados.
+- Estado: abierto (OQ-015 sin resolver)
