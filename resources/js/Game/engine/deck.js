@@ -1,0 +1,49 @@
+// Mazo aleatorio con la composición del prototipo: 1 legendaria, 3 épicas, 9 raras y 7 comunes.
+import { pickOne, shuffled } from './rng.js';
+
+/**
+ * @param {Array} cards catálogo (formato de cartas.json)
+ * @param {number} seed semilla del sorteo
+ * @returns {string[]} 20 slugs
+ */
+export function buildRandomDeck(cards, seed) {
+    const rng = { rng: seed >>> 0 };
+    const obtainable = cards.filter((d) => !d.is_token);
+    const isUnit = (d) => d.category !== 'meme';
+    const pool = (rarity, unit) => obtainable.filter((d) => d.rarity === rarity && isUnit(d) === unit);
+    const out = [];
+
+    const pick = (list, n, maxCopies) => {
+        const count = {};
+        let guard = 0;
+        while (n > 0 && guard++ < 500) {
+            const d = pickOne(rng, list);
+            if ((count[d.slug] || 0) >= maxCopies) continue;
+            count[d.slug] = (count[d.slug] || 0) + 1;
+            out.push(d.slug);
+            n--;
+        }
+    };
+
+    pick(pool('legendaria', true), 1, 1);
+    pick(pool('epica', true), 2, 1);
+    pick(pool('rara', true), 4, 2);
+    pick(pool('comun', true), 6, 2);
+    pick(pool('epica', false), 1, 1);
+    pick(pool('rara', false), 5, 2);
+    pick(pool('comun', false), 1, 2);
+
+    // Si sale media combo de IlloJuan, se completa cambiando un común por la otra mitad.
+    const hasLmd = out.includes('lmd');
+    const hasCamera = out.includes('camera');
+    if (hasLmd !== hasCamera) {
+        const i = out.findIndex((slug) => {
+            const d = obtainable.find((x) => x.slug === slug);
+
+            return d.rarity === 'comun' && isUnit(d);
+        });
+        if (i >= 0) out[i] = hasLmd ? 'camera' : 'lmd';
+    }
+
+    return shuffled(rng, out);
+}
