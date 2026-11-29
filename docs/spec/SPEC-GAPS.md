@@ -110,3 +110,10 @@ Formato:
 - Hueco: la semilla tiene 31 bits y el generador es mulberry32 (estado de 32 bits). Con la mano inicial y el mazo propio, un jugador podría recuperar la semilla por fuerza bruta y deducir el orden de los mazos y la mano de la IA, lo que vacía en la práctica el AC07.
 - Defecto aplicado: ninguno (el generador no se cambia). Decide la persona responsable; la solución probable es una semilla con más bits o un generador con más estado.
 - Estado: abierto
+
+## GAP-016: ADR-0006 y arquitectura dicen «bloquea la fila»; el código usa concurrencia optimista
+- Ref: CAP11-F01-AC09
+- Detectado en: v0.2/01 / `app/Services/MatchService.php`, `docs/tech/adr/ADR-0006-el-servidor-dirige-la-partida.md`, `docs/tech/arquitectura.md`
+- Hueco: el ADR-0006 (decisión 2) y la sección v0.2 de arquitectura dicen que Laravel «bloquea la fila de la partida» durante la acción. El código no mantiene una transacción abierta mientras corre Node: lee la partida, ejecuta el motor y guarda con un UPDATE condicional a `seq` (0 filas afectadas -> 409). `lockForUpdate` no hace nada en SQLite.
+- Defecto aplicado: concurrencia optimista (UPDATE condicional por `seq`). Un PR de documentación debe ajustar el ADR y arquitectura.md. Para v0.2/04: el UPDATE condicional del fin de partida y el reparto de recompensas (`Progression::rewardMatch`) deben ir en la misma transacción, y las recompensas solo se dan si el UPDATE afectó a una fila.
+- Estado: abierto

@@ -48,7 +48,7 @@ describe('cliente fino de la partida', () => {
         wrapper.unmount();
     });
 
-    it('CAP11_F01_AC11 en un 409 retoma el estado del servidor y el siguiente envío usa su seq', async () => {
+    it('CAP11_F01_AC09 en un 409 retoma el estado del servidor y el siguiente envío usa su seq', async () => {
         const server = newMatch(9);
         giveTurn(server, 0, 3);
         const conflict = Object.assign(new Error('409'), { response: { status: 409, data: respond(server, 3) } });

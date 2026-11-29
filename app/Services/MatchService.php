@@ -10,8 +10,9 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
- * Inicia partidas y aplica acciones (ADR-0006): bloquea la fila, comprueba `seq`, ejecuta el motor y guarda el estado.
- * Si el motor falla, la transacción se deshace y la partida no cambia.
+ * Inicia partidas y aplica acciones (ADR-0006) con concurrencia optimista: lee la partida, ejecuta el motor sin
+ * transacción abierta y guarda con un UPDATE condicional a `seq`; si otra petición se adelantó, responde 409.
+ * Si el motor falla no se guarda nada y la partida no cambia.
  */
 class MatchService
 {

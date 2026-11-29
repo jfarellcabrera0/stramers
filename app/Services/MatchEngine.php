@@ -60,7 +60,8 @@ class MatchEngine
         if (! $process->isSuccessful() || ! is_array($output)) {
             throw new MatchEngineFailed('El motor de combate ha fallado: '.trim($process->getErrorOutput()));
         }
-        if (! isset($output['error']) && array_diff(self::RESPONSE_KEYS, array_keys($output)) !== []) {
+        // `create` no tiene error posible; `act` lo usa para las acciones ilegales.
+        if (($request['op'] === 'create' && isset($output['error'])) || (! isset($output['error']) && array_diff(self::RESPONSE_KEYS, array_keys($output)) !== [])) {
             throw new MatchEngineFailed('El motor de combate ha devuelto una respuesta incompleta.');
         }
 
