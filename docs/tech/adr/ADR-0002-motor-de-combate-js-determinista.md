@@ -1,6 +1,6 @@
 # ADR-0002: El motor de combate es un módulo JavaScript puro, determinista y que se ejecuta en el cliente
 
-- **Estado:** propuesto. Resuelve OT-001 cuando se acepte.
+- **Estado:** aceptado (2026-11-29, por la persona responsable del proyecto en la sesión). Resuelve OT-001.
 - **Fecha:** 2026-11-29
 
 ## Contexto
