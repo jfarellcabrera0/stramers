@@ -3,16 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFriendRequestRequest;
+use App\Models\FriendRequest;
 use App\Services\Friends;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class FriendController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request, Friends $friends): Response
     {
-        return Inertia::render('Friends/Index');
+        return Inertia::render('Friends/Index', [
+            'friends' => $friends->friendsOf($request->user()),
+            'pending' => $friends->pendingFor($request->user()),
+        ]);
     }
 
     public function storeRequest(StoreFriendRequestRequest $request, Friends $friends): RedirectResponse
@@ -20,5 +26,23 @@ class FriendController extends Controller
         $friends->request($request->user(), $request->validated('nick'));
 
         return redirect()->route('friends.index')->with('status', 'Solicitud enviada');
+    }
+
+    public function accept(Request $request, FriendRequest $friendRequest, Friends $friends): RedirectResponse
+    {
+        Gate::forUser($request->user())->authorize('respond', $friendRequest);
+
+        $friends->accept($friendRequest, $request->user());
+
+        return redirect()->route('friends.index')->with('status', 'Solicitud aceptada');
+    }
+
+    public function reject(Request $request, FriendRequest $friendRequest, Friends $friends): RedirectResponse
+    {
+        Gate::forUser($request->user())->authorize('respond', $friendRequest);
+
+        $friends->reject($friendRequest, $request->user());
+
+        return redirect()->route('friends.index')->with('status', 'Solicitud rechazada');
     }
 }

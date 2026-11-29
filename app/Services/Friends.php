@@ -6,6 +6,7 @@ use App\Models\FriendRequest;
 use App\Models\Friendship;
 use App\Models\User;
 use App\Notifications\FriendRequestReceived;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -49,6 +50,54 @@ class Friends
 
             return $request;
         });
+    }
+
+    /**
+     * El destinatario acepta: se crea la amistad en los dos sentidos y se borra la solicitud, todo o nada.
+     *
+     * @throws ModelNotFoundException si la solicitud ya no existe (por ejemplo, aceptada dos veces a la vez).
+     */
+    public function accept(FriendRequest $request, User $recipient): void
+    {
+        DB::transaction(function () use ($request, $recipient) {
+            // Se vuelve a leer con bloqueo: dos aceptaciones simultáneas no pueden crear la amistad dos veces.
+            $pending = FriendRequest::lockForUpdate()->findOrFail($request->id);
+            abort_unless($pending->recipient_id === $recipient->id, 404);
+
+            Friendship::firstOrCreate(['user_id' => $pending->sender_id, 'friend_id' => $pending->recipient_id]);
+            Friendship::firstOrCreate(['user_id' => $pending->recipient_id, 'friend_id' => $pending->sender_id]);
+            $pending->delete();
+        });
+    }
+
+    /** El destinatario rechaza: la solicitud desaparece y no se crea ninguna amistad. */
+    public function reject(FriendRequest $request, User $recipient): void
+    {
+        DB::transaction(function () use ($request, $recipient) {
+            $pending = FriendRequest::lockForUpdate()->findOrFail($request->id);
+            abort_unless($pending->recipient_id === $recipient->id, 404);
+
+            $pending->delete();
+        });
+    }
+
+    /** Amigos del jugador, por nick. @return \Illuminate\Support\Collection<int, array{id: int, nick: string}> */
+    public function friendsOf(User $user)
+    {
+        return User::whereIn('id', Friendship::where('user_id', $user->id)->select('friend_id'))
+            ->orderByRaw('lower(nick)')
+            ->get(['id', 'nick'])
+            ->map(fn (User $friend) => ['id' => $friend->id, 'nick' => $friend->nick]);
+    }
+
+    /** Solicitudes de amistad pendientes que ha recibido el jugador, de la más reciente a la más antigua. @return \Illuminate\Support\Collection<int, array{id: int, nick: string}> */
+    public function pendingFor(User $user)
+    {
+        return FriendRequest::with('sender:id,nick')
+            ->where('recipient_id', $user->id)
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->get()
+            ->map(fn (FriendRequest $r) => ['id' => $r->id, 'nick' => $r->sender->nick]);
     }
 
     private function hasPending(User $a, User $b): bool
