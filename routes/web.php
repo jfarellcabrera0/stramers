@@ -28,6 +28,10 @@ Route::middleware([
     Route::get('/menu', fn (Request $request) => Inertia::render('Menu', [
         // Nombre del mazo seleccionado, o null si no tiene (CAP06-F03-AC02).
         'selectedDeck' => $request->user()->selectedDeck()->value('name'),
+        // Victorias y derrotas totales (CAP08-F02-AC01).
+        'record' => $request->user()->matches()
+            ->selectRaw("coalesce(sum(case when result = 'win' then 1 else 0 end), 0) as wins, coalesce(sum(case when result = 'lose' then 1 else 0 end), 0) as losses")
+            ->first()->only(['wins', 'losses']),
     ]))->name('menu');
 
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
@@ -51,6 +55,7 @@ Route::middleware([
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
     Route::get('/partida', [MatchController::class, 'play'])->name('match.play');
+    Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
