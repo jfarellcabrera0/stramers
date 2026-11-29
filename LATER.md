@@ -2,7 +2,7 @@
 
 Esto no se construye ni en v0.1 ni en v0.2. Si una unidad lo necesita, para y abre una OQ.
 
-- **Partidas entre jugadores en tiempo real.** V2 tenía un `SocketHandler` vacío con laravel-websockets. Exige un motor con autoridad en el servidor (ver ADR-0002).
+- **Partidas entre jugadores en tiempo real.** V2 tenía un `SocketHandler` vacío con laravel-websockets. Desde v0.2 el servidor ya dirige la partida (ADR-0006); falta el canal de avisos (websocket con Laravel Reverb), el emparejamiento y un motor con dos canales humanos.
 - **Ranking, temporadas y emparejamiento.**
 - **Notificaciones en tiempo real por websockets** (Laravel Reverb). En v0.1 se consulta periódicamente (ver OT-002).
 - **Intercambio o venta de cartas entre jugadores.**
