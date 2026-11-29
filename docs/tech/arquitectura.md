@@ -4,7 +4,7 @@ Implementa `docs/spec/PRD.md`. Las decisiones están en `docs/tech/adr/` y los d
 
 ## Piezas
 
-- **Servidor: Laravel 11** (ADR-0001). Controladores finos; la lógica con reglas vive en servicios dentro de `app/Services/`.
+- **Servidor: Laravel 13** (ADR-0001). Controladores finos; la lógica con reglas vive en servicios dentro de `app/Services/`.
 - **Interfaz: Inertia + Vue 3 + Tailwind.** Cada pantalla es una página en `resources/js/Pages/` y el estilo retro se define en `docs/design/estilo.md`.
 - **Motor de combate** (ADR-0002):
   - JavaScript puro en `resources/js/Game/engine/`, sin DOM, sin temporizadores y con el azar inyectado por semilla;

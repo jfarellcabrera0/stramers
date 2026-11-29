@@ -3,7 +3,7 @@
 ## Repositorio
 - **Repositorio:** `jfarellcabrera0/stramers`.
 - **Rama base:** `main`.
-- **Requisitos:** PHP 8.2 o superior, Composer, Node 20 o superior y SQLite.
+- **Requisitos:** PHP 8.3 o superior (la CI corre en 8.3 y 8.5), Composer, Node 20 o superior y SQLite.
 
 ## Comandos
 

@@ -8,7 +8,7 @@ Inventario de las tres versiones del proyecto, hecho el 2026-11-29. Sirve para s
 |---|---|---|---|
 | V1 | `jfarellcabrera0/Stramers_Frontend` y `jfarellcabrera0/Stramers_Backend` | Angular 13 + Phaser 3. El backend está vacío (solo README), pero los datos de cartas venían de MongoDB. | Esqueleto: una escena Phaser de ejemplo y un componente vacío. |
 | V2 | `Jorextror/Stramers` (50 commits, nov 2022 – abr 2023) | Laravel 9 + Blade + Bootstrap + jQuery, laravel-websockets e intervention/image | La más completa. Se recupera de aquí. |
-| V3 | `jfarellcabrera0/stramers` (esta) | Laravel 11 + Jetstream 5 + Inertia + Vue 3 + Tailwind, PHP 8.2 y SQLite | Base limpia: autenticación, perfil y tests de Jetstream. Es la base de v0.1 (ADR-0001). |
+| V3 | `jfarellcabrera0/stramers` (esta) | Laravel 11 + Jetstream 5 + Inertia + Vue 3 + Tailwind, PHP 8.2 y SQLite (en v0.1/25 pasa a Laravel 13 y PHP 8.3+) | Base limpia: autenticación, perfil y tests de Jetstream. Es la base de v0.1 (ADR-0001). |
 | Prototipo | Este repo, `prototipo/` | HTML y JavaScript en un único fichero | Combate jugable contra la IA, 52 cartas, simulación de equilibrio y versión para móvil (v0.10). |
 
 ## V1: qué se aprovecha
