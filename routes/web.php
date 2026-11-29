@@ -65,6 +65,7 @@ Route::middleware([
     Route::delete('/amigos/{nick}', [FriendController::class, 'destroy'])->name('friends.destroy');
     Route::post('/amigos/solicitudes/{friendRequest}/rechazar', [FriendController::class, 'reject'])->name('friends.requests.reject');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::delete('/notificaciones/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
