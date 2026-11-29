@@ -11,6 +11,7 @@ const page = usePage();
 // Lista declarativa de accesos: una entrada por función (contrato compartido).
 // Cada unidad posterior añade la suya; solo se muestra si su ruta existe (CAP07-F01-AC02).
 const entries = [
+    { key: 'play', label: 'Jugar', route: 'match.play' },
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
     { key: 'collection', label: 'Colección', route: 'collection.index' },
     { key: 'decks', label: 'Mis mazos', route: 'decks.index' },

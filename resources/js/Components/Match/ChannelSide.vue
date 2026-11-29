@@ -1,0 +1,80 @@
+<script setup>
+import { computed } from 'vue';
+import { person, viewerVariant } from '@/Game/ui/crowd.js';
+import UnitCard from './UnitCard.vue';
+
+// Un canal: su retrato con los viewers (el público), los bits, la mano y el mazo, y su mesa.
+const props = defineProps({
+    channel: { type: Object, required: true },
+    mine: { type: Boolean, default: false },
+    cards: { type: Object, required: true }, // cartas del motor por slug
+    arts: { type: Object, required: true }, // imagen de cada carta por slug
+    viewers: { type: Number, required: true },
+    prevViewers: { type: Number, required: true },
+    faceTarget: { type: Boolean, default: false },
+    targets: { type: Set, required: true },
+    entered: { type: Set, required: true },
+    hit: { type: Set, required: true },
+    selectedUnit: { type: Number, default: null },
+    canAttack: { type: Function, required: true },
+    interactive: { type: Boolean, default: false },
+});
+
+const crowd = computed(() =>
+    Array.from({ length: 20 }, (_, i) => {
+        const on = i < props.viewers;
+
+        return { i, on, leaving: !on && i < props.prevViewers, src: person(viewerVariant(i, props.viewers, props.channel.ai)) };
+    }),
+);
+const pips = computed(() => {
+    const total = Math.max(props.channel.maxBits, props.channel.bits);
+
+    return Array.from({ length: total }, (_, i) => (i < props.channel.bits ? (i >= props.channel.maxBits ? 'bonus' : 'on') : ''));
+});
+</script>
+
+<template>
+    <div class="side">
+        <div v-if="mine" class="board">
+            <UnitCard
+                v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
+                :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)"
+                :ready="interactive && canAttack(unit)" :selected="selectedUnit === unit.uid" :target="targets.has(unit.uid)"
+            />
+            <span v-if="!channel.board.length" class="empty">Tu mesa está vacía</span>
+        </div>
+
+        <div class="bar">
+            <div
+                class="portrait" :class="{ target: faceTarget }" :data-key="`face${channel.index}`"
+                :data-face="faceTarget ? 1 : undefined" :tabindex="faceTarget ? 0 : undefined" :role="faceTarget ? 'button' : undefined"
+            >
+                <div class="avatar">{{ mine ? 'TÚ' : 'IA' }}</div>
+                <div>
+                    <div class="who">{{ mine ? 'Tu canal' : 'Canal rival' }}</div>
+                    <div class="count"><span class="rec"></span><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
+                    <div class="crowd" aria-hidden="true">
+                        <img v-for="v in crowd" :key="v.i" class="viewer" :class="{ leaving: v.leaving, off: !v.on }" :src="v.src" alt="" />
+                    </div>
+                </div>
+            </div>
+            <div class="meta">
+                <span class="chip bits" :title="`Bits: ${channel.bits} de ${channel.maxBits}`">
+                    <b data-testid="bits">{{ channel.bits }}/{{ channel.maxBits }}</b>&nbsp;bits&nbsp;<span v-for="(kind, i) in pips" :key="i" class="pip" :class="kind"></span>
+                </span>
+                <span class="chip">Mano <b>{{ channel.hand.length }}</b></span>
+                <span class="chip">Mazo <b>{{ channel.deck.length }}</b></span>
+                <span v-if="channel.fallen.length" class="chip" title="Creadores caídos en esta partida">Caídos <b>{{ channel.fallen.length }}</b></span>
+            </div>
+        </div>
+
+        <div v-if="!mine" class="board">
+            <UnitCard
+                v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
+                :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)" :target="targets.has(unit.uid)"
+            />
+            <span v-if="!channel.board.length" class="empty">Mesa rival vacía</span>
+        </div>
+    </div>
+</template>

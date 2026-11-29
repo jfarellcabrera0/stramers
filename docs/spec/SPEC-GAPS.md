@@ -34,12 +34,12 @@ Formato:
 - Defecto aplicado: coste ascendente dentro de cada rareza y, a igualdad, por nombre.
 - Estado: abierto
 
-## GAP-004: Sin ejecutor de tests de JavaScript hasta v0.1/16
-- Ref: CAP02-F02-AC03, CAP02-F02-AC04, CAP02-F02-AC05, CAP05-F02-AC07 (v0.1/12)
-- Detectado en: v0.1/03 / `resources/js/Components/Card/`
-- Hueco: la unidad pide pruebas de filtros, sprite determinista y vista grande, pero Vitest no existe hasta v0.1/16 y la CI no tiene navegador.
-- Defecto aplicado: la lógica pura está separada (`labels.js` y `spriteGrid` en `sprite.js`) para probarla con Vitest cuando llegue; mientras tanto se comprobó a mano con Playwright a 390 px y en escritorio, y el resultado está en el PR de v0.1/03.
-- Estado: abierto
+## GAP-004: Sin navegador en la CI para comprobar la interfaz
+- Ref: CAP02-F02-AC05, CAP05-F02-AC07, CAP06-F01-AC02, CAP08-F01-AC07 y la parte visual de CAP07-F01-AC02 y AC03
+- Detectado en: v0.1/03 y siguientes
+- Hueco: la CI no tiene navegador, así que ninguna prueba automática comprueba lo que depende del diseño y los toques: la hoja de carta en el móvil, el revelado de sobres, el contador X/20 del constructor y la partida a 390 px.
+- Defecto aplicado: con v0.1/16 existe Vitest (con `happy-dom` y `@vue/test-utils`), que ya cubre la lógica pura y los componentes sin diseño: filtros del catálogo (CAP02-F02-AC03), sprite determinista (AC04), pantalla de fin de partida (CAP08-F01-AC06) y las reglas, la IA y la simulación del motor. Lo demás se comprueba a mano con Playwright (390 px en móvil y escritorio) y el resultado queda en el PR de cada unidad.
+- Estado: abierto (parcialmente cubierto desde v0.1/16)
 
 ## GAP-005: Cómo se redimensiona una imagen que no tiene la proporción de la carta
 - Ref: CAP03-F01-AC03

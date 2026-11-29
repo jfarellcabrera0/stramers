@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\MatchController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
@@ -46,6 +47,8 @@ Route::middleware([
     Route::put('/mazos/{deck}', [DeckController::class, 'update'])->name('decks.update');
     Route::delete('/mazos/{deck}', [DeckController::class, 'destroy'])->name('decks.destroy');
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
+
+    Route::get('/partida', [MatchController::class, 'play'])->name('match.play');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');

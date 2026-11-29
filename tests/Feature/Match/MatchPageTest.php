@@ -1,0 +1,63 @@
+<?php
+
+namespace Tests\Feature\Match;
+
+use App\Models\Card;
+use App\Models\User;
+use Database\Seeders\CardSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MatchPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(CardSeeder::class);
+    }
+
+    public function test_ca_p08_f01_a_c05_la_partida_recibe_el_catalogo_del_servidor(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/partida')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Match/Play')
+                ->has('cards', 52) // el catálogo completo, con las 4 invocaciones
+                ->has('cards.0', fn ($card) => $card->hasAll(['slug', 'name', 'category', 'rarity', 'cost', 'atk', 'hp', 'text', 'is_token', 'image_url'])->etc())
+                ->where('deck', null)
+                ->whereType('seed', 'integer'));
+    }
+
+    public function test_ca_p08_f01_a_c05_un_cambio_en_el_catalogo_llega_a_la_partida(): void
+    {
+        Card::where('slug', 'raid')->update(['cost' => 7, 'text' => 'Texto cambiado desde administración']);
+
+        $this->actingAs(User::factory()->create())->get('/partida')
+            ->assertInertia(function ($page) {
+                $raid = collect($page->toArray()['props']['cards'])->firstWhere('slug', 'raid');
+                $this->assertSame(7, $raid['cost']);
+                $this->assertSame('Texto cambiado desde administración', $raid['text']);
+            });
+    }
+
+    public function test_cada_partida_trae_una_semilla_distinta(): void
+    {
+        $user = User::factory()->create();
+        $seeds = [];
+        foreach (range(1, 5) as $i) {
+            $this->actingAs($user)->get('/partida')->assertInertia(function ($page) use (&$seeds) {
+                $seeds[] = $page->toArray()['props']['seed'];
+            });
+        }
+
+        $this->assertGreaterThan(1, count(array_unique($seeds)));
+    }
+
+    public function test_ca_p01_f02_a_c02_partida_redirige_a_login_sin_sesion(): void
+    {
+        $this->get('/partida')->assertRedirect('/login');
+    }
+}

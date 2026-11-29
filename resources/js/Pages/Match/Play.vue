@@ -1,0 +1,171 @@
+<script setup>
+import '../../../css/match.css';
+import { computed, ref } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { findUnit } from '@/Game/engine/index.js';
+import { useMatch } from '@/Game/ui/useMatch.js';
+import { splitEmotes } from '@/Game/ui/chat.js';
+import MatchCard from '@/Components/Match/MatchCard.vue';
+import ChannelSide from '@/Components/Match/ChannelSide.vue';
+import StreamChat from '@/Components/Match/StreamChat.vue';
+import CardPeek from '@/Components/Match/CardPeek.vue';
+import EndOverlay from '@/Components/Match/EndOverlay.vue';
+
+// Partida contra la IA. El catálogo llega como props del servidor (nunca una copia en el cliente) y el motor
+// corre en el navegador (ADR-0002).
+const props = defineProps({
+    cards: { type: Array, required: true },
+    deck: { type: Array, default: null },
+    seed: { type: Number, required: true },
+});
+
+const root = ref(null);
+const layer = ref(null);
+const m = useMatch({ cards: props.cards, deck: props.deck, seed: props.seed, root, layer });
+const st = computed(() => m.state.value);
+const arts = Object.fromEntries(props.cards.filter((c) => c.image_url).map((c) => [c.slug, c.image_url]));
+
+const targets = computed(() => (st.value ? m.validTargets() : new Set()));
+const mine = computed(() => st.value.channels[0]);
+const rival = computed(() => st.value.channels[1]);
+const selectedUnit = computed(() => (m.ui.sel?.type === 'unit' ? m.ui.sel.uid : null));
+const interactive = computed(() => m.myTurn());
+const lastChat = computed(() => [...m.chat.value].reverse().find((x) => !x.sys));
+
+const unitInfo = (u) => {
+    const out = [];
+    const owner = st.value.channels.find((ch) => ch.board.includes(u));
+    if (u.asleep && !u.building) out.push('Acaba de entrar: aún no puede atacar');
+    if (u.attacked && owner && owner.index === st.value.cur) out.push('Ya ha atacado este turno');
+    if (u.immune > 0) out.push(`Inmune (${u.immune} ${u.immune === 1 ? 'turno' : 'turnos'})`);
+    if (u.stun || u.stunned) out.push('Aturdido');
+    if (u.silenced) out.push('Silenciado: no tiene efectos');
+    if (u.id === 'grefg' && !u.silenced) out.push(`Récord ${u.grefg}/3`);
+
+    return { side: owner?.ai ? 'Rival' : 'Tuya', chips: out };
+};
+
+const inspectUnit = computed(() => (m.ui.inspect != null && st.value ? findUnit(st.value, m.ui.inspect) : null));
+const peekUnit = computed(() => (m.ui.peek?.type === 'unit' ? findUnit(st.value, m.ui.peek.uid) : null));
+const peekHand = computed(() => {
+    if (m.ui.peek?.type !== 'hand') return null;
+    const entry = mine.value.hand[m.ui.peek.idx];
+    if (!entry) return null;
+    const card = st.value.cards[entry.id];
+    const ok = m.canPlayCard(m.ui.peek.idx);
+    const bits = (n) => `${n} ${n === 1 ? 'bit' : 'bits'}`;
+    let label = 'Jugar';
+    if (!ok) {
+        const missing = card.cost - mine.value.bits;
+        label = !m.myTurn() ? 'Espera a tu turno' : card.cost > mine.value.bits ? `Te faltan ${bits(missing)}` : card.isUnit && mine.value.board.length >= 5 ? 'Tu mesa está llena' : 'No hay objetivos';
+    }
+
+    return { card, ok, label, cost: bits(card.cost), have: bits(mine.value.bits) };
+});
+
+const again = () => router.visit(route('match.play'), { preserveState: false });
+const back = () => router.visit(route('menu'));
+</script>
+
+<template>
+    <Head title="Partida" />
+
+    <div v-if="st" class="match" data-testid="match">
+        <div ref="root" class="wrap">
+            <header class="top">
+                <div>
+                    <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
+                    <div class="sub">Tú contra la IA</div>
+                </div>
+                <div class="top-actions">
+                    <button class="btn" :aria-pressed="m.sfxOn.value" data-testid="sound" @click="m.toggleSound">
+                        Sonido: {{ m.sfxOn.value ? 'sí' : 'no' }}
+                    </button>
+                    <button class="btn" data-testid="new-game" @click="again">Nueva<span class="lg-only"> partida</span></button>
+                </div>
+            </header>
+
+            <div class="stage">
+                <section
+                    id="table" class="table"
+                    @click="m.onTableClick" @pointerdown="m.onPointerDown" @pointermove="m.onPointerMove"
+                    @pointerup="m.cancelPress" @pointercancel="m.cancelPress" @contextmenu.prevent
+                >
+                    <div class="ticker" role="button" aria-label="Ir al chat">
+                        <template v-if="lastChat">
+                            <span :style="{ color: lastChat.color }">{{ lastChat.user }}</span>{{ lastChat.don ? ' dona 1 bit' : '' }}:
+                            <template v-for="(part, j) in splitEmotes(lastChat.text)" :key="j"><span v-if="part.emote" class="emote">{{ part.word }}</span><template v-else>{{ part.word }}</template>{{ ' ' }}</template>
+                        </template>
+                        <template v-else>El chat está entrando…</template>
+                    </div>
+
+                    <ChannelSide
+                        :channel="rival" :cards="st.cards" :arts="arts" :viewers="m.viewers.value[1]" :prev-viewers="m.ui.prevViewers[1]"
+                        :face-target="targets.has('face')" :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :can-attack="m.canAttackUnit"
+                    />
+
+                    <div class="mid">
+                        <div class="status">
+                            <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === 0 ? 'Tu turno' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
+                            <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
+                            <div><button id="endTurn" class="btn primary" :disabled="!m.myTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
+                        </div>
+                        <div class="inspect" aria-live="polite">
+                            <template v-if="inspectUnit">
+                                <MatchCard :card="st.cards[inspectUnit.id]" :art="arts[inspectUnit.id]" :atk="inspectUnit.atk" :hp="inspectUnit.hp" :text="inspectUnit.silenced ? '(Silenciado)' : null" />
+                                <div class="inspect-info">
+                                    <span class="chip">{{ unitInfo(inspectUnit).side }}</span>
+                                    <span class="chip">Daño <b>{{ inspectUnit.atk }}</b> · Vida <b>{{ inspectUnit.hp }}/{{ inspectUnit.maxHp }}</b></span>
+                                    <span v-for="chip in unitInfo(inspectUnit).chips" :key="chip" class="chip">{{ chip }}</span>
+                                </div>
+                            </template>
+                            <p v-else class="inspect-empty">Pasa el ratón o toca una carta de la mesa para verla entera.</p>
+                        </div>
+                    </div>
+
+                    <ChannelSide
+                        :channel="mine" mine :cards="st.cards" :arts="arts" :viewers="m.viewers.value[0]" :prev-viewers="m.ui.prevViewers[0]"
+                        :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :selected-unit="selectedUnit"
+                        :can-attack="m.canAttackUnit" :interactive="interactive"
+                    />
+
+                    <div class="hand-wrap">
+                        <div class="hand" data-testid="hand">
+                            <MatchCard
+                                v-for="(entry, i) in mine.hand" :key="entry.cid" :card="st.cards[entry.id]" :art="arts[entry.id]"
+                                :class="[m.canPlayCard(i) ? 'playable' : 'unplayable', { selected: m.ui.sel?.type === 'hand' && m.ui.sel.idx === i }]"
+                                :data-hand="i" tabindex="0" role="button" :aria-label="`${st.cards[entry.id].name}, coste ${st.cards[entry.id].cost}`"
+                            />
+                            <span v-if="!mine.hand.length" class="sub">Sin cartas en la mano</span>
+                        </div>
+                    </div>
+                </section>
+
+                <StreamChat :messages="m.chat.value" :viewers="m.viewers.value[0]" @send="m.sendChat" />
+            </div>
+
+            <div class="foot">
+                <button class="btn" data-testid="menu" @click="back">Volver al menú</button>
+            </div>
+        </div>
+
+        <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
+            <MatchCard :card="peekHand.card" :art="arts[peekHand.card.id]" />
+            <div class="inspect-info">
+                <span class="chip">Coste <b>{{ peekHand.cost }}</b></span>
+                <span class="chip">Tienes <b>{{ peekHand.have }}</b></span>
+            </div>
+        </CardPeek>
+        <CardPeek v-else-if="peekUnit" @close="m.closePeek">
+            <MatchCard :card="st.cards[peekUnit.id]" :art="arts[peekUnit.id]" :atk="peekUnit.atk" :hp="peekUnit.hp" :text="peekUnit.silenced ? '(Silenciado)' : null" />
+            <div class="inspect-info">
+                <span class="chip">{{ unitInfo(peekUnit).side }}</span>
+                <span class="chip">Daño <b>{{ peekUnit.atk }}</b> · Vida <b>{{ peekUnit.hp }}/{{ peekUnit.maxHp }}</b></span>
+                <span v-for="chip in unitInfo(peekUnit).chips" :key="chip" class="chip">{{ chip }}</span>
+            </div>
+        </CardPeek>
+
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" @again="again" @back="back" />
+        <div id="fxLayer" ref="layer" aria-hidden="true"></div>
+    </div>
+</template>
