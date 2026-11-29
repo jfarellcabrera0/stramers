@@ -82,3 +82,10 @@ Formato:
 - Hueco: el AC02 de la solicitud de amistad exige rechazar a «alguien que ya es amigo», pero las amistades (tabla `friendships`) las crea el plan en v0.1/21, que es posterior.
 - Defecto aplicado: v0.1/20 crea el esquema de `friendships` (una fila por sentido, índice único) y la consulta `Friends::areFriends`; v0.1/21 añade aceptar y rechazar sobre esa tabla sin crear otra migración.
 - Estado: abierto
+
+## GAP-011: Quién puede leer una conversación cuando la amistad ya no existe
+- Ref: CAP10-F02-AC02, CAP10-F02-AC03, CAP09-F02-AC02
+- Detectado en: v0.1/24 / `app/Services/Messages.php`
+- Hueco: eliminar a un amigo conserva los mensajes ya enviados y bloquea los nuevos, pero la spec no dice si los dos participantes pueden seguir leyendo la conversación antigua.
+- Defecto aplicado: leer y escribir exigen la amistad (`Friends::areFriends`): sin ella, `GET` y `POST /mensajes/{nick}` dan 403 y la conversación deja de verse. Los mensajes siguen en la base de datos; si se vuelven a hacer amigos, reaparecen. Es lo más estrecho y reversible: relajar la lectura más adelante no pierde datos.
+- Estado: abierto
