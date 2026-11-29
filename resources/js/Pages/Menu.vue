@@ -5,6 +5,7 @@ import GameLayout from '@/Layouts/GameLayout.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
+import Bell from '@/Components/Notifications/Bell.vue';
 
 const page = usePage();
 
@@ -15,6 +16,7 @@ const entries = [
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
     { key: 'collection', label: 'Colección', route: 'collection.index' },
     { key: 'decks', label: 'Mis mazos', route: 'decks.index' },
+    { key: 'friends', label: 'Amigos', route: 'friends.index' },
     { key: 'shop', label: 'Tienda', route: 'shop.index' },
     { key: 'profile', label: 'Perfil', route: 'profile.show' },
     { key: 'admin-cards', label: 'Administrar cartas', route: 'admin.cards.index', adminOnly: true },
@@ -30,13 +32,19 @@ const player = computed(() => page.props.auth.user.nick);
 const coins = computed(() => page.props.coins);
 const selectedDeck = computed(() => page.props.selectedDeck);
 const warning = computed(() => page.props.flash?.warning);
+const unread = computed(() => page.props.notifications?.unread ?? 0);
 </script>
 
 <template>
     <GameLayout title="Menú principal">
         <Panel class="mb-4">
-            <p class="text-muted">Jugador</p>
-            <p class="font-display text-[14px]" data-testid="player-name">{{ player }}</p>
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-muted">Jugador</p>
+                    <p class="font-display text-[14px]" data-testid="player-name">{{ player }}</p>
+                </div>
+                <Bell :unread="unread" />
+            </div>
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
             </p>

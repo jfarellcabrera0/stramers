@@ -4,7 +4,9 @@ use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\FriendController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
@@ -51,6 +53,10 @@ Route::middleware([
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
     Route::get('/partida', [MatchController::class, 'play'])->name('match.play');
+
+    Route::get('/amigos', [FriendController::class, 'index'])->name('friends.index');
+    Route::post('/amigos/solicitudes', [FriendController::class, 'storeRequest'])->middleware('throttle:friend-requests')->name('friends.requests.store');
+    Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
