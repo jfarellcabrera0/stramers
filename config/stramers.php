@@ -41,6 +41,17 @@ return [
     |
     */
 
+    /*
+    | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC03).
+    */
+
+    'duplicate_coins' => [
+        'comun' => 300,
+        'rara' => 400,
+        'epica' => 1000,
+        'legendaria' => 2000,
+    ],
+
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],
