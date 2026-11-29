@@ -19,9 +19,10 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->name('dashboard');
+    Route::get('/menu', fn () => Inertia::render('Menu'))->name('menu');
+
+    // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
+    Route::redirect('/dashboard', '/menu')->name('dashboard');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
 });

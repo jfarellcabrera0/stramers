@@ -1,0 +1,38 @@
+<script setup>
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import GameLayout from '@/Layouts/GameLayout.vue';
+import Panel from '@/Components/Pixel/Panel.vue';
+import PixelButton from '@/Components/Pixel/PixelButton.vue';
+
+const page = usePage();
+
+// Lista declarativa de accesos: una entrada por función (contrato compartido).
+// Cada unidad posterior añade la suya; solo se muestra si su ruta existe (CAP07-F01-AC02).
+const entries = [
+    { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
+    { key: 'profile', label: 'Perfil', route: 'profile.show' },
+];
+
+const visibleEntries = computed(() =>
+    entries.filter((entry) => route().has(entry.route)).map((entry) => ({ ...entry, href: route(entry.route) })),
+);
+
+const player = computed(() => page.props.auth.user.name);
+</script>
+
+<template>
+    <GameLayout title="Menú principal">
+        <Panel class="mb-4">
+            <p class="text-muted">Jugador</p>
+            <p class="font-display text-[14px]" data-testid="player-name">{{ player }}</p>
+        </Panel>
+
+        <nav class="grid gap-3" aria-label="Menú principal">
+            <PixelButton v-for="entry in visibleEntries" :key="entry.key" :href="entry.href">
+                {{ entry.label }}
+            </PixelButton>
+            <PixelButton :href="route('logout')" method="post">Cerrar sesión</PixelButton>
+        </nav>
+    </GameLayout>
+</template>

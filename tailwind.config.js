@@ -16,6 +16,23 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                display: ['"Press Start 2P"', '"Courier New"', 'monospace'],
+                body: ['VT323', '"Courier New"', 'monospace'],
+            },
+            colors: {
+                ink: 'var(--ink)',
+                panel: 'var(--panel)',
+                'panel-2': 'var(--panel-2)',
+                line: 'var(--line)',
+                text: 'var(--text)',
+                muted: 'var(--muted)',
+                live: 'var(--live)',
+                ok: 'var(--ok)',
+                coin: 'var(--coin)',
+            },
+            boxShadow: {
+                pixel: '3px 3px 0 var(--shadow)',
+                'pixel-lg': '4px 4px 0 var(--shadow)',
             },
         },
     },
