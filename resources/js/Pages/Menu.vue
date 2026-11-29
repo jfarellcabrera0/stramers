@@ -11,7 +11,7 @@ const page = usePage();
 // Lista declarativa de accesos: una entrada por función (contrato compartido).
 // Cada unidad posterior añade la suya; solo se muestra si su ruta existe (CAP07-F01-AC02).
 const entries = [
-    { key: 'play', label: 'Jugar', route: 'match.play' },
+    { key: 'play', label: 'Jugar', route: 'match.play', needsDeck: true },
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
     { key: 'collection', label: 'Colección', route: 'collection.index' },
     { key: 'decks', label: 'Mis mazos', route: 'decks.index' },
@@ -29,6 +29,7 @@ const visibleEntries = computed(() =>
 const player = computed(() => page.props.auth.user.nick);
 const coins = computed(() => page.props.coins);
 const selectedDeck = computed(() => page.props.selectedDeck);
+const warning = computed(() => page.props.flash?.warning);
 </script>
 
 <template>
@@ -44,10 +45,18 @@ const selectedDeck = computed(() => page.props.selectedDeck);
             </p>
         </Panel>
 
+        <Panel v-if="warning" class="mb-4" data-testid="warning">
+            <p class="text-live">{{ warning }}</p>
+        </Panel>
+
         <nav class="grid gap-3" aria-label="Menú principal">
-            <PixelButton v-for="entry in visibleEntries" :key="entry.key" :href="entry.href">
-                {{ entry.label }}
-            </PixelButton>
+            <template v-for="entry in visibleEntries" :key="entry.key">
+                <!-- «Jugar» necesita un mazo seleccionado (CAP08-F01-AC02). -->
+                <PixelButton v-if="entry.needsDeck && !selectedDeck" disabled data-testid="play-disabled">Elige un mazo</PixelButton>
+                <PixelButton v-else :href="entry.href" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
+                    {{ entry.label }}
+                </PixelButton>
+            </template>
             <PixelButton :href="route('logout')" method="post">Cerrar sesión</PixelButton>
         </nav>
     </GameLayout>
