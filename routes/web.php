@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,10 @@ Route::middleware([
 
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
     Route::redirect('/dashboard', '/menu')->name('dashboard');
+
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/cartas', [AdminCardController::class, 'index'])->name('cards.index');
+    });
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
 });

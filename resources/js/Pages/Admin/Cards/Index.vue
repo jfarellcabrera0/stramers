@@ -1,0 +1,34 @@
+<script setup>
+import GameLayout from '@/Layouts/GameLayout.vue';
+import Panel from '@/Components/Pixel/Panel.vue';
+import PixelButton from '@/Components/Pixel/PixelButton.vue';
+import { CATEGORY_LABEL, RARITY_LABEL } from '@/Components/Card/labels.js';
+
+defineProps({
+    cards: Array,
+});
+</script>
+
+<template>
+    <GameLayout title="Administrar cartas">
+        <Panel class="mb-4">
+            <h1 class="font-display text-[12px]">Administrar cartas</h1>
+            <p class="mt-2 text-muted">{{ cards.length }} cartas</p>
+        </Panel>
+
+        <ul class="space-y-2">
+            <li v-for="card in cards" :key="card.id" class="border-[3px] border-line bg-panel p-2 shadow-pixel">
+                <p class="font-display text-[10px]">{{ card.name }}</p>
+                <p class="text-muted">
+                    {{ CATEGORY_LABEL[card.category] }} · {{ RARITY_LABEL[card.rarity] }} · coste {{ card.cost }}
+                    <span v-if="card.is_token"> · invocación</span>
+                    <span v-else-if="!card.obtainable"> · no obtenible</span>
+                </p>
+            </li>
+        </ul>
+
+        <div class="mt-4">
+            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
+        </div>
+    </GameLayout>
+</template>
