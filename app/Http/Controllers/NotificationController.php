@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class NotificationController extends Controller
 {
@@ -19,6 +20,11 @@ class NotificationController extends Controller
         $user = $request->user();
         $unread = $user->unreadNotifications()->count();
 
+        // Consulta periódica del contador: no devuelve la lista y no marca nada como leído.
+        if ($request->boolean('count')) {
+            return response()->json(['unread' => $unread]);
+        }
+
         $items = $user->notifications()->reorder('created_at', 'desc')->limit(self::LIMIT)->get()
             ->map(fn ($n) => [
                 'id' => $n->id,
@@ -32,5 +38,13 @@ class NotificationController extends Controller
         $user->unreadNotifications()->update(['read_at' => now()]);
 
         return response()->json(['unread' => $unread, 'items' => $items]);
+    }
+
+    /** Borra una notificación propia; la de otro jugador (o inexistente) da 404. */
+    public function destroy(Request $request, string $id): Response
+    {
+        $request->user()->notifications()->whereKey($id)->firstOrFail()->delete();
+
+        return response()->noContent();
     }
 }
