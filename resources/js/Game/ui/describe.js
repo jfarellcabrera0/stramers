@@ -57,7 +57,7 @@ export function logLines(events, nameOf, cards) {
                 break;
             case 'death': text = `${nameOf(e.uid)} (${channelName(e.channel)}) se desconecta.`; break;
             case 'fatigue': text = `${channelName(e.channel)}: sin cartas en el mazo, pierde ${e.amount} viewers.`; break;
-            case 'burn': text = `${channelName(e.channel)}: mano llena, se quema ${card(e.card)}.`; break;
+            case 'burn': text = `${channelName(e.channel)}: mano llena, se quema ${e.card ? card(e.card) : 'una carta'}.`; break;
             case 'comeback': text = e.channel === 1 ? 'El chat del rival se pone de su parte y le dona 1 bit.' : null; break;
             case 'combo': text = '¡COMBO! LMDShow y CameraCafé invocan a IlloJuan.'; break;
             case 'buff': text = e.quiet ? null : `${nameOf(e.uid)} gana +${e.atk}/+${e.hp}.`; break;

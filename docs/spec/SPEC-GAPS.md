@@ -89,3 +89,10 @@ Formato:
 - Hueco: eliminar a un amigo conserva los mensajes ya enviados y bloquea los nuevos, pero la spec no dice si los dos participantes pueden seguir leyendo la conversación antigua.
 - Defecto aplicado: leer y escribir exigen la amistad (`Friends::areFriends`): sin ella, `GET` y `POST /mensajes/{nick}` dan 403 y la conversación deja de verse. Los mensajes siguen en la base de datos; si se vuelven a hacer amigos, reaparecen. Es lo más estrecho y reversible: relajar la lectura más adelante no pierde datos.
 - Estado: resuelto (2026-11-29, defecto aplicado confirmado por la persona responsable del proyecto, en sesión)
+
+## GAP-012: Cómo se anima el turno de la IA cuando llega de golpe en la respuesta a una acción
+- Ref: CAP11-F01-AC09
+- Detectado en: v0.2/01 / `resources/js/Game/ui/useMatch.js`
+- Hueco: el AC09 dice que los eventos del turno de la IA llegan en la respuesta, pero no si el navegador los anima acción a acción (como en v0.1, con pausas y estados intermedios) o todos juntos.
+- Defecto aplicado: la respuesta lleva el estado visible final y todos los eventos juntos; el navegador los presenta de una vez (efectos, sonido y chat), sin pausas ni estados intermedios. Animar paso a paso exigiría `view` intermedios en la respuesta y queda para v0.2/02, que decide si cambia el contrato.
+- Estado: abierto

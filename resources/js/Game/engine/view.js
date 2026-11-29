@@ -1,0 +1,65 @@
+// Estado visible (ADR-0006): lo único de la partida que el servidor deja ver a un jugador.
+// Nunca incluye la semilla, el estado del azar, el orden de los mazos ni la mano del rival.
+import { legalActions } from './index.js';
+
+const slugsIn = (units) => units.map((u) => u.id);
+
+function channelView(channel, viewer) {
+    const view = {
+        index: channel.index,
+        ai: channel.ai,
+        viewers: channel.viewers,
+        bits: channel.bits,
+        maxBits: channel.maxBits,
+        handCount: channel.hand.length,
+        deckCount: channel.deck.length,
+        board: channel.board,
+        fallen: channel.fallen,
+    };
+    // Solo el dueño ve su mano.
+    if (channel.index === viewer) view.hand = channel.hand;
+
+    return view;
+}
+
+/** Definiciones del catálogo (por slug) de las cartas de la lista que existen en el estado. */
+export function cardDefsFor(state, slugs) {
+    const out = {};
+    for (const slug of slugs) if (slug && state.cards[slug]) out[slug] = state.cards[slug];
+
+    return out;
+}
+
+/** Slugs a los que se refiere una lista de eventos. */
+export const eventSlugs = (events) => events.flatMap((e) => [e.card, e.source].filter((x) => typeof x === 'string'));
+
+/**
+ * Estado visible del canal `channel`: su mano, las dos mesas, los contadores de cada canal y el turno.
+ * `extraSlugs` añade las definiciones de cartas citadas por los eventos que acompañan al estado.
+ */
+export function viewFor(state, channel = 0, extraSlugs = []) {
+    const visible = state.channels.flatMap((ch) => [...slugsIn(ch.board), ...ch.fallen, ...(ch.index === channel ? slugsIn(ch.hand) : [])]);
+
+    return {
+        turn: state.turn,
+        cur: state.cur,
+        firstChannel: state.firstChannel,
+        over: state.over,
+        overReason: state.overReason,
+        channels: state.channels.map((ch) => channelView(ch, channel)),
+        cards: cardDefsFor(state, [...visible, ...extraSlugs]),
+    };
+}
+
+/**
+ * Eventos que puede ver `channel`: lo que roba o quema el rival no dice qué carta es.
+ * Lo demás (jugar, invocar, atacar...) es público.
+ */
+export function filterEvents(events, channel = 0) {
+    return events.map((e) => ((e.type === 'draw' || e.type === 'burn') && e.channel !== channel ? { ...e, card: null } : e));
+}
+
+/** Acciones legales del canal si tiene el turno, con sus objetivos. Vacío si no es su turno o ha terminado. */
+export function legalActionsFor(state, channel = 0) {
+    return state.cur === channel ? legalActions(state) : [];
+}

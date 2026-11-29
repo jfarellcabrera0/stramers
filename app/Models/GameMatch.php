@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\MatchStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Una partida terminada. Se llama GameMatch porque `Match` es palabra reservada en PHP 8; la tabla es `matches`.
- * El resultado lo envía el cliente y no se valida (ADR-0002): por eso no da recompensas (OQ-006).
+ * Una partida dirigida por el servidor (ADR-0006). Se llama GameMatch porque `Match` es palabra reservada en PHP 8;
+ * la tabla es `matches`. `state`, `seed` y `catalog_snapshot` nunca salen del servidor.
  */
 class GameMatch extends Model
 {
@@ -17,12 +18,24 @@ class GameMatch extends Model
 
     protected $table = 'matches';
 
-    // user_id y deck_id se asignan desde la sesión y desde un mazo comprobado como propio, nunca de la petición.
-    protected $fillable = ['result', 'turns', 'seed'];
+    // Todo se asigna desde el servicio, nunca desde la petición.
+    protected $guarded = ['id'];
+
+    protected $hidden = ['seed', 'state', 'catalog_snapshot', 'last_response'];
 
     protected function casts(): array
     {
-        return ['turns' => 'integer', 'seed' => 'integer'];
+        return [
+            'status' => MatchStatus::class,
+            'turns' => 'integer',
+            'seed' => 'integer',
+            'seq' => 'integer',
+            'catalog_snapshot' => 'array',
+            'state' => 'array',
+            'last_response' => 'array',
+            'stats' => 'array',
+            'finished_at' => 'datetime',
+        ];
     }
 
     public function user(): BelongsTo

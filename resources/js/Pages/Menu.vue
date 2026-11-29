@@ -12,7 +12,7 @@ const page = usePage();
 // Lista declarativa de accesos: una entrada por función (contrato compartido).
 // Cada unidad posterior añade la suya; solo se muestra si su ruta existe (CAP07-F01-AC02).
 const entries = [
-    { key: 'play', label: 'Jugar', route: 'match.play', needsDeck: true },
+    { key: 'play', label: 'Jugar', route: 'match.store', method: 'post', needsDeck: true },
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
     { key: 'collection', label: 'Colección', route: 'collection.index' },
     { key: 'decks', label: 'Mis mazos', route: 'decks.index' },
@@ -63,7 +63,7 @@ const record = computed(() => page.props.record);
             <template v-for="entry in visibleEntries" :key="entry.key">
                 <!-- «Jugar» necesita un mazo seleccionado (CAP08-F01-AC02). -->
                 <PixelButton v-if="entry.needsDeck && !selectedDeck" disabled data-testid="play-disabled">Elige un mazo</PixelButton>
-                <PixelButton v-else :href="entry.href" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
+                <PixelButton v-else :href="entry.href" :method="entry.method ?? 'get'" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
                     {{ entry.label }}
                 </PixelButton>
             </template>
