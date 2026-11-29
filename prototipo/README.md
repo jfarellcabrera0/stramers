@@ -10,6 +10,12 @@ Prototipo jugable del combate de Stramers contra una IA sencilla. Es un único a
   - TheGrefg gana tras sobrevivir 3 turnos.
   - Golem NFT no tiene texto.
   - ASMR solo cura a tus creadores.
+- Ajustes tras simular 4.000 partidas IA contra IA:
+  - Quien empieza segundo recibe una carta Twitch gratis.
+  - Raid cuesta 4 e invoca 3 Espectadores 2/2.
+  - CameraCafé cuesta 3 y es 2/4; LMDShow cuesta 5.
+  - Dross cuesta 7; ElMillor es 3/3; Andorra cuesta 3; TheGrefg cuesta 6.
+  - AuronPlay cuesta 7, Shylily 5, Lag 2 y Patentado 1.
 - Recurso: **bits**, que crecen 1 por turno hasta 10.
 - Vida: **viewers**, 20 por jugador, que se ven como público pixelado.
 - **Remontada**: si vas 5 o más viewers por detrás, tu chat te dona 1 bit al empezar el turno.

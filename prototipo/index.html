@@ -331,7 +331,7 @@ details summary { font-size: 11px; line-height: 1.6; }
   <header class="top">
     <div>
       <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
-      <div class="sub">Prototipo de combate v0.8 · Colección original · Tú contra la IA</div>
+      <div class="sub">Prototipo de combate v0.9 · Colección original · Tú contra la IA</div>
     </div>
     <div class="top-actions"><button class="btn" id="sfxBtn" aria-pressed="false">Sonido: no</button><button class="btn" id="newGame">Nueva partida</button></div>
   </header>
@@ -359,7 +359,7 @@ details summary { font-size: 11px; line-height: 1.6; }
         <li>Juega cartas pagando su coste en bits. Puedes tener hasta 5 creadores o construcciones en tu mesa.</li>
         <li><b>Remontada:</b> si al empezar tu turno tienes 5 o más viewers menos que el rival, tu chat se pone de tu parte y te dona <b>1 bit</b> para ese turno (puede superar tu máximo). Al rival le pasa lo mismo con su chat.</li>
         <li>Los creadores no pueden atacar el turno en que entran. Después, cada uno ataca una vez por turno, a otro creador o directamente a los viewers del rival. En un choque entre creadores los dos se hacen daño.</li>
-        <li>Quien empieza segundo roba una carta extra. Si te quedas sin mazo, cada robo te quita viewers (1, luego 2, luego 3…).</li>
+        <li>Quien empieza segundo roba una carta extra y recibe una carta <b>Twitch</b> gratis (+3 bits un turno). Si te quedas sin mazo, cada robo te quita viewers (1, luego 2, luego 3…).</li>
         <li>Cada mazo tiene 20 cartas al azar: 1 legendaria, 3 épicas, 9 raras y 7 comunes. Si te sale LMDShow o CameraCafé, te sale también la otra.</li>
       </ul>
       <h3>Tipos de carta</h3>
@@ -411,38 +411,38 @@ details summary { font-size: 11px; line-height: 1.6; }
   const DEFS = [
     C('jagger', 'Mr. Jagger', 'legend', 'youtuber', 10, 12, 12, 'Al entrar: destruye a todos los demás creadores de la mesa.'),
     C('ibai', 'Ibai', 'legend', 'streamer', 7, 8, 8, 'Al entrar: 4 de daño a un enemigo al azar.'),
-    C('auron', 'AuronPlay', 'legend', 'streamer', 8, 8, 10, 'Inmune durante 2 turnos.'),
-    C('dross', 'Dross', 'legend', 'youtuber', 5, 7, 7, 'Al entrar: llena tu mesa con copias de tus creadores caídos en esta partida.'),
-    C('grefg', 'TheGrefg', 'legend', 'streamer', 8, 5, 5, 'Récord: si sobrevive 3 de tus turnos, ganas la partida.'),
+    C('auron', 'AuronPlay', 'legend', 'streamer', 7, 8, 10, 'Inmune durante 2 turnos.'),
+    C('dross', 'Dross', 'legend', 'youtuber', 7, 7, 7, 'Al entrar: llena tu mesa con copias de tus creadores caídos en esta partida.'),
+    C('grefg', 'TheGrefg', 'legend', 'streamer', 6, 5, 5, 'Récord: si sobrevive 3 de tus turnos, ganas la partida.'),
     C('illojuan', 'IlloJuan', 'legend', 'streamer', null, 10, 10, 'Aparece con la combo LMDShow + CameraCafé.', { token: true }),
 
     C('xokas', 'ElXokas', 'epica', 'streamer', 4, 4, 4, 'Cállate. Al entrar: silencia a un creador rival.', { target: 'enemy', optional: true }),
     C('chusom', 'Chusommontero', 'epica', 'streamer', 5, 6, 3, 'Evasión 50%.', { evade: 50 }),
     C('willy', 'Willyrex', 'epica', 'youtuber', 5, 2, 4, 'Al entrar: invoca un Golem NFT 5/5.'),
     C('golem', 'Golem NFT', 'epica', 'youtuber', null, 5, 5, 'Invocado por Willyrex.', { token: true }),
-    C('lmd', 'LMDShow', 'epica', 'youtuber', 6, 4, 5, 'Al entrar: si CameraCafé está en tu mesa, invoca a IlloJuan 10/10.'),
+    C('lmd', 'LMDShow', 'epica', 'youtuber', 5, 4, 5, 'Al entrar: si CameraCafé está en tu mesa, invoca a IlloJuan 10/10.'),
     C('jordi', 'Jordi Wild', 'epica', 'youtuber', 6, 5, 5, 'Podcast. Al entrar: un creador aliado gana +4/+4.', { target: 'ally', optional: true }),
     C('knekro', 'Knekro', 'epica', 'streamer', 6, 7, 4, 'Gacha: cuando hace daño atacando, al azar: 2 de daño a todos los rivales, 5 de daño a un rival o robas una carta épica.'),
     C('politica', 'Política', 'epica', 'meme', 3, 0, 0, 'Roba 2 cartas.'),
     C('suckway', 'Suckway', 'epica', 'meme', 6, 0, 0, 'Destruye un creador rival y recuperas 3 viewers.', { target: 'enemy' }),
 
     C('dalas', 'Dalas', 'raro', 'youtuber', 4, 2, 1, 'Al entrar: destruye un creador rival con 3 o menos de daño.', { target: 'enemyWeak', optional: true }),
-    C('millor', 'ElMillor', 'raro', 'streamer', 3, 4, 3, 'Slots. Al entrar: añade una carta al azar a tu mano.'),
-    C('andorra', 'Andorra', 'raro', 'lugar', 5, 0, 10, 'No ataca. Al empezar tu turno, cura 4 a un aliado herido al azar.', { building: true }),
+    C('millor', 'ElMillor', 'raro', 'streamer', 3, 3, 3, 'Slots. Al entrar: añade una carta al azar a tu mano.'),
+    C('andorra', 'Andorra', 'raro', 'lugar', 3, 0, 10, 'No ataca. Al empezar tu turno, cura 4 a un aliado herido al azar.', { building: true }),
     C('roedor', 'Roedor', 'raro', 'streamer', null, 1, 1, 'Resultado de Polimoooorf.', { token: true }),
     C('alexel', 'Alexelcapo-san', 'raro', 'streamer', 4, 4, 1, 'Evasión 25%.', { evade: 25 }),
     C('horcus', 'Horcus', 'raro', 'streamer', 3, 2, 2, 'Al entrar: 2 de daño a un objetivo rival.', { target: 'enemyAny' }),
     C('mixwell', 'Mixwell', 'raro', 'streamer', 4, 3, 3, 'Al entrar: gana +1/+1 por cada otro aliado.'),
-    C('camera', 'CameraCafé', 'raro', 'youtuber', 5, 1, 3, 'Al entrar: si LMDShow está en tu mesa, invoca a IlloJuan 10/10.'),
+    C('camera', 'CameraCafé', 'raro', 'youtuber', 3, 2, 4, 'Al entrar: si LMDShow está en tu mesa, invoca a IlloJuan 10/10.'),
     C('espectador', 'Espectador', 'raro', 'streamer', null, 1, 1, 'Llega con Raid.', { token: true }),
     C('momo', 'Momoladinastia', 'raro', 'streamer', 3, 1, 3, 'Cuando ataca, gana +1/+1.'),
     C('tonachot', 'Tonacho terrorista', 'raro', 'streamer', 2, 1, 1, 'Explosivo: destruye al creador que lo ataque.'),
     C('pionera', 'Pionera del clan Pambisito', 'raro', 'streamer', 3, 0, 4, 'Cuando juegas un meme, gana +1/+1.'),
     C('asmr', 'ASMR', 'raro', 'meme', 0, 0, 0, 'Cura 4 a todos tus creadores.'),
-    C('patentado', 'Patentado', 'raro', 'meme', 3, 0, 0, 'Un creador aliado es inmune hasta tu próximo turno.', { target: 'ally' }),
+    C('patentado', 'Patentado', 'raro', 'meme', 1, 0, 0, 'Un creador aliado es inmune hasta tu próximo turno.', { target: 'ally' }),
     C('impuestos', 'Impuestos', 'raro', 'meme', 4, 0, 0, 'El rival pierde 1 bit máximo.'),
-    C('lag', 'Lag', 'raro', 'meme', 4, 0, 0, 'Aturde a un creador rival: no podrá atacar en su próximo turno.', { target: 'enemy' }),
-    C('raid', 'Raid', 'raro', 'meme', 3, 0, 0, 'Llena tu mesa de Espectadores 2/2.'),
+    C('lag', 'Lag', 'raro', 'meme', 2, 0, 0, 'Aturde a un creador rival: no podrá atacar en su próximo turno.', { target: 'enemy' }),
+    C('raid', 'Raid', 'raro', 'meme', 4, 0, 0, 'Invoca 3 Espectadores 2/2.'),
     C('facturas', 'Facturas', 'raro', 'meme', 4, 0, 0, '3 de daño a todos los creadores rivales.'),
     C('twitch', 'Twitch', 'raro', 'meme', 1, 0, 0, 'Ganas 3 bits solo este turno.'),
     C('podcast', 'Podcast', 'raro', 'meme', 6, 0, 0, 'Tus creadores ganan +2/+2.'),
@@ -460,7 +460,7 @@ details summary { font-size: 11px; line-height: 1.6; }
     C('barbeq', 'Barbeq', 'comun', 'streamer', 6, 4, 3, 'Al entrar: un creador aliado gana +2/+2.', { target: 'ally', optional: true }),
     C('chungus', 'Big Chungus', 'comun', 'streamer', 7, 6, 10),
     C('lucille', 'Lucille', 'comun', 'streamer', 4, 3, 2, 'Robavida: cuando hace daño, recuperas esa cantidad de viewers.'),
-    C('shylily', 'Shylily', 'comun', 'streamer', 6, 3, 4, 'Al entrar: si has recuperado viewers este turno, invoca una copia de Shylily.'),
+    C('shylily', 'Shylily', 'comun', 'streamer', 5, 3, 4, 'Al entrar: si has recuperado viewers este turno, invoca una copia de Shylily.'),
     C('esport', 'Esportmaniacos', 'comun', 'youtuber', 4, 2, 3, 'Al entrar: tu otro creador con menos vida gana +1/+1.'),
     C('callate', 'Cállate', 'comun', 'meme', 2, 0, 0, 'Silencia a un creador rival.', { target: 'enemy' }),
     C('piromancia', 'Piromancia', 'comun', 'meme', 2, 0, 0, 'Reparte 2 de daño entre los rivales: elige 2 objetivos (pueden repetirse).', { target: 'enemyAny', picks: 2 }),
@@ -626,7 +626,8 @@ details summary { font-size: 11px; line-height: 1.6; }
     S.cur = first;
     draw(S.players[first], 3);
     draw(S.players[1 - first], 4);
-    log(first === 0 ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival y tú robas una carta extra.');
+    addToHand(S.players[1 - first], 'twitch');
+    log(first === 0 ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.');
     fakeMessage(rnd(['empieza el directo POG', 'VAMOOOS', 'llego justo', 'a por la W']));
     startTurn();
   }
@@ -849,7 +850,7 @@ details summary { font-size: 11px; line-height: 1.6; }
       case 'patentado': t.immune = Math.max(t.immune, 1); log(`${t.name} es inmune hasta tu próximo turno.`); break;
       case 'impuestos': o.maxHype = Math.max(0, o.maxHype - 1); log(`${o.name} pierde 1 bit máximo.`); break;
       case 'lag': t.stun = true; log(`${t.name} sufre lag y no podrá atacar en su próximo turno.`); break;
-      case 'raid': { let n = 0; while (summon(p, 'espectador', 1)) n++; log(`Raid: llegan ${n} espectadores.`); break; }
+      case 'raid': { let n = 0; while (n < 3 && summon(p, 'espectador', 1)) n++; log(`Raid: llegan ${n} espectadores.`); break; }
       case 'facturas': o.board.slice().forEach(u => damageUnit(u, 3)); break;
       case 'twitch': p.hype += 3; pop(faceKey(p), '+3 bits', 'bit'); break;
       case 'podcast': p.board.forEach(u => { if (!u.building) buff(u, 2, 2, true); }); break;
