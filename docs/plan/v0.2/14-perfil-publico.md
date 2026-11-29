@@ -41,7 +41,7 @@ Perfil público, Nivel, Logro, Nick.
 Panel retro con un avatar pixelado generado a partir del nick (mismo generador que los sprites).
 
 ## Relaciones y prerrequisitos
-**OQ-016 (visibilidad).** Sin resolver, se usa el defecto A y se anota como GAP. Errores de las ramas de 2025 en `docs/tech/legado.md`.
+OQ-016 (resuelta: cualquier jugador con sesión). Errores de las ramas de 2025 en `docs/tech/legado.md`.
 
 ## Primer checkpoint
 Falla primero `test_CAP15_F01_AC03_no_expone_email_ni_monedas`.

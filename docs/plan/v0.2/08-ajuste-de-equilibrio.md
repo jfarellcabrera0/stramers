@@ -36,7 +36,7 @@ Informe de equilibrio, Carta.
 No aplica.
 
 ## Relaciones y prerrequisitos
-**OQ-013.** Si se elige C (no tocar cartas), esta unidad se cancela y CAP12-F02-AC02 se retira.
+OQ-013 (resuelta: opción A, con aprobación de cada carta en el PR).
 
 ## Primer checkpoint
 Falla primero `CAP12_F02_AC02 rangos` sobre el catálogo actual (Andorra, TheGrefg y AuronPlay están por debajo).

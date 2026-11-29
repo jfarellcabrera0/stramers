@@ -40,7 +40,7 @@ Recompensa, Monedas, Partida válida, Dificultad.
 Chip «+N monedas» con el color `--coin` en la pantalla de fin.
 
 ## Relaciones y prerrequisitos
-**OQ-011 (valores).** Sin resolver, se usan los del defecto A desde la configuración y se anota como GAP. ADR-0004.
+OQ-011 (resuelta: 50/100/200 monedas y 5 victorias recompensadas al día). ADR-0004.
 
 ## Primer checkpoint
 Falla primero `test_CAP11_F02_AC01_victoria_valida_abona_recompensa`.

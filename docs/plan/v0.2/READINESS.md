@@ -1,9 +1,7 @@
 # Preparación: v0.2 (CAP11 a CAP16), 2026-11-29
 
-## Veredicto: listo con reservas
-- Se pueden planificar y empezar ya las unidades 07, 11 y 15, que no dependen de ninguna decisión pendiente.
-- La línea en la que el servidor dirige la partida (01 y todo lo que cuelga de ella) necesita que se acepten **ADR-0006 / OT-006 / OT-008**. ADR-0005 queda sustituido.
-- Los valores de recompensas, experiencia, logros y visibilidad del perfil dependen de OQ abiertas. Todas tienen un defecto seguro configurable, que se anotaría como GAP.
+## Veredicto: listo
+Actualizado el 2026-11-29: la persona responsable resolvió en sesión todas las preguntas de v0.2 (OQ-011 a OQ-016, OT-006 a OT-008) y aceptó ADR-0006. Se puede empezar cualquier unidad cuyas dependencias estén cumplidas: 01, 07, 11 y 15 ya pueden arrancar.
 
 ## ACs en alcance
 
@@ -23,14 +21,17 @@
 | CAP16-F01-AC02 | Sí, con la prueba manual de Playwright (GAP-004) |
 
 ## Falta una decisión
-- **ADR-0006 / OT-006 / OT-008:** el servidor dirige la partida acción a acción por HTTP y ejecuta el motor en Node en cada petición. Afecta a las unidades 01 a 06, 09, 10, 13 y 14.
-- **OT-007:** límites de las acciones de partida. Afecta a la 01, la 02 y la 03.
-- **OQ-011:** recompensa por victoria y tope diario. Afecta a la 04.
-- **OQ-012:** qué cambia en cada dificultad. Afecta a la 06.
-- **OQ-013:** rangos de equilibrio, o no tocar cartas. Afecta a la 08.
-- **OQ-014:** experiencia, niveles y recompensa por nivel. Afecta a la 09 y la 10.
-- **OQ-015:** lista de logros. Afecta a la 11, la 12 y la 13.
-- **OQ-016:** visibilidad del perfil. Afecta a la 14.
+Ninguna. Decisiones tomadas, con su detalle en `docs/spec/OPEN-QUESTIONS.md`:
+- **ADR-0006 / OT-006 / OT-008:** el servidor dirige la partida por HTTP, con Node lanzado en cada petición.
+- **OT-007:** 3 s por acción, 4 KB, 120 acciones por minuto y una partida en curso por jugador.
+- **OQ-011:** 50/100/200 monedas por victoria y 5 victorias recompensadas al día.
+- **OQ-012:** solo cambian las decisiones de la IA.
+- **OQ-013:** rangos de 50–56 % y 44–56 %, con aprobación carta a carta.
+- **OQ-014:** 30/15/10 XP por resultado, multiplicados por la dificultad; 100·N XP por nivel hasta el 50; 200 monedas por nivel.
+- **OQ-015:** 12 logros, con recompensas de 100, 250 y 500 monedas.
+- **OQ-016:** el perfil lo ve cualquier jugador con sesión.
+
+Lo que sigue necesitando a un humano durante la implementación: la aprobación carta a carta del PR de v0.2/08 y la revisión de los tramos de logros del PR de v0.2/11.
 
 ## Definido pero pendiente de entrega
 - **Node en el servidor de producción.** Ya hace falta para compilar; no hay servidor desplegado todavía (OQ-008: solo uso privado).

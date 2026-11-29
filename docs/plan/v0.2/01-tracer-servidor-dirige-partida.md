@@ -45,7 +45,7 @@ Partida, Estado visible, Acción, Motor de combate, Semilla.
 Igual que v0.1: no hay cambios visibles, salvo que de momento no se pueden jugar cartas.
 
 ## Relaciones y prerrequisitos
-**ADR-0006 (propuesto)**, **OT-006** y **OT-008:** la unidad no empieza sin aceptarlos. OT-007 (aquí solo el tiempo máximo).
+ADR-0006, OT-006 y OT-008 (aceptados). OT-007 (resuelta; aquí solo el tiempo máximo).
 
 ## Primer checkpoint
 Falla primero `test_CAP11_F01_AC07_props_sin_semilla_ni_mano_de_la_ia`: hoy las props llevan `seed`.

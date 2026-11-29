@@ -35,7 +35,7 @@ Dificultad, IA, Informe de equilibrio.
 No aplica.
 
 ## Relaciones y prerrequisitos
-**OQ-012 (comportamiento).** Sin resolver, se usa el defecto A y se anota como GAP.
+OQ-012 (resuelta: solo cambian las decisiones de la IA, opción A).
 
 ## Primer checkpoint
 Falla primero `CAP12_F01_AC03 fácil gana 10 puntos menos que normal`.

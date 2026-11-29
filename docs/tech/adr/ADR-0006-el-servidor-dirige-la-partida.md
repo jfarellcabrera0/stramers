@@ -1,6 +1,6 @@
 # ADR-0006: El servidor dirige la partida; el navegador envía cada acción por HTTP y solo ve lo que le toca
 
-- **Estado:** propuesto. Si se acepta, sustituye a ADR-0005, resuelve OT-006 y OT-008, y modifica ADR-0002 en lo que se indica abajo.
+- **Estado:** aceptado (2026-11-29, por la persona responsable del proyecto, en sesión). Sustituye a ADR-0005, resuelve OT-006 y OT-008, y modifica ADR-0002 en lo que se indica abajo.
 - **Fecha:** 2026-11-29
 
 ## Contexto

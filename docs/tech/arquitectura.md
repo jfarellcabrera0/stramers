@@ -85,7 +85,7 @@ GET  /mensajes/{nick}  POST /mensajes/{nick}           [24]
 
 ## v0.2: el servidor dirige la partida y progresión
 
-Implementa CAP11 a CAP16. Las decisiones están en ADR-0006 (propuesto, sustituye a ADR-0005) y en OT-007/OT-008.
+Implementa CAP11 a CAP16. Las decisiones están en ADR-0006 (aceptado, sustituye a ADR-0005) y en OT-007/OT-008.
 
 ### Flujo de una partida
 1. **Inicio:** `POST /partidas { difficulty }`.

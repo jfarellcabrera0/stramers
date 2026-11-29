@@ -124,7 +124,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Otros valores.
 - **Defecto propuesto:** A. Con sobres de 1000, 2500 y 5000 monedas, un día completo en Normal da medio sobre Normal.
 - **Bloquea:** v0.2/04 (los valores; el mecanismo no).
-- **Estado:** abierta.
+- **Decisión:** opción A: Fácil 50, Normal 100 y Difícil 200 monedas por victoria válida; 5 victorias recompensadas al día (día natural en Europe/Madrid). Los valores viven en `config/stramers.php`.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-012: Qué hace distinta a cada dificultad
 - **Contexto / ref:** CAP12-F01-AC03. El AC fija que solo cambian las decisiones de la IA, no las reglas.
@@ -133,7 +134,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Fácil y Difícil cambian también reglas (bits extra, vida inicial).
 - **Defecto propuesto:** A. B rompería «mismas reglas» y el equilibrio medido.
 - **Bloquea:** v0.2/06.
-- **Estado:** abierta.
+- **Decisión:** opción A: solo cambian las decisiones de la IA. Fácil juega al azar (con la semilla) la mitad de las veces y, si no, como Normal. Difícil prueba cada acción un paso por delante y elige la que deja mejor la mesa. Normal es la IA de v0.1.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-013: Rangos de equilibrio y aprobación
 - **Contexto / ref:** CAP12-F02-AC02. Los rangos del AC (50–56 % quien empieza; 44–56 % por carta) son una propuesta.
@@ -143,7 +145,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - C) No tocar cartas en v0.2: solo el informe.
 - **Defecto propuesto:** A.
 - **Bloquea:** v0.2/08.
-- **Estado:** abierta.
+- **Decisión:** opción A: rangos de 50–56 % para quien empieza y de 44–56 % por carta. La unidad v0.2/08 propone cambios mínimos de coste, daño o vida (sin tocar efectos) y la persona responsable aprueba cada carta en el PR.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-014: Experiencia, tabla de niveles y recompensa por nivel
 - **Contexto / ref:** CAP13-F01.
@@ -152,7 +155,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Otra tabla.
 - **Defecto propuesto:** A.
 - **Bloquea:** v0.2/09 y v0.2/10 (los valores; el mecanismo no).
-- **Estado:** abierta.
+- **Decisión:** opción A: victoria 30, empate 15 y derrota 10 XP, multiplicados por 1 (Fácil), 1,5 (Normal) o 2 (Difícil) y redondeados hacia abajo. Pasar del nivel N al N+1 cuesta 100·N XP, hasta el nivel 50. Cada nivel nuevo da 200 monedas.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-015: Lista inicial de logros
 - **Contexto / ref:** CAP14-F01-AC01.
@@ -172,7 +176,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 
   Las cantidades exactas las fija la persona responsable al revisar v0.2/11.
 - **Bloquea:** v0.2/11 (la lista), v0.2/12 y v0.2/13 (las condiciones concretas).
-- **Estado:** abierta.
+- **Decisión:** la lista propuesta de 12 logros, con recompensa de 100 monedas para los fáciles, 250 para los medios y 500 para los difíciles. La unidad v0.2/11 asigna cada logro a su tramo y la persona responsable lo revisa en el PR.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-016: Quién puede ver el perfil de un jugador
 - **Contexto / ref:** CAP15-F01-AC02.
@@ -181,7 +186,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Solo los amigos.
 - **Defecto propuesto:** A. El perfil no muestra nada privado (CAP15-F01-AC03).
 - **Bloquea:** v0.2/14 (la regla de acceso).
-- **Estado:** abierta.
+- **Decisión:** opción A: cualquier jugador con sesión que conozca el nick puede ver el perfil público, que nunca muestra datos privados (CAP15-F01-AC03).
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ---
 
@@ -224,7 +230,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Que el servidor dirija la partida acción a acción por HTTP (ADR-0006).
   - C) Igual que B, pero por websocket.
 - **Defecto propuesto:** B, elegida por la persona responsable el 2026-11-29 («para simplificar; el websocket, a futuro»). Está pendiente de que acepte ADR-0006.
-- **Estado:** abierta hasta que se acepte ADR-0006.
+- **Decisión:** opción B: el servidor dirige la partida acción a acción por HTTP (ADR-0006, aceptado). El websocket queda para las partidas entre jugadores (`LATER.md`).
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OT-007: Límites de las acciones de partida
 - **Contexto / ref:** CAP11-F01-AC08, ADR-0006. Cada acción arranca Node en el servidor, así que hace falta acotar su coste.
@@ -235,7 +242,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - una partida en curso por jugador (volver a «Jugar» la retoma, CAP11-F01-AC10).
 
   Si el motor falla o se pasa de tiempo, la acción devuelve un error, la partida no cambia y el jugador puede reintentar.
-- **Estado:** abierta.
+- **Decisión:** los límites propuestos: 3 s por ejecución del motor (incluido el turno de la IA), 4 KB por acción, 120 acciones por minuto y jugador, y una sola partida en curso por jugador.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OT-008: Cómo se ejecuta el motor en el servidor
 - **Contexto / ref:** ADR-0006.
@@ -244,4 +252,5 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Un proceso de Node persistente al que Laravel llama por HTTP interno.
   - C) Portar el motor a PHP.
 - **Defecto propuesto:** A. No añade servicios y hay una única copia del motor. Si el retraso medido en v0.2/01 supera los 300 ms por acción, se pasa a B sin cambiar el contrato con el navegador.
-- **Estado:** abierta hasta que se acepte ADR-0006.
+- **Decisión:** opción A: Node lanzado por Laravel en cada petición, con el estado en la base de datos. Si la unidad v0.2/01 mide más de 300 ms por acción, se pasa a un proceso de Node persistente sin cambiar el contrato con el navegador.
+- **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
