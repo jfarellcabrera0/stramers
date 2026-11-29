@@ -300,6 +300,7 @@ export function useMatch({ cards, deck, seed, root, layer }) {
         Object.assign(ui, { sel: null, peek: null, inspect: null, busy: false, anim: false });
         ui.prevViewers = [MAX_VIEWERS, MAX_VIEWERS];
         chat.value = [];
+        if (s().unprogrammed.length) console.warn('Cartas del catálogo sin efecto programado en el motor (se juegan sin efecto):', s().unprogrammed.join(', '));
         const first = s().firstChannel;
         pushChat({ sys: true, text: first === 0 ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
         fake(pick(['empieza el directo POG', 'VAMOOOS', 'llego justo', 'a por la W']));

@@ -1,7 +1,7 @@
 // Estado inicial de la partida y copia del estado.
 import { FIRST_HAND, MAX_VIEWERS, SECOND_HAND } from './constants.js';
 import { addToHand, draw } from './core.js';
-import { buildCardIndex } from './mechanics.js';
+import { buildCardIndex, unprogrammedSlugs } from './mechanics.js';
 import { nextFloat, shuffled, toSeed } from './rng.js';
 import { startTurn } from './rules.js';
 
@@ -52,6 +52,7 @@ export function createMatch({ cards, playerDeck, aiDeck, seed }) {
         overReason: null,
         combos: 0,
         channels: [],
+        unprogrammed: unprogrammedSlugs(cards),
         initialEvents: [],
     };
     s.channels = [makeChannel(0, false, playerDeck, index, s), makeChannel(1, true, aiDeck, index, s)];
