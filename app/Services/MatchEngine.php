@@ -37,6 +37,18 @@ class MatchEngine
         return $this->run(['op' => 'act', 'snapshot' => $snapshot, 'state' => $state, 'action' => $action, 'difficulty' => $difficulty]);
     }
 
+    /**
+     * Estado visible y acciones legales de un estado guardado, sin aplicar nada.
+     *
+     * @param  array<int, array<string, mixed>>  $snapshot
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public function view(array $snapshot, array $state): array
+    {
+        return $this->run(['op' => 'view', 'snapshot' => $snapshot, 'state' => $state]);
+    }
+
     /** @param  array<string, mixed>  $request */
     private function run(array $request): array
     {

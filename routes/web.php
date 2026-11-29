@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\MatchStatus;
 use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
@@ -34,7 +33,7 @@ Route::middleware([
         'selectedDeck' => $request->user()->selectedDeck()->value('name'),
         // Victorias y derrotas totales (CAP08-F02-AC01): solo cuentan las partidas válidas, las terminadas en el servidor (CAP11-F01-AC12).
         'record' => $request->user()->matches()
-            ->where('status', MatchStatus::Finished->value)
+            ->valid()
             ->selectRaw("coalesce(sum(case when result = 'win' then 1 else 0 end), 0) as wins, coalesce(sum(case when result = 'lose' then 1 else 0 end), 0) as losses")
             ->first()->only(['wins', 'losses']),
     ]))->name('menu');

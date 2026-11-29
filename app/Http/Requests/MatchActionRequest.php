@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
@@ -16,9 +18,10 @@ class MatchActionRequest extends FormRequest
 
     private const MAX_HAND_INDEX = 20;
 
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
-        return $this->user() !== null;
+        // Solo el dueño; cualquier otro jugador recibe 404 antes de validar el cuerpo (no se revela qué partidas existen).
+        return Gate::forUser($this->user())->inspect('play', $this->route('match'));
     }
 
     /** @return array<string, mixed> */
