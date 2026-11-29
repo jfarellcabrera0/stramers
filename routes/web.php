@@ -61,6 +61,8 @@ Route::middleware([
 
     Route::get('/amigos', [FriendController::class, 'index'])->name('friends.index');
     Route::post('/amigos/solicitudes', [FriendController::class, 'storeRequest'])->middleware('throttle:friend-requests')->name('friends.requests.store');
+    Route::post('/amigos/solicitudes/{friendRequest}/aceptar', [FriendController::class, 'accept'])->name('friends.requests.accept');
+    Route::post('/amigos/solicitudes/{friendRequest}/rechazar', [FriendController::class, 'reject'])->name('friends.requests.reject');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
