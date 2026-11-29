@@ -5,3 +5,48 @@
 [x-cloak] {
     display: none;
 }
+
+/* Tema retro pixel (docs/design/estilo.md): colores planos, bordes duros y sombras en escalón. */
+:root {
+    --ink: #14121c;
+    --panel: #221e2c;
+    --panel-2: #2f2a3b;
+    --line: #4a4258;
+    --text: #ece3cc;
+    --muted: #a397b0;
+    --live: #d64545;
+    --ok: #7ac74f;
+    --coin: #4fb8a8;
+    --shadow: #07060a;
+    --c-streamer: #8a5cc7;
+    --c-youtuber: #c94b4b;
+    --c-meme: #d9a43a;
+    --c-lugar: #5a9a4a;
+}
+
+.game-root {
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'VT323', 'Courier New', monospace;
+    font-size: 19px;
+    line-height: 1.15;
+    min-height: 100vh;
+    touch-action: manipulation;
+}
+
+.game-root *,
+.game-root *::before,
+.game-root *::after {
+    border-radius: 0 !important;
+}
+
+.game-root img {
+    image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game-root * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
