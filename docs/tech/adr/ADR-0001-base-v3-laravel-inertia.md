@@ -1,0 +1,18 @@
+# ADR-0001: V3 (Laravel 11 + Jetstream + Inertia + Vue) es la base de v0.1
+
+- **Estado:** propuesto. Pasa a aceptado cuando lo apruebe un humano.
+- **Fecha:** 2026-11-29
+
+## Contexto
+Hay tres versiones:
+- **V1:** Angular + Phaser, un esqueleto con el backend vacío.
+- **V2:** Laravel 9 + Blade + jQuery. Es la más completa, pero tiene errores de seguridad (ver `docs/tech/legado.md`).
+- **V3:** Laravel 11 + Jetstream + Inertia + Vue. Es una base limpia y con tests.
+
+## Decisión
+Se construye sobre V3. Las funcionalidades de V2 se reimplementan siguiendo el PRD, sin copiar su código. V1 solo aporta los datos de cartas.
+
+## Consecuencias
+- Se aprovechan la autenticación, el perfil y los tests de Jetstream.
+- La interfaz de V2 (Blade y Bootstrap) se rehace en Vue con el estilo del prototipo.
+- Las migraciones de V2 no se reutilizan. El esquema nuevo está en `docs/tech/arquitectura.md`.
