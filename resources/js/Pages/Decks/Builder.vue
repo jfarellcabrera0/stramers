@@ -10,11 +10,14 @@ import CardSheet from '@/Components/Card/CardSheet.vue';
 
 const props = defineProps({
     cards: Array,
+    // Solo al editar: el mazo existente (id, nombre e ids de sus cartas).
+    deck: { type: Object, default: null },
 });
 
 const DECK_SIZE = 20;
 
-const form = useForm({ name: '', cards: [] });
+const editing = props.deck !== null;
+const form = useForm({ name: props.deck?.name ?? '', cards: [...(props.deck?.cards ?? [])] });
 const opened = ref(null);
 // En el móvil el mazo empieza plegado para dejar sitio a la colección; el contador X/20 sigue visible.
 const deckOpen = ref(!window.matchMedia('(max-width: 600px)').matches);
@@ -38,15 +41,16 @@ const pressEnd = () => clearTimeout(pressTimer);
 
 const submit = () => {
     if (!complete.value) return;
-    form.post(route('decks.store'));
+    if (editing) form.put(route('decks.update', props.deck.id));
+    else form.post(route('decks.store'));
 };
 </script>
 
 <template>
-    <GameLayout title="Nuevo mazo">
+    <GameLayout :title="editing ? 'Editar mazo' : 'Nuevo mazo'">
         <form novalidate @submit.prevent="submit">
             <Panel class="mb-4">
-                <h1 class="font-display text-[12px]">Nuevo mazo</h1>
+                <h1 class="font-display text-[12px]">{{ editing ? 'Editar mazo' : 'Nuevo mazo' }}</h1>
                 <label class="mt-3 block text-muted">
                     Nombre
                     <input

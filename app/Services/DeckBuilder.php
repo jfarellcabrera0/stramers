@@ -22,4 +22,19 @@ class DeckBuilder
             return $deck;
         });
     }
+
+    /**
+     * Cambia el nombre y las cartas de un mazo, de forma atómica: si algo falla, el mazo queda como estaba.
+     *
+     * @param  array<int, int>  $cardIds
+     */
+    public function update(Deck $deck, string $name, array $cardIds): Deck
+    {
+        return DB::transaction(function () use ($deck, $name, $cardIds) {
+            $deck->update(['name' => $name]);
+            $deck->cards()->sync($cardIds);
+
+            return $deck;
+        });
+    }
 }

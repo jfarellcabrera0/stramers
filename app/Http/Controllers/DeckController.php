@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DeckRequest;
 use App\Models\Card;
+use App\Models\Deck;
 use App\Services\DeckBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,11 +24,21 @@ class DeckController extends Controller
 
     public function create(Request $request): Response
     {
-        // Solo la colección del jugador y sin invocaciones: son las únicas cartas que puede elegir.
-        $cards = $request->user()->cards()->catalog()->get()
-            ->map(fn (Card $card) => ['id' => $card->id, ...$card->toCatalogArray()]);
+        return Inertia::render('Decks/Builder', ['cards' => $this->collection($request)]);
+    }
 
-        return Inertia::render('Decks/Builder', ['cards' => $cards]);
+    public function edit(Request $request, Deck $deck): Response
+    {
+        Gate::forUser($request->user())->authorize('view', $deck);
+
+        return Inertia::render('Decks/Builder', [
+            'cards' => $this->collection($request),
+            'deck' => [
+                'id' => $deck->id,
+                'name' => $deck->name,
+                'cards' => $deck->cards()->pluck('cards.id')->all(),
+            ],
+        ]);
     }
 
     public function store(DeckRequest $request, DeckBuilder $builder): RedirectResponse
@@ -34,5 +46,28 @@ class DeckController extends Controller
         $builder->create($request->user(), $request->validated('name'), $request->cardIds());
 
         return redirect()->route('decks.index');
+    }
+
+    public function update(DeckRequest $request, Deck $deck, DeckBuilder $builder): RedirectResponse
+    {
+        $builder->update($deck, $request->validated('name'), $request->cardIds());
+
+        return redirect()->route('decks.index');
+    }
+
+    public function destroy(Request $request, Deck $deck): RedirectResponse
+    {
+        Gate::forUser($request->user())->authorize('delete', $deck);
+
+        $deck->delete();
+
+        return redirect()->route('decks.index');
+    }
+
+    /** Solo la colección del jugador y sin invocaciones: son las únicas cartas que puede elegir. */
+    private function collection(Request $request)
+    {
+        return $request->user()->cards()->catalog()->get()
+            ->map(fn (Card $card) => ['id' => $card->id, ...$card->toCatalogArray()]);
     }
 }
