@@ -19,7 +19,7 @@ class GameMatch extends Model
     protected $table = 'matches';
 
     // Todo se asigna desde el servicio, nunca desde la petición.
-    protected $guarded = ['id'];
+    protected $guarded = ['*'];
 
     protected $hidden = ['seed', 'state', 'catalog_snapshot', 'last_response'];
 

@@ -32,6 +32,19 @@ describe('estado visible', () => {
         expect(out[3].card).toBe('raid');
     });
 
+    it('CAP11_F01_AC07 filterEvents oculta la carta que gana la IA con Millor y deja la del jugador', () => {
+        const events = [
+            { type: 'effect', channel: 1, card: 'millor', uid: 3, gained: 'grefg' },
+            { type: 'effect', channel: 0, card: 'millor', uid: 4, gained: 'raid' },
+        ];
+
+        const out = filterEvents(events, 0);
+
+        expect(out[0]).toMatchObject({ card: 'millor', gained: null });
+        expect(JSON.stringify(out[0])).not.toContain('grefg');
+        expect(out[1].gained).toBe('raid');
+    });
+
     it('CAP11_F01_AC07 los eventos reales de un turno de la IA no filtran sus cartas robadas', () => {
         const state = newMatch(4);
         giveTurn(state, 0);

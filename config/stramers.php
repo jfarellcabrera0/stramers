@@ -59,6 +59,8 @@ return [
     'engine' => [
         'node' => env('STRAMERS_NODE_BINARY', 'node'),
         'timeout' => (int) env('STRAMERS_ENGINE_TIMEOUT', 3),
+        // Solo los tests lo cambian (script de prueba); por defecto es resources/js/Game/server/cli.js.
+        'script' => env('STRAMERS_ENGINE_SCRIPT'),
     ],
 
     'packs' => [

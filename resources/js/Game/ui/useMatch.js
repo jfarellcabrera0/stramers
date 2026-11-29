@@ -66,6 +66,7 @@ export function useMatch({ initial, send, root, layer }) {
             if (sound.on && navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 if (visuals.sounds.includes('win')) navigator.vibrate([40, 60, 40, 60, 120]);
                 else if (visuals.sounds.includes('lose')) navigator.vibrate(250);
+                else if (events.some((e) => e.type === 'damage' && e.target === 'face' && e.channel === 0)) navigator.vibrate(visuals.shake ? 90 : 40);
             }
         });
     }

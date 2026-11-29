@@ -36,25 +36,33 @@ describe('cliente fino de la partida', () => {
         const { api, wrapper } = mountMatch(send);
 
         expect(api.myTurn()).toBe(true);
+        const initialAiHand = api.state.value.channels[1].handCount;
         await api.endTurn();
         await flushPromises();
 
         expect(send).toHaveBeenCalledWith(1, { type: 'endTurn' });
         expect(api.state.value.turn).toBe(after.turn);
         expect(api.ui.busy).toBe(false);
-        expect(api.chat.value.some((m) => m.sys)).toBe(true);
+        expect(api.state.value.channels[1].handCount).toBe(after.channels[1].hand.length);
+        expect(api.state.value.channels[1].handCount).not.toBe(initialAiHand);
         wrapper.unmount();
     });
 
-    it('CAP11_F01_AC09 en un 409 retoma el estado del servidor sin romper la pantalla', async () => {
-        const conflict = Object.assign(new Error('409'), { response: { status: 409, data: respond(newMatch(9), 3) } });
-        const { api, wrapper } = mountMatch(vi.fn().mockRejectedValue(conflict));
+    it('CAP11_F01_AC11 en un 409 retoma el estado del servidor y el siguiente envío usa su seq', async () => {
+        const server = newMatch(9);
+        giveTurn(server, 0, 3);
+        const conflict = Object.assign(new Error('409'), { response: { status: 409, data: respond(server, 3) } });
+        const send = vi.fn().mockRejectedValueOnce(conflict).mockResolvedValue(respond(server, 4));
+        const { api, wrapper } = mountMatch(send);
+        expect(api.state.value.channels[0].bits).toBe(10); // estado inicial del navegador
 
         await api.endTurn();
         await flushPromises();
 
         expect(api.ui.busy).toBe(false);
-        expect(api.state.value.turn).toBe(newMatch(9).turn);
+        expect(api.state.value.channels[0].bits).toBe(3); // el del servidor
+        await api.endTurn();
+        expect(send).toHaveBeenLastCalledWith(4, { type: 'endTurn' });
         wrapper.unmount();
     });
 });

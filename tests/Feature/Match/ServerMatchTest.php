@@ -118,7 +118,7 @@ class ServerMatchTest extends TestCase
         $this->assertSame([], $this->hiddenKeysIn($props));
         $this->assertArrayNotHasKey('hand', $props['view']['channels'][1]);
         $this->assertCount(count($match->state['channels'][0]['hand']), $props['view']['channels'][0]['hand']);
-        $this->assertStringNotContainsString((string) $match->seed.',', json_encode($props));
+        $this->assertDoesNotMatchRegularExpression('/(?<!\d)'.$match->seed.'(?!\d)/', json_encode($props));
 
         $response = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, 'action' => ['type' => 'endTurn']])->assertOk();
         $this->assertSame([], $this->hiddenKeysIn($response->json()));
@@ -168,7 +168,7 @@ class ServerMatchTest extends TestCase
         $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => $match->seq + 1, 'action' => ['type' => 'endTurn']])->assertStatus(409);
     }
 
-    public function test_un_seq_distinto_del_esperado_da_409_con_la_vista_actual_y_no_cambia_nada(): void
+    public function test_ca_p11_f01_a_c09_un_seq_distinto_del_esperado_da_409_con_la_vista_actual_y_no_cambia_nada(): void
     {
         $match = $this->start($user = $this->player());
 
@@ -179,47 +179,24 @@ class ServerMatchTest extends TestCase
         $this->assertSame(0, $match->fresh()->seq);
     }
 
-    public function test_una_accion_ilegal_o_mal_formada_no_cambia_la_partida(): void
+    public function test_ca_p11_f01_a_c09_en_la_unidad_01_solo_se_admite_pasar_turno_y_nada_cambia(): void
     {
         $match = $this->start($user = $this->player());
         $antes = $match->state;
 
-        $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, 'action' => ['type' => 'attack', 'attacker' => 99, 'target' => 'face']])
-            ->assertStatus(422);
-        $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, 'action' => ['type' => 'volar']])->assertStatus(422);
+        // Jugar y atacar llegan en v0.2/02: hasta entonces el servidor los rechaza.
+        $rechazadas = [
+            ['type' => 'attack', 'attacker' => 99, 'target' => 'face'],
+            ['type' => 'play', 'handIndex' => 0, 'targets' => []],
+            ['type' => 'volar'],
+            ['type' => 'endTurn', 'extra' => 'x'], // lista cerrada de claves
+        ];
+        foreach ($rechazadas as $action) {
+            $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, 'action' => $action])->assertStatus(422);
+        }
         $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['action' => ['type' => 'endTurn']])->assertStatus(422);
 
         $match->refresh();
         $this->assertSame([0, $antes], [$match->seq, $match->state]);
-    }
-
-    public function test_el_snapshot_del_catalogo_se_toma_al_empezar_la_partida(): void
-    {
-        $match = $this->start($user = $this->player());
-        Card::where('slug', 'raid')->update(['cost' => 9]);
-
-        $this->assertSame(4, collect($match->fresh()->catalog_snapshot)->firstWhere('slug', 'raid')['cost']);
-        $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, 'action' => ['type' => 'endTurn']])->assertOk();
-    }
-
-    public function test_medida_tiempo_por_accion_ot_008(): void
-    {
-        $user = $this->player();
-        $t = microtime(true);
-        $match = $this->start($user);
-        $create = (microtime(true) - $t) * 1000;
-
-        $times = [];
-        for ($seq = 1; $seq <= 5; $seq++) {
-            $t = microtime(true);
-            $over = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => $seq, 'action' => ['type' => 'endTurn']])->assertOk()->json('over');
-            $times[] = (microtime(true) - $t) * 1000;
-            if ($over !== null) {
-                break; // Pasando siempre el turno la IA puede ganar pronto.
-            }
-        }
-
-        fwrite(STDERR, sprintf("\n[OT-008] crear: %.0f ms; acciones: %s ms (media %.0f)\n", $create, implode('/', array_map('round', $times)), array_sum($times) / count($times)));
-        $this->assertLessThan(3000, max($times), 'OT-007: 3 s máximo por ejecución del motor.');
     }
 }

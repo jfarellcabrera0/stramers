@@ -52,11 +52,17 @@ export function viewFor(state, channel = 0, extraSlugs = []) {
 }
 
 /**
- * Eventos que puede ver `channel`: lo que roba o quema el rival no dice qué carta es.
+ * Eventos que puede ver `channel`: lo que roba, quema o gana el rival (Slots de Millor) no dice qué carta es.
  * Lo demás (jugar, invocar, atacar...) es público.
  */
 export function filterEvents(events, channel = 0) {
-    return events.map((e) => ((e.type === 'draw' || e.type === 'burn') && e.channel !== channel ? { ...e, card: null } : e));
+    return events.map((e) => {
+        if (e.channel === channel) return e;
+        if (e.type === 'draw' || e.type === 'burn') return { ...e, card: null };
+        if (e.type === 'effect' && 'gained' in e) return { ...e, gained: null };
+
+        return e;
+    });
 }
 
 /** Acciones legales del canal si tiene el turno, con sus objetivos. Vacío si no es su turno o ha terminado. */

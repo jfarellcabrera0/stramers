@@ -15,14 +15,11 @@ class MatchActionRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        // Unidad v0.2/01: solo se admite pasar el turno; jugar y atacar llegan en v0.2/02. Lista cerrada de claves.
         return [
             'seq' => ['required', 'integer', 'min:1'],
-            'action' => ['required', 'array'],
-            'action.type' => ['required', Rule::in(['play', 'attack', 'endTurn'])],
-            'action.handIndex' => ['nullable', 'integer', 'min:0'],
-            'action.targets' => ['nullable', 'array', 'max:2'],
-            'action.attacker' => ['nullable', 'integer'],
-            'action.target' => ['nullable'],
+            'action' => ['required', 'array:type'],
+            'action.type' => ['required', 'string', Rule::in(['endTurn'])],
         ];
     }
 }

@@ -32,8 +32,7 @@ Route::middleware([
         // Nombre del mazo seleccionado, o null si no tiene (CAP06-F03-AC02).
         'selectedDeck' => $request->user()->selectedDeck()->value('name'),
         // Victorias y derrotas totales (CAP08-F02-AC01).
-        // Solo cuentan las partidas válidas: las que el servidor ha llevado hasta el final (ADR-0006).
-        'record' => $request->user()->matches()->where('status', 'finished')
+        'record' => $request->user()->matches()
             ->selectRaw("coalesce(sum(case when result = 'win' then 1 else 0 end), 0) as wins, coalesce(sum(case when result = 'lose' then 1 else 0 end), 0) as losses")
             ->first()->only(['wins', 'losses']),
     ]))->name('menu');
@@ -60,7 +59,7 @@ Route::middleware([
 
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
     Route::get('/partidas/{match}', [MatchController::class, 'show'])->name('match.show');
-    Route::post('/partidas/{match}/acciones', [MatchController::class, 'act'])->name('match.act');
+    Route::post('/partidas/{match}/acciones', [MatchController::class, 'act'])->middleware('throttle:match-actions')->name('match.act');
 
     Route::get('/amigos', [FriendController::class, 'index'])->name('friends.index');
     Route::post('/amigos/solicitudes', [FriendController::class, 'storeRequest'])->middleware('throttle:friend-requests')->name('friends.requests.store');

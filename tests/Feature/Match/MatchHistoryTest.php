@@ -48,7 +48,7 @@ class MatchHistoryTest extends TestCase
         return $match;
     }
 
-    public function test_ca_p08_f02_a_c01_menu_muestra_totales_solo_de_partidas_terminadas(): void
+    public function test_ca_p08_f02_a_c01_menu_muestra_totales_de_victorias_y_derrotas(): void
     {
         $user = $this->player();
         foreach (['win', 'win', 'win', 'lose', 'lose', 'draw'] as $result) {
@@ -79,7 +79,7 @@ class MatchHistoryTest extends TestCase
         $this->actingAs($dos)->get('/menu')->assertInertia(fn ($page) => $page->where('record.wins', 0)->where('record.losses', 1));
     }
 
-    public function test_el_resultado_ya_no_se_envia_desde_el_cliente(): void
+    public function test_ca_p11_f01_a_c01_el_resultado_ya_no_se_envia_desde_el_cliente(): void
     {
         $user = $this->player();
 
@@ -91,7 +91,7 @@ class MatchHistoryTest extends TestCase
         $this->assertNull($match->turns);
     }
 
-    public function test_borrar_el_mazo_conserva_el_historial_y_borrar_la_cuenta_lo_elimina(): void
+    public function test_ca_p08_f02_a_c01_borrar_el_mazo_conserva_el_historial_y_borrar_la_cuenta_lo_elimina(): void
     {
         $user = $this->player();
         $this->record($user, 'win');
@@ -103,7 +103,7 @@ class MatchHistoryTest extends TestCase
         $this->assertSame(0, GameMatch::count());
     }
 
-    public function test_las_partidas_de_v0_1_se_migran_a_finished(): void
+    public function test_ca_p08_f02_a_c01_las_partidas_de_v0_1_se_migran_a_finished(): void
     {
         $user = $this->player();
         $migration = require base_path('database/migrations/2026_11_29_200000_add_server_state_to_matches_table.php');

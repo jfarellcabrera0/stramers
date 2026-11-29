@@ -3,15 +3,19 @@
 namespace App\Services;
 
 use App\Exceptions\MatchEngineFailed;
+use Symfony\Component\Process\Exception\ExceptionInterface;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
 /**
  * Ejecuta el motor de combate (JavaScript) con Node (ADR-0006, OT-008). Una ejecución por petición,
- * con el tiempo máximo de OT-007. Devuelve el JSON del script; un fallo o un tiempo agotado lanza MatchEngineFailed.
+ * con el tiempo máximo de OT-007. Devuelve el JSON del script; un fallo, un tiempo agotado o una salida
+ * sin las claves esperadas lanza MatchEngineFailed.
  */
 class MatchEngine
 {
+    private const RESPONSE_KEYS = ['state', 'events', 'view', 'legalActions', 'over'];
+
     /**
      * @param  array<int, array<string, mixed>>  $snapshot
      * @param  array<int, string>  $playerDeck
@@ -37,9 +41,9 @@ class MatchEngine
     private function run(array $request): array
     {
         $process = new Process(
-            [config('stramers.engine.node'), base_path('resources/js/Game/server/cli.js')],
+            [config('stramers.engine.node'), config('stramers.engine.script') ?: base_path('resources/js/Game/server/cli.js')],
             base_path(),
-            null,
+            $this->minimalEnvironment(),
             json_encode($request),
             (float) config('stramers.engine.timeout'),
         );
@@ -48,13 +52,32 @@ class MatchEngine
             $process->run();
         } catch (ProcessTimedOutException) {
             throw new MatchEngineFailed('El motor de combate ha superado el tiempo máximo.');
+        } catch (ExceptionInterface $e) {
+            throw new MatchEngineFailed('No se ha podido lanzar el motor de combate: '.$e->getMessage(), 0, $e);
         }
 
         $output = json_decode($process->getOutput(), true);
         if (! $process->isSuccessful() || ! is_array($output)) {
             throw new MatchEngineFailed('El motor de combate ha fallado: '.trim($process->getErrorOutput()));
         }
+        if (! isset($output['error']) && array_diff(self::RESPONSE_KEYS, array_keys($output)) !== []) {
+            throw new MatchEngineFailed('El motor de combate ha devuelto una respuesta incompleta.');
+        }
 
         return $output;
+    }
+
+    /**
+     * Node no hereda APP_KEY, credenciales de la base de datos ni ninguna otra variable del servidor: solo PATH.
+     *
+     * @return array<string, string|false>
+     */
+    private function minimalEnvironment(): array
+    {
+        $names = array_unique([...array_keys(getenv()), ...array_keys($_ENV), ...array_keys($_SERVER)]);
+        $env = array_fill_keys($names, false); // `false` quita la variable heredada
+        $env['PATH'] = getenv('PATH') ?: '/usr/local/bin:/usr/bin:/bin';
+
+        return $env;
     }
 }

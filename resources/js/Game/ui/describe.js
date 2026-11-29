@@ -23,7 +23,7 @@ const effectText = (e, nameOf, cards) => {
         case 'xokas': return `ElXokas manda callar a ${nameOf(e.target)}.`;
         case 'willy': return 'Willyrex invoca un Golem NFT.';
         case 'dalas': return `Dalas destruye a ${nameOf(e.target)}.`;
-        case 'millor': return e.channel === 0 ? `Slots: te toca ${card(e.gained)}.` : 'Slots: el rival se lleva una carta al azar.';
+        case 'millor': return e.channel === 0 ? `Slots: te toca ${e.gained ? card(e.gained) : 'una carta'}.` : 'Slots: el rival se lleva una carta al azar.';
         case 'shylily': return 'Shylily se duplica.';
         case 'patentado': return `${nameOf(e.target)} es inmune hasta tu próximo turno.`;
         case 'impuestos': return `${channelName(1 - e.channel)} pierde 1 bit máximo.`;

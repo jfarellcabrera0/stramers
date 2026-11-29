@@ -43,6 +43,7 @@ class MatchController extends Controller
     {
         Gate::forUser($request->user())->authorize('play', $match);
         $last = $match->last_response;
+        abort_if($last === null, 404); // partida de v0.1: no hay nada que retomar
 
         return Inertia::render('Match/Play', [
             'matchId' => $match->id,
