@@ -40,7 +40,8 @@ class MenuTest extends TestCase
         // El menú solo muestra una entrada si su ruta existe (route().has en Menu.vue).
         // Pendiente de integración: la comprobación visual se hace con Playwright (GAP-002).
         $this->assertStringContainsString('"catalog.index"', $routes);
-        foreach (['collection.index', 'shop.index', 'decks.index', 'friends.index', 'match.play'] as $future) {
+        $this->assertStringContainsString('"shop.index"', $routes);
+        foreach (['collection.index', 'decks.index', 'friends.index', 'match.play'] as $future) {
             $this->assertStringNotContainsString('"'.$future.'"', $routes);
         }
     }

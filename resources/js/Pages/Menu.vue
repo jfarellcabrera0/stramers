@@ -12,6 +12,7 @@ const page = usePage();
 // Cada unidad posterior añade la suya; solo se muestra si su ruta existe (CAP07-F01-AC02).
 const entries = [
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
+    { key: 'shop', label: 'Tienda', route: 'shop.index' },
     { key: 'profile', label: 'Perfil', route: 'profile.show' },
     { key: 'admin-cards', label: 'Administrar cartas', route: 'admin.cards.index', adminOnly: true },
 ];
