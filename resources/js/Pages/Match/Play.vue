@@ -56,9 +56,13 @@ const peekHand = computed(() => {
     const entry = mine.value.hand[m.ui.peek.idx];
     if (!entry) return null;
     const card = st.value.cards[entry.id];
-    const ok = false;
+    const ok = m.canPlayCard(m.ui.peek.idx);
     const bits = (n) => `${n} ${n === 1 ? 'bit' : 'bits'}`;
-    const label = 'Jugar cartas llega pronto'; // hasta v0.2/02 solo se puede pasar el turno
+    let label = 'Jugar';
+    if (!ok) {
+        const missing = card.cost - mine.value.bits;
+        label = !m.myTurn() ? 'Espera a tu turno' : card.cost > mine.value.bits ? `Te faltan ${bits(missing)}` : card.isUnit && mine.value.board.length >= 5 ? 'Tu mesa está llena' : 'No hay objetivos';
+    }
 
     return { card, ok, label, cost: bits(card.cost), have: bits(mine.value.bits) };
 });
@@ -149,7 +153,7 @@ const back = () => router.visit(route('menu'));
             </div>
         </div>
 
-        <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.closePeek">
+        <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
             <MatchCard :card="peekHand.card" :art="arts[peekHand.card.id]" />
             <div class="inspect-info">
                 <span class="chip">Coste <b>{{ peekHand.cost }}</b></span>

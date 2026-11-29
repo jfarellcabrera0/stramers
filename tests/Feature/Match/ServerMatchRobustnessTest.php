@@ -74,7 +74,7 @@ class ServerMatchRobustnessTest extends TestCase
         $match->save();
 
         $response = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk();
-        $retry = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertStatus(409);
+        $retry = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk(); // AC11: misma respuesta
 
         $effect = collect($response->json('events'))->first(fn ($e) => $e['type'] === 'effect' && $e['card'] === 'millor');
         $this->assertNotNull($effect, 'La IA ha jugado Millor.');
@@ -90,7 +90,7 @@ class ServerMatchRobustnessTest extends TestCase
 
         $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk();
         $estado = $match->fresh()->state;
-        $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertStatus(409)->assertJsonPath('seq', 1);
+        $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk()->assertJsonPath('seq', 1); // AC11: no se aplica otra vez
 
         $this->assertSame([1, $estado], [$match->fresh()->seq, $match->fresh()->state]);
     }
@@ -107,7 +107,7 @@ class ServerMatchRobustnessTest extends TestCase
             public function act(array $snapshot, array $state, array $action, string $difficulty): array
             {
                 $result = parent::act($snapshot, $state, $action, $difficulty);
-                GameMatch::whereKey($this->matchId)->update(['seq' => 1, 'last_response' => json_encode(['seq' => 1, 'ganadora' => true])]);
+                GameMatch::whereKey($this->matchId)->update(['seq' => 2, 'last_response' => json_encode(['seq' => 2, 'ganadora' => true])]);
 
                 return $result;
             }
@@ -116,7 +116,7 @@ class ServerMatchRobustnessTest extends TestCase
         $antes = $match->state;
 
         $this->actingAs($user)->postJson("/partidas/{$id}/acciones", ['seq' => 1, ...self::ENDTURN])
-            ->assertStatus(409)->assertJsonPath('ganadora', true);
+            ->assertStatus(409)->assertJsonPath('ganadora', true); // otra acción (seq 2) ganó la carrera; el mismo seq se prueba en MatchActionsTest
 
         $this->assertSame($antes, $match->fresh()->state, 'La petición que llega tarde no guarda su estado.');
     }

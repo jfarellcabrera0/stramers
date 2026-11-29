@@ -65,7 +65,7 @@ class MatchService
     }
 
     /**
-     * Aplica la acción del jugador y, si pasa el turno, el turno de la IA (CAP11-F01-AC09).
+     * Aplica la acción del jugador (jugar, atacar o pasar turno) y, si pasa el turno, el turno de la IA (CAP11-F01-AC08, AC09).
      * Node corre sin transacción abierta; el guardado es un UPDATE condicional a `seq`, así que dos envíos
      * a la vez no aplican la misma acción dos veces (el segundo recibe 409).
      *
@@ -79,13 +79,20 @@ class MatchService
         if ($match->last_response === null) { // partida de v0.1: no tiene estado de servidor
             return [409, ['error' => 'match_not_active']];
         }
+        if ($seq === $match->seq) { // reintento de la última acción: misma respuesta, sin aplicar nada (CAP11-F01-AC11)
+            return [200, $match->last_response];
+        }
         if ($match->status !== MatchStatus::Started || $seq !== $match->seq + 1) {
             return [409, $match->last_response];
         }
 
         $result = $this->engine->act($match->catalog_snapshot, $match->state, $action, $match->difficulty);
         if (isset($result['error'])) {
-            return [422, ['error' => $result['error']]];
+            return [422, [
+                'error' => $result['error'],
+                'message' => 'La acción no es legal ahora mismo.',
+                'errors' => ['action' => ['La acción no es legal ahora mismo.']],
+            ]];
         }
 
         $response = $this->response($seq, $result);
@@ -99,6 +106,7 @@ class MatchService
                 'status' => MatchStatus::Finished->value,
                 'result' => $result['over'],
                 'turns' => min($result['view']['turn'], self::MAX_TURNS),
+                'stats' => json_encode($result['stats'] ?? null),
                 'finished_at' => now(),
             ];
         }
@@ -110,7 +118,11 @@ class MatchService
             ->update($values);
 
         if ($saved === 0) { // otra petición se adelantó
-            return [409, GameMatch::findOrFail($match->id)->last_response ?? ['error' => 'match_not_active']];
+            $current = GameMatch::findOrFail($match->id);
+            $body = $current->last_response ?? ['error' => 'match_not_active'];
+
+            // Si la ganadora guardó este mismo seq, es un reintento simultáneo: recibe la misma respuesta (AC11).
+            return [$current->seq === $seq ? 200 : 409, $body];
         }
 
         return [200, $response];

@@ -178,25 +178,4 @@ class ServerMatchTest extends TestCase
             ->assertJsonStructure(['view', 'legalActions']);
         $this->assertSame(0, $match->fresh()->seq);
     }
-
-    public function test_ca_p11_f01_a_c09_en_la_unidad_01_solo_se_admite_pasar_turno_y_nada_cambia(): void
-    {
-        $match = $this->start($user = $this->player());
-        $antes = $match->state;
-
-        // Jugar y atacar llegan en v0.2/02: hasta entonces el servidor los rechaza.
-        $rechazadas = [
-            ['type' => 'attack', 'attacker' => 99, 'target' => 'face'],
-            ['type' => 'play', 'handIndex' => 0, 'targets' => []],
-            ['type' => 'volar'],
-            ['type' => 'endTurn', 'extra' => 'x'], // lista cerrada de claves
-        ];
-        foreach ($rechazadas as $action) {
-            $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, 'action' => $action])->assertStatus(422);
-        }
-        $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['action' => ['type' => 'endTurn']])->assertStatus(422);
-
-        $match->refresh();
-        $this->assertSame([0, $antes], [$match->seq, $match->state]);
-    }
 }
