@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ShopController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -30,6 +31,8 @@ Route::middleware([
         Route::get('/cartas/nueva', [AdminCardController::class, 'create'])->name('cards.create');
         Route::post('/cartas', [AdminCardController::class, 'store'])->name('cards.store');
     });
+
+    Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
 });
