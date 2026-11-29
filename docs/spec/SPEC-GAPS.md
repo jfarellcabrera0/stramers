@@ -117,3 +117,24 @@ Formato:
 - Hueco: el ADR-0006 (decisión 2) y la sección v0.2 de arquitectura dicen que Laravel «bloquea la fila de la partida» durante la acción. El código no mantiene una transacción abierta mientras corre Node: lee la partida, ejecuta el motor y guarda con un UPDATE condicional a `seq` (0 filas afectadas -> 409). `lockForUpdate` no hace nada en SQLite.
 - Defecto aplicado: concurrencia optimista (UPDATE condicional por `seq`). Un PR de documentación debe ajustar el ADR y arquitectura.md. Para v0.2/04: el UPDATE condicional del fin de partida y el reparto de recompensas (`Progression::rewardMatch`) deben ir en la misma transacción, y las recompensas solo se dan si el UPDATE afectó a una fila.
 - Estado: abierto
+
+## GAP-017: El contrato no lleva `view` intermedios del turno de la IA
+- Ref: CAP11-F01-AC08, CAP11-F01-AC09 (decide el pendiente de GAP-013)
+- Detectado en: v0.2/02 / `resources/js/Game/ui/useMatch.js`, `resources/js/Game/server/cli.js`
+- Hueco: el AC09 no dice si el navegador anima el turno de la IA paso a paso. Animar paso a paso exigiría un `view` por acción de la IA en cada respuesta, lo que multiplica el tamaño de la respuesta y obliga a filtrar información oculta en cada uno.
+- Defecto aplicado: el contrato no cambia. La respuesta lleva el `view` final y todos los eventos (ya filtrados con `filterEvents`); el navegador los presenta juntos, sin pausas ni embestidas de la IA. Los ataques propios sí llevan la embestida antes de enviar. Si la persona responsable quiere el ritmo de v0.1, es un cambio de contrato (campo `steps` con `{events, view}`) en una unidad propia.
+- Estado: abierto
+
+## GAP-018: `stats` de la partida solo lleva `cardsPlayed`
+- Ref: CAP11-F01-AC12
+- Detectado en: v0.2/02 / `resources/js/Game/server/cli.js`, `app/Services/MatchService.php`
+- Hueco: arquitectura.md define `stats` como `{ maxDeficitOvercome, grefgRecord, illoCombo, cardsPlayed[] }`, pero el cálculo de los tres primeros pertenece a v0.2/13.
+- Defecto aplicado: al terminar, `stats` guarda `{ cardsPlayed }` (cartas que el jugador ha jugado, del estado del motor). v0.2/13 añade el resto de claves.
+- Estado: abierto
+
+## GAP-019: «Una partida en curso por jugador» (OT-007) aún no se impone
+- Ref: OT-007, CAP11-F01-AC10
+- Detectado en: v0.2/02 / `app/Http/Controllers/MatchController.php`
+- Hueco: la unidad v0.2/03 retoma y abandona la partida en curso. Hasta entonces «Jugar» crea una partida nueva aunque haya otra `started`.
+- Defecto aplicado: ninguno; se deja a v0.2/03. Las demás cotas de OT-007 sí están: 3 s por ejecución, 4 KB por acción (422) y 120 acciones por minuto (429).
+- Estado: abierto
