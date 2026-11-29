@@ -13,7 +13,7 @@ import SectionTitle from './SectionTitle.vue';
             </template>
         </SectionTitle>
 
-        <div class="">
+        <div>
             <div class="border-[3px] border-line bg-panel p-4 shadow-pixel-lg">
                 <slot name="content" />
             </div>

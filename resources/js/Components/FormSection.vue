@@ -18,7 +18,7 @@ const hasActions = computed(() => !! useSlots().actions);
             </template>
         </SectionTitle>
 
-        <div class="">
+        <div>
             <form @submit.prevent="$emit('submitted')">
                 <div class="border-[3px] border-line bg-panel p-4 shadow-pixel-lg">
                     <div class="grid grid-cols-6 gap-6">

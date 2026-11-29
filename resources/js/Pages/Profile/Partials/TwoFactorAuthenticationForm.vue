@@ -148,8 +148,8 @@ const disableTwoFactorAuthentication = () => {
                     <div class="mt-4 p-2 inline-block bg-white" v-html="qrCode" />
 
                     <div v-if="setupKey" class="mt-4 max-w-xl font-body text-[19px] text-muted">
-                        <p class="font-semibold">
-                            Setup Key: <span v-html="setupKey"></span>
+                        <p class="break-all font-semibold">
+                            Clave de configuración: <span v-html="setupKey"></span>
                         </p>
                     </div>
 
