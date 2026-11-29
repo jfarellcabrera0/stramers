@@ -81,6 +81,15 @@ class Friends
         });
     }
 
+    /** Elimina la amistad en los dos sentidos, todo o nada. Los mensajes ya enviados se conservan. */
+    public function remove(User $user, User $friend): void
+    {
+        DB::transaction(function () use ($user, $friend) {
+            Friendship::where('user_id', $user->id)->where('friend_id', $friend->id)->delete();
+            Friendship::where('user_id', $friend->id)->where('friend_id', $user->id)->delete();
+        });
+    }
+
     /** Amigos del jugador, por nick. @return \Illuminate\Support\Collection<int, array{id: int, nick: string}> */
     public function friendsOf(User $user)
     {
