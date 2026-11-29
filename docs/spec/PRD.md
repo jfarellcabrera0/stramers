@@ -40,12 +40,12 @@ Dominios: CAT, PLT. Origen: tabla `cards` de V2, `cartas-originales-v1.json` (V1
 
 ### CAP02-F01: Datos del catálogo
 - **CAP02-F01-AC01:** Dada una instalación nueva, cuando se ejecutan las migraciones y la siembra, entonces existen las 52 cartas de la colección original con los valores de coste, daño, vida y texto del prototipo v0.10 (`prototipo/index.html` y `prototipo/README.md`).
-- **CAP02-F01-AC02:** Dada cualquier carta, entonces tiene: slug único, nombre único, categoría (streamer, youtuber, meme o construccion), rareza (comun, rara, epica o legendaria), coste en bits, texto, si es obtenible y si es invocación. Daño y vida solo si es creador o construcción. La imagen es opcional.
+- **CAP02-F01-AC02:** Dada cualquier carta, entonces tiene: slug único, nombre único, categoría (streamer, youtuber, meme o construccion), rareza (comun, rara, epica o legendaria), coste en bits, texto, si es obtenible y si es invocación. Daño y vida solo si es creador o construcción. La imagen es opcional. El coste de las invocaciones es 0.
 - **CAP02-F01-AC03:** Dada una invocación, entonces no es obtenible.
 - **CAP02-F01-AC04:** Dada una base de datos ya sembrada, cuando se repite la siembra, entonces no se duplica ninguna carta y las cartas existentes se identifican por su slug.
 
 ### CAP02-F02: Consultar el catálogo
-- **CAP02-F02-AC01:** Dado un jugador, cuando abre «Catálogo» desde el menú principal, entonces ve todas las cartas que no son invocación, ordenadas por rareza (legendaria primero) y después por coste.
+- **CAP02-F02-AC01:** Dado un jugador, cuando abre «Catálogo» desde el menú principal, entonces ve todas las cartas que no son invocación, ordenadas por rareza (legendaria primero), después por coste de menor a mayor y, a igualdad, por nombre.
 - **CAP02-F02-AC02:** Dada una carta del catálogo, entonces muestra coste, nombre, categoría, rareza y texto. Si es creador o construcción, muestra también daño y vida.
 - **CAP02-F02-AC03:** Dado el catálogo, cuando el jugador filtra por categoría, por rareza o por ambas, entonces solo ve las cartas que cumplen todos los filtros elegidos.
 - **CAP02-F02-AC04:** Dada una carta sin imagen, entonces se muestra con el sprite pixelado que genera el prototipo para ese slug.
@@ -64,8 +64,8 @@ Dominios: ADM, CAT. Origen: V2 (`CartaController`, `Carta::validateCard`, redime
   - coste, daño o vida no son enteros entre 0 y 30;
   - el texto supera 255 caracteres;
   - la categoría o la rareza no están en sus listas.
-- **CAP03-F01-AC03:** Dada una imagen PNG, JPG o WebP de 2 MB o menos, cuando se adjunta a la carta, entonces se guarda redimensionada a 274×364 píxeles. Otro formato o tamaño se rechaza.
-- **CAP03-F01-AC04:** Dada una carta recién creada, entonces no es obtenible hasta que un administrador la marque como obtenible.
+- **CAP03-F01-AC03:** Dada una imagen PNG, JPG o WebP de 2 MB o menos, cuando se adjunta a la carta, entonces se guarda redimensionada a 274×364 píxeles, con recorte centrado y sin deformar. Otro formato, un peso de más de 2 MB o una imagen de más de 4000×4000 píxeles se rechaza.
+- **CAP03-F01-AC04:** Dada una carta recién creada, entonces no es obtenible hasta que un administrador la marque como obtenible, con la casilla «Obtenible» del formulario de edición. Una invocación nunca puede ser obtenible.
 
 ### CAP03-F02: Editar carta
 - **CAP03-F02-AC01:** Dado un administrador, cuando edita una carta con valores válidos, entonces se guarda y el catálogo muestra los valores nuevos.
