@@ -24,6 +24,14 @@ Prototipo jugable del combate de Stramers contra una IA sencilla. Es un único a
 - Animaciones: números de daño flotantes, ataques que se lanzan contra el objetivo, cartas que entran y estallan, temblor de pantalla y avisos de turno.
 - Sonido chiptune sintetizado, desactivado por defecto (botón «Sonido»).
 - Inspector: pasa el ratón o toca un creador en mesa para ver la carta completa y su estado.
+- Versión para móvil (pantallas de 600 px o menos):
+  - Todo el tablero cabe en una pantalla de un móvil normal: mesa rival, mesa propia, botón de pasar turno y mano.
+  - Al tocar una carta de la mano se abre en grande con su texto y el botón «Jugar», o el motivo por el que no se puede jugar.
+  - Si mantienes pulsada cualquier carta de la mesa, se abre en grande. Al tocar una carta que no tiene ninguna acción también se abre.
+  - El último mensaje del chat aparece arriba en una línea; al tocarlo bajas al chat.
+  - La mano conserva su posición de desplazamiento entre jugadas.
+  - Se evitan el zoom por doble toque, la selección de texto y el menú de pulsación larga.
+  - Vibración en golpes y al final de la partida, solo en Android y con el sonido activado.
 
 ## Reglas y glosario
 

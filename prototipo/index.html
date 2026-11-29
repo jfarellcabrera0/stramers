@@ -323,17 +323,107 @@ details summary { font-size: 11px; line-height: 1.6; }
 @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(6px, -3px); } 60% { transform: translate(-4px, 1px); } 80% { transform: translate(3px, -1px); } }
 @media (prefers-reduced-motion: reduce) { .card.enter, .table.shake { animation: none; } }
 @media (max-width: 520px) { .inspect .card { width: 120px; min-height: 196px; } .inspect-info { max-width: 160px; } }
-</style>
 
+/* ===== Móvil: todo el tablero en una pantalla, carta a pantalla al tocar, sin zoom accidental ===== */
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+body { -webkit-tap-highlight-color: transparent; }
+#table, .sheet { -webkit-user-select: none; user-select: none; }
+.card { -webkit-touch-callout: none; }
+.card img { -webkit-user-drag: none; pointer-events: none; }
+.ticker { display: none; }
+@media (hover: none) { .hand .card.playable:hover { transform: none; } }
+.sheet-back { position: fixed; inset: 0; z-index: 25; background: color-mix(in srgb, var(--ink) 72%, transparent); display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+.sheet { background: var(--panel); border: 3px solid var(--line); box-shadow: 5px 5px 0 var(--shadow); padding: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; width: min(460px, 100%); animation: sheetIn .18s steps(3); }
+@keyframes sheetIn { from { transform: translateY(40px); opacity: 0; } }
+.sheet .card { width: 160px; min-height: 240px; }
+.sheet .card .art { height: 72px; } .sheet .card .art img { height: 56px; }
+.sheet .card .body { padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.sheet .card .name { font-size: 20px; } .sheet .card .txt { font-size: 17px; line-height: 1.05; }
+.sheet .inspect-info { max-width: none; }
+.sheet-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+.sheet-actions .btn { flex: 1; min-height: 48px; }
+.sheet-actions .btn.primary { flex: 2; }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+@media (max-width: 600px) {
+  body { padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+  .wrap { gap: 10px; }
+  header.top { flex-wrap: nowrap; gap: 8px; }
+  .sub { display: none; }
+  .logo { font-size: 13px; text-shadow: 2px 2px 0 var(--live); gap: 6px; }
+  .live-dot { font-size: 6px; padding: 4px; }
+  .top-actions { flex-wrap: nowrap; gap: 6px; }
+  .top-actions .btn { font-size: 8px; padding: 8px; min-height: 38px; white-space: nowrap; box-shadow: 2px 2px 0 var(--shadow); }
+  .lg-only { display: none; }
+  .float.banner { font-size: 13px; padding: 10px 14px; }
+  .float.cast { font-size: 10px; padding: 8px 10px; max-width: 80vw; white-space: normal; text-align: center; }
+  .table { padding: 6px; gap: 6px; box-shadow: 3px 3px 0 var(--shadow); }
+  .ticker { display: block; font-size: 15px; line-height: 20px; height: 22px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--chat-bg); border: 2px solid var(--line); color: var(--muted); cursor: pointer; }
+  .ticker .emote { font-size: 6px; }
+  .side { gap: 6px; }
+  .bar { flex-wrap: nowrap; gap: 6px; align-items: stretch; }
+  .portrait { flex: 1 1 auto; padding: 4px 6px 4px 4px; gap: 6px; box-shadow: 2px 2px 0 var(--shadow); }
+  .portrait .avatar { width: 28px; height: 28px; font-size: 7px; }
+  .portrait .who { font-size: 15px; line-height: 1; }
+  .portrait .hp { font-size: 12px; } .portrait .hp small { font-size: 14px; }
+  .crowd { grid-template-columns: repeat(10, 7px); gap: 1px; margin-top: 2px; }
+  .crowd .viewer { width: 7px; height: 10px; }
+  .meta { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; align-content: center; justify-content: end; font-size: 14px; flex: none; }
+  .meta .hype { grid-column: 1 / -1; justify-content: flex-end; }
+  .chip { padding: 0 5px; border-width: 2px; }
+  .pip { width: 7px; height: 7px; }
+  .board { min-height: 96px; padding: 4px; gap: 4px; }
+  .board .empty { font-size: 15px; }
+  .board .card { width: calc((100% - 16px) / 5); height: 88px; }
+  .board .card .art img { height: 28px; }
+  .board .card .body { padding: 2px 3px; }
+  .board .card .name { font-size: 13px; }
+  .board .card .stats { padding: 0 2px 3px; }
+  .board .card .stat { min-width: 18px; height: 18px; font-size: 7px; padding: 0 2px; }
+  .board .card .rar { width: 8px; height: 8px; top: 5px; left: 5px; }
+  .mid { flex-wrap: nowrap; }
+  .status { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; align-items: center; }
+  .status .turn { font-size: 8px; grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status .hint { font-size: 15px; line-height: 1; grid-column: 1; }
+  .status > div:last-child { grid-column: 2; grid-row: 1 / span 2; }
+  #endTurn { min-height: 44px; font-size: 9px; padding: 8px 10px; }
+  .inspect { display: none; }
+  .hand-wrap { scroll-snap-type: x proximity; padding: 4px 6px 6px; margin: 0 -6px; }
+  .hand { gap: 6px; }
+  .hand .card { width: 92px; min-height: 0; height: 132px; scroll-snap-align: center; }
+  .hand .card .art { height: 50px; } .hand .card .art img { height: 36px; }
+  .hand .card .body { padding: 4px 5px 5px; gap: 2px; }
+  .hand .card .name { font-size: 15px; line-height: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hand .card .txt { display: none; }
+  .hand .card .name { overflow-wrap: anywhere; }
+  .hand .card .tag { font-size: 12px; }
+  .hand .card.cat-streamer .tag, .hand .card.cat-youtuber .tag, .hand .card.cat-lugar .tag { display: none; }
+  .hand .card .stat { min-width: 20px; height: 20px; font-size: 8px; }
+  .hand .card .cost { width: 22px; height: 22px; font-size: 8px; }
+  .chat { height: 260px; }
+  .sheet { padding: 10px; gap: 10px; }
+  .sheet .card { width: 150px; }
+  .overlay .box { padding: 20px; }
+}
+@media (max-width: 380px) {
+  .live-dot { display: none; }
+  .top-actions .btn { padding: 8px 6px; font-size: 7px; }
+  .status .hint { font-size: 14px; }
+  #endTurn { font-size: 8px; padding: 8px 6px; }
+  .meta { font-size: 13px; }
+  .portrait .crowd { grid-template-columns: repeat(10, 6px); }
+  .portrait .crowd .viewer { width: 6px; height: 9px; }
+}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
       <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
-      <div class="sub">Prototipo de combate v0.9 · Colección original · Tú contra la IA</div>
+      <div class="sub">Prototipo de combate v0.10 · Colección original · Tú contra la IA</div>
     </div>
-    <div class="top-actions"><button class="btn" id="sfxBtn" aria-pressed="false">Sonido: no</button><button class="btn" id="newGame">Nueva partida</button></div>
+    <div class="top-actions"><button class="btn" id="sfxBtn" aria-pressed="false">Sonido: no</button><button class="btn" id="newGame">Nueva<span class="lg-only"> partida</span></button></div>
   </header>
 
   <div class="stage">
@@ -387,6 +477,7 @@ details summary { font-size: 11px; line-height: 1.6; }
         <li>Toca una carta de tu mano con borde verde para jugarla. Si necesita objetivo, toca después el objetivo marcado en rojo.</li>
         <li>Toca uno de tus creadores con borde verde y después un objetivo rival para atacar.</li>
         <li>Toca de nuevo la carta o pulsa Esc para cancelar.</li>
+        <li>En el móvil, al tocar una carta de tu mano se abre en grande con el botón <b>Jugar</b>. Mantén pulsada cualquier carta de la mesa para leerla entera.</li>
       </ul>
     </div>
   </details>
@@ -398,6 +489,7 @@ details summary { font-size: 11px; line-height: 1.6; }
 </div>
 
 <div id="overlayRoot"></div>
+<div id="sheetRoot"></div>
 <div id="fxLayer" aria-hidden="true"></div>
 
 <script>
@@ -1014,6 +1106,8 @@ details summary { font-size: 11px; line-height: 1.6; }
       return `<div class="msg">${name}: ${chatTextHTML(m.text)}</div>`;
     }).join('');
     if (atBottom) list.scrollTop = list.scrollHeight;
+    const tk = document.getElementById('ticker');
+    if (tk) tk.innerHTML = tickerHTML();
     const v = S ? Math.max(0, me().hp) : MAX_HP;
     document.getElementById('viewers').textContent = `${v} ${v === 1 ? 'viewer' : 'viewers'}`;
   }
@@ -1207,6 +1301,11 @@ details summary { font-size: 11px; line-height: 1.6; }
     }
     if (S.over && !S.overSounded) { S.overSounded = true; sounds.add(S.over === 'win' ? 'win' : 'lose'); }
     [...sounds].slice(0, 3).forEach((n, i) => setTimeout(() => SFX.play(n), i * 70));
+    if (SFX.on && !RM && navigator.vibrate) {
+      if (sounds.has('win')) navigator.vibrate([40, 60, 40, 60, 120]);
+      else if (sounds.has('lose')) navigator.vibrate(250);
+      else if (S.floats.some(f => f.key === 'face0' && f.kind === 'dmg')) navigator.vibrate(S.shake ? 90 : 40);
+    }
     S.floats = []; S.entered.clear(); S.dying.clear(); S.shake = false;
   }
 
@@ -1214,16 +1313,65 @@ details summary { font-size: 11px; line-height: 1.6; }
   function inspectHTML() {
     const u = S.inspect != null ? findUnit(S.inspect) : null;
     if (!u) return '<p class="inspect-empty">Pasa el ratón o toca una carta de la mesa para verla entera.</p>';
+    return unitDetail(u);
+  }
+  function unitDetail(u) {
     const d = DEF[u.id], side = owner(u)?.isAI ? 'Rival' : 'Tuya';
     const st = [];
     if (u.asleep && !u.building) st.push('Acaba de entrar: aún no puede atacar');
-    if (u.attacked) st.push('Ya ha atacado este turno');
+    if (u.attacked && owner(u) === cur()) st.push('Ya ha atacado este turno');
     if (u.immune > 0) st.push(`Inmune (${u.immune} ${u.immune === 1 ? 'turno' : 'turnos'})`);
     if (u.stun || u.stunned) st.push('Aturdido');
     if (u.silenced) st.push('Silenciado: no tiene efectos');
     if (has(u, 'grefg')) st.push(`Récord ${u.grefg}/3`);
     const view = { ...d, atk: u.atk, hp: u.hp, text: u.silenced ? '(Silenciado)' : d.text };
     return `${cardHTML(view)}<div class="inspect-info"><span class="chip">${side}</span><span class="chip">Daño <b>${u.atk}</b> · Vida <b>${u.hp}/${u.maxHp}</b></span>${st.map(x => `<span class="chip">${x}</span>`).join('')}</div>`;
+  }
+  const MQ = window.matchMedia('(max-width: 600px)');
+  const compact = () => MQ.matches;
+  function whyNot(p, idx) {
+    const d = DEF[p.hand[idx].id];
+    if (!myTurn()) return 'Espera a tu turno';
+    if (d.cost > p.hype) return `Te faltan ${d.cost - p.hype} ${d.cost - p.hype === 1 ? 'bit' : 'bits'}`;
+    if (isUnitDef(d) && p.board.length >= MAX_BOARD) return 'Tu mesa está llena';
+    return 'No hay objetivos';
+  }
+  function sheetHTML() {
+    if (!S.peek) return '';
+    let body, play = '';
+    if (S.peek.type === 'hand') {
+      const p = me(), c = p.hand[S.peek.idx];
+      if (!c) return '';
+      const d = DEF[c.id], ok = myTurn() && canPlay(p, S.peek.idx);
+      const bits = n => `<b>${n}</b> ${n === 1 ? 'bit' : 'bits'}`;
+      const info = [`<span class="chip">Coste ${bits(d.cost)}</span>`, `<span class="chip">Tienes ${bits(p.hype)}</span>`];
+      if (ok && needsPick(d, p)) info.push(`<span class="chip">Después eliges ${d.picks > 1 ? d.picks + ' objetivos' : 'objetivo'}</span>`);
+      body = `${cardHTML(d)}<div class="inspect-info">${info.join('')}</div>`;
+      play = `<button class="btn primary" id="peekPlay" ${ok ? '' : 'disabled'}>${ok ? 'Jugar' : whyNot(p, S.peek.idx)}</button>`;
+    } else {
+      const u = findUnit(S.peek.uid);
+      if (!u) return '';
+      body = unitDetail(u);
+    }
+    return `<div class="sheet-back" id="sheetBack"><div class="sheet" role="dialog" aria-modal="true" aria-label="Detalle de carta">${body}<div class="sheet-actions">${play}<button class="btn" id="peekClose">Cerrar</button></div></div></div>`;
+  }
+  let lastSheet = '';
+  function renderSheet() {
+    if (S.over) S.peek = null;
+    const html = sheetHTML();
+    if (!html) S.peek = null;
+    if (html === lastSheet) return;
+    lastSheet = html;
+    document.getElementById('sheetRoot').innerHTML = html;
+    document.getElementById('peekPlay')?.focus({ preventScroll: true });
+  }
+  function tickerHTML() {
+    for (let i = chat.length - 1; i >= 0; i--) {
+      const m = chat[i];
+      if (m.sys) continue;
+      return `<span style="color:${m.color}">${esc(m.user)}</span>${m.don ? ' dona 1 bit' : ''}: ${chatTextHTML(m.text)}`;
+    }
+    return 'El chat está entrando…';
   }
   function updateInspect() { const el = document.getElementById('inspect'); if (el) el.innerHTML = inspectHTML(); }
 
@@ -1311,11 +1459,12 @@ details summary { font-size: 11px; line-height: 1.6; }
     if (S.cur !== 0) return 'La IA está jugando…';
     if (S.sel?.type === 'hand') {
       const d = DEF[me().hand[S.sel.idx].id], n = d.picks || 1;
-      return n > 1 ? `Elige objetivo ${S.sel.picks.length + 1} de ${n}, marcado en rojo. Esc para cancelar.` : 'Elige un objetivo marcado en rojo. Esc para cancelar.';
+      const cancel = compact() ? 'Toca la carta otra vez para cancelar.' : 'Esc para cancelar.';
+      return n > 1 ? `Elige objetivo ${S.sel.picks.length + 1} de ${n}, marcado en rojo. ${cancel}` : `Elige un objetivo marcado en rojo. ${cancel}`;
     }
-    if (S.sel?.type === 'unit') return 'Elige a quién atacar. Esc para cancelar.';
+    if (S.sel?.type === 'unit') return `Elige a quién atacar. ${compact() ? 'Toca otra vez a tu creador para cancelar.' : 'Esc para cancelar.'}`;
     const p = me();
-    if (p.hand.some((_, i) => canPlay(p, i)) || p.board.some(canAttack)) return 'Juega cartas con borde verde o ataca con tus creadores listos.';
+    if (p.hand.some((_, i) => canPlay(p, i)) || p.board.some(canAttack)) return compact() ? 'Toca una carta verde para jugarla o un creador listo para atacar.' : 'Juega cartas con borde verde o ataca con tus creadores listos.';
     return 'No te quedan acciones. Pasa el turno.';
   }
 
@@ -1331,11 +1480,13 @@ details summary { font-size: 11px; line-height: 1.6; }
       return cardHTML(d, `${ok ? 'playable' : 'unplayable'} ${sel ? 'selected' : ''}`, `data-hand="${i}" tabindex="0" role="button" aria-label="${esc(d.name)}, coste ${d.cost}"`);
     }).join('');
 
+    const handScroll = document.querySelector('#table .hand-wrap')?.scrollLeft || 0;
     document.getElementById('table').innerHTML = `
+      <div class="ticker" id="ticker" role="button" aria-label="Ir al chat">${tickerHTML()}</div>
       ${sideHTML(S.players[1], false, targets)}
       <div class="mid">
         <div class="status">
-          <div class="turn">Turno ${S.turnNum} · ${S.cur === 0 ? 'Tu turno' : 'Turno de la IA'}</div>
+          <div class="turn">Turno ${S.turnNum} · ${S.cur === 0 ? 'Tu turno' : compact() ? 'IA' : 'Turno de la IA'}</div>
           <div class="hint">${hintText()}</div>
           <div><button class="btn primary" id="endTurn" ${myTurn() ? '' : 'disabled'}>Pasar turno</button></div>
         </div>
@@ -1343,8 +1494,11 @@ details summary { font-size: 11px; line-height: 1.6; }
       </div>
       ${sideHTML(p, true, targets)}
       <div class="hand-wrap"><div class="hand">${hand || '<span class="sub">Sin cartas en la mano</span>'}</div></div>`;
+    const hw = document.querySelector('#table .hand-wrap');
+    if (hw) hw.scrollLeft = handScroll;
     S.fx.clear();
     playEffects(oldRects);
+    renderSheet();
 
     const ov = document.getElementById('overlayRoot');
     if (S.over) {
@@ -1362,6 +1516,13 @@ details summary { font-size: 11px; line-height: 1.6; }
     else render();
   }
 
+  function playFromHand(idx) {
+    const p = me();
+    if (!myTurn() || !p.hand[idx] || !canPlay(p, idx)) { render(); return; }
+    if (needsPick(DEF[p.hand[idx].id], p)) { S.sel = { type: 'hand', idx, picks: [] }; render(); }
+    else playCard(p, idx, []);
+  }
+
   function onActivate(el) {
     if (!myTurn()) return;
     const p = me();
@@ -1370,9 +1531,7 @@ details summary { font-size: 11px; line-height: 1.6; }
     if (el.dataset.hand !== undefined) {
       const idx = +el.dataset.hand;
       if (S.sel?.type === 'hand' && S.sel.idx === idx) { S.sel = null; render(); return; }
-      if (!canPlay(p, idx)) return;
-      if (needsPick(DEF[p.hand[idx].id], p)) { S.sel = { type: 'hand', idx, picks: [] }; render(); }
-      else playCard(p, idx, []);
+      playFromHand(idx);
       return;
     }
     if (el.dataset.unit !== undefined) {
@@ -1395,11 +1554,45 @@ details summary { font-size: 11px; line-height: 1.6; }
     }
   }
 
+  // Pulsación larga: abre la carta en grande (móvil y tableta).
+  let lp = null, lpFired = false;
+  function openPeek(el) {
+    S.peek = el.dataset.unit !== undefined ? { type: 'unit', uid: +el.dataset.unit } : { type: 'hand', idx: +el.dataset.hand };
+    render();
+  }
+  document.addEventListener('pointerdown', e => {
+    lpFired = false;
+    if (e.pointerType === 'mouse') return;
+    const el = e.target.closest?.('#table [data-unit], #table [data-hand]');
+    if (!el) return;
+    lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; lpFired = true; if (navigator.vibrate && SFX.on) navigator.vibrate(12); openPeek(el); }, 430) };
+  });
+  const lpCancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+  document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) lpCancel(); });
+  document.addEventListener('pointerup', lpCancel);
+  document.addEventListener('pointercancel', lpCancel);
+  document.addEventListener('contextmenu', e => { if (e.target.closest?.('#table .card')) e.preventDefault(); });
+  MQ.addEventListener?.('change', () => render());
+
   document.addEventListener('click', e => {
-    if (e.target.closest('#again') || e.target.closest('#newGame')) { newGame(); return; }
+    if (lpFired) { lpFired = false; return; }
+    if (e.target.closest('#again') || e.target.closest('#newGame')) { S.peek = null; newGame(); return; }
     if (e.target.closest('#sfxBtn')) { SFX.toggle(); sfxLabel(); return; }
+    if (e.target.closest('#peekClose') || e.target.id === 'sheetBack') { S.peek = null; render(); return; }
+    if (e.target.closest('#peekPlay')) { const idx = S.peek.idx; S.peek = null; playFromHand(idx); return; }
+    if (e.target.closest('.sheet')) return;
+    if (e.target.closest('#ticker')) { document.querySelector('.chat').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); return; }
     const unitEl = e.target.closest('#table [data-unit]');
     if (unitEl) { S.inspect = +unitEl.dataset.unit; updateInspect(); }
+    if (compact()) {
+      const handEl = e.target.closest('#table [data-hand]');
+      if (handEl && !(S.sel?.type === 'hand' && S.sel.idx === +handEl.dataset.hand)) { openPeek(handEl); return; }
+      if (unitEl) {
+        const uid = +unitEl.dataset.unit, u = findUnit(uid), mine = u && owner(u) === me();
+        const actionable = myTurn() && (validTargets().has(uid) || (mine && (canAttack(u) || S.sel?.uid === uid)));
+        if (u && !actionable) { openPeek(unitEl); return; }
+      }
+    }
     const el = e.target.closest('[data-hand],[data-unit],[data-face],#endTurn');
     if (el && el.closest('#table')) onActivate(el);
     else if (S.sel && e.target.closest('#table')) { S.sel = null; render(); }
@@ -1446,6 +1639,7 @@ details summary { font-size: 11px; line-height: 1.6; }
   }
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.peek) { S.peek = null; render(); return; }
     if (e.key === 'Escape' && S.sel) { S.sel = null; render(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('#table [data-hand],#table [data-unit],#table [data-face]')) {
       e.preventDefault(); onActivate(e.target);
@@ -1461,6 +1655,5 @@ details summary { font-size: 11px; line-height: 1.6; }
   newGame();
 })();
 </script>
-
 </body>
 </html>
