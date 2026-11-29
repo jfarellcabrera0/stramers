@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Card extends Model
 {
@@ -31,5 +33,37 @@ class Card extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::get(fn () => $this->image_path ? asset('storage/'.$this->image_path) : null);
+    }
+
+    /** Catálogo para jugadores: sin invocaciones, por rareza (legendaria primero) y coste ascendente (GAP-003). */
+    public function scopeCatalog(Builder $query): void
+    {
+        $query->where('is_token', false)
+            ->orderByRaw("case rarity when 'legendaria' then 0 when 'epica' then 1 when 'rara' then 2 else 3 end")
+            ->orderBy('cost')
+            ->orderBy('name');
+    }
+
+    /** @return array<string, mixed> Carta en el formato de las props de catálogo y colección. */
+    public function toCatalogArray(): array
+    {
+        return [
+            'slug' => $this->slug,
+            'name' => $this->name,
+            'category' => $this->category,
+            'rarity' => $this->rarity,
+            'cost' => $this->cost,
+            'atk' => $this->atk,
+            'hp' => $this->hp,
+            'text' => $this->text,
+            'obtainable' => $this->obtainable,
+            'is_token' => $this->is_token,
+            'image_url' => $this->image_url,
+        ];
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withPivot('created_at');
     }
 }

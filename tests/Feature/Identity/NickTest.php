@@ -3,12 +3,21 @@
 namespace Tests\Feature\Identity;
 
 use App\Models\User;
+use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class NickTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // El registro entrega el kit inicial, que necesita el catálogo sembrado.
+        $this->seed(CardSeeder::class);
+    }
 
     /** @return array<string, mixed> */
     private function registration(array $overrides = []): array

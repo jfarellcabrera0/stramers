@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\CoinReason;
 use App\Models\User;
+use App\Services\StarterKit;
 use App\Services\Wallet;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -17,6 +18,8 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
+        $this->call(CardSeeder::class);
+
         if (! User::where('email', 'test@example.com')->exists()) {
             $user = User::factory()->create([
                 'name' => 'Test User',
@@ -24,8 +27,7 @@ class DatabaseSeeder extends Seeder
             ]);
 
             app(Wallet::class)->credit($user, config('stramers.starting_coins'), CoinReason::StartingBalance);
+            app(StarterKit::class)->grant($user);
         }
-
-        $this->call(CardSeeder::class);
     }
 }

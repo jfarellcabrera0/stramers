@@ -61,3 +61,10 @@ Formato:
 - Hueco: el AC pide que el saldo nunca quede negativo, pero SQLite no aplica `unsigned` y las migraciones no usan nada exclusivo de un motor (OT-004), así que la base de datos no tiene una restricción CHECK.
 - Defecto aplicado: la garantía vive en `Wallet` (relectura con bloqueo y excepción `InsufficientCoins`), que es el único código que escribe `users.coins`. Si se despliega sobre un motor con CHECK, se puede añadir en una migración nueva.
 - Estado: abierto
+
+## GAP-008: Qué 4 cartas raras forman el kit inicial
+- Ref: CAP04-F01-AC03, OQ-003 (opción C)
+- Detectado en: v0.1/08 / `config/stramers.php`
+- Hueco: la decisión sobre OQ-003 fija «las 16 comunes y 4 raras fijas» pero no nombra las raras. Elegirlas es equilibrio de cartas, que decide un humano.
+- Defecto aplicado: `horcus` y `mixwell` (creadores) y `asmr` y `lag` (memes): ninguna depende de una combo ni de una carta concreta. Las 16 comunes son todas las comunes no invocación del catálogo. La lista vive en `config/stramers.php` (`starter_kit`), así que cambiarla no toca código; el test de la configuración comprueba que son 20, sin repetidas ni invocaciones y que existen en el catálogo.
+- Estado: abierto
