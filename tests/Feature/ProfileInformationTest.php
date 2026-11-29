@@ -16,6 +16,7 @@ class ProfileInformationTest extends TestCase
 
         $this->put('/user/profile-information', [
             'name' => 'Test Name',
+            'nick' => 'test_name',
             'email' => 'test@example.com',
         ]);
 
