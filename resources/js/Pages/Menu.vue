@@ -4,6 +4,7 @@ import { usePage } from '@inertiajs/vue3';
 import GameLayout from '@/Layouts/GameLayout.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
+import Chip from '@/Components/Pixel/Chip.vue';
 
 const page = usePage();
 
@@ -22,6 +23,7 @@ const visibleEntries = computed(() =>
 );
 
 const player = computed(() => page.props.auth.user.nick);
+const coins = computed(() => page.props.coins);
 </script>
 
 <template>
@@ -29,6 +31,9 @@ const player = computed(() => page.props.auth.user.nick);
         <Panel class="mb-4">
             <p class="text-muted">Jugador</p>
             <p class="font-display text-[14px]" data-testid="player-name">{{ player }}</p>
+            <p class="mt-2">
+                <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
+            </p>
         </Panel>
 
         <nav class="grid gap-3" aria-label="Menú principal">
