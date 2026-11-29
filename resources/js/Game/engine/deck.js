@@ -16,7 +16,7 @@ export function buildRandomDeck(cards, seed) {
     const pick = (list, n, maxCopies) => {
         const count = {};
         let guard = 0;
-        while (n > 0 && guard++ < 500) {
+        while (list.length && n > 0 && guard++ < 500) {
             const d = pickOne(rng, list);
             if ((count[d.slug] || 0) >= maxCopies) continue;
             count[d.slug] = (count[d.slug] || 0) + 1;
@@ -32,6 +32,10 @@ export function buildRandomDeck(cards, seed) {
     pick(pool('epica', false), 1, 1);
     pick(pool('rara', false), 5, 2);
     pick(pool('comun', false), 1, 2);
+
+    // Si el catálogo no tiene cartas de alguna categoría y rareza (un administrador las ha cambiado), se completa
+    // con cartas cualesquiera hasta las 20.
+    pick(obtainable, 20 - out.length, 2);
 
     // Si sale media combo de IlloJuan, se completa cambiando un común por la otra mitad.
     const hasLmd = out.includes('lmd');

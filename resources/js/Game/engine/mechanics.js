@@ -45,3 +45,29 @@ export function buildCardIndex(cards) {
 
     return Object.freeze(index);
 }
+
+// Slugs con comportamiento propio programado en el motor: al entrar (effects.js), memes (effects.js) y los
+// pasivos de las reglas (rules.js y core.js). Una carta del catálogo con texto y sin su slug aquí se juega
+// como una carta sin efecto: no rompe la partida, pero el motor avisa para que se programe (OQ-007).
+const PROGRAMMED = new Set([
+    // al entrar
+    'jagger', 'ibai', 'dross', 'xokas', 'willy', 'lmd', 'camera', 'jordi', 'barbeq', 'dalas', 'millor', 'horcus', 'mixwell',
+    'paracetamor', 'shylily', 'esport',
+    // memes
+    'politica', 'suckway', 'asmr', 'patentado', 'impuestos', 'lag', 'raid', 'facturas', 'twitch', 'podcast', 'polimorf',
+    'callate', 'piromancia',
+    // pasivos
+    'pionera', 'momo', 'lucille', 'knekro', 'tonachot', 'andorra', 'grefg', 'auron',
+    // evasión (MECHANICS)
+    'chusom', 'alexel',
+]);
+
+// Cartas cuyo texto es solo ambientación o dice cómo aparecen, sin efecto propio.
+const TEXT_ONLY = new Set(['tonacho', 'golem', 'roedor', 'espectador', 'illojuan']);
+
+/** Slugs del catálogo con texto que el motor no sabe ejecutar (para avisar al administrador). */
+export function unprogrammedSlugs(cards) {
+    return cards
+        .filter((c) => (c.text ?? '').trim() !== '' && !PROGRAMMED.has(c.slug) && !TEXT_ONLY.has(c.slug))
+        .map((c) => c.slug);
+}
