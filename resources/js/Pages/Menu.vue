@@ -13,6 +13,7 @@ const page = usePage();
 const entries = [
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
     { key: 'collection', label: 'Colección', route: 'collection.index' },
+    { key: 'decks', label: 'Mis mazos', route: 'decks.index' },
     { key: 'shop', label: 'Tienda', route: 'shop.index' },
     { key: 'profile', label: 'Perfil', route: 'profile.show' },
     { key: 'admin-cards', label: 'Administrar cartas', route: 'admin.cards.index', adminOnly: true },

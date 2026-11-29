@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\DeckController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,10 @@ Route::middleware([
     });
 
     Route::get('/coleccion', [CollectionController::class, 'index'])->name('collection.index');
+    Route::get('/mazos', [DeckController::class, 'index'])->name('decks.index');
+    Route::get('/mazos/nuevo', [DeckController::class, 'create'])->name('decks.create');
+    Route::post('/mazos', [DeckController::class, 'store'])->name('decks.store');
+
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
 
