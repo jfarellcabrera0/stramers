@@ -1,4 +1,4 @@
-# ADR-0001: V3 (Laravel 11 + Jetstream + Inertia + Vue) es la base de v0.1
+# ADR-0001: V3 (Laravel + Jetstream + Inertia + Vue) es la base de v0.1
 
 - **Estado:** propuesto. Pasa a aceptado cuando lo apruebe un humano.
 - **Fecha:** 2026-11-29
@@ -16,3 +16,6 @@ Se construye sobre V3. Las funcionalidades de V2 se reimplementan siguiendo el P
 - Se aprovechan la autenticación, el perfil y los tests de Jetstream.
 - La interfaz de V2 (Blade y Bootstrap) se rehace en Vue con el estilo del prototipo.
 - Las migraciones de V2 no se reutilizan. El esquema nuevo está en `docs/tech/arquitectura.md`.
+
+## Versiones (v0.1/25, 2026-11-29)
+Laravel 13.44, Jetstream 5.5, Sanctum 4.5, adaptador de Inertia 3.8 con `@inertiajs/vue3` 3.11, PHPUnit 12 y PHP 8.3 como mínimo (la CI corre en 8.3 y 8.5). La decisión no cambia.

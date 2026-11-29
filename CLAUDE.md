@@ -9,7 +9,7 @@ Juego de cartas coleccionables sobre la cultura de internet: las cartas son stre
 - `docs/process`: cómo se trabaja (briefs, plantilla de unidad, perfil de comandos).
 - `docs/plan`: unidades de trabajo. La definición vive aquí y el estado en el tracker.
 - `prototipo/`: prototipo jugable del combate (HTML único). Es la referencia de reglas y aspecto del combate hasta que se porte (ver `docs/plan/v0.1`).
-- Código Laravel 11 + Jetstream + Inertia + Vue 3 + Tailwind: `app/`, `routes/`, `database/`, `resources/js/` y `tests/`. Las reglas del árbol de código están en `app/CLAUDE.md`.
+- Código Laravel 13 + Jetstream + Inertia + Vue 3 + Tailwind: `app/`, `routes/`, `database/`, `resources/js/` y `tests/`. Las reglas del árbol de código están en `app/CLAUDE.md`.
 
 Cada árbol tiene su propio `CLAUDE.md`. Este solo contiene lo que aplica a todo el repo.
 
