@@ -1,10 +1,22 @@
-# PRD: Stramers v0.1
+# PRD: Stramers (v0.1 y v0.2)
 
 ## Objetivo de v0.1
 
 Recuperar en la base V3 (Laravel 11 + Jetstream + Inertia + Vue) lo que funcionaba en V2: cuentas, catálogo, administración de cartas, colección, tienda de sobres, mazos, menú principal, amigos, mensajes y notificaciones. Además, integrar el combate contra la IA del prototipo. El inventario de cada versión está en `docs/tech/legado.md`.
 
 **Fuera de v0.1:** todo lo que aparece en `LATER.md`.
+
+## Objetivo de v0.2
+
+Dar motivos para seguir jugando contra la IA sin abrir la puerta a las trampas:
+- partidas validadas por el servidor, que dan monedas, experiencia y logros;
+- tres niveles de dificultad de la IA y un repaso del equilibrio de las cartas;
+- un perfil público de jugador;
+- las pantallas de cuenta con el mismo estilo retro que el resto.
+
+Las capacidades de v0.2 son CAP11 a CAP16. Las ideas de las ramas `joel` y `jordi` que se recuperan aquí (nivel, experiencia, logros y perfil público) están inventariadas en `docs/tech/legado.md`.
+
+**Fuera de v0.2:** todo lo que sigue en `LATER.md`.
 
 ## Reglas de este documento
 - **Jerarquía:** `## CAPnn` (capacidad), luego `### CAPnn-Fnn` (feature), luego `CAPnn-Fnn-ACnn` (criterio de aceptación).
@@ -190,3 +202,81 @@ Dominios: MSG, SOC. Origen: V2 (tabla `notifications`, `MessageSent`, `messages`
 - **CAP10-F02-AC01:** Dado un amigo, cuando el jugador le envía un mensaje de 1 a 500 caracteres, entonces el mensaje aparece en la conversación de los dos y el destinatario recibe una notificación de mensaje nuevo.
 - **CAP10-F02-AC02:** Dado un jugador que no es amigo, cuando alguien intenta enviarle un mensaje, entonces se rechaza con un error 403.
 - **CAP10-F02-AC03:** Dada una conversación, entonces sus mensajes se muestran en orden cronológico y solo la ven sus dos participantes.
+
+---
+
+# v0.2
+
+## CAP11: Partidas validadas y recompensas
+Dominios: CMB, PRG, COL. Origen: OQ-006 (opción C, aplazada en v0.1) y ADR-0005.
+
+### CAP11-F01: El servidor valida la partida
+- **CAP11-F01-AC01:** Dado un jugador que pulsa «Jugar», entonces el servidor registra el inicio de la partida (jugador, mazo, dificultad, semilla y fecha) antes de mostrarla. La semilla la elige siempre el servidor.
+- **CAP11-F01-AC02:** Dada una partida terminada en el navegador, cuando el cliente envía la lista de acciones del jugador, entonces el servidor repite la partida con la semilla, los mazos y la dificultad del inicio. El resultado y los turnos que se guardan son los de esa repetición, no los que diga el cliente.
+- **CAP11-F01-AC03:** Dada una repetición en la que una acción no es legal, que no termina o que supera los límites de tiempo o de número de acciones, entonces la partida queda como no válida. No cuenta en las victorias ni en las derrotas, y no da monedas, experiencia ni logros. La pantalla de fin lo indica.
+- **CAP11-F01-AC04:** Dada una partida ya cerrada, cuando el cliente vuelve a enviarla, entonces no se duplica ni da recompensas dos veces, y la respuesta es la misma que la primera vez.
+- **CAP11-F01-AC05:** Dada una partida iniciada que no se cierra en 24 horas, entonces queda como abandonada y no aparece en el historial ni cuenta en las victorias y derrotas.
+- **CAP11-F01-AC06:** Dada una partida en curso, cuando un administrador edita una de sus cartas, entonces la repetición usa los valores que tenían las cartas al empezar la partida.
+
+### CAP11-F02: Recompensa por victoria
+- **CAP11-F02-AC01:** Dada una victoria válida, entonces el jugador recibe la recompensa en monedas configurada para la dificultad de la partida, con un movimiento de monedas de motivo «recompensa de partida». La pantalla de fin muestra «+N monedas».
+- **CAP11-F02-AC02:** Dado un jugador que ya ha cobrado el número máximo de victorias recompensadas del día (según la configuración), cuando gana otra partida válida, entonces la victoria cuenta pero no da monedas, y la pantalla de fin indica que ya ha llegado al máximo de hoy.
+- **CAP11-F02-AC03:** Dada una derrota, un empate o una partida no válida, entonces no da monedas.
+
+---
+
+## CAP12: Dificultad de la IA y equilibrio
+Dominios: CMB, CAT. Origen: `LATER.md` de v0.1 (varios niveles de dificultad) y las simulaciones del prototipo.
+
+### CAP12-F01: Elegir la dificultad
+- **CAP12-F01-AC01:** Dado un jugador en el menú principal, cuando va a jugar, entonces puede elegir entre Fácil, Normal y Difícil. Por defecto se propone la última que usó, o Normal si nunca ha jugado.
+- **CAP12-F01-AC02:** Dada una partida en Normal, entonces la IA se comporta exactamente como la IA de v0.1.
+- **CAP12-F01-AC03:** Dada una simulación de 2000 partidas contra la IA Normal, entonces la IA Fácil gana al menos 10 puntos porcentuales menos que la Normal y la Difícil gana al menos 10 más. Las reglas y las cartas son las mismas en todas las dificultades: solo cambian las decisiones de la IA.
+- **CAP12-F01-AC04:** Dada una partida registrada, entonces su dificultad se guarda, y el historial y el perfil muestran las victorias y derrotas por dificultad.
+
+### CAP12-F02: Equilibrio de las cartas
+- **CAP12-F02-AC01:** Dado el repositorio, cuando se ejecuta el informe de equilibrio, entonces genera de forma reproducible (con semilla) la tasa de victorias de quien empieza y la de cada carta obtenible (en el mazo y jugada) en 4000 partidas Normal contra Normal.
+- **CAP12-F02-AC02:** Dado el informe de equilibrio sobre el catálogo sembrado, entonces quien empieza gana entre el 50 % y el 56 % de las partidas, y ninguna carta obtenible queda por debajo del 44 % ni por encima del 56 % de victorias cuando está en el mazo. Cada cambio de valores de una carta lo aprueba un humano en el PR.
+
+---
+
+## CAP13: Nivel y experiencia
+Dominios: PRG, IDN, COL. Origen: rama `joel` (`users.level`, `users.experience_points`).
+
+### CAP13-F01: Subir de nivel
+- **CAP13-F01-AC01:** Dada una partida válida terminada, entonces el jugador gana la experiencia configurada para su resultado y su dificultad, y la pantalla de fin muestra «+N XP».
+- **CAP13-F01-AC02:** Dado un jugador, entonces su nivel se calcula a partir de su experiencia con la tabla de la configuración, y el menú principal muestra su nivel y una barra con lo que le falta para el siguiente.
+- **CAP13-F01-AC03:** Dado un jugador que sube de nivel, entonces recibe las monedas configuradas para el nuevo nivel (pueden ser 0) con un movimiento de motivo «subida de nivel», y la pantalla de fin muestra «¡Nivel N!».
+- **CAP13-F01-AC04:** Dada una partida no válida o abandonada, entonces no da experiencia.
+
+---
+
+## CAP14: Logros
+Dominios: PRG, CMB, COL, MAZ, SOC, MSG. Origen: rama `joel` (`achievements`, `user_achievement`).
+
+### CAP14-F01: Logros
+- **CAP14-F01-AC01:** Dado el juego, entonces existe una lista de logros definida como datos. Cada logro tiene slug, nombre, descripción, icono, condición y recompensa en monedas.
+- **CAP14-F01-AC02:** Dado un jugador, cuando abre «Logros» desde el menú principal, entonces ve sus logros desbloqueados con la fecha y, atenuados, los que le faltan, con su descripción y el contador «X de N».
+- **CAP14-F01-AC03:** Dado un logro que no depende de una partida (por ejemplo, abrir un sobre, crear un mazo o hacer un amigo), cuando el jugador cumple su condición, entonces se desbloquea una sola vez, recibe su recompensa con un movimiento de motivo «logro» y una notificación «Logro desbloqueado: <nombre>».
+- **CAP14-F01-AC04:** Dado un logro de partida (por ejemplo, ganar en Difícil o ganar con el récord de TheGrefg), entonces su condición se evalúa sobre la repetición del servidor (CAP11-F01-AC02) y nunca sobre datos que envíe el cliente. Al desbloquearse, ocurre lo mismo que en CAP14-F01-AC03, y además aparece en la pantalla de fin.
+
+---
+
+## CAP15: Perfil público
+Dominios: SOC, PRG, IDN. Origen: rama `joel` (`UserController::show`, `/player/{id}`).
+
+### CAP15-F01: Ver un perfil
+- **CAP15-F01-AC01:** Dado un jugador, cuando abre su propio perfil desde el menú principal o el de un amigo desde «Amigos», entonces ve: nick, nivel, fecha de alta, victorias y derrotas por dificultad, logros desbloqueados y número de cartas de su colección («X de N»).
+- **CAP15-F01-AC02:** Dado un jugador, cuando busca un nick que existe, entonces puede ver su perfil según la visibilidad de OQ-016. Si no puede verlo o el nick no existe, recibe la misma respuesta 404, para no revelar si existe.
+- **CAP15-F01-AC03:** Dado cualquier perfil, entonces nunca muestra el email, el saldo de monedas, los mazos, el rol de administrador ni ningún otro dato de la cuenta.
+
+---
+
+## CAP16: Pantallas de cuenta con estilo retro
+Dominios: PLT, IDN. Origen: revisión de v0.1. Las pantallas de Jetstream conservan su aspecto original y la fuente Figtree.
+
+### CAP16-F01: Estilo retro en las pantallas de cuenta
+- **CAP16-F01-AC01:** Dadas las pantallas de bienvenida, registro, inicio de sesión, recuperación de contraseña, verificación en dos pasos y perfil, entonces usan el layout y el estilo retro de `docs/design/estilo.md`, y la aplicación no carga más fuentes que Press Start 2P y VT323.
+- **CAP16-F01-AC02:** Dada una pantalla de 600 px de ancho o menos, entonces ninguna de esas pantallas tiene desplazamiento horizontal y sus botones miden al menos 44 px de alto.
+- **CAP16-F01-AC03:** Dadas esas pantallas, entonces todas sus funciones de Jetstream siguen funcionando igual que en v0.1.
+

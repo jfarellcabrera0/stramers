@@ -1,7 +1,7 @@
 # Brief del implementador
 
 1. **Trabaja solo en tu worktree**, con el directorio de trabajo explícito. Rama: `feat/<id-unidad>-<slug>` desde `main`.
-2. **Lee la unidad completa** (`docs/plan/v0.1/NN-*.md`) y el handoff del coordinador. Abre otros documentos solo por sección y solo ante un hueco concreto. Siempre: `CLAUDE.md`, `GLOSSARY.md` y `app/CLAUDE.md`.
+2. **Lee la unidad completa** (`docs/plan/<versión>/NN-*.md`) y el handoff del coordinador. Abre otros documentos solo por sección y solo ante un hueco concreto. Siempre: `CLAUDE.md`, `GLOSSARY.md` y `app/CLAUDE.md`.
 3. **Antes de escribir código,** completa el mapa criterio → test (AC → nombre del test → nivel: Feature, Unit o Vitest).
 4. **Antes de cambiar un contrato** (ver `docs/tech/arquitectura.md` y la matriz de impacto en `docs/tech/dominios.md`), haz inventario de quién lo usa.
 5. **Si la unidad pide un primer checkpoint,** hazlo antes que nada: primero el fallo observable y después el camino mínimo que lo hace pasar.

@@ -43,6 +43,15 @@ Términos canónicos de Stramers:
 | Chat del directo | `stream_chat` | Chat simulado que reacciona a la partida. No es mensajería entre jugadores. | chat (a secas, en código) |
 | Motor de combate | `engine` | Módulo puro que aplica las reglas de la partida. | lógica del juego, game manager |
 | Semilla | `seed` | Número que fija el azar de una partida para reproducirla. | random id |
+| Partida válida | `MatchStatus::Valid` | Partida cuyo resultado ha confirmado el servidor al repetirla. Solo estas dan recompensas. | partida verificada, legit |
+| Repetición | `replay` | Volver a jugar en el servidor una partida con su semilla, sus mazos y las acciones del jugador para obtener el resultado real. | simulación (para esto), reproducción |
+| Dificultad | `difficulty` (`easy`, `normal`, `hard`) | Nivel de juego de la IA: Fácil, Normal o Difícil. Solo cambia sus decisiones. | modo, nivel (para esto) |
+| Recompensa | `reward` | Monedas que da una victoria válida, una subida de nivel o un logro. | premio, botín |
+| Experiencia | `xp` | Puntos que da cada partida válida y que suben el nivel. | puntos, exp |
+| Nivel | `level` | Escalón de progreso del jugador, calculado a partir de su experiencia. | rango, tier |
+| Logro | `Achievement` | Reto con condición y recompensa que se desbloquea una sola vez. | trofeo, medalla, insignia |
+| Perfil público | `profile` | Página de un jugador visible para otros, sin datos privados. | ficha, página de usuario |
+| Informe de equilibrio | `balance report` | Simulación reproducible que mide la tasa de victorias de quien empieza y de cada carta. | benchmark |
 | Amigo | `friend` | Jugador con quien hay una amistad aceptada por ambos. | contacto, seguidor |
 | Solicitud de amistad | `FriendRequest` | Petición pendiente de amistad, que se acepta o se rechaza. | invitación |
 | Mensaje | `Message` | Texto privado entre dos amigos. | chat, DM (en la interfaz), whisper |

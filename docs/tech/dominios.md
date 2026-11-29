@@ -15,6 +15,7 @@ Un dominio es una parte del juego con sus propios datos y reglas. Cada unidad de
 | CMB | Combate | Motor de combate (reglas y efectos por slug), IA, chat del directo, pantalla de partida y `matches` | `resources/js/Game/engine/`, `resources/js/Game/ai/`, `resources/js/Pages/Match/`, `app/Models/GameMatch.php`, `app/Http/Controllers/MatchController.php` | CAP08 |
 | SOC | Social | Amistades y solicitudes de amistad | `app/Models/Friendship.php`, `app/Models/FriendRequest.php`, `app/Http/Controllers/FriendController.php`, `resources/js/Pages/Friends/` | CAP09 |
 | MSG | Mensajería y notificaciones | `messages`, `notifications` y los tipos de notificación | `app/Models/Message.php`, `app/Notifications/`, `app/Http/Controllers/NotificationController.php`, `app/Http/Controllers/MessageController.php`, `resources/js/Components/Notifications/` | CAP10 |
+| PRG | Progresión (v0.2) | `users.xp`, `users.level`, logros (`achievements` en datos y `achievement_user`) y el reparto de recompensas de una partida válida | `app/Services/Progression.php`, `app/Services/Achievements.php`, `database/data/logros.json`, `config/stramers.php` (recompensas, XP y niveles), `resources/js/Pages/Achievements/`, `resources/js/Pages/Profile/Public.vue` | CAP11-F02, CAP13, CAP14 y CAP15 |
 | PLT | Plataforma | Menú principal, layout, estilo retro, rutas, CI e idioma | `resources/js/Pages/Menu.vue`, `resources/js/Layouts/`, `routes/web.php`, `resources/css/`, `lang/es/`, `.github/workflows/` | CAP07 y transversal |
 
 ## Dependencias entre dominios
@@ -29,6 +30,8 @@ Una flecha `A → B` significa que A usa datos o reglas de B. Ningún dominio es
 - **CMB** usa CAT, MAZ e IDN.
 - **SOC** usa IDN y MSG.
 - **MSG** usa IDN y SOC (solo para comprobar la amistad antes de mandar un mensaje).
+- **PRG** usa IDN, COL (a través de `Wallet`), CMB (resultado y `stats` de la repetición), MSG (notificaciones de logro) y los eventos de TND, MAZ y SOC para los logros que no son de partida.
+- **CMB** (v0.2) llama a PRG solo cuando una partida queda válida; PRG nunca repite partidas.
 - **PLT** usa todos para mostrar los accesos del menú.
 
 ## Matriz de impacto
@@ -46,6 +49,9 @@ Antes de cambiar algo, mira qué más hay que comprobar:
 | La interfaz pública del motor | CMB (IA, pantalla de partida y simulación) |
 | Un tipo de notificación | MSG, SOC y el contador del menú (PLT) |
 | `routes/web.php` o el menú principal | PLT y la autenticación (IDN) de cada ruta nueva |
+| `matches` o el formato de las acciones (v0.2) | CMB (cliente que registra acciones, repetición en Node), PRG (recompensas, XP y logros de partida) y el perfil público |
+| La interfaz de la IA o la dificultad (v0.2) | CMB: la repetición debe usar exactamente la misma IA que el navegador; un cambio invalida las partidas en curso (ADR-0005) |
+| `database/data/logros.json` (v0.2) | PRG y cualquier dominio cuyo evento dispare un logro (TND, MAZ, SOC) |
 | `config/stramers.php` | TND (precios y repetidas) y COL (saldo inicial) |
 
 ## Puntos calientes
@@ -60,4 +66,5 @@ Ficheros que tocan muchas unidades y que conviene modificar con cambios pequeño
 - `package.json` y `package-lock.json`
 - `composer.json` y `composer.lock`
 - `lang/es/`
+- `resources/js/Game/replay/` y `app/Services/MatchReplayer.php` (v0.2)
 - `docs/spec/SPEC-GAPS.md`

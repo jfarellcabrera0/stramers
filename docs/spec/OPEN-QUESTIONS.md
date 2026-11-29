@@ -71,6 +71,7 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Defecto propuesto:** A. Si se elige B o C, se añade CAP08-F02-AC03 y una unidad nueva.
 - **Bloquea:** nada en v0.1 con el defecto A.
 - **Decisión:** opción A: sin recompensa por partida en v0.1. El resultado lo envía el cliente y no se valida, así que solo se guarda en el historial. Si se quiere recompensa, hace falta otra decisión (B o C) y una unidad nueva.
+- **v0.2:** la persona responsable eligió para v0.2 el bloque de progresión, que aplica la opción C (CAP11, ADR-0005). Las cantidades están en OQ-011.
 - **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-007: Efectos de las cartas creadas desde administración
@@ -115,6 +116,73 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Decisión:** opción A: no se exige verificar el email en v0.1.
 - **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
+
+## OQ-011: Recompensa por victoria y tope diario
+- **Contexto / ref:** CAP11-F02.
+- **Opciones:**
+  - A) Fácil 50, Normal 100 y Difícil 200 monedas por victoria; 5 victorias recompensadas al día (día natural en Europe/Madrid).
+  - B) Otros valores.
+- **Defecto propuesto:** A. Con sobres de 1000, 2500 y 5000 monedas, un día completo en Normal da medio sobre Normal.
+- **Bloquea:** v0.2/04 (los valores; el mecanismo no).
+- **Estado:** abierta.
+
+## OQ-012: Qué hace distinta a cada dificultad
+- **Contexto / ref:** CAP12-F01-AC03. El AC fija que solo cambian las decisiones de la IA, no las reglas.
+- **Opciones:**
+  - A) Fácil elige al azar entre las acciones legales (con la semilla) la mitad de las veces y, si no, juega como Normal. Difícil prueba cada acción posible un paso por delante y elige la que deja mejor la mesa.
+  - B) Fácil y Difícil cambian también reglas (bits extra, vida inicial).
+- **Defecto propuesto:** A. B rompería «mismas reglas» y el equilibrio medido.
+- **Bloquea:** v0.2/06.
+- **Estado:** abierta.
+
+## OQ-013: Rangos de equilibrio y aprobación
+- **Contexto / ref:** CAP12-F02-AC02. Los rangos del AC (50–56 % quien empieza; 44–56 % por carta) son una propuesta.
+- **Opciones:**
+  - A) Esos rangos. La unidad propone los cambios de cartas y un humano los aprueba en el PR, carta a carta.
+  - B) Otros rangos.
+  - C) No tocar cartas en v0.2: solo el informe.
+- **Defecto propuesto:** A.
+- **Bloquea:** v0.2/08.
+- **Estado:** abierta.
+
+## OQ-014: Experiencia, tabla de niveles y recompensa por nivel
+- **Contexto / ref:** CAP13-F01.
+- **Opciones:**
+  - A) Victoria 30, empate 15 y derrota 10 XP, multiplicados por 1 (Fácil), 1,5 (Normal) o 2 (Difícil) y redondeados hacia abajo. Pasar del nivel N al N+1 cuesta 100·N XP, hasta el nivel 50. Cada nivel nuevo da 200 monedas.
+  - B) Otra tabla.
+- **Defecto propuesto:** A.
+- **Bloquea:** v0.2/09 y v0.2/10 (los valores; el mecanismo no).
+- **Estado:** abierta.
+
+## OQ-015: Lista inicial de logros
+- **Contexto / ref:** CAP14-F01-AC01.
+- **Defecto propuesto:** 12 logros, con recompensa entre 100 y 500 monedas:
+  - primera victoria;
+  - 10 victorias;
+  - 50 victorias;
+  - ganar en Difícil;
+  - ganar con el récord de TheGrefg;
+  - hacer el combo de IlloJuan;
+  - remontar: ganar tras ir 10 o más viewers por detrás;
+  - abrir el primer sobre;
+  - tener la mitad del catálogo;
+  - tener el catálogo completo;
+  - crear un mazo propio (no el inicial);
+  - hacer el primer amigo.
+
+  Las cantidades exactas las fija la persona responsable al revisar v0.2/11.
+- **Bloquea:** v0.2/11 (la lista), v0.2/12 y v0.2/13 (las condiciones concretas).
+- **Estado:** abierta.
+
+## OQ-016: Quién puede ver el perfil de un jugador
+- **Contexto / ref:** CAP15-F01-AC02.
+- **Opciones:**
+  - A) Cualquier jugador con sesión que conozca el nick.
+  - B) Solo los amigos.
+- **Defecto propuesto:** A. El perfil no muestra nada privado (CAP15-F01-AC03).
+- **Bloquea:** v0.2/14 (la regla de acceso).
+- **Estado:** abierta.
+
 ---
 
 ## OT-001: Motor de combate en el cliente o en el servidor
@@ -148,3 +216,22 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Bloquea:** v0.1/01 solo en el detalle de la opción. El defecto es seguro.
 - **Decisión:** por defecto la siembra solo crea las cartas que faltan; no hay opción `--force`. Si más adelante hace falta actualizar las existentes, se plantea una OT nueva.
 - **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
+
+## OT-006: Dónde se repite la partida en el servidor
+- **Contexto / ref:** CAP11-F01-AC02, ADR-0005. El motor es JavaScript (ADR-0002) y el servidor es PHP.
+- **Opciones:**
+  - A) Un script de Node que importa el mismo motor y la misma IA, ejecutado por Laravel como proceso con un límite de tiempo.
+  - B) Portar el motor a PHP.
+  - C) Un microservicio de Node aparte.
+- **Defecto propuesto:** A. Una única copia del motor y nada nuevo que desplegar salvo tener Node en el servidor, que ya hace falta para compilar. Propuesto en ADR-0005.
+- **Estado:** abierta hasta que se acepte ADR-0005.
+
+## OT-007: Límites de la repetición
+- **Contexto / ref:** CAP11-F01-AC03. Repetir una partida enviada por el cliente consume CPU, así que necesita límites.
+- **Defecto propuesto:**
+  - 2000 acciones como máximo;
+  - 5 segundos de tiempo por repetición;
+  - 64 KB como máximo para la lista de acciones;
+  - 30 cierres de partida por minuto y jugador.
+- **Estado:** abierta.
+
