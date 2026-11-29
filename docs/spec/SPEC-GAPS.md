@@ -35,7 +35,7 @@ Formato:
 - Estado: abierto
 
 ## GAP-004: Sin ejecutor de tests de JavaScript hasta v0.1/16
-- Ref: CAP02-F02-AC03, CAP02-F02-AC04, CAP02-F02-AC05
+- Ref: CAP02-F02-AC03, CAP02-F02-AC04, CAP02-F02-AC05, CAP05-F02-AC07 (v0.1/12)
 - Detectado en: v0.1/03 / `resources/js/Components/Card/`
 - Hueco: la unidad pide pruebas de filtros, sprite determinista y vista grande, pero Vitest no existe hasta v0.1/16 y la CI no tiene navegador.
 - Defecto aplicado: la lógica pura está separada (`labels.js` y `spriteGrid` en `sprite.js`) para probarla con Vitest cuando llegue; mientras tanto se comprobó a mano con Playwright a 390 px y en escritorio, y el resultado está en el PR de v0.1/03.
