@@ -27,6 +27,8 @@ Route::middleware([
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/cartas', [AdminCardController::class, 'index'])->name('cards.index');
+        Route::get('/cartas/nueva', [AdminCardController::class, 'create'])->name('cards.create');
+        Route::post('/cartas', [AdminCardController::class, 'store'])->name('cards.store');
     });
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
