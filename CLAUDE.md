@@ -35,7 +35,7 @@ Nunca inventes una respuesta a una OQ abierta.
 
 ## Alcance y plazo
 - Quédate en la tarea. Sin refactors ni "ya que estoy".
-- Solo **v0.1** (ver `docs/spec/PRD.md`). Lo que está en `LATER.md` queda fuera.
+- Versión en curso: **v0.2** (CAP11 a CAP16 en `docs/spec/PRD.md`; plan en `docs/plan/v0.2`). v0.1 está terminada. Lo que está en `LATER.md` queda fuera.
 - No preguntes lo que puedes resolver: elige un defecto razonable y declara la suposición.
 - Termina y para.
 
@@ -45,7 +45,7 @@ Los términos canónicos están en `GLOSSARY.md` y se usan también en el códig
 ## Formato de referencias
 - Referencias cualificadas `<CAP>-<F>-<AC>`, por ejemplo `CAP05-F02-AC03`.
 - OQ, OT, OR, GAP y ADR usan numeración plana y nunca se reutiliza.
-- Las unidades de trabajo se citan como `v0.1/NN`.
+- Las unidades de trabajo se citan como `vX.Y/NN` (por ejemplo, `v0.2/04`).
 
 ## Ramas y commits
 - Ramas: `<feat|fix|docs|chore>/<id-unidad>-<slug>`, por ejemplo `feat/v0.1-11-abrir-sobre`.

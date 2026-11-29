@@ -83,6 +83,50 @@ GET  /notificaciones (JSON)  DELETE /notificaciones/{id}    [20, 23]
 GET  /mensajes/{nick}  POST /mensajes/{nick}           [24]
 ```
 
+## v0.2: partidas validadas y progresión
+
+Implementa CAP11 a CAP16. Las decisiones están en ADR-0005 y OT-006/OT-007.
+
+### Flujo de una partida
+1. `GET /partida?dificultad=normal`: el servidor crea `matches` en estado `started` con la semilla, el mazo, la dificultad y `catalog_snapshot`, y entrega las props de siempre más `matchId` y `difficulty`.
+2. El navegador juega como en v0.1 y guarda en `actions[]` cada acción del jugador.
+3. `POST /partidas/{match}/cerrar { actions }`: `MatchCloser` llama a `MatchReplayer`, que ejecuta Node.
+   - Si la repetición es válida, en una transacción guarda resultado, turnos y `stats`, y llama a `Progression::rewardMatch`, que reparte monedas, XP, nivel y logros de partida.
+   - Si no es válida, guarda `invalid` y su motivo.
+   - La respuesta incluye todo lo que muestra la pantalla de fin: `{ status, result, coins, xp, levelUp, achievements[], dailyCapReached }`.
+4. Repetir el `POST` devuelve la misma respuesta (CAP11-F01-AC04).
+
+### Esquema previsto (además del de v0.1)
+```
+matches   + status (started|valid|invalid|abandoned) · difficulty (easy|normal|hard)
+          + catalog_snapshot json · actions json null · stats json null · invalid_reason null
+          + reward_coins int default 0 · xp int default 0 · closed_at null   [v0.2/01–04]
+          result y turns pasan a ser null mientras la partida está started
+users     + xp int default 0 · level int default 1 · last_difficulty null          [v0.2/05, 09]
+achievement_user  user_id FK · achievement_slug · unlocked_at · único(user_id, achievement_slug)   [v0.2/11]
+```
+Los logros viven en `database/data/logros.json`, como datos versionados; su slug es inmutable, igual que el de las cartas.
+
+### Repetición en Node (ADR-0005)
+- `resources/js/Game/replay/cli.js` lee JSON por la entrada estándar y escribe JSON por la salida estándar. Importa `engine/` y `ai/` sin pasar por Vite.
+- Entrada: `{ seed, playerDeck, aiDeck, difficulty, cards, actions }`.
+- Salida: `{ valid: true, result, turns, stats }` o `{ valid: false, reason }`.
+- `stats`: `{ maxDeficitOvercome, grefgRecord, illoCombo, cardsPlayed[] }`. Si un logro de partida necesita un dato nuevo, se añade aquí, en el motor como evento, nunca desde el cliente.
+- `App\Services\MatchReplayer` lo ejecuta con `Symfony\Process`, con el tiempo máximo de OT-007, y trata cualquier fallo como `invalid` (`replay_error`, `replay_timeout` o `replay_unavailable`).
+- El mazo de la IA no se guarda: hoy lo construye `useMatch.js` con `buildRandomDeck(cards, seed + 2)` a partir del catálogo de la partida. La repetición hace exactamente lo mismo con `catalog_snapshot`, y por eso la instantánea es el catálogo completo de las props.
+- El botón «Otra partida» de v0.1 crea una semilla nueva en el navegador. En v0.2 tiene que pedir una partida nueva al servidor (`GET /partida`).
+
+### Dificultad
+`chooseAction(state, { difficulty })`. Con `normal` se comporta igual que la IA de v0.1 (un test lo fija con partidas grabadas). Las tres usan solo el azar del estado (la semilla), nunca `Math.random`, para que la repetición sea exacta.
+
+### Recompensas
+- `Progression::rewardMatch(GameMatch)` usa `Wallet` con los motivos `match_reward`, `level_up` y `achievement`. Los valores salen de `config/stramers.php` (OQ-011 y OQ-014).
+- El tope diario cuenta las partidas `valid` con `reward_coins > 0` del día natural en `Europe/Madrid`.
+
+### Tests de v0.2
+- **Repetición:** test Feature que lanza el Node real (la CI ya tiene Node) con 3 partidas grabadas como fixtures (victoria, derrota y una acción ilegal).
+- **Unidad:** el resto de los tests puede sustituir `MatchReplayer` por un doble, declarando la parte pendiente de integración.
+
 ## Tests
 - **PHP:** PHPUnit en `tests/Feature` y `tests/Unit` (como V3). Cada test nombra el AC que prueba: `test_CAP05_F02_AC03_repetida_se_convierte_en_monedas`.
 - **JavaScript:** Vitest a partir de v0.1/16 (OT-003). Cada test lleva el AC en su nombre: `it('CAP08_F01_AC04 misma semilla y acciones dan el mismo estado')`.
