@@ -41,4 +41,5 @@ jobs:
       - run: ./vendor/bin/pint --test
       - run: npm ci
       - run: npm run build
+      - run: npx vitest run
       - run: php artisan test
