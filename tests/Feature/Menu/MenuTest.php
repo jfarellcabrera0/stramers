@@ -43,7 +43,8 @@ class MenuTest extends TestCase
         $this->assertStringContainsString('"shop.index"', $routes);
         $this->assertStringContainsString('"collection.index"', $routes);
         $this->assertStringContainsString('"decks.index"', $routes);
-        foreach (['friends.index', 'match.play'] as $future) {
+        $this->assertStringContainsString('"match.play"', $routes);
+        foreach (['friends.index'] as $future) {
             $this->assertStringNotContainsString('"'.$future.'"', $routes);
         }
     }
