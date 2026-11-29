@@ -11,6 +11,14 @@ class AdminAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // El registro entrega el kit inicial, que necesita el catálogo sembrado.
+        $this->seed(CardSeeder::class);
+    }
+
     private function admin(): User
     {
         $user = User::factory()->create();

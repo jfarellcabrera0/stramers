@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,7 @@ Route::middleware([
         Route::post('/cartas', [AdminCardController::class, 'store'])->name('cards.store');
     });
 
+    Route::get('/coleccion', [CollectionController::class, 'index'])->name('collection.index');
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');

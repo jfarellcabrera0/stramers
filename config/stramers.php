@@ -15,6 +15,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Kit inicial
+    |--------------------------------------------------------------------------
+    |
+    | Cartas que recibe un jugador al registrarse (OQ-003, opción C): las 16 comunes del catálogo
+    | y 4 raras (GAP-008). Con ellas se monta un mazo de 20 cartas distintas.
+    |
+    */
+
+    'starter_kit' => [
+        // 16 comunes
+        'paracetamor', 'tonacho', 'streamer', 'hottub', 'garmy', 'andiamo', 'programador', 'otaku',
+        'mldr', 'barbeq', 'chungus', 'lucille', 'shylily', 'esport', 'callate', 'piromancia',
+        // 4 raras
+        'horcus', 'mixwell', 'asmr', 'lag',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Sobres
     |--------------------------------------------------------------------------
     |

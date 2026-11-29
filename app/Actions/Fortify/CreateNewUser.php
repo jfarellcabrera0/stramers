@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Enums\CoinReason;
 use App\Models\User;
 use App\Rules\ValidNick;
+use App\Services\StarterKit;
 use App\Services\Wallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -41,6 +42,9 @@ class CreateNewUser implements CreatesNewUsers
 
             // El saldo inicial se abona con Wallet para que quede registrado (CAP04-F02-AC03).
             app(Wallet::class)->credit($user, config('stramers.starting_coins'), CoinReason::StartingBalance);
+
+            // El kit inicial se entrega en la misma transacción: si falla, no se crea el jugador.
+            app(StarterKit::class)->grant($user);
 
             return $user;
         });

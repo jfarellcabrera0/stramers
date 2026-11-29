@@ -41,7 +41,8 @@ class MenuTest extends TestCase
         // Pendiente de integración: la comprobación visual se hace con Playwright (GAP-002).
         $this->assertStringContainsString('"catalog.index"', $routes);
         $this->assertStringContainsString('"shop.index"', $routes);
-        foreach (['collection.index', 'decks.index', 'friends.index', 'match.play'] as $future) {
+        $this->assertStringContainsString('"collection.index"', $routes);
+        foreach (['decks.index', 'friends.index', 'match.play'] as $future) {
             $this->assertStringNotContainsString('"'.$future.'"', $routes);
         }
     }

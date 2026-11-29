@@ -7,6 +7,7 @@ use App\Exceptions\InsufficientCoins;
 use App\Models\CoinTransaction;
 use App\Models\User;
 use App\Services\Wallet;
+use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use RuntimeException;
@@ -15,6 +16,14 @@ use Tests\TestCase;
 class WalletTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // El registro entrega el kit inicial, que necesita el catálogo sembrado.
+        $this->seed(CardSeeder::class);
+    }
 
     private function wallet(): Wallet
     {
