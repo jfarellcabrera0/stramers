@@ -6,6 +6,7 @@ use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\DeckController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Foundation\Application;
@@ -64,6 +65,8 @@ Route::middleware([
     Route::post('/amigos/solicitudes/{friendRequest}/aceptar', [FriendController::class, 'accept'])->name('friends.requests.accept');
     Route::delete('/amigos/{nick}', [FriendController::class, 'destroy'])->name('friends.destroy');
     Route::post('/amigos/solicitudes/{friendRequest}/rechazar', [FriendController::class, 'reject'])->name('friends.requests.reject');
+    Route::get('/mensajes/{nick}', [MessageController::class, 'show'])->name('messages.show');
+    Route::post('/mensajes/{nick}', [MessageController::class, 'store'])->middleware('throttle:messages')->name('messages.store');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
     Route::delete('/notificaciones/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 
