@@ -11,7 +11,7 @@ Borrador para revisión humana, del 2026-11-29. La definición vive en estos fic
 | Unidad | Resultado | Tier | Dominios | ACs | Depende de |
 |---|---|---|---|---|---|
 | [v0.1/00](00-ci-base.md) | La CI valida formato, tests y compilación en cada PR | S | PLT | — | — |
-| [v0.1/01](01-tracer-catalogo.md) | Tracer: el jugador con sesión ve la lista de las 52 cartas sembradas | M | CAT, PLT | CAP02-F01-AC01, CAP02-F01-AC02, CAP02-F01-AC04 | 00 (i) |
+| [v0.1/01](01-tracer-catalogo.md) | Tracer: el jugador con sesión ve la lista de las 52 cartas sembradas | M | CAT, PLT | CAP02-F01-AC01, CAP02-F01-AC02, CAP02-F01-AC04 | 00 (i), 25 (s) |
 | [v0.1/02](02-menu-principal.md) | Tras iniciar sesión, el jugador llega al menú principal retro con su nick | M | PLT, IDN | CAP07-F01-AC01, CAP07-F01-AC02, CAP07-F01-AC03, CAP01-F01-AC04, CAP01-F02-AC02 | 01 (s) |
 | [v0.1/03](03-catalogo-completo.md) | El catálogo muestra las cartas con su aspecto retro, filtros y vista grande en el móvil | M | CAT, PLT | CAP02-F01-AC03, CAP02-F02-AC01, CAP02-F02-AC02, CAP02-F02-AC03, CAP02-F02-AC04, CAP02-F02-AC05 | 01 (s), 02 (s) |
 | [v0.1/04](04-nick-jugador.md) | El jugador elige un nick único al registrarse y puede cambiarlo en su perfil | L | IDN, PLT | CAP01-F01-AC01, CAP01-F01-AC02, CAP01-F01-AC03, CAP01-F02-AC01 | 02 (s) |
@@ -35,11 +35,12 @@ Borrador para revisión humana, del 2026-11-29. La definición vive en estos fic
 | [v0.1/22](22-eliminar-amigo.md) | El jugador elimina a un amigo y la amistad desaparece para los dos | S | SOC | CAP09-F02-AC02 | 21 (s) |
 | [v0.1/23](23-gestionar-notificaciones.md) | El jugador borra notificaciones y el contador se actualiza sin recargar | M | MSG, PLT | CAP10-F01-AC03, CAP10-F01-AC04 | 20 (s) |
 | [v0.1/24](24-mensajes-directos.md) | Dos amigos se envían mensajes privados con notificación | M | MSG, SOC, IDN | CAP10-F02-AC01, CAP10-F02-AC02, CAP10-F02-AC03 | 21 (s) |
+| [v0.1/25](25-migrar-laravel-y-php.md) | La base pasa a la última versión mayor estable de Laravel y a PHP 8.5 sin cambiar comportamiento | L | PLT | — | 00 (s) |
 
 ## Orden y paralelismo
 
 ```
-00 CI ─┐
+00 CI ─ 25 migrar Laravel/PHP ─┐
        01 tracer catálogo ─┬─ 02 menú ─┬─ 04 nick ─┬─ 08 colección+kit ─┬─ 13 crear mazo ─ 14 gestionar ─ 15 seleccionado ─┐
                            │           │           │                   └─ 11 abrir sobre ─ 12 revelado                     │
                            │           │           ├─ 09 monedas ─ 10 escaparate ─┘                                        │

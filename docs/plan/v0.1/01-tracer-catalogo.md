@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.1/01", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 1, "tier": "M", "dependencies": [{"task": "v0.1/00", "gate": "integration"}], "domains": ["CAT", "PLT"], "paths": ["database/migrations/*_create_cards_table.php", "database/data/cartas.json", "database/seeders/CardSeeder.php", "database/seeders/DatabaseSeeder.php", "app/Models/Card.php", "app/Http/Controllers/CatalogController.php", "routes/web.php", "resources/js/Pages/Catalog/Index.vue", "tests/Feature/Catalog/CardSeederTest.php"], "hotspots": ["database/migrations/", "database/data/cartas.json", "routes/web.php"]}}
+{"scheduling": {"version": 1, "id": "v0.1/01", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 1, "tier": "M", "dependencies": [{"task": "v0.1/00", "gate": "integration"}, {"task": "v0.1/25", "gate": "start"}], "domains": ["CAT", "PLT"], "paths": ["database/migrations/*_create_cards_table.php", "database/data/cartas.json", "database/seeders/CardSeeder.php", "database/seeders/DatabaseSeeder.php", "app/Models/Card.php", "app/Http/Controllers/CatalogController.php", "routes/web.php", "resources/js/Pages/Catalog/Index.vue", "tests/Feature/Catalog/CardSeederTest.php"], "hotspots": ["database/migrations/", "database/data/cartas.json", "routes/web.php"]}}
 ---
 # Unidad v0.1/01: Tracer: el jugador con sesión ve la lista de las 52 cartas sembradas
 
 ## Identidad y resultado
 - **Tipo:** feat. **Rama:** `feat/v0.1-01-tracer-catalogo`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.1/00](00-ci-base.md) (integration).
+- **Depende de:** [v0.1/00](00-ci-base.md) (integration) y [v0.1/25](25-migrar-laravel-y-php.md) (start).
 
 ## Qué construir
 Fontanería real de punta a punta: migración de `cards`, el JSON con las 52 cartas, la siembra idempotente y una ruta `/catalogo` (con sesión iniciada) que muestra la lista de nombres. Sin filtros, sin el aspecto de las cartas y sin acceso desde el menú (eso llega en las unidades 02 y 03).
