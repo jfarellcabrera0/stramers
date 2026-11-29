@@ -1,6 +1,6 @@
 # ADR-0001: V3 (Laravel 11 + Jetstream + Inertia + Vue) es la base de v0.1
 
-- **Estado:** propuesto. Pasa a aceptado cuando lo apruebe un humano.
+- **Estado:** aceptado (2026-11-29, por la persona responsable del proyecto en la sesión). La versión de Laravel y PHP se actualiza en v0.1/25 sin cambiar esta decisión.
 - **Fecha:** 2026-11-29
 
 ## Contexto
