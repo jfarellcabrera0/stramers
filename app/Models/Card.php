@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class Card extends Model
 {
+    public const CATEGORIES = ['streamer', 'youtuber', 'meme', 'construccion'];
+
+    public const RARITIES = ['comun', 'rara', 'epica', 'legendaria'];
+
     protected $fillable = [
         'slug', 'name', 'category', 'rarity', 'cost', 'atk', 'hp',
         'text', 'obtainable', 'is_token', 'image_path',
@@ -24,9 +27,9 @@ class Card extends Model
         ];
     }
 
-    /** URL pública de la imagen subida, o null si la carta no tiene imagen (se usa el sprite). */
+    /** URL de la imagen subida (relativa al host de la petición), o null si no hay imagen y se usa el sprite. */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->image_path ? Storage::disk('public')->url($this->image_path) : null);
+        return Attribute::get(fn () => $this->image_path ? asset('storage/'.$this->image_path) : null);
     }
 }

@@ -16,6 +16,10 @@ defineProps({
             <p class="mt-2 text-muted">{{ cards.length }} cartas</p>
         </Panel>
 
+        <div class="mb-4">
+            <PixelButton :href="route('admin.cards.create')" primary>Nueva carta</PixelButton>
+        </div>
+
         <ul class="space-y-2">
             <li v-for="card in cards" :key="card.id" class="border-[3px] border-line bg-panel p-2 shadow-pixel">
                 <p class="font-display text-[10px]">{{ card.name }}</p>

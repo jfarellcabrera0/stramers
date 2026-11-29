@@ -9,7 +9,7 @@
 
 | Para qué | Comando |
 |---|---|
-| Preparación | `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate --seed` y `npm ci` |
+| Preparación | `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate --seed`, `php artisan storage:link` (imágenes de cartas) y `npm ci` |
 | Test focalizado (PHP) | `php artisan test --filter=CAP05_F02` |
 | Test focalizado (JavaScript, desde v0.1/16) | `npx vitest run -t CAP08_F01` |
 | Formato | `./vendor/bin/pint` (comprobar sin cambiar: `./vendor/bin/pint --test`) |

@@ -40,3 +40,17 @@ Formato:
 - Hueco: la unidad pide pruebas de filtros, sprite determinista y vista grande, pero Vitest no existe hasta v0.1/16 y la CI no tiene navegador.
 - Defecto aplicado: la lógica pura está separada (`labels.js` y `spriteGrid` en `sprite.js`) para probarla con Vitest cuando llegue; mientras tanto se comprobó a mano con Playwright a 390 px y en escritorio, y el resultado está en el PR de v0.1/03.
 - Estado: abierto
+
+## GAP-005: Cómo se redimensiona una imagen que no tiene la proporción de la carta
+- Ref: CAP03-F01-AC03
+- Detectado en: v0.1/06 / `app/Services/CardImageStore.php`
+- Hueco: el AC pide guardar la imagen «redimensionada a 274×364», sin decir si se deforma, se recorta o se rellena cuando la proporción original es otra.
+- Defecto aplicado: recorte centrado que conserva la proporción (sin deformar) y salida siempre en PNG de 274×364. Es reversible: cambiar a «ajustar con bandas» solo toca ese servicio.
+- Estado: abierto
+
+## GAP-006: Límite de dimensiones de la imagen de carta
+- Ref: CAP03-F01-AC03
+- Detectado en: v0.1/06 / `app/Http/Requests/Admin/CardRequest.php`
+- Hueco: el AC limita el peso (2 MB) pero no las dimensiones; un PNG de 2 MB puede descomprimirse a decenas de miles de píxeles por lado y agotar la memoria al redimensionar.
+- Defecto aplicado: se rechazan imágenes de más de 4000 × 4000 píxeles, con un mensaje de error en el campo.
+- Estado: abierto
