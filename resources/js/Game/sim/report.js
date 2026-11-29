@@ -1,0 +1,74 @@
+// Informe de equilibrio: partidas Normal contra Normal con semilla. Lee el catálogo del JSON de la siembra
+// (no necesita servidor) y escribe docs/tech/equilibrio.md. Uso: npm run sim:report -- --games 4000 --seed 1
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { simulate } from './simulate.js';
+
+const ROOT = new URL('../../../../', import.meta.url);
+export const CATALOG_PATH = fileURLToPath(new URL('database/data/cartas.json', ROOT));
+export const REPORT_PATH = fileURLToPath(new URL('docs/tech/equilibrio.md', ROOT));
+
+const pct = (w, g) => (g ? `${((100 * w) / g).toFixed(1)} %` : '—');
+
+/** Datos del informe: tasa de quien empieza y, por carta obtenible, victorias en mazo y jugada. */
+export function buildReport(cards, { games = 4000, seed = 1 } = {}) {
+    const result = simulate(cards, { games, seed });
+    const rows = cards
+        .filter((c) => c.obtainable)
+        .map((c) => {
+            const s = result.stats[c.slug] || { deckG: 0, deckW: 0, playG: 0, playW: 0 };
+
+            return { slug: c.slug, name: c.name, rarity: c.rarity, cost: c.cost, ...s };
+        });
+
+    return { games, seed, ...result, rows };
+}
+
+/** Markdown determinista (sin fechas): la misma semilla da el mismo texto. */
+export function formatReport(r) {
+    const lines = [
+        '# Informe de equilibrio',
+        '',
+        `Generado con \`npm run sim:report -- --games ${r.games} --seed ${r.seed}\` (IA Normal contra IA Normal, catálogo de \`database/data/cartas.json\`).`,
+        '',
+        '## Quien empieza',
+        '',
+        `- Partidas: ${r.games} (decididas: ${r.decided}, empates: ${r.draws}, cortadas por límite de turnos: ${r.capped}).`,
+        `- Victorias de quien empieza: ${(100 * r.firstWinRate).toFixed(1)} %.`,
+        `- Duración media: ${r.avgTurns.toFixed(1)} turnos.`,
+        '',
+        '## Cómo leerlo',
+        '',
+        '- **En mazo:** partidas decididas en que la carta estaba en el mazo de un canal, y su tasa de victoria.',
+        '- **Jugada:** partidas decididas en que el canal llegó a jugar la carta, y su tasa de victoria.',
+        '- Una tasa cercana al 50 % es equilibrio; con pocas partidas la tasa es poco fiable.',
+        '- La tasa de la carta jugada suele ser mayor que la de mazo: jugarla indica que la partida va bien.',
+        '',
+        '## Por carta obtenible',
+        '',
+        '| Carta | Rareza | Coste | Partidas en mazo | Victoria en mazo | Partidas jugada | Victoria jugada |',
+        '|---|---|---|---|---|---|---|',
+        ...r.rows.map(
+            (c) =>
+                `| ${c.name} (\`${c.slug}\`) | ${c.rarity} | ${c.cost} | ${c.deckG} | ${pct(c.deckW, c.deckG)} | ${c.playG} | ${pct(c.playW, c.playG)} |`,
+        ),
+        '',
+    ];
+
+    return lines.join('\n');
+}
+
+function arg(argv, name, fallback) {
+    const i = argv.indexOf(`--${name}`);
+
+    return i >= 0 ? Number(argv[i + 1]) : fallback;
+}
+
+function main(argv) {
+    const cards = JSON.parse(readFileSync(CATALOG_PATH, 'utf8'));
+    const text = formatReport(buildReport(cards, { games: arg(argv, 'games', 4000), seed: arg(argv, 'seed', 1) }));
+    console.log(text);
+    writeFileSync(REPORT_PATH, text);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv.slice(2));
