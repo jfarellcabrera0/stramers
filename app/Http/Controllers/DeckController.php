@@ -6,6 +6,7 @@ use App\Http\Requests\DeckRequest;
 use App\Models\Card;
 use App\Models\Deck;
 use App\Services\DeckBuilder;
+use App\Services\DeckSelector;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +20,10 @@ class DeckController extends Controller
         $decks = $request->user()->decks()->withCount('cards')->orderBy('id')->get()
             ->map(fn ($deck) => ['id' => $deck->id, 'name' => $deck->name, 'cards_count' => $deck->cards_count]);
 
-        return Inertia::render('Decks/Index', ['decks' => $decks]);
+        return Inertia::render('Decks/Index', [
+            'decks' => $decks,
+            'selectedDeck' => $request->user()->selected_deck_id,
+        ]);
     }
 
     public function create(Request $request): Response
@@ -60,6 +64,15 @@ class DeckController extends Controller
         Gate::forUser($request->user())->authorize('delete', $deck);
 
         $deck->delete();
+
+        return redirect()->route('decks.index');
+    }
+
+    public function select(Request $request, Deck $deck, DeckSelector $selector): RedirectResponse
+    {
+        Gate::forUser($request->user())->authorize('update', $deck);
+
+        $selector->select($request->user(), $deck);
 
         return redirect()->route('decks.index');
     }

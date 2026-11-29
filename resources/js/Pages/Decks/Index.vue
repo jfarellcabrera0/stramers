@@ -4,9 +4,11 @@ import { router } from '@inertiajs/vue3';
 import GameLayout from '@/Layouts/GameLayout.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
+import Chip from '@/Components/Pixel/Chip.vue';
 
 defineProps({
     decks: Array,
+    selectedDeck: { type: Number, default: null },
 });
 
 // Borrar pide confirmación: primero se marca el mazo y después se confirma.
@@ -40,6 +42,9 @@ const destroy = (deck) => {
         <ul class="space-y-3" data-testid="decks">
             <li v-for="deck in decks" :key="deck.id" class="border-[3px] border-line bg-panel p-3 shadow-pixel" :data-deck="deck.id">
                 <p class="font-display text-[10px]" data-testid="deck-name">{{ deck.name }}</p>
+                <p v-if="deck.id === selectedDeck" class="mt-1">
+                    <Chip class="!text-ok" data-testid="selected">Mazo seleccionado</Chip>
+                </p>
                 <p class="text-muted" data-testid="deck-count">{{ deck.cards_count }} cartas</p>
 
                 <div v-if="confirming === deck.id" class="mt-3" data-testid="confirm">
@@ -50,6 +55,15 @@ const destroy = (deck) => {
                     </div>
                 </div>
                 <div v-else class="mt-3 grid grid-cols-2 gap-3">
+                    <PixelButton
+                        v-if="deck.id !== selectedDeck"
+                        :href="route('decks.select', deck.id)"
+                        method="post"
+                        primary
+                        data-testid="select"
+                    >
+                        Seleccionar
+                    </PixelButton>
                     <PixelButton :href="route('decks.edit', deck.id)">Editar</PixelButton>
                     <PixelButton data-testid="delete" @click="confirming = deck.id">Borrar</PixelButton>
                 </div>

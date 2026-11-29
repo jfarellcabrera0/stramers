@@ -27,6 +27,7 @@ const visibleEntries = computed(() =>
 
 const player = computed(() => page.props.auth.user.nick);
 const coins = computed(() => page.props.coins);
+const selectedDeck = computed(() => page.props.selectedDeck);
 </script>
 
 <template>
@@ -36,6 +37,9 @@ const coins = computed(() => page.props.coins);
             <p class="font-display text-[14px]" data-testid="player-name">{{ player }}</p>
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
+            </p>
+            <p class="mt-2">
+                <Chip data-testid="selected-deck">{{ selectedDeck ? `Mazo: ${selectedDeck}` : 'Sin mazo seleccionado' }}</Chip>
             </p>
         </Panel>
 
