@@ -12,10 +12,13 @@ const page = usePage();
 const entries = [
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
     { key: 'profile', label: 'Perfil', route: 'profile.show' },
+    { key: 'admin-cards', label: 'Administrar cartas', route: 'admin.cards.index', adminOnly: true },
 ];
 
 const visibleEntries = computed(() =>
-    entries.filter((entry) => route().has(entry.route)).map((entry) => ({ ...entry, href: route(entry.route) })),
+    entries
+        .filter((entry) => route().has(entry.route) && (!entry.adminOnly || page.props.auth.user.is_admin))
+        .map((entry) => ({ ...entry, href: route(entry.route) })),
 );
 
 const player = computed(() => page.props.auth.user.nick);
