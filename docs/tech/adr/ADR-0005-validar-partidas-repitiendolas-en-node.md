@@ -1,6 +1,6 @@
 # ADR-0005: El servidor valida cada partida repitiéndola con el mismo motor en Node
 
-- **Estado:** propuesto. Resuelve OT-006 cuando se acepte.
+- **Estado:** sustituido por ADR-0006 (2026-11-29, a petición de la persona responsable, que prefiere que el servidor dirija la partida). Se conserva como registro de la alternativa descartada.
 - **Fecha:** 2026-11-29
 
 ## Contexto

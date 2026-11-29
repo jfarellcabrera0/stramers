@@ -71,7 +71,7 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Defecto propuesto:** A. Si se elige B o C, se añade CAP08-F02-AC03 y una unidad nueva.
 - **Bloquea:** nada en v0.1 con el defecto A.
 - **Decisión:** opción A: sin recompensa por partida en v0.1. El resultado lo envía el cliente y no se valida, así que solo se guarda en el historial. Si se quiere recompensa, hace falta otra decisión (B o C) y una unidad nueva.
-- **v0.2:** la persona responsable eligió para v0.2 el bloque de progresión, que aplica la opción C (CAP11, ADR-0005). Las cantidades están en OQ-011.
+- **v0.2:** la persona responsable eligió para v0.2 el bloque de progresión, que aplica la opción C con el servidor dirigiendo la partida (CAP11, ADR-0006, que sustituye a ADR-0005). Las cantidades están en OQ-011.
 - **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
 ## OQ-007: Efectos de las cartas creadas desde administración
@@ -217,21 +217,31 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Decisión:** por defecto la siembra solo crea las cartas que faltan; no hay opción `--force`. Si más adelante hace falta actualizar las existentes, se plantea una OT nueva.
 - **Estado:** resuelta (2026-11-29, por la persona responsable del proyecto, en sesión).
 
-## OT-006: Dónde se repite la partida en el servidor
-- **Contexto / ref:** CAP11-F01-AC02, ADR-0005. El motor es JavaScript (ADR-0002) y el servidor es PHP.
+## OT-006: Dónde se valida la partida en el servidor
+- **Contexto / ref:** CAP11-F01, ADR-0005 y ADR-0006.
 - **Opciones:**
-  - A) Un script de Node que importa el mismo motor y la misma IA, ejecutado por Laravel como proceso con un límite de tiempo.
-  - B) Portar el motor a PHP.
-  - C) Un microservicio de Node aparte.
-- **Defecto propuesto:** A. Una única copia del motor y nada nuevo que desplegar salvo tener Node en el servidor, que ya hace falta para compilar. Propuesto en ADR-0005.
-- **Estado:** abierta hasta que se acepte ADR-0005.
+  - A) Repetir la partida en Node al terminar (ADR-0005).
+  - B) Que el servidor dirija la partida acción a acción por HTTP (ADR-0006).
+  - C) Igual que B, pero por websocket.
+- **Defecto propuesto:** B, elegida por la persona responsable el 2026-11-29 («para simplificar; el websocket, a futuro»). Está pendiente de que acepte ADR-0006.
+- **Estado:** abierta hasta que se acepte ADR-0006.
 
-## OT-007: Límites de la repetición
-- **Contexto / ref:** CAP11-F01-AC03. Repetir una partida enviada por el cliente consume CPU, así que necesita límites.
+## OT-007: Límites de las acciones de partida
+- **Contexto / ref:** CAP11-F01-AC08, ADR-0006. Cada acción arranca Node en el servidor, así que hace falta acotar su coste.
 - **Defecto propuesto:**
-  - 2000 acciones como máximo;
-  - 5 segundos de tiempo por repetición;
-  - 64 KB como máximo para la lista de acciones;
-  - 30 cierres de partida por minuto y jugador.
+  - 3 segundos como máximo por ejecución del motor (incluido el turno de la IA);
+  - 4 KB como máximo por acción;
+  - 120 acciones por minuto y jugador;
+  - una partida en curso por jugador (volver a «Jugar» la retoma, CAP11-F01-AC10).
+
+  Si el motor falla o se pasa de tiempo, la acción devuelve un error, la partida no cambia y el jugador puede reintentar.
 - **Estado:** abierta.
 
+## OT-008: Cómo se ejecuta el motor en el servidor
+- **Contexto / ref:** ADR-0006.
+- **Opciones:**
+  - A) Node lanzado por Laravel en cada petición, con el estado guardado en la base de datos.
+  - B) Un proceso de Node persistente al que Laravel llama por HTTP interno.
+  - C) Portar el motor a PHP.
+- **Defecto propuesto:** A. No añade servicios y hay una única copia del motor. Si el retraso medido en v0.2/01 supera los 300 ms por acción, se pasa a B sin cambiar el contrato con el navegador.
+- **Estado:** abierta hasta que se acepte ADR-0006.

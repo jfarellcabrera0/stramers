@@ -83,49 +83,69 @@ GET  /notificaciones (JSON)  DELETE /notificaciones/{id}    [20, 23]
 GET  /mensajes/{nick}  POST /mensajes/{nick}           [24]
 ```
 
-## v0.2: partidas validadas y progresión
+## v0.2: el servidor dirige la partida y progresión
 
-Implementa CAP11 a CAP16. Las decisiones están en ADR-0005 y OT-006/OT-007.
+Implementa CAP11 a CAP16. Las decisiones están en ADR-0006 (propuesto, sustituye a ADR-0005) y en OT-007/OT-008.
 
 ### Flujo de una partida
-1. `GET /partida?dificultad=normal`: el servidor crea `matches` en estado `started` con la semilla, el mazo, la dificultad y `catalog_snapshot`, y entrega las props de siempre más `matchId` y `difficulty`.
-2. El navegador juega como en v0.1 y guarda en `actions[]` cada acción del jugador.
-3. `POST /partidas/{match}/cerrar { actions }`: `MatchCloser` llama a `MatchReplayer`, que ejecuta Node.
-   - Si la repetición es válida, en una transacción guarda resultado, turnos y `stats`, y llama a `Progression::rewardMatch`, que reparte monedas, XP, nivel y logros de partida.
-   - Si no es válida, guarda `invalid` y su motivo.
-   - La respuesta incluye todo lo que muestra la pantalla de fin: `{ status, result, coins, xp, levelUp, achievements[], dailyCapReached }`.
-4. Repetir el `POST` devuelve la misma respuesta (CAP11-F01-AC04).
+1. **Inicio:** `POST /partidas { difficulty }`.
+   - Si el jugador ya tiene una partida `started`, la devuelve (CAP11-F01-AC10).
+   - Si no, crea `matches` con la semilla, el mazo, la dificultad y `catalog_snapshot`, ejecuta `MatchEngine::create`, guarda `state` y redirige a `GET /partidas/{match}`.
+2. **Pantalla:** `GET /partidas/{match}` (Inertia `Match/Play`) recibe como props `{ matchId, seq, view, legalActions, events: initialEvents, difficulty }`. **No recibe la semilla ni el catálogo completo**, solo las cartas que aparecen en `view`.
+3. **Acción:** `POST /partidas/{match}/acciones { seq, action }`.
+   - `MatchService` bloquea la fila y comprueba `seq`.
+   - Ejecuta `MatchEngine::act`, que aplica la acción del jugador y, si pasa el turno, el turno completo de la IA.
+   - Guarda `state` y responde `{ seq, events, view, legalActions, over }`.
+4. **Fin:** si `over`, en la misma transacción:
+   - la partida pasa a `finished` con el resultado, los turnos y `stats`;
+   - se llama a `Progression::rewardMatch`;
+   - la respuesta añade `{ result, coins, xp, levelUp, achievements[], dailyCapReached }`.
+5. **Reintento:** reenviar el mismo `seq` devuelve la respuesta guardada de esa acción (`last_response`) sin aplicar nada (CAP11-F01-AC11). Un `seq` distinto del esperado devuelve 409 con el `view` actual, para que el navegador se resincronice.
 
 ### Esquema previsto (además del de v0.1)
 ```
-matches   + status (started|valid|invalid|abandoned) · difficulty (easy|normal|hard)
-          + catalog_snapshot json · actions json null · stats json null · invalid_reason null
-          + reward_coins int default 0 · xp int default 0 · closed_at null   [v0.2/01–04]
-          result y turns pasan a ser null mientras la partida está started
+matches   + status (started|finished|abandoned) · difficulty (easy|normal|hard)
+          + catalog_snapshot json · state json (sin catálogo) · seq int · last_response json
+          + stats json null · reward_coins int default 0 · xp int default 0 · finished_at null   [v0.2/01–04]
+          result y turns son null mientras la partida está started
+          índice para «una partida started por jugador»
 users     + xp int default 0 · level int default 1 · last_difficulty null          [v0.2/05, 09]
 achievement_user  user_id FK · achievement_slug · unlocked_at · único(user_id, achievement_slug)   [v0.2/11]
 ```
+
 Los logros viven en `database/data/logros.json`, como datos versionados; su slug es inmutable, igual que el de las cartas.
 
-### Repetición en Node (ADR-0005)
-- `resources/js/Game/replay/cli.js` lee JSON por la entrada estándar y escribe JSON por la salida estándar. Importa `engine/` y `ai/` sin pasar por Vite.
-- Entrada: `{ seed, playerDeck, aiDeck, difficulty, cards, actions }`.
-- Salida: `{ valid: true, result, turns, stats }` o `{ valid: false, reason }`.
-- `stats`: `{ maxDeficitOvercome, grefgRecord, illoCombo, cardsPlayed[] }`. Si un logro de partida necesita un dato nuevo, se añade aquí, en el motor como evento, nunca desde el cliente.
-- `App\Services\MatchReplayer` lo ejecuta con `Symfony\Process`, con el tiempo máximo de OT-007, y trata cualquier fallo como `invalid` (`replay_error`, `replay_timeout` o `replay_unavailable`).
-- El mazo de la IA no se guarda: hoy lo construye `useMatch.js` con `buildRandomDeck(cards, seed + 2)` a partir del catálogo de la partida. La repetición hace exactamente lo mismo con `catalog_snapshot`, y por eso la instantánea es el catálogo completo de las props.
-- El botón «Otra partida» de v0.1 crea una semilla nueva en el navegador. En v0.2 tiene que pedir una partida nueva al servidor (`GET /partida`).
+### Motor en el servidor (ADR-0006, OT-008)
+- `resources/js/Game/server/cli.js` lee JSON por la entrada estándar y escribe JSON por la salida estándar. Importa `engine/` y `ai/` sin pasar por Vite.
+  - `create`: `{ op: "create", snapshot, playerDeck, difficulty, seed }` devuelve `{ state, events, view, legalActions }`. El mazo de la IA se construye como hoy, con `buildRandomDeck(snapshot, seed + 2)`.
+  - `act`: `{ op: "act", snapshot, state, action, difficulty }` devuelve `{ state, events, view, legalActions, over, stats? }`, o `{ error: "illegal_action" }`.
+- **Funciones nuevas del motor** (puras, con tests en Vitest):
+  - `viewFor(state, channel)`: el estado visible;
+  - `filterEvents(events, channel)`: oculta lo que el jugador no debe ver, como la carta que roba la IA;
+  - `legalActionsFor(state, channel)`: las acciones posibles, con sus objetivos, listas para pintar en la interfaz.
+- `state` se guarda en JSON sin `cards`. El índice del catálogo se reconstruye desde `catalog_snapshot` en cada ejecución. El estado del azar (`state.rng`) va dentro del estado, así que la partida sigue siendo determinista.
+- `App\Services\MatchEngine` ejecuta el script con `Symfony\Process` y el tiempo máximo de OT-007. Un fallo o un tiempo agotado devuelve un error y no cambia la partida.
+- `stats` (`{ maxDeficitOvercome, grefgRecord, illoCombo, cardsPlayed[] }`) se acumula a partir de los eventos del motor, nunca del navegador.
+
+### Navegador (cliente fino)
+`resources/js/Game/ui/useMatch.js` deja de llamar a `createMatch`, `applyAction` y `chooseAction`:
+- pinta `view`;
+- anima `events` con el mismo código de hoy (efectos, sonido y chat del directo);
+- solo deja elegir entre las `legalActions` que manda el servidor.
+
+El botón «Otra partida» llama a `POST /partidas`.
 
 ### Dificultad
-`chooseAction(state, { difficulty })`. Con `normal` se comporta igual que la IA de v0.1 (un test lo fija con partidas grabadas). Las tres usan solo el azar del estado (la semilla), nunca `Math.random`, para que la repetición sea exacta.
+`chooseAction(state, { difficulty })` se ejecuta en el servidor. Con `normal` se comporta igual que la IA de v0.1 (un test lo fija con partidas grabadas). Las tres dificultades usan solo el azar del estado, nunca `Math.random`.
 
 ### Recompensas
 - `Progression::rewardMatch(GameMatch)` usa `Wallet` con los motivos `match_reward`, `level_up` y `achievement`. Los valores salen de `config/stramers.php` (OQ-011 y OQ-014).
-- El tope diario cuenta las partidas `valid` con `reward_coins > 0` del día natural en `Europe/Madrid`.
+- El tope diario cuenta las partidas `finished` con `reward_coins > 0` del día natural en `Europe/Madrid`.
 
 ### Tests de v0.2
-- **Repetición:** test Feature que lanza el Node real (la CI ya tiene Node) con 3 partidas grabadas como fixtures (victoria, derrota y una acción ilegal).
-- **Unidad:** el resto de los tests puede sustituir `MatchReplayer` por un doble, declarando la parte pendiente de integración.
+- **Motor:** tests Feature que lanzan el Node real (la CI ya tiene Node) para crear partidas, aplicar acciones legales e ilegales y llegar al fin con una semilla fija.
+- **Información oculta:** un test comprueba que ni las props ni las respuestas contienen `seed`, `rng`, el orden de los mazos ni la mano de la IA.
+- **Unidad:** el resto de los tests puede sustituir `MatchEngine` por un doble, declarando la parte pendiente de integración.
 
 ## Tests
 - **PHP:** PHPUnit en `tests/Feature` y `tests/Unit` (como V3). Cada test nombra el AC que prueba: `test_CAP05_F02_AC03_repetida_se_convierte_en_monedas`.

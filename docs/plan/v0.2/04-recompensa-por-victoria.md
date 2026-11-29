@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.2/04", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 4, "tier": "L", "dependencies": [{"task": "v0.2/02", "gate": "start"}], "domains": ["PRG", "COL", "CMB"], "paths": ["app/Services/Progression.php", "app/Enums/CoinReason.php", "config/stramers.php", "app/Services/MatchCloser.php", "resources/js/Pages/Match/Play.vue", "tests/Feature/Progression/MatchRewardTest.php"], "hotspots": ["config/stramers.php", "app/Enums/CoinReason.php"]}}
+{"scheduling": {"version": 1, "id": "v0.2/04", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 4, "tier": "L", "dependencies": [{"task": "v0.2/02", "gate": "start"}], "domains": ["PRG", "COL", "CMB"], "paths": ["app/Services/Progression.php", "app/Enums/CoinReason.php", "config/stramers.php", "app/Services/MatchService.php", "resources/js/Pages/Match/Play.vue", "tests/Feature/Progression/MatchRewardTest.php"], "hotspots": ["config/stramers.php", "app/Enums/CoinReason.php"]}}
 ---
 # Unidad v0.2/04: Una victoria válida da monedas según la dificultad, con un tope diario
 
 ## Identidad y resultado
 - **Tipo:** feat. **Rama:** `feat/v0.2-04-recompensa-por-victoria`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.2/02](02-partidas-no-validas-y-abandonadas.md) (start).
+- **Depende de:** [v0.2/02](02-acciones-en-el-servidor.md) (start).
 
 ## Qué construir
 Primer dominio PRG: las victorias válidas dan monedas a través de `Wallet`, con un tope diario y un aviso claro en la pantalla de fin.
@@ -21,7 +21,7 @@ PRG (Progresión), COL (Colección y monedas), CMB (Combate). Antes de tocar alg
 - `app/Services/Progression.php`: rewardMatch: monedas (luego XP y logros) (planificada)
 - `app/Enums/CoinReason.php`: match_reward (existente)
 - `config/stramers.php`: recompensas por dificultad y tope diario (existente)
-- `app/Services/MatchCloser.php`: llama a Progression dentro de la transacción (existente)
+- `app/Services/MatchService.php`: llama a Progression en la transacción del fin (existente)
 - `resources/js/Pages/Match/Play.vue`: «+N monedas» y aviso de tope (existente)
 - `tests/Feature/Progression/MatchRewardTest.php`: tests (planificada)
 
@@ -31,7 +31,7 @@ PRG (Progresión), COL (Colección y monedas), CMB (Combate). Antes de tocar alg
 - **CAP11-F02-AC03:** Dada una derrota, un empate o una partida no válida, entonces no da monedas.
 
 ## Contratos de implementación
-El tope cuenta las partidas `valid` con `reward_coins > 0` del día natural en `Europe/Madrid`. `reward_coins` se guarda en la partida, así que un segundo cierre no vuelve a abonar (v0.2/02).
+El tope cuenta las partidas `finished` con `reward_coins > 0` del día natural en `Europe/Madrid`. `reward_coins` se guarda en la partida, y el fin solo se procesa una vez (v0.2/02).
 
 ## Ajustes y glosario
 Recompensa, Monedas, Partida válida, Dificultad.
@@ -48,11 +48,11 @@ Falla primero `test_CAP11_F02_AC01_victoria_valida_abona_recompensa`.
 ## Definition of Done
 - [ ] test_CAP11_F02_AC01_victoria_valida_abona_segun_dificultad_con_movimiento
 - [ ] test_CAP11_F02_AC02_tope_diario_cuenta_victoria_sin_monedas_y_avisa (incluye el cambio de día en Europe/Madrid)
-- [ ] test_CAP11_F02_AC03_derrota_empate_e_invalida_no_dan_monedas
+- [ ] test_CAP11_F02_AC03_derrota_empate_y_abandonada_no_dan_monedas
 - [ ] CI en verde
 
 ## Tamaño y planificación
-Tier **L**. L: monedas (`Wallet`) dentro de la transacción del cierre.
+Tier **L**. L: monedas (`Wallet`) dentro de la transacción del fin.
 
 ## Fuera de alcance
 Experiencia, nivel y logros.

@@ -208,15 +208,22 @@ Dominios: MSG, SOC. Origen: V2 (tabla `notifications`, `MessageSent`, `messages`
 # v0.2
 
 ## CAP11: Partidas validadas y recompensas
-Dominios: CMB, PRG, COL. Origen: OQ-006 (opción C, aplazada en v0.1) y ADR-0005.
+Dominios: CMB, PRG, COL. Origen: OQ-006 (opción C, aplazada en v0.1) y ADR-0006.
 
 ### CAP11-F01: El servidor valida la partida
 - **CAP11-F01-AC01:** Dado un jugador que pulsa «Jugar», entonces el servidor registra el inicio de la partida (jugador, mazo, dificultad, semilla y fecha) antes de mostrarla. La semilla la elige siempre el servidor.
-- **CAP11-F01-AC02:** Dada una partida terminada en el navegador, cuando el cliente envía la lista de acciones del jugador, entonces el servidor repite la partida con la semilla, los mazos y la dificultad del inicio. El resultado y los turnos que se guardan son los de esa repetición, no los que diga el cliente.
-- **CAP11-F01-AC03:** Dada una repetición en la que una acción no es legal, que no termina o que supera los límites de tiempo o de número de acciones, entonces la partida queda como no válida. No cuenta en las victorias ni en las derrotas, y no da monedas, experiencia ni logros. La pantalla de fin lo indica.
-- **CAP11-F01-AC04:** Dada una partida ya cerrada, cuando el cliente vuelve a enviarla, entonces no se duplica ni da recompensas dos veces, y la respuesta es la misma que la primera vez.
+- **CAP11-F01-AC02:** (retirado: lo sustituye ADR-0006) Dada una partida terminada en el navegador, cuando el cliente envía la lista de acciones del jugador, entonces el servidor repite la partida con la semilla, los mazos y la dificultad del inicio. El resultado y los turnos que se guardan son los de esa repetición, no los que diga el cliente.
+- **CAP11-F01-AC03:** (retirado: lo sustituye ADR-0006) Dada una repetición en la que una acción no es legal, que no termina o que supera los límites de tiempo o de número de acciones, entonces la partida queda como no válida. No cuenta en las victorias ni en las derrotas, y no da monedas, experiencia ni logros. La pantalla de fin lo indica.
+- **CAP11-F01-AC04:** (retirado: lo sustituye ADR-0006) Dada una partida ya cerrada, cuando el cliente vuelve a enviarla, entonces no se duplica ni da recompensas dos veces, y la respuesta es la misma que la primera vez.
 - **CAP11-F01-AC05:** Dada una partida iniciada que no se cierra en 24 horas, entonces queda como abandonada y no aparece en el historial ni cuenta en las victorias y derrotas.
-- **CAP11-F01-AC06:** Dada una partida en curso, cuando un administrador edita una de sus cartas, entonces la repetición usa los valores que tenían las cartas al empezar la partida.
+- **CAP11-F01-AC06:** (retirado: lo sustituye CAP11-F01-AC13) Dada una partida en curso, cuando un administrador edita una de sus cartas, entonces la repetición usa los valores que tenían las cartas al empezar la partida.
+- **CAP11-F01-AC07:** Dada una partida en curso, entonces el navegador nunca recibe la semilla, el estado del azar, el orden de ningún mazo ni las cartas de la mano de la IA. Solo recibe el estado visible para el jugador.
+- **CAP11-F01-AC08:** Dada una acción del jugador, cuando el navegador la envía, entonces el servidor la aplica con el motor de combate y responde con los eventos, el estado visible y las acciones posibles. Si la acción no es legal, se rechaza con un error de validación y la partida no cambia.
+- **CAP11-F01-AC09:** Dado el turno de la IA, entonces lo juega el servidor y sus eventos llegan en la respuesta a la acción con la que el jugador pasa el turno.
+- **CAP11-F01-AC10:** Dada una partida en curso, cuando el jugador recarga la página o vuelve a «Jugar» antes de 24 horas, entonces retoma la misma partida en el mismo punto.
+- **CAP11-F01-AC11:** Dada una acción ya aplicada, cuando el navegador la vuelve a enviar con el mismo número de secuencia, entonces no se aplica dos veces y la respuesta es la misma. Dos acciones simultáneas de la misma partida nunca se aplican a la vez.
+- **CAP11-F01-AC12:** Dada una partida que el servidor ha llevado hasta el final, entonces es una partida válida: solo estas cuentan en las victorias y derrotas y dan monedas, experiencia o logros.
+- **CAP11-F01-AC13:** Dada una partida en curso, cuando un administrador edita una de sus cartas, entonces la partida sigue usando los valores que tenían las cartas al empezar.
 
 ### CAP11-F02: Recompensa por victoria
 - **CAP11-F02-AC01:** Dada una victoria válida, entonces el jugador recibe la recompensa en monedas configurada para la dificultad de la partida, con un movimiento de monedas de motivo «recompensa de partida». La pantalla de fin muestra «+N monedas».
@@ -258,7 +265,8 @@ Dominios: PRG, CMB, COL, MAZ, SOC, MSG. Origen: rama `joel` (`achievements`, `us
 - **CAP14-F01-AC01:** Dado el juego, entonces existe una lista de logros definida como datos. Cada logro tiene slug, nombre, descripción, icono, condición y recompensa en monedas.
 - **CAP14-F01-AC02:** Dado un jugador, cuando abre «Logros» desde el menú principal, entonces ve sus logros desbloqueados con la fecha y, atenuados, los que le faltan, con su descripción y el contador «X de N».
 - **CAP14-F01-AC03:** Dado un logro que no depende de una partida (por ejemplo, abrir un sobre, crear un mazo o hacer un amigo), cuando el jugador cumple su condición, entonces se desbloquea una sola vez, recibe su recompensa con un movimiento de motivo «logro» y una notificación «Logro desbloqueado: <nombre>».
-- **CAP14-F01-AC04:** Dado un logro de partida (por ejemplo, ganar en Difícil o ganar con el récord de TheGrefg), entonces su condición se evalúa sobre la repetición del servidor (CAP11-F01-AC02) y nunca sobre datos que envíe el cliente. Al desbloquearse, ocurre lo mismo que en CAP14-F01-AC03, y además aparece en la pantalla de fin.
+- **CAP14-F01-AC04:** (retirado: lo sustituye ADR-0006) Dado un logro de partida (por ejemplo, ganar en Difícil o ganar con el récord de TheGrefg), entonces su condición se evalúa sobre la repetición del servidor (CAP11-F01-AC02) y nunca sobre datos que envíe el cliente. Al desbloquearse, ocurre lo mismo que en CAP14-F01-AC03, y además aparece en la pantalla de fin.
+- **CAP14-F01-AC05:** Dado un logro de partida (por ejemplo, ganar en Difícil o ganar con el récord de TheGrefg), entonces su condición se evalúa con los eventos que genera el servidor durante la partida y nunca con datos que envíe el navegador. Al desbloquearse, ocurre lo mismo que en CAP14-F01-AC03, y además aparece en la pantalla de fin.
 
 ---
 

@@ -26,7 +26,7 @@ CMB (Combate). Antes de tocar algo compartido, revisa la matriz de impacto de `d
 - **CAP12-F01-AC03:** Dada una simulación de 2000 partidas contra la IA Normal, entonces la IA Fácil gana al menos 10 puntos porcentuales menos que la Normal y la Difícil gana al menos 10 más. Las reglas y las cartas son las mismas en todas las dificultades: solo cambian las decisiones de la IA.
 
 ## Contratos de implementación
-Ninguna estrategia usa `Math.random`: todo el azar sale del generador del estado. Así la repetición en Node da exactamente lo mismo. La Difícil tiene que caber en el límite de tiempo de la repetición (OT-007): una partida tarda menos de 1 segundo en Node.
+Ninguna estrategia usa `Math.random`: todo el azar sale del generador del estado. Un turno completo de la IA Difícil cabe en el tiempo máximo por acción de OT-007 (medido en Node, menos de 1 s).
 
 ## Ajustes y glosario
 Dificultad, IA, Informe de equilibrio.
@@ -43,7 +43,7 @@ Falla primero `CAP12_F01_AC03 fácil gana 10 puntos menos que normal`.
 ## Definition of Done
 - [ ] CAP12_F01_AC03 en 2000 partidas contra Normal, Fácil gana al menos 10 puntos menos y Difícil al menos 10 más (Vitest, semilla fija)
 - [ ] CAP12_F01_AC03 las tres dificultades son deterministas con la misma semilla
-- [ ] Repetición de una partida en Difícil por debajo de 1 s en Node
+- [ ] Turno de la IA Difícil por debajo de 1 s en Node
 - [ ] CI en verde
 
 ## Tamaño y planificación
