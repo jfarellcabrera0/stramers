@@ -4,7 +4,10 @@ namespace Tests\Feature\Identity;
 
 use App\Models\User;
 use Database\Seeders\CardSeeder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class NickTest extends TestCase
@@ -120,6 +123,98 @@ class NickTest extends TestCase
 
         $this->put('/user/profile-information', ['name' => $user->name, 'nick' => 'x', 'email' => $user->email])
             ->assertSessionHasErrorsIn('updateProfileInformation', 'nick');
+
+        $this->assertSame('libre', $user->fresh()->nick);
+    }
+
+    private const INDEX = 'users_nick_lower_unique';
+
+    private function insertUser(string $nick, string $email): void
+    {
+        DB::table('users')->insert([
+            'name' => 'Jugador', 'nick' => $nick, 'email' => $email, 'password' => 'x',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function migration(): object
+    {
+        return require database_path('migrations/2026_11_30_120000_unique_lower_nick.php');
+    }
+
+    public function test_ca_p01_f01_a_c02_indice_impide_nick_igual_en_minusculas(): void
+    {
+        $this->insertUser('Ana', 'a@example.com');
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        $this->insertUser('ana', 'b@example.com');
+    }
+
+    public function test_ca_p01_f01_a_c02_migracion_falla_con_duplicados_y_no_toca_datos(): void
+    {
+        $migration = $this->migration();
+        $migration->down();
+        $this->insertUser('Ana', 'a@example.com');
+        $this->insertUser('ana', 'b@example.com');
+
+        try {
+            $migration->up();
+            $this->fail('La migración debía fallar con nicks duplicados.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('ana', $e->getMessage());
+            $this->assertStringContainsString('sin tocar', $e->getMessage());
+        }
+
+        $this->assertEqualsCanonicalizing(['Ana', 'ana'], DB::table('users')->pluck('nick')->all());
+    }
+
+    public function test_ca_p01_f01_a_c02_migracion_es_reversible_y_conserva_el_indice_antiguo(): void
+    {
+        $migration = $this->migration();
+
+        $migration->down();
+        $this->assertNotContains(self::INDEX, array_column(Schema::getIndexes('users'), 'name'));
+        $this->assertContains('users_nick_unique', array_column(Schema::getIndexes('users'), 'name'));
+
+        $migration->up();
+        $this->assertContains(self::INDEX, array_column(Schema::getIndexes('users'), 'name'));
+        $this->assertContains('users_nick_unique', array_column(Schema::getIndexes('users'), 'name'));
+    }
+
+    public function test_carrera_de_registro_da_nick_en_uso_y_no_500(): void
+    {
+        // Otro registro gana la carrera entre la validación y el INSERT.
+        User::creating(function () {
+            static $done = false;
+            if (! $done) {
+                $done = true;
+                $this->insertUser('ana', 'otro@example.com');
+            }
+        });
+
+        $this->post('/register', $this->registration(['nick' => 'Ana']))
+            ->assertSessionHasErrors(['nick' => 'Ese nick ya está en uso']);
+
+        // La fila rival se inserta dentro de la transacción del registro y se deshace con ella.
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'ibai@example.com']);
+    }
+
+    public function test_carrera_de_edicion_de_perfil_da_nick_en_uso_y_no_500(): void
+    {
+        $this->actingAs($user = User::factory()->create(['nick' => 'libre']));
+
+        User::updating(function () {
+            static $done = false;
+            if (! $done) {
+                $done = true;
+                $this->insertUser('ana', 'otro@example.com');
+            }
+        });
+
+        $this->put('/user/profile-information', ['name' => $user->name, 'nick' => 'Ana', 'email' => $user->email])
+            ->assertSessionHasErrorsIn('updateProfileInformation', ['nick' => 'Ese nick ya está en uso']);
 
         $this->assertSame('libre', $user->fresh()->nick);
     }

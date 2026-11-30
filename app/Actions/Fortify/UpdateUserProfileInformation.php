@@ -3,8 +3,10 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Rules\NickConflict;
 use App\Rules\ValidNick;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
@@ -29,15 +31,20 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user->updateProfilePhoto($input['photo']);
         }
 
-        if ($input['email'] !== $user->email &&
-            $user instanceof MustVerifyEmail) {
-            $this->updateVerifiedUser($user, $input);
-        } else {
-            $user->forceFill([
-                'name' => $input['name'],
-                'nick' => $input['nick'],
-                'email' => $input['email'],
-            ])->save();
+        // GAP-031: la carrera por un nick se convierte en el mismo error de validación.
+        try {
+            if ($input['email'] !== $user->email &&
+                $user instanceof MustVerifyEmail) {
+                $this->updateVerifiedUser($user, $input);
+            } else {
+                $user->forceFill([
+                    'name' => $input['name'],
+                    'nick' => $input['nick'],
+                    'email' => $input['email'],
+                ])->save();
+            }
+        } catch (UniqueConstraintViolationException $e) {
+            NickConflict::convert($e, 'updateProfileInformation');
         }
     }
 
