@@ -62,7 +62,7 @@ class LevelUpTest extends TestCase
         $this->finish->assertJsonPath('levelUp', ['from' => 1, 'level' => 2, 'levels' => [2], 'coins' => 200]);
         $move = $this->levelUps($user)->sole();
         $this->assertSame([200, 2], [$move->amount, $move->meta['level']]);
-        $this->assertSame($before + 50 + 200, $user->fresh()->coins);
+        $this->assertSame($before + 50 + 200 + 100, $user->fresh()->coins); // +100: logro de la primera victoria (v0.2/13)
         $this->assertSame(2, $user->fresh()->level);
     }
 
@@ -87,7 +87,7 @@ class LevelUpTest extends TestCase
         $this->finish->assertJsonPath('levelUp', ['from' => 1, 'level' => 3, 'levels' => [2, 3], 'coins' => 400]);
         $this->assertSame([2, 3], $this->levelUps($user)->orderBy('id')->get()->map(fn ($m) => $m->meta['level'])->all());
         $this->assertSame([200, 200], $this->levelUps($user)->orderBy('id')->pluck('amount')->all());
-        $this->assertSame($before + 100 + 400, $user->fresh()->coins);
+        $this->assertSame($before + 100 + 400 + 100, $user->fresh()->coins); // +100: logro de la primera victoria (v0.2/13)
     }
 
     public function test_ca_p13_f01_a_c03_la_recompensa_de_nivel_sale_de_la_configuracion(): void

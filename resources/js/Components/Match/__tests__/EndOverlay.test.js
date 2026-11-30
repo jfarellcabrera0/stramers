@@ -82,4 +82,11 @@ describe('fin de la partida', () => {
         expect(wrapper.emitted('again')).toHaveLength(1);
         expect(wrapper.emitted('back')).toHaveLength(1);
     });
+
+    it('CAP14_F01_AC05 lista los logros nuevos y no muestra nada si no hay', () => {
+        const achievements = [{ slug: 'victoria_dificil', name: 'Duro de roer', icon: 'x', reward: 250 }, { slug: 'primera_victoria', name: 'Primera victoria', icon: 'y', reward: 100 }];
+
+        expect(show({ result: 'win', achievements }).findAll('[data-testid=achievement]').map((a) => a.text())).toEqual(['Logro: Duro de roer (+250)', 'Logro: Primera victoria (+100)']);
+        expect(show({ result: 'win' }).find('[data-testid=achievement]').exists()).toBe(false);
+    });
 });

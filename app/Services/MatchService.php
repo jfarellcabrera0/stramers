@@ -27,6 +27,7 @@ class MatchService
         private readonly SeedGenerator $seeds,
         private readonly MatchLifecycle $lifecycle,
         private readonly Progression $progression,
+        private readonly MatchAchievements $matchAchievements,
     ) {}
 
     /**
@@ -139,6 +140,8 @@ class MatchService
                 $saved = $this->conditionalUpdate($match, $values);
                 if ($saved === 1) {
                     $reward = $this->progression->rewardMatch(GameMatch::findOrFail($match->id));
+                    // Misma transacción y mismo orden de bloqueos que las monedas y la XP; sin captura: si falla, el fin se deshace (GAP-029).
+                    $response['achievements'] = $this->matchAchievements->evaluate(User::findOrFail($match->user_id), GameMatch::findOrFail($match->id));
                     $response['xp'] = $reward['xp'];
                     $response['levelUp'] = $reward['levelUp'];
                     $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached']];

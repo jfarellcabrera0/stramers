@@ -90,6 +90,27 @@ Formato:
 - Defecto aplicado: leer y escribir exigen la amistad (`Friends::areFriends`): sin ella, `GET` y `POST /mensajes/{nick}` dan 403 y la conversación deja de verse. Los mensajes siguen en la base de datos; si se vuelven a hacer amigos, reaparecen. Es lo más estrecho y reversible: relajar la lectura más adelante no pierde datos.
 - Estado: resuelto (2026-11-29, defecto aplicado confirmado por la persona responsable del proyecto, en sesión)
 
+## GAP-012: Asignación de tramos de recompensa y nombres mostrados de los logros
+- Ref: CAP14-F01-AC01, OQ-015
+- Detectado en: v0.2/11 / `database/data/logros.json`
+- Hueco: OQ-015 (resuelta) fija la lista de 12 logros y tres tramos de recompensa (100 fáciles, 250 medios, 500 difíciles), pero no dice qué logro va en cada tramo ni cómo se llaman en pantalla.
+- Defecto aplicado: 100 monedas (primera victoria, primer sobre, mazo propio, primer amigo); 250 (10 victorias, ganar en Difícil, récord de TheGrefg, combo de IlloJuan, mitad del catálogo); 500 (50 victorias, remontada, catálogo completo). Los nombres mostrados («Duro de roer», «Diez sobre diez», «Remontada», «Medio catálogo», «Mazo propio»…) son inventados. El nombre «Remontada» no es el término `comeback` del GLOSSARY; su condición es `win_from_behind`. Cambiar tramos o nombres solo toca `logros.json`; los slugs no deben cambiar.
+- Estado: pendiente de revisión por la persona responsable del proyecto en el PR de v0.2/11
+
+## GAP-028: Qué pasa si falla el desbloqueo de un logro y cuándo se evalúan los logros de colección
+- Ref: CAP14-F01-AC03
+- Detectado en: v0.2/12 / `app/Listeners/UnlockAchievements.php`
+- Hueco: la spec no dice si un fallo al desbloquear un logro debe deshacer la operación que lo causó (compra de sobre, mazo, amistad), ni en qué momentos se evalúan «mitad del catálogo» y «catálogo completo».
+- Defecto aplicado: los eventos se emiten tras el commit y el listener captura y reporta (`report()`) cualquier fallo, de modo que la operación original nunca se deshace; el logro no concedido se evalúa de nuevo en el siguiente evento del mismo tipo. Los logros de colección se evalúan solo al abrir un sobre (única vía de ganar cartas en v0.2), sobre las cartas obtenibles sin invocaciones; el kit inicial no los evalúa. «Primer amigo» se concede a los dos jugadores.
+- Estado: pendiente de revisión por la persona responsable del proyecto
+## GAP-025: El catálogo actual ya cumple los rangos de equilibrio; v0.2/08 no cambia ninguna carta
+- Ref: CAP12-F02-AC02, OQ-013
+- Detectado en: v0.2/08 / `docs/tech/equilibrio.md`
+- Hueco: el plan cita Andorra, TheGrefg y AuronPlay como cartas fuera de rango, pero con el informe de v0.2/07 (`npm run sim:report -- --games 4000 --seed 1`) sobre el catálogo actual quien empieza gana el 52,3 % y la victoria en mazo de todas las cartas obtenibles está entre el 45,2 % (TheGrefg) y el 55,5 % (Dross). Con semillas separadas (10000, 20000, 30000) tampoco hay ninguna fuera de 44–56 % (quien empieza: 53,0 %, 53,1 %, 53,9 %; mínimo 45,4 %, máximo 54,9 %). Andorra sí está en el 40,4 % como carta jugada, pero el AC mide la carta en el mazo (46,3 %).
+- Defecto aplicado: no se cambia ninguna carta ni se crea migración (proponer cambios sin necesidad no es el cambio mínimo). La unidad añade solo el test Vitest `CAP12_F02_AC02 rangos` (`resources/js/Game/sim/__tests__/balance.test.js`), con semillas fijas separadas, que vigilará los rangos si un cambio futuro de datos o de motor los rompe.
+- Nota: el simulador usa las semillas `seed + g` por partida, así que semillas consecutivas (1, 2, 3) comparten casi todas las partidas; para validar hay que separarlas mucho.
+- Pregunta: el AC dice «cuando está en el mazo», así que el criterio aplicado, según el texto literal del AC, es la victoria en mazo. La tasa de carta jugada no es comparable al rango de 44–56 %, porque jugar la carta indica que la partida va ganándose; en la semilla 1 quedan fuera de ese rango jagger 76,5 %, podcast 70,6 %, asmr 69,6 %, willy 61,1 %, millor 59,1 %, dross 58,7 %, raid 58,1 %, camera 56,5 % y andorra 40,4 %. ¿Se quiere aun así otra métrica para vigilarlas? No se cambia nada.
+- Estado: abierto (pregunta sobre la métrica de carta jugada; el test CAP12_F02_AC02 mide en mazo)
 ## GAP-013: Cómo se anima el turno de la IA cuando llega de golpe en la respuesta a una acción
 - Ref: CAP11-F01-AC09
 - Detectado en: v0.2/01 / `resources/js/Game/ui/useMatch.js`
@@ -130,7 +151,7 @@ Formato:
 - Detectado en: v0.2/02 / `resources/js/Game/server/cli.js`, `app/Services/MatchService.php`
 - Hueco: arquitectura.md define `stats` como `{ maxDeficitOvercome, grefgRecord, illoCombo, cardsPlayed[] }`, pero el cálculo de los tres primeros pertenece a v0.2/13.
 - Defecto aplicado: al terminar, `stats` guarda `{ cardsPlayed }` (cartas que el jugador ha jugado, del estado del motor). v0.2/13 añade el resto de claves.
-- Estado: abierto
+- Estado: resuelto en v0.2/13 (`engine/stats.js`: `stats` lleva `cardsPlayed`, `maxDeficitOvercome`, `grefgRecord` e `illoCombo`; GAP-029)
 
 ## GAP-019: «Una partida en curso por jugador» (OT-007) aún no se impone
 - Ref: OT-007, CAP11-F01-AC10
@@ -215,4 +236,9 @@ Formato:
 - Detectado en: v0.2/14 / `app/Rules/ValidNick.php`, `database/migrations/2026_11_29_110000_add_nick_to_users_table.php`
 - Hueco: la unicidad sin distinguir mayúsculas solo la comprueba `ValidNick` con `lower(nick)`, que no usa índice; el índice único de BD distingue mayúsculas. Dos registros simultáneos podrían crear «Ana» y «ana», y `/jugadores/{nick}` mostraría solo uno.
 - Defecto aplicado: ninguno (fuera de esta unidad). Solución probable: índice único sobre `lower(nick)`.
+## GAP-029: Cómo se miden los stats de los logros de partida, qué cuenta y qué pasa si falla
+- Ref: CAP14-F01-AC05, OQ-015, GAP-016, GAP-018, GAP-022, GAP-028
+- Detectado en: v0.2/13 / `resources/js/Game/engine/stats.js`, `resources/js/Game/server/cli.js`, `app/Services/MatchAchievements.php`
+- Hueco: (1) OQ-015 dice «remontar: ganar tras ir 10 o más viewers por detrás» sin precisar cuándo se mide la diferencia; el motor tiene además «remontada» (bit extra desde 5 viewers, GLOSSARY), que es otra cosa. (2) «Hacer el combo de IlloJuan» no dice si hay que ganar. (3) «Ganar con el récord de TheGrefg»: no dice si cuenta el récord de la IA (no). (4) La spec no dice si un fallo al desbloquear deshace el fin (GAP-028 solo cubre los logros fuera de partida). (5) Partidas `started` creadas antes de esta unidad no llevan acumulador.
+- Defecto aplicado: (1) `maxDeficitOvercome` es el mayor déficit (viewers de la IA menos los del jugador) visto en el estado antes de cada acción del jugador y tras cada acción de cualquiera, solo si el jugador gana (0 si no); el logro exige >= 10 (`trigger.deficit`) y victoria. No se mira dentro de una misma acción: un bache que se recupera en una sola acción no cuenta. (2) `illoCombo` es verdadero si el jugador (canal 0) provocó el combo, aunque pierda; el logro se concede al terminar una partida válida, no en el momento. (3) `grefgRecord` solo si gana el jugador por el récord de SU TheGrefg. El acumulador (`tally`) va en el estado guardado en el servidor y solo sus tres cifras salen a `matches.stats`; ni `stats` ni `tally` llegan al navegador, y solo cuentan hechos del jugador y viewers (públicos), así que no filtran la mano ni el mazo de la IA. (4) El desbloqueo va en la misma transacción del fin (tras las monedas y la XP, jugador bloqueado -> partida) y sin captura: si falla, el fin se deshace y se puede reintentar la misma acción. `achievements[]` (`{ slug, name, icon, reward }`) va plano en la respuesta y en `last_response`: el reintento y la recarga lo recuperan sin pagar de nuevo. Los logros de victorias cuentan partidas válidas ganadas, incluida la actual. (5) El acumulador se inicia desde el estado en la primera acción; el déficit anterior se pierde. El logro «Remontada» (condición `win_from_behind`, 10 viewers por detrás) no es el término `comeback` del GLOSSARY (bit extra desde 5 viewers): lo revisa la persona responsable; el slug no se renombra. Los stats se toman del estado y de `overReason` del servidor, equivalente a los eventos del motor, y la evaluación vive en `MatchAchievements` en lugar de `Progression`. Un PR de documentación debe alinear arquitectura.md (flujo «Fin»).
 - Estado: abierto

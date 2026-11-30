@@ -37,7 +37,8 @@ class MatchRewardTest extends TestCase
 
     public function test_ca_p11_f02_a_c01_victoria_valida_abona_segun_dificultad_con_movimiento(): void
     {
-        foreach (['easy' => 50, 'normal' => 100, 'hard' => 200] as $difficulty => $coins) {
+        // Más los logros de la primera victoria (100) y, en Difícil, de ganar en Difícil (250): v0.2/13.
+        foreach (['easy' => [50, 100], 'normal' => [100, 100], 'hard' => [200, 350]] as $difficulty => [$coins, $achievementCoins]) {
             $user = $this->player();
             $before = $user->coins;
 
@@ -47,7 +48,7 @@ class MatchRewardTest extends TestCase
             $this->assertSame([$coins, $before + $coins, CoinReason::MatchReward], [$movement->amount, $movement->balance_after, $movement->reason]);
             $this->assertSame($match->id, $movement->meta['match_id']);
             $this->assertSame($coins, $match->reward_coins);
-            $this->assertSame($before + $coins, $user->fresh()->coins);
+            $this->assertSame($before + $coins + $achievementCoins, $user->fresh()->coins);
             $this->finish->assertJsonPath('reward', ['coins' => $coins, 'dailyCapReached' => false]);
         }
     }
