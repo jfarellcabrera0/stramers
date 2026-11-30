@@ -31,6 +31,24 @@ function mountMatch(send, prepare = () => {}, extra = {}) {
 }
 
 describe('cliente fino de la partida', () => {
+    it('CAP13_F01_AC01 xp sale de la partida recargada y de la respuesta del fin', async () => {
+        const next = newMatch(9);
+        giveTurn(next, 0);
+        const { state: after, events } = applyAction(next, { type: 'endTurn' });
+        const send = vi.fn().mockResolvedValue({ ...respond(after, 1, events), xp: 45 });
+        const { api, wrapper } = mountMatch(send);
+        expect(api.xp.value).toBeNull();
+
+        await api.endTurn();
+        await flushPromises();
+        expect(api.xp.value).toBe(45);
+        wrapper.unmount();
+
+        const reloaded = mountMatch(vi.fn(), () => {}, { xp: 22 });
+        expect(reloaded.api.xp.value).toBe(22);
+        reloaded.wrapper.unmount();
+    });
+
     it('CAP11_F02_AC01 reward sale de la partida recargada y de la respuesta del fin', async () => {
         const next = newMatch(9);
         giveTurn(next, 0);
