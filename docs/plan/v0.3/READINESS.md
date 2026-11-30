@@ -1,9 +1,7 @@
 # Preparación: v0.3 (CAP17 y CAP18), 2026-11-30
 
-## Veredicto: listo con reservas
-- Las decisiones de producto principales las tomó la persona responsable en sesión: k3s en casa con Cloudflare Tunnel, turnos de 75 s con cuenta atrás, 2 minutos para volver y partidas entre amigos sin recompensas.
-- Para empezar falta aceptar **ADR-0007** y **ADR-0008**, y confirmar **OQ-017** (quién entra en el despliegue). Las demás preguntas tienen un defecto configurable.
-- v0.3 depende de **v0.2.1**.
+## Veredicto: listo
+Actualizado el 2026-11-30: la persona responsable aceptó ADR-0007 y ADR-0008 y resolvió OQ-017 (Cloudflare Access con lista de emails) y OQ-019 (3 turnos agotados). OT-009 y OT-010 quedan resueltas con su defecto. v0.3 empieza cuando v0.2.1 esté hecha (ver `PLAN.md`).
 
 ## ACs en alcance
 
@@ -19,12 +17,7 @@
 | CAP18-F03-AC01…AC03 | Sí |
 
 ## Falta una decisión
-- **ADR-0007:** despliegue en k3s con Cloudflare Tunnel, imagen única y Postgres.
-- **ADR-0008:** Reverb, canales y control del tiempo en el servidor.
-- **OQ-017:** acceso con Cloudflare Access y lista de emails (bloquea v0.3/01).
-- **OQ-019:** cuántos turnos agotados seguidos hacen perder (bloquea v0.3/08; el valor es configurable).
-- **OT-009** (Postgres y copias) y **OT-010** (cola para el tiempo de turno) tienen defecto.
-- **OQ-018** (2 minutos) y **OQ-020** (correo) tienen defecto y no bloquean.
+Ninguna que bloquee. OQ-018 (2 minutos) y OQ-020 (correo: al principio, sin correo) siguen abiertas con un defecto que no bloquea.
 
 ## Definido pero pendiente de entrega
 - **Por parte de la persona responsable:**

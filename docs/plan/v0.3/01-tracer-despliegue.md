@@ -40,7 +40,7 @@ Despliegue privado.
 No aplica.
 
 ## Relaciones y prerrequisitos
-ADR-0007, OQ-017, OQ-008 (uso privado), OT-009.
+ADR-0007 (aceptado), OQ-017 (resuelta: Cloudflare Access con lista de emails), OQ-008 (uso privado), OT-009 (resuelta).
 
 ## Primer checkpoint
 Falla primero el trabajo de la CI que arranca la imagen y pide `/up`, porque no existe la imagen.

@@ -1,6 +1,6 @@
 # ADR-0008: Partidas entre amigos: el servidor dirige y avisa por websocket con Laravel Reverb
 
-- **Estado:** propuesto.
+- **Estado:** aceptado (2026-11-30, por la persona responsable del proyecto, en sesión).
 - **Fecha:** 2026-11-30
 
 ## Contexto

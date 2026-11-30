@@ -265,7 +265,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - C) Registro cerrado en la app, con invitación por código.
 - **Defecto propuesto:** A. Cumple OQ-008 sin tocar la app, y el plan gratuito de Cloudflare Zero Trust cubre a un grupo de amigos.
 - **Bloquea:** v0.3/01 (configuración del túnel).
-- **Estado:** abierta.
+- **Decisión:** opción A: Cloudflare Access con una lista de emails autorizados, que mantiene la persona responsable en el panel de Cloudflare.
+- **Estado:** resuelta (2026-11-30, por la persona responsable del proyecto, en sesión).
 
 ## OQ-018: Caducidad de las invitaciones
 - **Contexto / ref:** CAP18-F01-AC02, que fija 2 minutos como propuesta.
@@ -280,7 +281,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Nunca: los turnos solo pasan solos.
 - **Defecto propuesto:** A. Evita partidas zombis cuando alguien se va sin cerrar la página.
 - **Bloquea:** v0.3/08.
-- **Estado:** abierta.
+- **Decisión:** opción A: 3 turnos agotados seguidos hacen perder la partida por abandono (valor en `config/stramers.php`).
+- **Estado:** resuelta (2026-11-30, por la persona responsable del proyecto, en sesión).
 
 ## OQ-020: Correo para recuperar la contraseña en el despliegue
 - **Contexto / ref:** CAP01 (Jetstream), ADR-0007. Sin servidor de correo, «He olvidado mi contraseña» no envía nada.
@@ -297,10 +299,12 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - PostgreSQL 17 en un `StatefulSet` con volumen `local-path` (el de k3s);
   - `pg_dump` diario a las 04:00 en un segundo volumen, con 14 copias;
   - la guía explica cómo sacar las copias de casa (por ejemplo, rclone a un almacenamiento externo), que configura la persona responsable.
-- **Estado:** abierta.
+- **Decisión:** se acepta el defecto, al aceptar ADR-0007: PostgreSQL 17 en un `StatefulSet` y `pg_dump` diario con 14 copias.
+- **Estado:** resuelta (2026-11-30, por la persona responsable del proyecto, en sesión).
 
 ## OT-010: Cómo se pasa el turno al agotarse el tiempo
 - **Contexto / ref:** CAP18-F02-AC04, ADR-0008.
 - **Defecto propuesto:** un trabajo en cola retrasado 75 s por turno, ligado al `seq`, con el trabajador de colas de la base de datos (`QUEUE_CONNECTION=database`). Margen de error aceptado: hasta 2 s.
-- **Estado:** abierta.
+- **Decisión:** se acepta el defecto, al aceptar ADR-0008: un trabajo en cola retrasado 75 s por turno, ligado al `seq`.
+- **Estado:** resuelta (2026-11-30, por la persona responsable del proyecto, en sesión).
 

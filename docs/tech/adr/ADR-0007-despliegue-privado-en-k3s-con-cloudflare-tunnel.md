@@ -1,6 +1,6 @@
 # ADR-0007: Despliegue privado en el k3s de casa, publicado con Cloudflare Tunnel
 
-- **Estado:** propuesto.
+- **Estado:** aceptado (2026-11-30, por la persona responsable del proyecto, en sesión).
 - **Fecha:** 2026-11-30
 
 ## Contexto

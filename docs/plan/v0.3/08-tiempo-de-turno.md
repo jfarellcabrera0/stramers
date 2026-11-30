@@ -38,7 +38,7 @@ Tiempo de turno.
 Contador pixelado rojo en los últimos 15 s, con pitido si el sonido está activado.
 
 ## Relaciones y prerrequisitos
-OT-010 y OQ-019 (3 turnos, configurable).
+OT-010 y OQ-019 (resuelta: 3 turnos, configurable).
 
 ## Primer checkpoint
 Falla primero `test_CAP18_F02_AC04_turno_agotado_pasa_solo`.

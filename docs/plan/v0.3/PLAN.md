@@ -1,6 +1,6 @@
 # Plan v0.3: jugar con amigos
 
-Borrador para revisión humana, del 2026-11-30. Sale del PRD (CAP17 y CAP18) y de ADR-0007 y ADR-0008 (propuestos). La definición vive en estos ficheros; el estado vive en el tracker.
+Borrador para revisión humana, del 2026-11-30. Sale del PRD (CAP17 y CAP18) y de ADR-0007 y ADR-0008 (aceptados). La definición vive en estos ficheros; el estado vive en el tracker.
 
 v0.3 empieza **después de v0.2.1**. Las unidades que dependen de ella:
 - **v0.3/06** necesita los `steps` del turno de la IA (v0.2.1/02);
