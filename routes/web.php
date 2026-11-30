@@ -57,8 +57,9 @@ Route::middleware([
     Route::delete('/mazos/{deck}', [DeckController::class, 'destroy'])->name('decks.destroy');
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
-    Route::get('/partida', [MatchController::class, 'play'])->name('match.play');
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
+    Route::get('/partidas/{match}', [MatchController::class, 'show'])->name('match.show');
+    Route::post('/partidas/{match}/acciones', [MatchController::class, 'act'])->middleware('throttle:match-actions')->name('match.act');
 
     Route::get('/amigos', [FriendController::class, 'index'])->name('friends.index');
     Route::post('/amigos/solicitudes', [FriendController::class, 'storeRequest'])->middleware('throttle:friend-requests')->name('friends.requests.store');

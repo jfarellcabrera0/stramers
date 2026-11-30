@@ -89,3 +89,31 @@ Formato:
 - Hueco: eliminar a un amigo conserva los mensajes ya enviados y bloquea los nuevos, pero la spec no dice si los dos participantes pueden seguir leyendo la conversación antigua.
 - Defecto aplicado: leer y escribir exigen la amistad (`Friends::areFriends`): sin ella, `GET` y `POST /mensajes/{nick}` dan 403 y la conversación deja de verse. Los mensajes siguen en la base de datos; si se vuelven a hacer amigos, reaparecen. Es lo más estrecho y reversible: relajar la lectura más adelante no pierde datos.
 - Estado: resuelto (2026-11-29, defecto aplicado confirmado por la persona responsable del proyecto, en sesión)
+
+## GAP-013: Cómo se anima el turno de la IA cuando llega de golpe en la respuesta a una acción
+- Ref: CAP11-F01-AC09
+- Detectado en: v0.2/01 / `resources/js/Game/ui/useMatch.js`
+- Hueco: el AC09 dice que los eventos del turno de la IA llegan en la respuesta, pero no si el navegador los anima acción a acción (como en v0.1, con pausas y estados intermedios) o todos juntos.
+- Defecto aplicado: la respuesta lleva el estado visible final y todos los eventos juntos; el navegador los presenta de una vez (efectos, sonido, chat y vibración por daño a tu canal), sin las pausas ni los lunges de la IA de v0.1. Animar paso a paso exigiría `view` intermedios en la respuesta; queda pendiente para v0.2/02, que decide si cambia el contrato.
+- Estado: abierto
+
+## GAP-014: CAP08-F02-AC02 queda sustituido por CAP11-F01-AC01 y AC05
+- Ref: CAP08-F02-AC02, CAP11-F01-AC01, CAP11-F01-AC05
+- Detectado en: v0.2/01 / `tests/Feature/Match`
+- Hueco: CAP08-F02-AC02 (una partida abandonada sin terminar no se registra) describe el cliente de v0.1, que enviaba el resultado. Con el servidor al mando la partida se registra al empezar y se queda `started` o pasa a `abandoned`. En esta unidad se borró `resources/js/Game/ui/__tests__/report.test.js` (con `useMatchReport.js`), que lo probaba.
+- Defecto aplicado: ninguno sobre la spec; el comportamiento nuevo lo cubren CAP11-F01-AC01 y AC05. La persona responsable debe actualizar o retirar CAP08-F02-AC02 en la spec.
+- Estado: abierto
+
+## GAP-015: La semilla de 31 bits permitiría recuperar la información oculta por fuerza bruta
+- Ref: CAP11-F01-AC07
+- Detectado en: v0.2/01 / `resources/js/Game/engine/rng.js`, `app/Services/SeedGenerator.php`
+- Hueco: la semilla tiene 31 bits y el generador es mulberry32 (estado de 32 bits). Con la mano inicial y el mazo propio, un jugador podría recuperar la semilla por fuerza bruta y deducir el orden de los mazos y la mano de la IA, lo que vacía en la práctica el AC07.
+- Defecto aplicado: ninguno (el generador no se cambia). Decide la persona responsable; la solución probable es una semilla con más bits o un generador con más estado.
+- Estado: abierto
+
+## GAP-016: ADR-0006 y arquitectura dicen «bloquea la fila»; el código usa concurrencia optimista
+- Ref: CAP11-F01-AC09
+- Detectado en: v0.2/01 / `app/Services/MatchService.php`, `docs/tech/adr/ADR-0006-el-servidor-dirige-la-partida.md`, `docs/tech/arquitectura.md`
+- Hueco: el ADR-0006 (decisión 2) y la sección v0.2 de arquitectura dicen que Laravel «bloquea la fila de la partida» durante la acción. El código no mantiene una transacción abierta mientras corre Node: lee la partida, ejecuta el motor y guarda con un UPDATE condicional a `seq` (0 filas afectadas -> 409). `lockForUpdate` no hace nada en SQLite.
+- Defecto aplicado: concurrencia optimista (UPDATE condicional por `seq`). Un PR de documentación debe ajustar el ADR y arquitectura.md. Para v0.2/04: el UPDATE condicional del fin de partida y el reparto de recompensas (`Progression::rewardMatch`) deben ir en la misma transacción, y las recompensas solo se dan si el UPDATE afectó a una fila.
+- Estado: abierto

@@ -2,60 +2,74 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreMatchRequest;
+use App\Exceptions\MatchEngineFailed;
+use App\Http\Requests\MatchActionRequest;
 use App\Models\Card;
 use App\Models\GameMatch;
+use App\Services\MatchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * La partida se juega en el navegador (ADR-0002): el servidor solo entrega el catálogo, el mazo y la semilla.
+ * La partida la dirige el servidor (ADR-0006): el navegador solo recibe el estado visible y envía acciones.
  */
 class MatchController extends Controller
 {
-    public function play(Request $request): Response|RedirectResponse
+    /** «Jugar»: crea la partida con el mazo seleccionado, nunca uno de la petición. */
+    public function store(Request $request, MatchService $matches): RedirectResponse
     {
-        // El mazo sale siempre del mazo seleccionado del jugador de la sesión, nunca de la petición.
         $deck = $request->user()->selectedDeck;
 
         if (! $deck) {
             return redirect()->route('menu')->with('warning', 'Elige un mazo');
         }
 
+        try {
+            $match = $matches->start($request->user(), $deck);
+        } catch (MatchEngineFailed $e) {
+            report($e);
+
+            return redirect()->route('menu')->with('warning', 'No se ha podido crear la partida. Inténtalo de nuevo.');
+        }
+
+        return redirect()->route('match.show', $match);
+    }
+
+    public function show(Request $request, GameMatch $match): Response
+    {
+        Gate::forUser($request->user())->authorize('play', $match);
+        $last = $match->last_response;
+        abort_if($last === null, 404); // partida de v0.1: no hay nada que retomar
+
         return Inertia::render('Match/Play', [
-            // El catálogo completo, con invocaciones: el motor lo necesita para invocar y para el mazo de la IA.
-            'cards' => Card::orderBy('id')->get()->map(fn (Card $card) => $card->toCatalogArray())->values(),
-            // Las 20 cartas del mazo seleccionado (slugs); el motor las baraja con la semilla.
-            'deck' => $deck->cards()->orderBy('cards.id')->pluck('slug')->values(),
-            'seed' => random_int(1, 2 ** 31 - 1),
-            // Mazo usado, para el historial de la partida.
-            'deckId' => $deck->id,
+            'matchId' => $match->id,
+            'seq' => $last['seq'],
+            'view' => $last['view'],
+            'legalActions' => $last['legalActions'],
+            // Los eventos solo se animan al empezar; al recargar se retoma desde el estado visible.
+            'events' => $last['seq'] === 0 ? $last['events'] : [],
+            'difficulty' => $match->difficulty,
+            // Imagen de cada carta (el catálogo es público); las definiciones llegan dentro de `view`.
+            'arts' => Card::whereNotNull('image_path')->get()->mapWithKeys(fn (Card $card) => [$card->slug => $card->image_url])->all(),
         ]);
     }
 
-    /**
-     * Registra una partida terminada. El resultado lo envía el cliente y no se valida (ADR-0002).
-     * El mazo debe ser del jugador de la sesión; si no, 404.
-     */
-    public function store(StoreMatchRequest $request): JsonResponse
+    public function act(MatchActionRequest $request, GameMatch $match, MatchService $matches): JsonResponse
     {
-        $user = $request->user();
-        $deck = $user->decks()->findOrFail($request->validated('deck_id'));
+        Gate::forUser($request->user())->authorize('play', $match);
 
-        // Reenviar la misma partida no la duplica.
-        $existing = $user->matches()->where('seed', $request->validated('seed'))->first();
-        if ($existing) {
-            return response()->json(['id' => $existing->id]);
+        try {
+            [$status, $body] = $matches->act($match, (int) $request->validated('seq'), $request->validated('action'));
+        } catch (MatchEngineFailed $e) {
+            report($e);
+
+            return response()->json(['error' => 'engine_unavailable'], 503);
         }
 
-        $match = new GameMatch($request->safe()->only(['result', 'turns', 'seed']));
-        $match->user_id = $user->id;
-        $match->deck_id = $deck->id;
-        $match->save();
-
-        return response()->json(['id' => $match->id], 201);
+        return response()->json($body, $status);
     }
 }

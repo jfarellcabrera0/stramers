@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\MatchStatus;
+use App\Models\Card;
+use App\Models\Deck;
+use App\Models\GameMatch;
+use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
+
+/**
+ * Inicia partidas y aplica acciones (ADR-0006) con concurrencia optimista: lee la partida, ejecuta el motor sin
+ * transacción abierta y guarda con un UPDATE condicional a `seq`; si otra petición se adelantó, responde 409.
+ * Si el motor falla no se guarda nada y la partida no cambia.
+ */
+class MatchService
+{
+    /** Las dificultades llegan en v0.2/05; hasta entonces toda partida es normal. */
+    private const DEFAULT_DIFFICULTY = 'normal';
+
+    private const MAX_TURNS = 200;
+
+    private const SEED_ATTEMPTS = 5;
+
+    public function __construct(private readonly MatchEngine $engine, private readonly SeedGenerator $seeds) {}
+
+    /**
+     * Crea la partida con la semilla del servidor, el mazo y una instantánea del catálogo (CAP11-F01-AC01).
+     * El motor se ejecuta fuera de cualquier transacción. Si la semilla ya la usa otra partida del jugador, prueba otra.
+     */
+    public function start(User $user, Deck $deck): GameMatch
+    {
+        $snapshot = Card::orderBy('id')->get()
+            ->map(fn (Card $card) => collect($card->toCatalogArray())->except(['obtainable', 'image_url'])->all())
+            ->values()->all();
+        $slugs = $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
+
+        for ($attempt = 1; ; $attempt++) {
+            $seed = $this->seeds->next();
+            $result = $this->engine->create($snapshot, $slugs, self::DEFAULT_DIFFICULTY, $seed);
+
+            $match = new GameMatch;
+            $match->user_id = $user->id;
+            $match->deck_id = $deck->id;
+            $match->status = MatchStatus::Started;
+            $match->difficulty = self::DEFAULT_DIFFICULTY;
+            $match->seed = $seed;
+            $match->catalog_snapshot = $snapshot;
+            $match->state = $result['state'];
+            $match->seq = 0;
+            $match->last_response = $this->response(0, $result);
+
+            try {
+                $match->save();
+            } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
+                if ($attempt >= self::SEED_ATTEMPTS) {
+                    throw $e;
+                }
+
+                continue;
+            }
+
+            return $match;
+        }
+    }
+
+    /**
+     * Aplica la acción del jugador y, si pasa el turno, el turno de la IA (CAP11-F01-AC09).
+     * Node corre sin transacción abierta; el guardado es un UPDATE condicional a `seq`, así que dos envíos
+     * a la vez no aplican la misma acción dos veces (el segundo recibe 409).
+     *
+     * @param  array<string, mixed>  $action
+     * @return array{0: int, 1: array<string, mixed>} código HTTP y cuerpo
+     */
+    public function act(GameMatch $match, int $seq, array $action): array
+    {
+        $match = GameMatch::findOrFail($match->id);
+
+        if ($match->last_response === null) { // partida de v0.1: no tiene estado de servidor
+            return [409, ['error' => 'match_not_active']];
+        }
+        if ($match->status !== MatchStatus::Started || $seq !== $match->seq + 1) {
+            return [409, $match->last_response];
+        }
+
+        $result = $this->engine->act($match->catalog_snapshot, $match->state, $action, $match->difficulty);
+        if (isset($result['error'])) {
+            return [422, ['error' => $result['error']]];
+        }
+
+        $response = $this->response($seq, $result);
+        $values = [
+            'seq' => $seq,
+            'state' => json_encode($result['state']),
+            'last_response' => json_encode($response),
+        ];
+        if ($result['over'] !== null) {
+            $values += [
+                'status' => MatchStatus::Finished->value,
+                'result' => $result['over'],
+                'turns' => min($result['view']['turn'], self::MAX_TURNS),
+                'finished_at' => now(),
+            ];
+        }
+
+        $saved = GameMatch::query()
+            ->whereKey($match->id)
+            ->where('seq', $match->seq)
+            ->where('status', MatchStatus::Started->value)
+            ->update($values);
+
+        if ($saved === 0) { // otra petición se adelantó
+            return [409, GameMatch::findOrFail($match->id)->last_response ?? ['error' => 'match_not_active']];
+        }
+
+        return [200, $response];
+    }
+
+    /**
+     * Lo que ve el navegador. Es el único lugar donde se decide qué sale de `result`.
+     *
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
+     */
+    private function response(int $seq, array $result): array
+    {
+        return [
+            'seq' => $seq,
+            'events' => $result['events'],
+            'view' => $result['view'],
+            'legalActions' => $result['legalActions'],
+            'over' => $result['over'],
+        ];
+    }
+}

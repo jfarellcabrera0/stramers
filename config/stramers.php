@@ -52,6 +52,17 @@ return [
         'legendaria' => 2000,
     ],
 
+    /*
+    | Motor de combate en el servidor (ADR-0006, OT-007, OT-008): Node lanzado en cada acción.
+    */
+
+    'engine' => [
+        'node' => env('STRAMERS_NODE_BINARY', 'node'),
+        'timeout' => (int) env('STRAMERS_ENGINE_TIMEOUT', 3),
+        // Solo los tests lo cambian con config() (script de prueba); null = resources/js/Game/server/cli.js.
+        'script' => null,
+    ],
+
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],
