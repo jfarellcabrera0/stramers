@@ -6,11 +6,11 @@ use App\Models\GameMatch;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-/** Una partida solo la ve y la juega su dueño; para cualquier otro jugador responde 404. */
+/** Una partida solo la ven y la juegan sus jugadores (el dueño y, en las de amigos, el rival); para cualquier otro responde 404. */
 class GameMatchPolicy
 {
     public function play(User $user, GameMatch $match): Response
     {
-        return $user->id === $match->user_id ? Response::allow() : Response::denyAsNotFound();
+        return $match->channelOf($user) !== null ? Response::allow() : Response::denyAsNotFound();
     }
 }

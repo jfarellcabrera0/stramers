@@ -17,6 +17,10 @@ class GameMatch extends Model
 
     public const RESULTS = ['win', 'lose', 'draw'];
 
+    public const MODE_SINGLE = 'single';
+
+    public const MODE_FRIEND = 'friend';
+
     protected $table = 'matches';
 
     // Todo se asigna desde el servicio, nunca desde la petición.
@@ -45,7 +49,31 @@ class GameMatch extends Model
      */
     public function scopeValid(Builder $query): Builder
     {
-        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response');
+        // Las partidas entre amigos no cuentan: no dan monedas, experiencia ni logros (ADR-0008, decisión 7).
+        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response')->where('mode', self::MODE_SINGLE);
+    }
+
+    public function isFriend(): bool
+    {
+        return $this->mode === self::MODE_FRIEND;
+    }
+
+    /**
+     * El canal del motor que maneja el usuario: 0 el dueño (`user_id`), 1 el rival de una partida entre amigos
+     * (`opponent_id`), null si no juega en ella. En la partida contra la IA solo existe el canal 0.
+     */
+    public function channelOf(User $user): ?int
+    {
+        if ($user->id === $this->user_id) {
+            return 0;
+        }
+
+        return $this->isFriend() && $user->id === $this->opponent_id ? 1 : null;
+    }
+
+    public function opponent(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'opponent_id');
     }
 
     public function user(): BelongsTo

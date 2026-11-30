@@ -36,10 +36,8 @@ class MatchService
      */
     public function start(User $user, Deck $deck, Difficulty $difficulty = Difficulty::Normal): GameMatch
     {
-        $snapshot = Card::orderBy('id')->get()
-            ->map(fn (Card $card) => collect($card->toCatalogArray())->except(['obtainable', 'image_url'])->all())
-            ->values()->all();
-        $slugs = $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
+        $snapshot = $this->snapshot();
+        $slugs = $this->slugsOf($deck);
 
         for ($attempt = 1; ; $attempt++) {
             $seed = $this->seeds->next();
@@ -74,15 +72,72 @@ class MatchService
     }
 
     /**
+     * Crea una partida entre dos amigos (ADR-0008): `$host` es el canal 0 y `$guest` el canal 1, sin IA. Cada uno aporta su mazo.
+     * La invitación y el emparejamiento son de v0.3/05; aquí solo se crea la partida y se reparte el estado visible.
+     */
+    public function startFriend(User $host, Deck $hostDeck, User $guest, Deck $guestDeck): GameMatch
+    {
+        $snapshot = $this->snapshot();
+
+        for ($attempt = 1; ; $attempt++) {
+            $seed = $this->seeds->next();
+            $result = $this->engine->createFriend($snapshot, [$this->slugsOf($hostDeck), $this->slugsOf($guestDeck)], $seed);
+
+            $match = new GameMatch;
+            $match->user_id = $host->id;
+            $match->deck_id = $hostDeck->id;
+            $match->opponent_id = $guest->id;
+            $match->opponent_deck_id = $guestDeck->id;
+            $match->mode = GameMatch::MODE_FRIEND;
+            $match->status = MatchStatus::Started;
+            $match->difficulty = Difficulty::Normal->value; // sin IA: el valor no se usa
+            $match->seed = $seed;
+            $match->catalog_snapshot = $snapshot;
+            $match->state = $result['state'];
+            $match->seq = 0;
+            $match->last_response = MatchResponse::friend(0, $result, 0);
+
+            try {
+                $match->save();
+            } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
+                if ($attempt >= self::SEED_ATTEMPTS) {
+                    throw $e;
+                }
+
+                continue;
+            }
+
+            return $match;
+        }
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function snapshot(): array
+    {
+        return Card::orderBy('id')->get()
+            ->map(fn (Card $card) => collect($card->toCatalogArray())->except(['obtainable', 'image_url'])->all())
+            ->values()->all();
+    }
+
+    /** @return array<int, string> */
+    private function slugsOf(Deck $deck): array
+    {
+        return $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
+    }
+
+    /**
      * Aplica la acción del jugador (jugar, atacar o pasar turno) y, si pasa el turno, el turno de la IA (CAP11-F01-AC08, AC09).
      * Node corre sin transacción abierta; el guardado es un UPDATE condicional a `seq`, así que dos envíos
      * a la vez no aplican la misma acción dos veces: la petición que pierde la carrera recibe la respuesta de la ganadora
      * (200 si guardó su mismo seq, 409 si guardó otro). La idempotencia es por seq, no por acción (GAP-020).
      *
+     * `$channel` es el canal del jugador que envía la acción (0 en la partida contra la IA). En una partida entre amigos
+     * solo se acepta de quien tiene el turno: si no, 409 `not_your_turn` y la partida no cambia (CAP18-F02-AC03).
+     *
      * @param  array<string, mixed>  $action
      * @return array{0: int, 1: array<string, mixed>} código HTTP y cuerpo
      */
-    public function act(GameMatch $match, int $seq, array $action): array
+    public function act(GameMatch $match, int $seq, array $action, int $channel = 0): array
     {
         $match = GameMatch::findOrFail($match->id);
 
@@ -92,25 +147,35 @@ class MatchService
         if ($this->lifecycle->abandonIfStale($match)) { // caducada y aún sin marcar: no se juega (CAP11-F01-AC05)
             return [409, ['error' => 'match_not_active']];
         }
-        if ($seq === $match->seq) { // reintento de la última acción: misma respuesta, sin aplicar nada (CAP11-F01-AC11)
-            return [200, $match->last_response];
+        $last = MatchResponse::forChannel($match->last_response, $channel);
+        // Reintento de la última acción: misma respuesta, sin aplicar nada (CAP11-F01-AC11). En las de amigos, solo de quien actuó.
+        if ($seq === $match->seq && (! $match->isFriend() || $match->last_response['actor'] === $channel)) {
+            return [200, $last];
+        }
+        if ($match->isFriend() && $match->status === MatchStatus::Started && ($last['view']['cur'] ?? null) !== $channel) {
+            return [409, ['error' => 'not_your_turn'] + $last];
         }
         if ($match->status !== MatchStatus::Started || $seq !== $match->seq + 1) {
-            return [409, $match->last_response];
+            return [409, $last];
         }
 
         // Primera barrera, sin arrancar Node: solo se aplica lo que el servidor ofreció como legal en su última respuesta.
         // La segunda es la de `cli.js`, que repite la comprobación sobre el estado.
-        if (! $this->isOffered($action, $match->last_response['legalActions'] ?? [])) {
+        if (! $this->isOffered($action, $last['legalActions'] ?? [])) {
             return [422, $this->illegal('illegal_action')];
         }
 
-        $result = $this->engine->act($match->catalog_snapshot, $match->state, $action, $match->difficulty);
+        $result = $match->isFriend()
+            ? $this->engine->actAs($match->catalog_snapshot, $match->state, $action, $channel)
+            : $this->engine->act($match->catalog_snapshot, $match->state, $action, $match->difficulty);
+        if (($result['error'] ?? null) === 'not_your_turn') { // el estado guardado ya no es el de la respuesta que vio el jugador
+            return [409, ['error' => 'not_your_turn'] + $last];
+        }
         if (isset($result['error'])) {
             return [422, $this->illegal($result['error'])];
         }
 
-        $response = MatchResponse::build($seq, $result);
+        $response = $match->isFriend() ? MatchResponse::friend($seq, $result, $channel) : MatchResponse::build($seq, $result);
         $values = [
             'seq' => $seq,
             'state' => json_encode($result['state']),
@@ -119,7 +184,8 @@ class MatchService
         if ($result['over'] !== null) {
             $values += [
                 'status' => MatchStatus::Finished->value,
-                'result' => $result['over'],
+                // En las de amigos, el resultado guardado es siempre el del canal 0 (el de `state.over`), mire quien mire.
+                'result' => $match->isFriend() ? $result['state']['over'] : $result['over'],
                 'turns' => min($result['view']['turn'], self::MAX_TURNS),
                 'stats' => json_encode($result['stats'] ?? null),
                 'finished_at' => now(),
@@ -128,7 +194,7 @@ class MatchService
 
         // Sin fin de partida, UPDATE condicional a secas. Con fin, el UPDATE y la recompensa van en la misma transacción
         // y solo cobra quien gana el UPDATE (GAP-016, GAP-022): la petición que pierde la carrera no cobra.
-        if ($result['over'] === null) {
+        if ($result['over'] === null || $match->isFriend()) { // las de amigos no dan recompensas (ADR-0008)
             $saved = $this->conditionalUpdate($match, $values);
         } else {
             $saved = DB::transaction(function () use ($match, $values, &$response) {
@@ -155,13 +221,13 @@ class MatchService
 
         if ($saved === 0) { // otra petición se adelantó
             $current = GameMatch::findOrFail($match->id);
-            $body = $current->last_response ?? ['error' => 'match_not_active'];
+            $body = $current->last_response === null ? ['error' => 'match_not_active'] : MatchResponse::forChannel($current->last_response, $channel);
 
             // Si la ganadora guardó este mismo seq, es un reintento simultáneo: recibe la misma respuesta (AC11).
             return [$current->seq === $seq ? 200 : 409, $body];
         }
 
-        return [200, $response];
+        return [200, MatchResponse::forChannel($response, $channel)];
     }
 
     /**
