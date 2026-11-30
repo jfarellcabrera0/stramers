@@ -2,7 +2,7 @@
 import { FIRST_HAND, MAX_VIEWERS, SECOND_HAND } from './constants.js';
 import { addToHand, draw } from './core.js';
 import { buildCardIndex, unprogrammedSlugs } from './mechanics.js';
-import { nextFloat, shuffled, toSeed } from './rng.js';
+import { nextFloat, seedWords, shuffled, toSeed } from './rng.js';
 import { startTurn } from './rules.js';
 
 function makeChannel(index, ai, deckIds, cards, s) {
@@ -36,14 +36,14 @@ function makeChannel(index, ai, deckIds, cards, s) {
  * Crea una partida: el canal 0 es el del jugador y el canal 1, el de la IA.
  * Devuelve el estado inicial. Los eventos del primer turno están en `state.initialEvents`.
  *
- * @param {{cards: Array, playerDeck: string[], aiDeck: string[], seed: number}} options
+ * @param {{cards: Array, playerDeck: string[], aiDeck: string[], seed: number|string|number[]}} options
  */
 export function createMatch({ cards, playerDeck, aiDeck, seed }) {
     const index = buildCardIndex(cards);
     const s = {
         cards: index,
         rng: toSeed(seed),
-        seed: toSeed(seed),
+        seed: seedWords(seed),
         nextUid: 0,
         turn: 0,
         cur: 0,

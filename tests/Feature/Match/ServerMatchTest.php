@@ -6,6 +6,7 @@ use App\Enums\MatchStatus;
 use App\Models\Card;
 use App\Models\GameMatch;
 use App\Models\User;
+use App\Services\SeedGenerator;
 use App\Services\StarterKit;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,14 +75,41 @@ class ServerMatchTest extends TestCase
         $response->assertRedirect(route('match.show', $match));
         $this->assertSame(MatchStatus::Started, $match->status);
         $this->assertSame([$user->id, $deck->id, 'normal'], [$match->user_id, $match->deck_id, $match->difficulty]);
-        $this->assertNotSame(1, $match->seed, 'La semilla la elige el servidor, no la petición.');
-        $this->assertGreaterThan(0, $match->seed);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $match->seed);
+        $this->assertNotSame('1', $match->seed, 'La semilla la elige el servidor, no la petición.');
         $this->assertNotNull($match->created_at);
         $this->assertNull($match->result);
         $this->assertNull($match->turns);
         $this->assertSame(0, $match->seq);
         $this->assertCount(Card::count(), $match->catalog_snapshot);
         $this->assertNotEmpty($match->state);
+    }
+
+    public function test_ca_p11_f01_a_c14_semilla_de_128_bits_y_unica(): void
+    {
+        $user = $this->player();
+        $seeds = [];
+        foreach (range(1, 12) as $i) {
+            GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
+            $match = $this->start($user);
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $match->seed, 'La semilla son 32 caracteres hexadecimales (128 bits).');
+            $this->assertIsArray($match->state['rng']);
+            $this->assertCount(4, $match->state['rng'], 'El generador del motor tiene 4 enteros de 32 bits de estado.');
+            foreach ($match->state['rng'] as $word) {
+                $this->assertTrue(is_int($word) && $word >= 0 && $word < 2 ** 32);
+            }
+            $seeds[] = $match->seed;
+        }
+        $this->assertCount(12, array_unique($seeds), 'Dos partidas no comparten semilla.');
+
+        // El generador del servidor: 16 bytes del CSPRNG, no 31 bits.
+        $generator = new SeedGenerator;
+        $many = array_map(fn () => $generator->next(), range(1, 500));
+        $this->assertCount(500, array_unique($many));
+        foreach ($many as $s) {
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $s);
+        }
+        $this->assertTrue(collect($many)->contains(fn ($s) => hexdec(substr($s, 0, 8)) >= 2 ** 31), 'Los bits altos también se eligen al azar.');
     }
 
     public function test_ca_p11_f01_a_c01_sin_mazo_seleccionado_no_crea_partida_y_pide_elegir_uno(): void
@@ -118,7 +146,7 @@ class ServerMatchTest extends TestCase
         $this->assertSame([], $this->hiddenKeysIn($props));
         $this->assertArrayNotHasKey('hand', $props['view']['channels'][1]);
         $this->assertCount(count($match->state['channels'][0]['hand']), $props['view']['channels'][0]['hand']);
-        $this->assertDoesNotMatchRegularExpression('/(?<!\d)'.$match->seed.'(?!\d)/', json_encode($props));
+        $this->assertStringNotContainsString($match->seed, json_encode($props));
 
         $response = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, 'action' => ['type' => 'endTurn']])->assertOk();
         $this->assertSame([], $this->hiddenKeysIn($response->json()));

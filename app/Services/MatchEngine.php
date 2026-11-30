@@ -21,7 +21,7 @@ class MatchEngine
      * @param  array<int, string>  $playerDeck
      * @return array<string, mixed> `{state, events, view, legalActions, over}`
      */
-    public function create(array $snapshot, array $playerDeck, string $difficulty, int $seed): array
+    public function create(array $snapshot, array $playerDeck, string $difficulty, string $seed): array
     {
         return $this->run(['op' => 'create', 'snapshot' => $snapshot, 'playerDeck' => $playerDeck, 'difficulty' => $difficulty, 'seed' => $seed]);
     }

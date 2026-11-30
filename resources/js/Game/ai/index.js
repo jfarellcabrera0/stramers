@@ -124,7 +124,7 @@ function chooseHard(state) {
         } else {
             const probe = cloneState(state);
             // El generador del ensayo se desvía para no adelantar el azar real de la partida.
-            probe.rng = (probe.rng ^ 0x9e3779b9) >>> 0;
+            probe.rng[0] = (probe.rng[0] ^ 0x9e3779b9) >>> 0;
             applyActionInPlace(probe, action);
             // Tras la acción probada se termina el turno como Normal y se mira cómo queda la mesa.
             for (let guard = 0; guard < 40 && !probe.over && probe.cur === index; guard++) {
