@@ -304,4 +304,18 @@ class MatchRewardTest extends TestCase
         $fresh = $match->fresh();
         $this->assertSame([MatchStatus::Started, 0, null], [$fresh->status, $fresh->seq, $fresh->result], 'El fin se deshace con el pago.');
     }
+
+    public function test_ca_p11_f02_a_c03_una_partida_caducada_sin_marcar_no_termina_ni_cobra(): void
+    {
+        $user = $this->player();
+        $match = $this->setUpTable($this->start($user), [], 3, [$this->unit(901, 'xokas', 4, 4)], [], 3);
+        GameMatch::whereKey($match->id)->update(['created_at' => now()->subHours(25)]);
+        $before = $user->coins;
+
+        $this->act($user, $match, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertStatus(409);
+
+        $this->assertSame(MatchStatus::Abandoned, $match->fresh()->status);
+        $this->assertSame(0, $this->rewards($user)->count());
+        $this->assertSame($before, $user->fresh()->coins);
+    }
 }
