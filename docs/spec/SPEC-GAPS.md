@@ -223,6 +223,19 @@ Formato:
 - Defecto aplicado: los eventos se emiten tras el commit y el listener captura y reporta (`report()`) cualquier fallo, de modo que la operación original nunca se deshace; el logro no concedido se evalúa de nuevo en el siguiente evento del mismo tipo. Los logros de colección se evalúan solo al abrir un sobre (única vía de ganar cartas en v0.2), sobre las cartas obtenibles sin invocaciones; el kit inicial no los evalúa. «Primer amigo» se concede a los dos jugadores.
 - Estado: pendiente de revisión por la persona responsable del proyecto
 
+## GAP-030: Perfil público: qué cuenta como «nivel», «V/D», «logros» y la búsqueda por nick
+- Ref: CAP15-F01-AC01, CAP15-F01-AC02, CAP15-F01-AC03, OQ-016
+- Detectado en: v0.2/14 / `app/Http/Resources/PublicProfile.php`, `app/Http/Controllers/ProfileController.php`, `routes/web.php`
+- Hueco: (1) AC01 no dice si «X de N» cuenta o no las invocaciones; (2) la «búsqueda por nick» de la sección de rutas no tiene pantalla definida; (3) AC02 no dice qué pasa con nicks que no cumplen el formato; (4) no se define si el perfil dice quién lo mira.
+- Defecto aplicado: (1) «X de N» cuenta cartas del catálogo (sin invocaciones, `is_token`), como la pantalla Colección. (2) La búsqueda es la URL `/jugadores/{nick}` (sin distinguir mayúsculas), con enlace desde «Amigos» y «Mi perfil» en el menú; no hay campo de búsqueda nuevo (el de «Añadir un amigo» no cambia). (3) La ruta solo acepta 3 a 20 letras, números o guion bajo: cualquier otro nick da el mismo 404 que uno inexistente. La ruta va en el grupo con `verified`, pero `User` no implementa `MustVerifyEmail`, así que hoy `verified` no protege nada. (4) La prop `own` (booleano) indica si el perfil es del propio jugador, solo para elegir el botón de volver. Nivel = `Progression::levelFor(xp)`; V/D = `DifficultyRecord` (solo partidas válidas, GAP-020); logros = solo los de `logros.json` desbloqueados, con fecha. Sin id, email, monedas, mazos, rol ni amistad en las props. Límite de 60 por minuto y jugador (`throttle:profiles`); el 429 distingue exceso de uso, no existencia del nick. Sin avatar subido: el pixelado sale del nick con `spriteGrid`.
+- Más: (5) `joined_at` lleva solo la fecha. (6) Cualquier denegación de la política es la misma 404. (7) La existencia de un nick se puede inferir por el tiempo de respuesta y ya se revela en `Friends::request` y en el registro: el 404 idéntico es una defensa más, no una garantía; el límite de 60/min frena el barrido. (8) «Mi perfil» (público) y «Perfil» (cuenta de Jetstream) pueden confundirse: decisión de interfaz para la persona responsable. (9) `docs/tech/dominios.md` dice «SOC usa IDN y MSG»: el perfil lee además PRG, CMB y COL/CAT; un PR de documentación debe actualizarlo.
+- Estado: abierto; el punto (2) (la «búsqueda» es la URL y los enlaces) debe confirmarlo la persona responsable
+
+## GAP-031: El índice único de `nick` distingue mayúsculas
+- Ref: CAP15-F01-AC02, CAP01 (nick único)
+- Detectado en: v0.2/14 / `app/Rules/ValidNick.php`, `database/migrations/2026_11_29_110000_add_nick_to_users_table.php`
+- Hueco: la unicidad sin distinguir mayúsculas solo la comprueba `ValidNick` con `lower(nick)`, que no usa índice; el índice único de BD distingue mayúsculas. Dos registros simultáneos podrían crear «Ana» y «ana», y `/jugadores/{nick}` mostraría solo uno.
+- Defecto aplicado: ninguno (fuera de esta unidad). Solución probable: índice único sobre `lower(nick)`.
 ## GAP-029: Cómo se miden los stats de los logros de partida, qué cuenta y qué pasa si falla
 - Ref: CAP14-F01-AC05, OQ-015, GAP-016, GAP-018, GAP-022, GAP-028
 - Detectado en: v0.2/13 / `resources/js/Game/engine/stats.js`, `resources/js/Game/server/cli.js`, `app/Services/MatchAchievements.php`

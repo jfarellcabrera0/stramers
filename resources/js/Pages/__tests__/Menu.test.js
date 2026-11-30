@@ -18,7 +18,7 @@ vi.mock('@inertiajs/vue3', () => ({
 import Menu from '../Menu.vue';
 
 // `route()` sin argumentos devuelve el objeto del router (Ziggy), con `has`.
-const fakeRoute = (name) => (name === undefined ? { has: () => true } : `/${name}`);
+const fakeRoute = (name, param) => (name === undefined ? { has: () => true } : param === undefined ? `/${name}` : `/${name}/${param}`);
 
 const Stub = (tag = 'div') => defineComponent({ setup: (_, { slots }) => () => h(tag, slots.default?.()) });
 
@@ -82,5 +82,9 @@ describe('Menu: dificultad', () => {
 
         expect(wrapper.findAll('[data-testid=xp-bar] [data-filled=true]')).toHaveLength(10);
         expect(wrapper.get('[data-testid=xp-text]').text()).toBe('Nivel máximo');
+    });
+
+    it('CAP15_F01_AC01 «Mi perfil» enlaza al perfil público con el nick propio', () => {
+        expect(mountMenu().get('[data-testid=entry-my-profile]').attributes('href')).toBe('/players.show/ana');
     });
 });
