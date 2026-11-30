@@ -27,7 +27,7 @@ class WidenSeedMigrationTest extends TestCase
         ]);
     }
 
-    public function test_partidas_started_antiguas_se_abandonan_en_la_migracion(): void
+    public function test_ca_p11_f01_a_c14_partidas_started_antiguas_se_abandonan_en_la_migracion(): void
     {
         $user = User::factory()->create();
         $this->migration()->down(); // esquema anterior: semilla entera
@@ -45,7 +45,7 @@ class WidenSeedMigrationTest extends TestCase
         $this->assertSame(str_repeat('0', 26).'12d687', DB::table('matches')->find($started)->seed);
     }
 
-    public function test_la_columna_admite_128_bits_y_conserva_el_indice_unico_por_jugador(): void
+    public function test_ca_p11_f01_a_c14_la_columna_admite_128_bits_y_conserva_el_indice_unico_por_jugador(): void
     {
         $user = User::factory()->create();
         $seed = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';

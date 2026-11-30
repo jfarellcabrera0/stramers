@@ -36,6 +36,30 @@ describe('Azar de 128 bits (CAP11-F01-AC14)', () => {
         }
     });
 
+    it('CAP11_F01_AC14 los 128 bits de la semilla hex llegan al estado del azar de createMatch (bit a bit)', () => {
+        const rngOf = (seed) => createMatch({ cards, playerDeck: PLAIN_DECK, aiDeck: PLAIN_DECK, seed }).rng.join(',');
+        const base = rngOf(HEX);
+        const seen = new Set([base]);
+        for (let bit = 0; bit < 128; bit++) {
+            const words = seedWords(HEX);
+            words[bit >> 5] = (words[bit >> 5] ^ (1 << (bit & 31))) >>> 0;
+            const hex = words.map((w) => w.toString(16).padStart(8, '0')).join('');
+            const rng = rngOf(hex);
+            expect(rng, `bit ${bit}`).not.toBe(base);
+            seen.add(rng);
+        }
+        expect(seen.size).toBe(129);
+    });
+
+    it('CAP11_F01_AC14 el azar del ensayo de la IA Difícil (deriveSeed con etiqueta 3) no repite las salidas del azar real', () => {
+        const real = seedWords(HEX);
+        const probe = deriveSeed(real, 3);
+        const a = draw(real, 40);
+        const b = draw(probe, 40);
+        for (let i = 0; i < 40; i++) expect(b[i], `salida ${i}`).not.toBe(a[i]);
+        expect(b.filter((x, i) => x === a[i + 1] || x === a[i + 2])).toEqual([]);
+    });
+
     it('CAP11_F01_AC14 las semillas enteras pequeñas se expanden de forma determinista a 128 bits y son distintas entre sí', () => {
         expect(seedWords(7)).toEqual(seedWords(7));
         expect(new Set(Array.from({ length: 1000 }, (_, i) => seedWords(i + 1).join(','))).size).toBe(1000);
@@ -55,7 +79,7 @@ describe('Azar de 128 bits (CAP11-F01-AC14)', () => {
         expect(make(HEX).channels[1].deckIds).not.toEqual(make('fedcba9876543210fedcba9876543210').channels[1].deckIds);
     });
 
-    it('CAP11_F01_AC14 deriveSeed da semillas de 128 bits distintas por etiqueta y no revela la semilla padre', () => {
+    it('CAP11_F01_AC14 deriveSeed da semillas de 128 bits distintas por etiqueta y distintas de la padre', () => {
         const a = deriveSeed(HEX, 1);
         const b = deriveSeed(HEX, 2);
         expect(a).toHaveLength(4);

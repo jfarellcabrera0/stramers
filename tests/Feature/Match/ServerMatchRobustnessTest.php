@@ -236,6 +236,23 @@ class ServerMatchRobustnessTest extends TestCase
         $this->assertSame([str_repeat('a', 32), str_repeat('b', 32)], GameMatch::orderBy('id')->pluck('seed')->all());
     }
 
+    public function test_ca_p11_f01_a_c14_los_128_bits_de_la_semilla_llegan_al_azar_de_la_partida(): void
+    {
+        $base = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+        $lowOnly = substr($base, 0, 24).'3c2d1e0e'; // solo cambian los bits bajos
+        $highOnly = 'f0e1d2c2'.substr($base, 8); // solo cambian los bits altos
+        $this->fixedSeeds([$base, $lowOnly, $highOnly]);
+        $user = $this->player();
+
+        $rng = [];
+        foreach (range(1, 3) as $i) {
+            GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
+            $rng[] = json_encode($this->start($user)->state['rng']);
+        }
+
+        $this->assertCount(3, array_unique($rng), 'Semillas que solo difieren en los bits bajos o en los altos dan el mismo azar.');
+    }
+
     public function test_ca_p11_f01_a_c01_el_endpoint_de_jugar_limita_a_30_por_minuto(): void
     {
         $user = $this->player();
