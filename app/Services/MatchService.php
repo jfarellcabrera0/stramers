@@ -57,7 +57,8 @@ class MatchService
 
             try {
                 $match->save();
-                // La última dificultad usada es la que el menú propone la próxima vez (CAP12-F01-AC01).
+                // La última dificultad usada es la que el menú propone la próxima vez (CAP12-F01-AC01). Si la petición
+                // no la traía, `$difficulty` ya es la última usada, así que no se sobrescribe con otra (GAP-023).
                 $user->forceFill(['last_difficulty' => $difficulty->value])->save();
             } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
                 if ($attempt >= self::SEED_ATTEMPTS) {

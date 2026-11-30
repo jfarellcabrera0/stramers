@@ -4,12 +4,12 @@ import { cards } from '../../engine/__tests__/helpers.js';
 import { chooseAction, DIFFICULTIES } from '../index.js';
 import games from './fixtures/v01-normal-games.json';
 
-// Las partidas se grabaron con la IA de v0.1 antes de añadir el parámetro (GAP-023).
+// Las partidas se grabaron (60 semillas, con la IA de 63b41eb) con la IA de v0.1 antes de añadir el parámetro (GAP-023).
 const start = (seed) => createMatch({ cards, playerDeck: buildRandomDeck(cards, seed * 2), aiDeck: buildRandomDeck(cards, seed * 2 + 1), seed });
 
 describe('Dificultad de la IA', () => {
     it('CAP12_F01_AC02 normal reproduce partidas grabadas de v0.1', () => {
-        expect(games.length).toBeGreaterThanOrEqual(8);
+        expect(games.length).toBeGreaterThanOrEqual(60);
         for (const game of games) {
             let state = start(game.seed);
             for (const recorded of game.actions) {
