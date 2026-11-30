@@ -53,6 +53,18 @@ return [
     ],
 
     /*
+    | Recompensa por victoria válida (OQ-011, opción A, decidida por el responsable): monedas según la dificultad
+    | de la partida y número máximo de victorias recompensadas por día natural en `timezone`. Pasado el tope la
+    | victoria cuenta, pero no da monedas (CAP11-F02).
+    */
+
+    'rewards' => [
+        'coins' => ['easy' => 50, 'normal' => 100, 'hard' => 200],
+        'daily_cap' => 5,
+        'timezone' => 'Europe/Madrid',
+    ],
+
+    /*
     | Motor de combate en el servidor (ADR-0006, OT-007, OT-008): Node lanzado en cada acción.
     */
 

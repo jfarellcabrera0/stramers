@@ -19,6 +19,7 @@ const props = defineProps({
     legalActions: { type: Array, required: true },
     events: { type: Array, default: () => [] },
     difficulty: { type: String, default: 'normal' },
+    reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
     arts: { type: Object, default: () => ({}) },
 });
 
@@ -169,7 +170,7 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" @again="again" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" @again="again" @back="back" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>

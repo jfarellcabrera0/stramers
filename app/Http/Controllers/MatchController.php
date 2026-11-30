@@ -61,6 +61,8 @@ class MatchController extends Controller
             // Los eventos solo se animan al empezar; al recargar se retoma desde el estado visible.
             'events' => $last['seq'] === 0 ? $last['events'] : [],
             'difficulty' => $match->difficulty,
+            // Si la partida ya terminó (recarga de la pantalla de fin), lo que ganó con ella.
+            'reward' => $last['reward'] ?? null,
             // Imagen de cada carta (el catálogo es público); las definiciones llegan dentro de `view`.
             'arts' => Card::whereNotNull('image_path')->get()->mapWithKeys(fn (Card $card) => [$card->slug => $card->image_url])->all(),
         ]);

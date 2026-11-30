@@ -8,6 +8,7 @@ use App\Models\Deck;
 use App\Models\GameMatch;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Inicia partidas y aplica acciones (ADR-0006) con concurrencia optimista: lee la partida, ejecuta el motor sin
@@ -23,7 +24,7 @@ class MatchService
 
     private const SEED_ATTEMPTS = 5;
 
-    public function __construct(private readonly MatchEngine $engine, private readonly SeedGenerator $seeds) {}
+    public function __construct(private readonly MatchEngine $engine, private readonly SeedGenerator $seeds, private readonly Progression $progression) {}
 
     /**
      * Crea la partida con la semilla del servidor, el mazo y una instantánea del catálogo (CAP11-F01-AC01).
@@ -115,11 +116,22 @@ class MatchService
             ];
         }
 
-        $saved = GameMatch::query()
-            ->whereKey($match->id)
-            ->where('seq', $match->seq)
-            ->where('status', MatchStatus::Started->value)
-            ->update($values);
+        // Sin fin de partida, UPDATE condicional a secas. Con fin, el UPDATE y la recompensa van en la misma transacción
+        // y solo cobra quien gana el UPDATE (GAP-016, GAP-022): la petición que pierde la carrera no cobra.
+        if ($result['over'] === null) {
+            $saved = $this->conditionalUpdate($match, $values);
+        } else {
+            $saved = DB::transaction(function () use ($match, $values, &$response) {
+                $saved = $this->conditionalUpdate($match, $values);
+                if ($saved === 1) {
+                    $response['reward'] = $this->progression->rewardMatch(GameMatch::findOrFail($match->id));
+                    // El reintento del último seq devuelve también la recompensa.
+                    GameMatch::whereKey($match->id)->update(['last_response' => json_encode($response)]);
+                }
+
+                return $saved;
+            });
+        }
 
         if ($saved === 0) { // otra petición se adelantó
             $current = GameMatch::findOrFail($match->id);
@@ -130,6 +142,20 @@ class MatchService
         }
 
         return [200, $response];
+    }
+
+    /**
+     * UPDATE condicional a `seq` y a que siga en curso: devuelve las filas afectadas (0 = otra petición se adelantó).
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function conditionalUpdate(GameMatch $match, array $values): int
+    {
+        return GameMatch::query()
+            ->whereKey($match->id)
+            ->where('seq', $match->seq)
+            ->where('status', MatchStatus::Started->value)
+            ->update($values);
     }
 
     /**
