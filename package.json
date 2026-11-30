@@ -4,7 +4,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test:js": "vitest run"
+        "test:js": "vitest run",
+        "sim:report": "node resources/js/Game/sim/report.js"
     },
     "devDependencies": {
         "@inertiajs/vue3": "^3.11.0",

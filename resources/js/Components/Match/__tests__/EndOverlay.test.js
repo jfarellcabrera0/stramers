@@ -23,6 +23,56 @@ describe('fin de la partida', () => {
         expect(show({ result: 'lose', reason: 'grefg' }).get('[data-testid=end-message]').text()).toBe('El TheGrefg del rival ha batido el récord.');
     });
 
+    it('CAP11_F02_AC01 una victoria con monedas muestra «+N monedas»', () => {
+        const wrapper = show({ result: 'win', reward: { coins: 100, dailyCapReached: false } });
+
+        expect(wrapper.get('[data-testid=reward-coins]').text()).toBe('+100 monedas');
+        expect(wrapper.find('[data-testid=reward-cap]').exists()).toBe(false);
+    });
+
+    it('CAP11_F02_AC02 una victoria sin monedas por el tope avisa de que ya llegó al máximo de hoy', () => {
+        const wrapper = show({ result: 'win', reward: { coins: 0, dailyCapReached: true } });
+
+        expect(wrapper.find('[data-testid=reward-coins]').exists()).toBe(false);
+        expect(wrapper.get('[data-testid=reward-cap]').text()).toBe('Ya has llegado al máximo de monedas de hoy');
+    });
+
+    it.each(['lose', 'draw'])('CAP11_F02_AC03 %s no muestra monedas ni aviso', (result) => {
+        const wrapper = show({ result, reward: { coins: 0, dailyCapReached: false } });
+
+        expect(wrapper.find('[data-testid=reward-coins]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid=reward-cap]').exists()).toBe(false);
+    });
+
+    it.each(['win', 'lose', 'draw'])('CAP13_F01_AC01 %s muestra «+N XP»', (result) => {
+        expect(show({ result, xp: 45 }).get('[data-testid=reward-xp]').text()).toBe('+45 XP');
+        expect(show({ result }).find('[data-testid=reward-xp]').exists()).toBe(false);
+    });
+
+    it('CAP13_F01_AC03 una subida de nivel muestra «¡Nivel N!» y las monedas del nivel', () => {
+        const wrapper = show({ result: 'win', levelUp: { from: 1, level: 2, levels: [2], coins: 200 } });
+
+        expect(wrapper.get('[data-testid=level-up]').text()).toBe('¡Nivel 2!');
+        expect(wrapper.get('[data-testid=level-up-coins]').text()).toBe('+200 monedas por subir de nivel');
+        expect(wrapper.find('[data-testid=level-up-count]').exists()).toBe(false);
+    });
+
+    it('CAP13_F01_AC03 varios niveles de golpe muestran el último, cuántos son y todas las monedas', () => {
+        const wrapper = show({ result: 'win', levelUp: { from: 1, level: 3, levels: [2, 3], coins: 400 } });
+
+        expect(wrapper.get('[data-testid=level-up]').text()).toBe('¡Nivel 3!');
+        expect(wrapper.get('[data-testid=level-up-count]').text()).toBe('Has subido 2 niveles');
+        expect(wrapper.get('[data-testid=level-up-coins]').text()).toBe('+400 monedas por subir de nivel');
+    });
+
+    it('CAP13_F01_AC03 con recompensa 0 celebra el nivel sin monedas; sin subida no muestra nada', () => {
+        const zero = show({ result: 'lose', levelUp: { from: 1, level: 2, levels: [2], coins: 0 } });
+        expect(zero.get('[data-testid=level-up]').text()).toBe('¡Nivel 2!');
+        expect(zero.find('[data-testid=level-up-coins]').exists()).toBe(false);
+
+        expect(show({ result: 'win', levelUp: null }).find('[data-testid=level-up]').exists()).toBe(false);
+    });
+
     it('CAP08_F01_AC06 los botones avisan al pulsarlos', async () => {
         const wrapper = show({ result: 'win' });
 

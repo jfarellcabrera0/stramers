@@ -3,6 +3,7 @@
 namespace Tests\Feature\Match;
 
 use App\Models\Card;
+use App\Models\GameMatch;
 use App\Models\User;
 use App\Services\StarterKit;
 use Database\Seeders\CardSeeder;
@@ -37,15 +38,13 @@ class CardsFromCatalogTest extends TestCase
         return $user;
     }
 
-    /** @return Collection<string, array<string, mixed>> cartas de las props, por slug */
+    /** @return Collection<string, array<string, mixed>> cartas de la instantánea de la partida nueva, por slug */
     private function props(User $user): Collection
     {
-        $cards = null;
-        $this->actingAs($user->fresh())->get('/partida')->assertOk()->assertInertia(function ($page) use (&$cards) {
-            $cards = collect($page->toArray()['props']['cards'])->keyBy('slug');
-        });
+        GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
+        $this->actingAs($user->fresh())->post('/partidas')->assertRedirect();
 
-        return $cards;
+        return collect(GameMatch::latest('id')->firstOrFail()->catalog_snapshot)->keyBy('slug');
     }
 
     public function test_ca_p08_f01_a_c05_props_de_partida_salen_de_la_bd(): void

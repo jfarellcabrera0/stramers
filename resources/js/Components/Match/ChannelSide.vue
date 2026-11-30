@@ -63,8 +63,8 @@ const pips = computed(() => {
                 <span class="chip bits" :title="`Bits: ${channel.bits} de ${channel.maxBits}`">
                     <b data-testid="bits">{{ channel.bits }}/{{ channel.maxBits }}</b>&nbsp;bits&nbsp;<span v-for="(kind, i) in pips" :key="i" class="pip" :class="kind"></span>
                 </span>
-                <span class="chip">Mano <b>{{ channel.hand.length }}</b></span>
-                <span class="chip">Mazo <b>{{ channel.deck.length }}</b></span>
+                <span class="chip">Mano <b>{{ channel.handCount }}</b></span>
+                <span class="chip">Mazo <b>{{ channel.deckCount }}</b></span>
                 <span v-if="channel.fallen.length" class="chip" title="Creadores caídos en esta partida">Caídos <b>{{ channel.fallen.length }}</b></span>
             </div>
         </div>
