@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
@@ -86,4 +87,6 @@ Route::middleware([
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
+
+    Route::get('/logros', [AchievementController::class, 'index'])->name('achievements.index');
 });
