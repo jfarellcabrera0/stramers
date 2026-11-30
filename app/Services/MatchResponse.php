@@ -11,6 +11,9 @@ class MatchResponse
 {
     public const MAX_BYTES = 65536;
 
+    /** Margen para lo que MatchService añade después al terminar la partida (`achievements`, `xp`, `levelUp`, `reward`). */
+    public const END_RESERVE_BYTES = 4096;
+
     /**
      * @param  array<string, mixed>  $result
      * @return array<string, mixed>
@@ -26,7 +29,7 @@ class MatchResponse
             'over' => $result['over'],
         ];
 
-        if (strlen(json_encode($response)) > self::MAX_BYTES) {
+        if (strlen(json_encode($response)) > self::MAX_BYTES - self::END_RESERVE_BYTES) {
             $response['steps'] = array_map(fn (array $step) => ['events' => $step['events']], $response['steps']);
         }
 

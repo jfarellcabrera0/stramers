@@ -44,7 +44,11 @@ class AiStepsTest extends TestCase
         foreach ($body['steps'] as $step) {
             $this->assertNotEmpty($step['events']);
         }
-        $this->assertSame($body['view'], end($body['steps'])['view'], 'El view final de la raíz es el del último paso.');
+        $last = end($body['steps'])['view'];
+        $this->assertSame(array_diff_key($last, ['cards' => 1]), array_diff_key($body['view'], ['cards' => 1]), 'El estado visible final de la raíz es el del último paso.');
+        foreach ($body['steps'] as $step) { // la raíz define también las cartas citadas por los pasos (vía de más de 64 KB, sin `view` en ellos)
+            $this->assertSame([], array_diff_key($step['view']['cards'], $body['view']['cards']));
+        }
         $this->assertSame(1, $body['steps'][0]['view']['cur'], 'Mientras juega la IA el turno es suyo.');
         $this->assertSame(0, $body['view']['cur']);
         $this->assertNotContains('attack', collect($body['events'])->where('channel', 1)->pluck('type')->all(), 'La raíz solo trae la acción del jugador.');
@@ -56,6 +60,10 @@ class AiStepsTest extends TestCase
         $aiHand = collect($match->fresh()->state['channels'][1]['hand'])->pluck('id');
 
         $this->assertNotEmpty($body['steps']);
+        foreach (collect($body['events'])->where('channel', 1)->whereIn('type', ['draw', 'burn']) as $event) {
+            $this->assertNull($event['card'], 'Tampoco en los eventos de la raíz (robo al empezar el turno de la IA).');
+        }
+        $this->assertArrayNotHasKey('hand', $body['view']['channels'][1]);
         foreach ($body['steps'] as $step) {
             $this->assertArrayNotHasKey('hand', $step['view']['channels'][1], 'Nunca la mano de la IA.');
             $this->assertArrayHasKey('hand', $step['view']['channels'][0]);
@@ -64,7 +72,9 @@ class AiStepsTest extends TestCase
             }
             $visible = collect($step['view']['channels'])->flatMap(fn ($ch) => array_merge(array_column($ch['board'], 'id'), $ch['fallen']))
                 ->merge(array_column($step['view']['channels'][0]['hand'], 'id'));
-            foreach ($aiHand->diff($visible)->unique() as $slug) {
+            // Lo que la IA juega a la vista (carta o efecto citados por los eventos) es público aunque le quede otra igual en la mano.
+            $cited = collect($step['events'])->flatMap(fn ($e) => [$e['card'] ?? null, $e['source'] ?? null])->filter();
+            foreach ($aiHand->diff($visible)->diff($cited)->unique() as $slug) {
                 $this->assertArrayNotHasKey($slug, $step['view']['cards'], "La carta oculta {$slug} de la IA no sale en ningún paso.");
             }
             $this->assertDoesNotMatchRegularExpression('/"(seed|rng|deck|deckIds)":/', json_encode($step));
@@ -99,6 +109,21 @@ class AiStepsTest extends TestCase
 
         $this->act($user, $match, 1, ['type' => 'endTurn'])->assertOk()->assertExactJson($old);
         $this->actingAs($user)->get("/partidas/{$match->id}")->assertOk();
+    }
+
+    public function test_ca_p11_f01_a_c15_el_margen_de_la_recompensa_cuenta_en_los_64_kb(): void
+    {
+        $make = fn (int $pad) => [
+            'events' => [], 'view' => ['turn' => 1], 'legalActions' => [], 'over' => 'win',
+            'steps' => [['events' => [['type' => 'attack', 'channel' => 1]], 'view' => ['turn' => 1, 'cards' => ['x' => str_repeat('a', $pad)]]]],
+        ];
+        $pad = 63000 - strlen(json_encode(MatchResponse::build(1, $make(0))));
+
+        // Cabe en 64 KB, pero no con lo que se añade al terminar la partida (achievements, xp, levelUp y reward): se recortan los view.
+        $size = strlen(json_encode(['seq' => 1, 'events' => [], 'steps' => $make($pad)['steps'], 'view' => ['turn' => 1], 'legalActions' => [], 'over' => 'win']));
+        $this->assertGreaterThan(MatchResponse::MAX_BYTES - MatchResponse::END_RESERVE_BYTES, $size);
+        $this->assertLessThanOrEqual(MatchResponse::MAX_BYTES, $size);
+        $this->assertArrayNotHasKey('view', MatchResponse::build(1, $make($pad))['steps'][0]);
     }
 
     public function test_ca_p11_f01_a_c15_pasados_64_kb_se_omiten_los_view_intermedios(): void

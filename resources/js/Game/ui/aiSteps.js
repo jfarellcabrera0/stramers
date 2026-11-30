@@ -2,8 +2,13 @@
 // y el navegador los reproduce con el ritmo de v0.1 (pausa, embestida antes de cada ataque, efectos, sonido y chat).
 // Con `prefers-reduced-motion` los pasos se muestran seguidos, sin pausas.
 
-/** Pausa entre acciones de la IA (prototipo v0.10: unos 450 ms). */
-export const AI_PAUSE_MS = 450;
+/**
+ * Pausas de v0.1 (`runAi`, prototipo): 700 ms antes de la primera acción, 800 tras jugar una carta y 650 tras atacar.
+ * La sección «Diseño» de la unidad dice ~450 ms, pero manda el AC15 («pausas de v0.1», GAP-035).
+ */
+export const AI_FIRST_PAUSE_MS = 700;
+export const AI_PLAY_PAUSE_MS = 800;
+export const AI_ATTACK_PAUSE_MS = 650;
 
 const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -27,13 +32,14 @@ export function aiAttackOf(events) {
  */
 export async function playSteps(steps, { show, lunge, alive }) {
     const reduced = reducedMotion();
-    for (const step of steps) {
-        if (!reduced) await wait(AI_PAUSE_MS);
+    if (!reduced) await wait(AI_FIRST_PAUSE_MS);
+    for (const [i, step] of steps.entries()) {
         if (!alive()) return false;
         const attack = aiAttackOf(step.events);
         if (attack) await lunge(attack.attacker, attack.target);
         if (!alive()) return false;
         show(step);
+        if (!reduced && i < steps.length - 1) await wait(attack ? AI_ATTACK_PAUSE_MS : AI_PLAY_PAUSE_MS);
     }
 
     return true;

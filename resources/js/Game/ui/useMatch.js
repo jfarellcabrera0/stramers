@@ -112,17 +112,23 @@ export function useMatch({ initial, send, root, layer }) {
 
             return;
         }
-        present(before, before, response.events, oldRects);
-        await playSteps(response.steps, {
-            alive: () => !unmounted,
-            lunge: (attacker, target) => (root.value ? lunge(root.value, attacker, target) : Promise.resolve()),
-            show: (step) => {
-                const prev = s();
-                const rects = root.value ? captureRects(root.value) : {};
-                state.value = withCards(step.view);
-                present(prev, s(), step.events, rects);
-            },
-        });
+        try {
+            present(before, before, response.events, oldRects);
+            await playSteps(response.steps, {
+                alive: () => !unmounted,
+                lunge: (attacker, target) => (root.value ? lunge(root.value, attacker, target) : Promise.resolve()),
+                show: (step) => {
+                    const prev = s();
+                    const rects = root.value ? captureRects(root.value) : {};
+                    state.value = withCards(step.view);
+                    present(prev, s(), step.events, rects);
+                },
+            });
+        } catch {
+            // Un fallo de animación no debe dejar la pantalla en un estado visible intermedio: abajo se pinta el final.
+        } finally {
+            state.value = withCards(response.view);
+        }
     }
 
     /** Envía con seq+1. Si no llega respuesta, reintenta una vez con el mismo seq: el servidor no aplica dos veces (CAP11-F01-AC11). */

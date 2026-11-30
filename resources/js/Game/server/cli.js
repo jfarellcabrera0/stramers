@@ -6,7 +6,7 @@
 //                                                              | { error: 'illegal_action' | 'match_over' }
 //   { op: 'view', snapshot, state }                           -> { state, events: [], steps: [], view, legalActions, over, stats? }
 // `events` son los de la acción del jugador; `steps` lleva un `{ events, view }` por cada acción de la IA (CAP11-F01-AC15),
-// cada `view` filtrado para el jugador como el final. `view` en la raíz es el estado tras el último paso.
+// cada `view` (estado visible) filtrado para el jugador como el final. `view` en la raíz es el estado visible tras el último paso.
 // `stats` solo viene cuando la partida ha terminado (`over` no es null).
 // `state` se guarda sin el catálogo; `view` y `events` ya vienen filtrados para el canal 0 (el jugador).
 import { isDeepStrictEqual } from 'node:util';
@@ -39,7 +39,8 @@ function respond(state, events, tally, steps = []) {
         state: { ...dehydrate(state), tally },
         events: visible,
         steps,
-        view: viewFor(state, PLAYER, eventSlugs(visible)),
+        // `cards` cubre también las cartas citadas por los pasos: sin `view` en ellos (más de 64 KB) el navegador las necesita.
+        view: viewFor(state, PLAYER, [...eventSlugs(visible), ...steps.flatMap((step) => eventSlugs(step.events))]),
         legalActions: state.over ? [] : legalActionsFor(state, PLAYER),
         over: state.over,
         ...(state.over ? { stats: statsOf(tally, state) } : {}),

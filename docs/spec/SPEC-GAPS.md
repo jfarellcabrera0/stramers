@@ -236,11 +236,15 @@ Formato:
 - Detectado en: v0.2.1/02 / `resources/js/Game/server/cli.js`
 - Hueco: el AC15 habla del turno de la IA tras «Pasar turno», pero si la IA empieza la partida su primer turno ocurre al crearla. La pantalla se abre ya con el `view` final y no hay estado previo desde el que reproducir pasos.
 - Defecto aplicado: `create` devuelve `steps: []` y los eventos de ese primer turno juntos en `events`, que se presentan de una vez al abrir la partida (como hasta ahora). Solo las respuestas a una acción del jugador llevan pasos.
+- Pregunta: el AC15 queda recortado cuando empieza la IA (v0.1 sí animaba ese turno). Lo decide la persona responsable.
 - Estado: abierto
 
 ## GAP-035: Respuestas de más de 64 KB y recarga a mitad de reproducción
 - Ref: CAP11-F01-AC15
 - Detectado en: v0.2.1/02 / `app/Services/MatchResponse.php`, `resources/js/Game/ui/aiSteps.js`
-- Hueco: el contrato dice que, pasado 64 KB, se omiten los `view` intermedios, pero no cómo los presenta el navegador, ni qué ve quien recarga mientras se reproducen los pasos.
-- Defecto aplicado: sin `view` en algún paso (o sin `steps`, partida guardada antes de v0.2.1) el navegador presenta todos los eventos de golpe sobre el `view` final. Al recargar, la pantalla se abre en el estado final del servidor sin repetir los pasos (los eventos solo se animan con `seq` 0); el reintento del mismo `seq` sí devuelve los `steps` guardados y los reproduce.
+- Hueco: (1) el contrato dice que, pasado 64 KB, se omiten los `view` intermedios, pero no cómo los presenta el navegador, ni qué ve quien recarga mientras se reproducen los pasos. (2) La sección «Diseño» de la unidad pide ~450 ms entre acciones, pero el AC15 y GAP-013 piden las pausas de v0.1. (3) Los eventos de la acción del jugador (los de «Pasar turno») no tienen un `view` propio.
+- Defecto aplicado: sin `view` en algún paso (o sin `steps`, partida guardada antes de v0.2.1) el navegador presenta todos los eventos de golpe sobre el `view` final. Al recargar, la pantalla se abre en el estado visible final sin repetir los pasos (los eventos solo se animan con `seq` 0); el reintento del mismo `seq` sí devuelve los `steps` guardados y los reproduce.
+- Pausas: manda el AC15, así que se usan las de v0.1 (`runAi`): 700 ms antes de la primera acción, 800 ms tras jugar y 650 ms tras atacar, con la embestida antes de cada ataque; el resaltado de 600 ms no pisa al del paso siguiente. Con `prefers-reduced-motion`, sin pausas.
+- Eventos de la acción del jugador: se animan sobre el estado visible anterior (arreglarlo exigiría enviar el `view` posterior a esa acción). Solo afecta a «Pasar turno», cuyos eventos son turno y robos.
+- Si la animación de un paso falla, la pantalla se pinta con el `view` final de la raíz.
 - Estado: abierto

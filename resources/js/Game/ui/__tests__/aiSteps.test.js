@@ -6,7 +6,7 @@ import { chooseAction } from '../../ai/index.js';
 import { applyAction, eventSlugs, filterEvents, legalActionsFor, viewFor } from '../../engine/index.js';
 import { giveTurn, newMatch, setBoard } from '../../engine/__tests__/helpers.js';
 import { lunge } from '../effects.js';
-import { AI_PAUSE_MS } from '../aiSteps.js';
+import { AI_ATTACK_PAUSE_MS, AI_FIRST_PAUSE_MS, AI_PLAY_PAUSE_MS, aiAttackOf } from '../aiSteps.js';
 import { useMatch } from '../useMatch.js';
 
 vi.mock('../effects.js', async (importOriginal) => ({ ...(await importOriginal()), lunge: vi.fn(() => Promise.resolve()) }));
@@ -56,7 +56,7 @@ afterEach(() => {
 });
 
 describe('turno de la IA paso a paso', () => {
-    it('CAP11_F01_AC15 reproduce los steps en orden, con una pausa antes de cada acción y la acción en vuelo bloqueando', async () => {
+    it('CAP11_F01_AC15 reproduce los steps en orden, con las pausas de v0.1 (700 ms, 800 tras jugar, 650 tras atacar) y la acción en vuelo bloqueando', async () => {
         vi.useFakeTimers();
         const { api, wrapper, server } = setup((state) => serverResponse(state, 1, { type: 'endTurn' }));
         expect(server.steps.length).toBeGreaterThanOrEqual(3);
@@ -68,14 +68,16 @@ describe('turno de la IA paso a paso', () => {
         expect(api.state.value.cur).toBe(0); // aún no ha empezado la IA
 
         let previous = api.state.value.channels;
+        let pause = AI_FIRST_PAUSE_MS;
         for (const step of server.steps) {
-            await vi.advanceTimersByTimeAsync(AI_PAUSE_MS - 1);
+            await vi.advanceTimersByTimeAsync(pause - 1);
             expect(api.state.value.channels).toEqual(previous); // sigue la pausa: nada nuevo
             expect(api.ui.busy).toBe(true);
             await vi.advanceTimersByTimeAsync(1);
             expect(api.state.value.channels).toEqual(step.view.channels);
             expect(api.state.value.cur).toBe(step.view.cur);
             previous = step.view.channels;
+            pause = aiAttackOf(step.events) ? AI_ATTACK_PAUSE_MS : AI_PLAY_PAUSE_MS;
         }
         await done;
         expect(api.ui.busy).toBe(false);
@@ -86,24 +88,30 @@ describe('turno de la IA paso a paso', () => {
         wrapper.unmount();
     });
 
-    it('CAP11_F01_AC15 la mano de la IA no aparece en ningún estado intermedio que pinta el navegador', async () => {
+    it('CAP11_F01_AC15 si falla la animación de un paso la pantalla acaba en el estado visible final, sin error', async () => {
         vi.useFakeTimers();
+        lunge.mockRejectedValueOnce(new Error('animación'));
         const { api, wrapper, server } = setup((state) => serverResponse(state, 1, { type: 'endTurn' }));
+        expect(server.steps.some((step) => aiAttackOf(step.events))).toBe(true);
+
         const done = api.endTurn();
-        for (let i = 0; i < server.steps.length; i++) {
-            await vi.advanceTimersByTimeAsync(AI_PAUSE_MS);
-            expect(api.state.value.channels[1].hand).toBeUndefined();
-        }
+        await vi.advanceTimersByTimeAsync(10000);
         await done;
+
+        expect(api.ui.busy).toBe(false);
+        expect(api.state.value.channels).toEqual(server.view.channels);
+        expect(api.myTurn()).toBe(true);
+        expect(api.chat.value.some((m) => m.text === 'No se ha podido aplicar, inténtalo de nuevo.')).toBe(false);
         wrapper.unmount();
     });
 
     it('CAP11_F01_AC15 con prefers-reduced-motion los pasos se muestran sin pausas', async () => {
+        vi.useFakeTimers(); // sin avanzarlos: con pausas la reproducción no terminaría
         const { api, wrapper, server, restore } = setup((state) => serverResponse(state, 1, { type: 'endTurn' }), { reduced: true });
-        await api.endTurn();
+        api.endTurn();
         await flushPromises();
         expect(api.ui.busy).toBe(false);
-        expect(api.state.value.channels[0].viewers).toBe(server.view.channels[0].viewers);
+        expect(api.state.value.channels).toEqual(server.view.channels);
         wrapper.unmount();
         restore();
     });

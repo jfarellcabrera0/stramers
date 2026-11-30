@@ -117,8 +117,8 @@ Los logros viven en `database/data/logros.json`, como datos versionados; su slug
 
 ### Motor en el servidor (ADR-0006, OT-008)
 - `resources/js/Game/server/cli.js` lee JSON por la entrada estándar y escribe JSON por la salida estándar. Importa `engine/` y `ai/` sin pasar por Vite.
-  - `create`: `{ op: "create", snapshot, playerDeck, difficulty, seed }` devuelve `{ state, events, view, legalActions }`. El mazo de la IA se construye como hoy, con `buildRandomDeck(snapshot, seed + 2)`.
-  - `act`: `{ op: "act", snapshot, state, action, difficulty }` devuelve `{ state, events, view, legalActions, over, stats? }`, o `{ error: "illegal_action" }`.
+  - `create`: `{ op: "create", snapshot, playerDeck, difficulty, seed }` devuelve `{ state, events, steps: [], view, legalActions }`. El mazo de la IA se construye como hoy, con `buildRandomDeck(snapshot, seed + 2)`.
+  - `act`: `{ op: "act", snapshot, state, action, difficulty }` devuelve `{ state, events, steps, view, legalActions, over, stats? }` (`steps` es `[{ events, view }]`, uno por acción de la IA), o `{ error: "illegal_action" }`.
 - **Funciones nuevas del motor** (puras, con tests en Vitest):
   - `viewFor(state, channel)`: el estado visible;
   - `filterEvents(events, channel)`: oculta lo que el jugador no debe ver, como la carta que roba la IA;
