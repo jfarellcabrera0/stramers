@@ -130,6 +130,11 @@ class MatchService
             $saved = $this->conditionalUpdate($match, $values);
         } else {
             $saved = DB::transaction(function () use ($match, $values, &$response) {
+                // Primera sentencia: bloquear al jugador, antes de cualquier lectura de la partida. Así, con REPEATABLE READ
+                // (InnoDB) la instantánea de la transacción se fija con el bloqueo ya tomado y el recuento del tope diario ve
+                // el fin de otra partida del mismo jugador. Orden de bloqueos jugador -> partida, como Wallet y PackOpener (GAP-022).
+                User::query()->whereKey($match->user_id)->lockForUpdate()->value('id');
+
                 $saved = $this->conditionalUpdate($match, $values);
                 if ($saved === 1) {
                     $response['reward'] = $this->progression->rewardMatch(GameMatch::findOrFail($match->id));

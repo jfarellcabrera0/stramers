@@ -11,16 +11,14 @@ use App\Services\MatchEngine;
 use App\Services\MatchLifecycle;
 use App\Services\Wallet;
 use Database\Seeders\CardSeeder;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
-use Illuminate\Testing\TestResponse;
 use RuntimeException;
 use Tests\Feature\Match\Concerns\BuildsMatchTables;
+use Tests\Feature\Progression\Concerns\WinsMatches;
 use Tests\TestCase;
 
 /**
- * Recompensa por victoria (CAP11-F02): monedas por dificultad con tope diario, dentro de la transacción del fin.
+ * Recompensa por victoria (CAP11-F02): monedas por dificultad, dentro de la transacción del fin (el tope diario, en MatchRewardCapTest).
  * Usan el Node real. Dobles de test (declarados en cada test): el motor, para forzar un empate o una carrera, y `Wallet`,
  * para un fallo a mitad del fin. Pendiente de integración: dos fines realmente simultáneos (SQLite no lo permite, GAP-016).
  */
@@ -28,44 +26,13 @@ class MatchRewardTest extends TestCase
 {
     use BuildsMatchTables;
     use RefreshDatabase;
-
-    /** Respuesta del último ataque ganador de `win()`. */
-    private TestResponse $finish;
+    use WinsMatches;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(CardSeeder::class);
-    }
-
-    /** Deja una partida a un ataque de ganar y la gana por el servidor. */
-    private function win(User $user, string $difficulty = 'normal'): GameMatch
-    {
-        $match = $this->start($user);
-        GameMatch::whereKey($match->id)->update(['difficulty' => $difficulty]);
-        $match = $this->setUpTable($match->fresh(), ['espectador'], 3, [$this->unit(901, 'xokas', 4, 4)], [], 3);
-        $this->act($user, $match, 1, ['type' => 'play', 'handIndex' => 0, 'targets' => []])->assertOk();
-        $this->finish = $this->act($user, $match, 2, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertOk();
-
-        return $match->fresh();
-    }
-
-    /** @return Builder<CoinTransaction> */
-    private function rewards(User $user): Builder
-    {
-        return CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::MatchReward->value);
-    }
-
-    public function test_ca_p11_f02_a_c01_victoria_valida_abona_recompensa(): void
-    {
-        $user = $this->player();
-        $before = $user->coins;
-
-        $match = $this->win($user);
-
-        $this->assertSame($before + 100, $user->fresh()->coins);
-        $this->assertSame(100, $match->reward_coins);
     }
 
     public function test_ca_p11_f02_a_c01_victoria_valida_abona_segun_dificultad_con_movimiento(): void
@@ -115,92 +82,6 @@ class MatchRewardTest extends TestCase
 
         $this->actingAs($user)->get("/partidas/{$match->id}")
             ->assertInertia(fn ($page) => $page->where('reward', ['coins' => 100, 'dailyCapReached' => false]));
-    }
-
-    public function test_ca_p11_f02_a_c02_tope_diario_cuenta_victoria_sin_monedas_y_avisa(): void
-    {
-        config(['stramers.rewards.daily_cap' => 2]);
-        $user = $this->player();
-        $this->win($user);
-        $this->win($user);
-        $coins = $user->fresh()->coins;
-
-        $third = $this->win($user);
-
-        $this->finish->assertJsonPath('over', 'win')->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
-        $this->assertSame($coins, $user->fresh()->coins);
-        $this->assertSame(2, $this->rewards($user)->count());
-        $this->assertSame(0, $third->reward_coins);
-        $this->assertSame([MatchStatus::Finished, 'win'], [$third->status, $third->result]);
-        $this->actingAs($user)->get('/menu')->assertInertia(fn ($page) => $page->where('record.wins', 3)); // la victoria cuenta
-    }
-
-    public function test_ca_p11_f02_a_c02_la_victoria_que_alcanza_el_tope_si_cobra_y_no_avisa(): void
-    {
-        config(['stramers.rewards.daily_cap' => 2]);
-        $user = $this->player();
-        $this->win($user);
-
-        $this->win($user);
-
-        $this->finish->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false]);
-    }
-
-    public function test_ca_p11_f02_a_c02_el_tope_es_por_jugador_y_no_cuenta_victorias_sin_recompensa(): void
-    {
-        config(['stramers.rewards.daily_cap' => 1]);
-        $this->win($this->player()); // otro jugador: no gasta mi tope
-        $user = $this->player();
-        $this->win($user);
-        GameMatch::where('user_id', $user->id)->update(['reward_coins' => 0]); // terminada hoy pero sin monedas: no cuenta
-
-        $this->win($user);
-
-        $this->finish->assertJsonPath('reward.coins', 100);
-    }
-
-    public function test_ca_p11_f02_a_c02_tope_diario_el_dia_cambia_a_medianoche_de_madrid_no_de_utc(): void
-    {
-        config(['stramers.rewards.daily_cap' => 1]);
-        $user = $this->player();
-
-        // 23:30 en Madrid (CET) = 22:30 UTC: cobra y gasta el tope de ese día.
-        Carbon::setTestNow(Carbon::parse('2026-12-01 23:30', 'Europe/Madrid'));
-        $this->win($user);
-        $this->finish->assertJsonPath('reward.coins', 100);
-
-        // 23:50: mismo día, sin monedas.
-        Carbon::setTestNow(Carbon::parse('2026-12-01 23:50', 'Europe/Madrid'));
-        $this->win($user);
-        $this->finish->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
-
-        // 00:10 del día siguiente en Madrid (23:10 UTC, aún el mismo día UTC): el tope empieza de nuevo.
-        Carbon::setTestNow(Carbon::parse('2026-12-02 00:10', 'Europe/Madrid'));
-        $this->win($user);
-        $this->finish->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false]);
-
-        Carbon::setTestNow();
-    }
-
-    /**
-     * Dos fines de partidas distintas del mismo jugador (GAP-021 admite dos `started`), uno tras otro, con el tope en 1.
-     * La simultaneidad real queda pendiente de integración: SQLite no ejecuta dos transacciones a la vez y no puede
-     * probar el bloqueo de la fila del jugador con el que `Progression` serializa el recuento.
-     */
-    public function test_ca_p11_f02_a_c02_el_tope_resiste_dos_fines_de_partidas_distintas_del_mismo_jugador(): void
-    {
-        config(['stramers.rewards.daily_cap' => 1]);
-        $user = $this->player();
-        $first = $this->setUpTable($this->start($user), [], 3, [$this->unit(901, 'xokas', 4, 4)], [], 3);
-        $second = $first->replicate();
-        $second->forceFill(['seed' => $first->seed + 1])->save();
-        $second = $this->setUpTable($second, [], 3, [$this->unit(901, 'xokas', 4, 4)], [], 3);
-
-        $this->act($user, $first, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertJsonPath('reward.coins', 100);
-        $this->act($user, $second, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])
-            ->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
-
-        $this->assertSame(1, $this->rewards($user)->count());
     }
 
     public function test_ca_p11_f02_a_c03_derrota_empate_y_abandonada_no_dan_monedas(): void
