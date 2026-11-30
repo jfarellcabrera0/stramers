@@ -1,4 +1,4 @@
-# PRD: Stramers (v0.1 y v0.2)
+# PRD: Stramers (v0.1, v0.2 y v0.3)
 
 ## Objetivo de v0.1
 
@@ -17,6 +17,16 @@ Dar motivos para seguir jugando contra la IA sin abrir la puerta a las trampas:
 Las capacidades de v0.2 son CAP11 a CAP16. v0.2.1 (cierre de v0.2) añade CAP11-F01-AC14 y AC15 y retira CAP08-F02-AC02. Las ideas de las ramas `joel` y `jordi` que se recuperan aquí (nivel, experiencia, logros y perfil público) están inventariadas en `docs/tech/legado.md`.
 
 **Fuera de v0.2:** todo lo que sigue en `LATER.md`.
+
+## Objetivo de v0.3
+
+Jugar con amigos de verdad:
+- un despliegue privado en el servidor de casa (k3s), publicado con Cloudflare Tunnel y con acceso solo para personas autorizadas;
+- partidas entre amigos por invitación, en tiempo real, con tiempo de turno y reconexión.
+
+Las capacidades de v0.3 son CAP17 y CAP18. Las decisiones técnicas están en ADR-0007 y ADR-0008.
+
+**Fuera de v0.3:** emparejamiento público, ranking, espectadores y todo lo que sigue en `LATER.md`.
 
 ## Reglas de este documento
 - **Jerarquía:** `## CAPnn` (capacidad), luego `### CAPnn-Fnn` (feature), luego `CAPnn-Fnn-ACnn` (criterio de aceptación).
@@ -289,4 +299,44 @@ Dominios: PLT, IDN. Origen: revisión de v0.1. Las pantallas de Jetstream conser
 - **CAP16-F01-AC01:** Dadas las pantallas de bienvenida, registro, inicio de sesión, recuperación de contraseña, verificación en dos pasos y perfil, entonces usan el layout y el estilo retro de `docs/design/estilo.md`, y la aplicación no carga más fuentes que Press Start 2P y VT323.
 - **CAP16-F01-AC02:** Dada una pantalla de 600 px de ancho o menos, entonces ninguna de esas pantallas tiene desplazamiento horizontal y sus botones miden al menos 44 px de alto.
 - **CAP16-F01-AC03:** Dadas esas pantallas, entonces todas sus funciones de Jetstream siguen funcionando igual que en v0.1.
+
+---
+
+# v0.3
+
+## CAP17: Despliegue privado
+Dominios: PLT. Origen: decisión de la persona responsable (k3s en casa y Cloudflare Tunnel) y ADR-0007.
+
+### CAP17-F01: Desplegar y mantener el juego
+- **CAP17-F01-AC01:** Dada una fusión en `main` con la CI en verde, entonces la CI construye y publica en GHCR una imagen de contenedor etiquetada con el commit, que incluye la interfaz compilada, PHP y Node.
+- **CAP17-F01-AC02:** Dado un clúster k3s, cuando la persona responsable aplica los manifiestos de `deploy/k8s` siguiendo `deploy/README.md`, entonces quedan funcionando la web, el websocket, el trabajador de colas, las tareas programadas, la base de datos y el túnel. Ningún secreto está en el repositorio.
+- **CAP17-F01-AC03:** Dado el despliegue, entonces solo se llega al juego a través de Cloudflare Tunnel (sin puertos abiertos en casa) y solo pueden entrar las personas autorizadas según OQ-017.
+- **CAP17-F01-AC04:** Dado el despliegue, entonces cada día se hace una copia de seguridad de la base de datos, se conservan las de los últimos 14 días y existe un procedimiento de restauración documentado y probado.
+- **CAP17-F01-AC05:** Dada una versión nueva, entonces sus migraciones se aplican antes de que empiece a servir. Si fallan, sigue sirviendo la versión anterior.
+- **CAP17-F01-AC06:** Dado un componente que deja de responder a su comprobación de salud, entonces k3s lo reinicia sin intervención manual.
+
+---
+
+## CAP18: Partidas entre amigos
+Dominios: CMB, SOC, MSG, PLT. Origen: idea original del proyecto (V2 y las ramas de 2025: partida por websocket), ADR-0006 y ADR-0008.
+
+### CAP18-F01: Invitar a un amigo
+- **CAP18-F01-AC01:** Dado un jugador con mazo seleccionado, cuando invita a un amigo desde «Amigos», entonces el amigo recibe la invitación al momento (sin recargar), con «Aceptar» y «Rechazar».
+- **CAP18-F01-AC02:** Dada una invitación pendiente, cuando pasan 2 minutos sin respuesta, quien invitó la cancela o el invitado la rechaza, entonces la invitación desaparece para los dos. Un jugador solo puede tener una invitación enviada pendiente.
+- **CAP18-F01-AC03:** Dado un jugador que no es amigo, que no tiene mazo seleccionado o que ya está en una partida (contra la IA o contra un amigo), entonces no se le puede invitar y quien lo intenta ve el motivo.
+- **CAP18-F01-AC04:** Dada una invitación aceptada, entonces los dos entran en la misma partida, cada uno con su mazo seleccionado, con las mismas reglas que contra la IA: quién empieza se decide al azar y quien empieza segundo recibe un Twitch.
+
+### CAP18-F02: Jugar contra un amigo
+- **CAP18-F02-AC01:** Dada una partida entre amigos, entonces cada jugador solo ve su propia mano y lo visible de la mesa. Nunca ve la mano del rival, el orden de ningún mazo ni la semilla.
+- **CAP18-F02-AC02:** Dada una acción del rival, entonces el otro jugador la ve aparecer sin recargar, reproducida paso a paso como el turno de la IA (CAP11-F01-AC15).
+- **CAP18-F02-AC03:** Dado un jugador al que no le toca, cuando intenta actuar, entonces la acción se rechaza y la partida no cambia.
+- **CAP18-F02-AC04:** Dado un turno, entonces dura como máximo 75 segundos. Los dos jugadores ven una cuenta atrás en los últimos 15 segundos y, si se agota, el servidor pasa el turno.
+- **CAP18-F02-AC05:** Dado un jugador que agota seguidos el número de turnos de OQ-019, entonces pierde la partida por abandono.
+- **CAP18-F02-AC06:** Dado un jugador que pierde la conexión, entonces el rival ve «Esperando a <nick>», el turno sigue corriendo y, si no vuelve en 2 minutos, pierde por abandono. Si vuelve antes, retoma la partida en el mismo punto.
+- **CAP18-F02-AC07:** Dada una partida entre amigos, entonces el chat del directo simulado sigue reaccionando para cada jugador desde su punto de vista.
+
+### CAP18-F03: Resultado
+- **CAP18-F03-AC01:** Dada una partida entre amigos terminada, entonces los dos ven el resultado y queda en el historial de ambos con el nick del rival. No da monedas, experiencia ni logros, y no cuenta en las victorias y derrotas contra la IA.
+- **CAP18-F03-AC02:** Dado el perfil público de un jugador, entonces muestra aparte sus victorias y derrotas contra amigos.
+- **CAP18-F03-AC03:** Dada una partida entre amigos terminada, cuando uno de los dos pulsa «Revancha», entonces el otro recibe una invitación nueva con las mismas reglas de CAP18-F01.
 
