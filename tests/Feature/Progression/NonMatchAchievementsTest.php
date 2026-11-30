@@ -11,12 +11,16 @@ use App\Models\CoinTransaction;
 use App\Models\FriendRequest;
 use App\Models\User;
 use App\Services\Achievements;
+use App\Services\Friends;
 use App\Services\PackOpener;
 use App\Services\StarterKit;
 use App\Services\Wallet;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
+use LogicException;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -149,22 +153,52 @@ class NonMatchAchievementsTest extends TestCase
         }
         $this->assertSame([], $this->unlocked($user));
 
-        // Operación que se revierte después de emitir el evento: no se desbloquea nada.
+        // Se emite tras el commit: dentro de la transacción aún no hay nada; si se revierte, nunca.
         $rich = $this->player(5000);
+        // LogicException y no RuntimeException: la excepción de aserciones de PHPUnit hereda de RuntimeException.
         try {
             DB::transaction(function () use ($rich) {
                 app(PackOpener::class)->open($rich, PackType::Normal);
-                throw new RuntimeException('fallo posterior');
+                $this->assertSame([], $this->unlocked($rich), 'Antes del commit no se desbloquea nada');
+                throw new LogicException('fallo posterior');
             });
-        } catch (RuntimeException) {
+        } catch (LogicException) {
         }
         $this->assertSame([], $this->unlocked($rich));
         $this->assertSame(0, $this->rewards($rich, 'primer_sobre')->count());
+
+        // Con commit, el logro llega justo después.
+        $ok = $this->player(5000);
+        DB::transaction(function () use ($ok) {
+            app(PackOpener::class)->open($ok, PackType::Normal);
+            $this->assertSame([], $this->unlocked($ok));
+        });
+        $this->assertContains('primer_sobre', $this->unlocked($ok));
     }
 
-    public function test_un_fallo_al_desbloquear_no_rompe_la_operacion_original(): void
+    public function test_compra_fallida_amistad_revertida_no_desbloquea(): void
+    {
+        $a = $this->player();
+        $b = $this->player();
+        $request = FriendRequest::create(['sender_id' => $a->id, 'recipient_id' => $b->id]);
+
+        try {
+            DB::transaction(function () use ($request, $a, $b) {
+                app(Friends::class)->accept($request, $b);
+                $this->assertSame([], $this->unlocked($a));
+                $this->assertSame([], $this->unlocked($b));
+                throw new LogicException('fallo posterior');
+            });
+        } catch (LogicException) {
+        }
+        $this->assertSame([], $this->unlocked($a));
+        $this->assertSame([], $this->unlocked($b));
+    }
+
+    public function test_ca_p14_f01_a_c03_fallo_al_desbloquear_no_rompe_la_compra(): void
     {
         // GAP-028: el listener captura y reporta; la compra ya confirmada se conserva.
+        Exceptions::fake();
         $this->app->bind(Achievements::class, fn () => new class extends Achievements
         {
             public function unlock(User $user, string $slug): bool
@@ -178,5 +212,27 @@ class NonMatchAchievementsTest extends TestCase
 
         $this->assertCount(PackOpener::CARDS_PER_PACK, $result);
         $this->assertSame(1, CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::PackPurchase->value)->count());
+        Exceptions::assertReported(RuntimeException::class);
+    }
+
+    public function test_ca_p14_f01_a_c03_fallo_al_leer_el_catalogo_no_rompe_ni_pierde_el_segundo_evento(): void
+    {
+        // GAP-028: incluso si falla all(), accept() termina y se crean las dos filas.
+        Exceptions::fake();
+        $this->app->bind(Achievements::class, fn () => new class extends Achievements
+        {
+            public function all(): Collection
+            {
+                throw new RuntimeException('catálogo ilegible');
+            }
+        });
+        $a = $this->player();
+        $b = $this->player();
+        $request = FriendRequest::create(['sender_id' => $a->id, 'recipient_id' => $b->id]);
+
+        app(Friends::class)->accept($request, $b);
+
+        $this->assertTrue(app(Friends::class)->areFriends($a, $b));
+        Exceptions::assertReported(RuntimeException::class);
     }
 }
