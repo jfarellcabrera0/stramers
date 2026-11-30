@@ -14,7 +14,7 @@ Dar motivos para seguir jugando contra la IA sin abrir la puerta a las trampas:
 - un perfil público de jugador;
 - las pantallas de cuenta con el mismo estilo retro que el resto.
 
-Las capacidades de v0.2 son CAP11 a CAP16. Las ideas de las ramas `joel` y `jordi` que se recuperan aquí (nivel, experiencia, logros y perfil público) están inventariadas en `docs/tech/legado.md`.
+Las capacidades de v0.2 son CAP11 a CAP16. v0.2.1 (cierre de v0.2) añade CAP11-F01-AC14 y AC15 y retira CAP08-F02-AC02. Las ideas de las ramas `joel` y `jordi` que se recuperan aquí (nivel, experiencia, logros y perfil público) están inventariadas en `docs/tech/legado.md`.
 
 **Fuera de v0.2:** todo lo que sigue en `LATER.md`.
 
@@ -170,7 +170,7 @@ Dominios: CMB, MAZ, CAT. Origen: el prototipo (`prototipo/`, v0.10). V2 solo ten
 
 ### CAP08-F02: Historial
 - **CAP08-F02-AC01:** Dada una partida terminada, entonces se registran la fecha, el mazo usado, el resultado y el número de turnos, y el menú principal muestra las victorias y derrotas totales del jugador.
-- **CAP08-F02-AC02:** Dada una partida que el jugador abandona sin terminar, entonces no se registra.
+- **CAP08-F02-AC02:** (retirado en v0.2.1: lo cubren CAP11-F01-AC01 y AC05, GAP-014) Dada una partida que el jugador abandona sin terminar, entonces no se registra.
 
 ---
 
@@ -224,6 +224,8 @@ Dominios: CMB, PRG, COL. Origen: OQ-006 (opción C, aplazada en v0.1) y ADR-0006
 - **CAP11-F01-AC11:** Dada una acción ya aplicada, cuando el navegador la vuelve a enviar con el mismo número de secuencia, entonces no se aplica dos veces y la respuesta es la misma. Dos acciones simultáneas de la misma partida nunca se aplican a la vez.
 - **CAP11-F01-AC12:** Dada una partida que el servidor ha llevado hasta el final, entonces es una partida válida: solo estas cuentan en las victorias y derrotas y dan monedas, experiencia o logros.
 - **CAP11-F01-AC13:** Dada una partida en curso, cuando un administrador edita una de sus cartas, entonces la partida sigue usando los valores que tenían las cartas al empezar.
+- **CAP11-F01-AC14:** Dada una partida nueva, entonces su semilla tiene al menos 128 bits elegidos al azar por el servidor y el generador de azar del motor tiene al menos 128 bits de estado, de modo que el estado visible del jugador no permite deducir la semilla por fuerza bruta.
+- **CAP11-F01-AC15:** Dado el turno de la IA, entonces el navegador lo reproduce acción a acción, con las pausas, embestidas y efectos de v0.1, mostrando tras cada acción lo que el jugador puede ver en ese momento.
 
 ### CAP11-F02: Recompensa por victoria
 - **CAP11-F02-AC01:** Dada una victoria válida, entonces el jugador recibe la recompensa en monedas configurada para la dificultad de la partida, con un movimiento de monedas de motivo «recompensa de partida». La pantalla de fin muestra «+N monedas».
