@@ -68,3 +68,17 @@ Ficheros que tocan muchas unidades y que conviene modificar con cambios pequeño
 - `lang/es/`
 - `resources/js/Game/server/`, `app/Services/MatchEngine.php` y `app/Services/MatchService.php` (v0.2)
 - `docs/spec/SPEC-GAPS.md`
+
+## v0.3
+- **PLT** pasa a ser dueño también del despliegue: `deploy/`, `.github/workflows/image.yml` y el canal `private-player.{id}`.
+- **CMB** es dueño de las partidas entre amigos: `match_invitations`, el modo `friend`, los trabajos `TurnTimeout` y `ForfeitIfAway`, y el canal `presence-match.{id}`.
+- **SOC** solo aporta la comprobación de amistad (`Friends::areFriends`) y el botón «Invitar».
+- **PRG** no interviene: una partida entre amigos nunca llama a `Progression`.
+- **Matriz de impacto:**
+
+  | Si cambias… | Revisa también |
+  |---|---|
+  | El contrato de `MatchAdvanced` o de `steps` | El turno de la IA (v0.2.1/02) y la jugada del rival (v0.3) |
+  | `createMatch` y los canales humanos | La IA, la simulación de equilibrio y las partidas grabadas |
+  | La imagen o `deploy/` | La CI, el despliegue de la persona responsable y la guía `deploy/README.md` |
+

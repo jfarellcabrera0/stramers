@@ -151,3 +151,36 @@ El botón «Otra partida» llama a `POST /partidas`.
 - **PHP:** PHPUnit en `tests/Feature` y `tests/Unit` (como V3). Cada test nombra el AC que prueba: `test_CAP05_F02_AC03_repetida_se_convierte_en_monedas`.
 - **JavaScript:** Vitest a partir de v0.1/16 (OT-003). Cada test lleva el AC en su nombre: `it('CAP08_F01_AC04 misma semilla y acciones dan el mismo estado')`.
 - **Doble de test:** si un test sustituye algo real (por ejemplo, el azar), la unidad indica qué parte queda *pendiente de integración* y dónde se prueba de verdad.
+
+## v0.3: despliegue privado y partidas entre amigos
+
+Implementa CAP17 y CAP18. Las decisiones están en ADR-0007 y ADR-0008, y en OT-009 y OT-010.
+
+### Despliegue (ADR-0007)
+```
+deploy/
+  Dockerfile                 imagen única: PHP 8.5 + Node 22 + build de Vite
+  k8s/base/                  Deployments web, reverb, worker, scheduler, cloudflared;
+                             StatefulSet postgres; Job migrate; CronJob backup; Services; ConfigMap
+  k8s/overlays/casa/         etiqueta de imagen, dominio, recursos
+  README.md                  instalación, secretos, actualizar, restaurar copia
+.github/workflows/image.yml  construir y publicar en GHCR al fusionar en main
+```
+- **Comprobaciones de salud:** `web` usa `/up` (Laravel), `reverb` el puerto TCP de Reverb, y `worker` y `scheduler` un *liveness* por comando.
+- **Migraciones:** un `Job` `migrate --force` con la etiqueta nueva, antes de cambiar la imagen de los `Deployment`. La guía lo ordena; si el `Job` falla, no se actualiza nada.
+- **Tests en la CI:** se añade un trabajo con un servicio de Postgres, porque producción usa Postgres y desarrollo usa SQLite.
+
+### Partidas entre amigos (ADR-0008)
+- **Tablas:**
+  - `matches` + `mode` (`ai`|`friend`) · `opponent_id` null · `turn_ends_at` null · `timeouts` json null
+  - `match_invitations` id · `from_id` · `to_id` · `expires_at` · `status` (`pending`|`accepted`|`declined`|`cancelled`|`expired`) · `match_id` null
+- **Motor:** `createMatch({ cards, decks: [a, b], humans: [true, true], seed })`. `viewFor` y `filterEvents` ya trabajan por canal. Una acción se aplica solo si `channel === state.cur`.
+- **Flujo:**
+  1. Se invita con `POST /amigos/{nick}/invitar`, que emite `InvitationReceived` por `private-player.{id}`.
+  2. Al aceptar, se crea el `match` en `mode=friend` y se emite `MatchStarted` a los dos.
+  3. Cada acción va por `POST /partidas/{match}/acciones`, como siempre. La respuesta va a quien actúa, y al rival le llega `MatchAdvanced { seq, steps }` filtrado para su canal.
+- **Tiempo:**
+  - `TurnTimeout(matchId, seq)` se programa con 75 s de retraso. Al dispararse, si el `seq` no ha cambiado, aplica `endTurn` y cuenta un agotamiento seguido.
+  - `ForfeitIfAway(matchId, userId)` se programa a 2 minutos al salir del canal de presencia.
+- **Fin:** `mode=friend` no llama a `Progression`. El historial y el perfil separan V/D contra la IA y V/D contra amigos.
+

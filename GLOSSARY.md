@@ -53,6 +53,11 @@ Términos canónicos de Stramers:
 | Logro | `Achievement` | Reto con condición y recompensa que se desbloquea una sola vez. | trofeo, medalla, insignia |
 | Perfil público | `profile` | Página de un jugador visible para otros, sin datos privados. | ficha, página de usuario |
 | Informe de equilibrio | `balance report` | Simulación reproducible que mide la tasa de victorias de quien empieza y de cada carta. | benchmark |
+| Partida entre amigos | `MatchMode::Friend` | Partida entre dos jugadores que son amigos, por invitación. No da monedas, experiencia ni logros. | PvP (en la interfaz), duelo, JcJ (en la interfaz) |
+| Invitación | `MatchInvitation` | Propuesta de partida entre amigos, que se acepta o se rechaza y caduca a los 2 minutos. | reto, desafío |
+| Revancha | `rematch` | Invitación nueva al mismo amigo al terminar una partida entre amigos. | — |
+| Tiempo de turno | `turnEndsAt` | Máximo de 75 s por turno en una partida entre amigos. Al agotarse, el servidor pasa el turno. | timer, reloj |
+| Despliegue privado | `deploy` | El juego funcionando en el servidor de casa (k3s), accesible solo a personas autorizadas. | producción pública |
 | Amigo | `friend` | Jugador con quien hay una amistad aceptada por ambos. | contacto, seguidor |
 | Solicitud de amistad | `FriendRequest` | Petición pendiente de amistad, que se acepta o se rechaza. | invitación |
 | Mensaje | `Message` | Texto privado entre dos amigos. | chat, DM (en la interfaz), whisper |
