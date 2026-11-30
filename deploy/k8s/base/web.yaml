@@ -1,0 +1,128 @@
+# Web de Stramers: la imagen única con el servidor HTTP (puerto 8080, solo dentro del clúster).
+# Secret `stramers-app` (claves APP_KEY y DB_PASSWORD): se crea a mano, no está en el repositorio.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: stramers-storage
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/part-of: stramers
+spec:
+  # Imágenes de carta que sube la administración (storage/app/public).
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/part-of: stramers
+spec:
+  # ClusterIP: ni NodePort ni LoadBalancer. Solo cloudflared llega aquí.
+  selector:
+    app.kubernetes.io/name: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/part-of: stramers
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web
+        app.kubernetes.io/part-of: stramers
+        # La NetworkPolicy deja entrar a la base de datos solo a los pods con esta etiqueta.
+        stramers.io/db-client: "true"
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        # Solo hace falta si el paquete de GHCR es privado (deploy/README.md). Si no existe, se ignora.
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          # La etiqueta (el commit) se fija en la superposición con `images:`.
+          image: ghcr.io/jfarellcabrera0/stramers
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: stramers-config
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: APP_KEY
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: DB_PASSWORD
+          # Las cachés de Laravel se calculan al arrancar: damos margen antes de la comprobación de vida.
+          startupProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: storage
+              mountPath: /var/www/html/storage/app/public
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: stramers-storage

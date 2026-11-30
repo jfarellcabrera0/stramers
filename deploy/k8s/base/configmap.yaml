@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stramers-config
+  labels:
+    app.kubernetes.io/part-of: stramers
+data:
+  # Configuración NO secreta. Los secretos (APP_KEY, DB_PASSWORD) viven en el Secret `stramers-app`.
+  APP_NAME: Stramers
+  APP_ENV: production
+  APP_DEBUG: "false"
+  # El dominio real se fija en la superposición (overlays/casa).
+  APP_URL: https://REEMPLAZAR-DOMINIO
+  APP_LOCALE: es
+  APP_FALLBACK_LOCALE: es
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+  # Detrás de Cloudflare Tunnel: la web solo recibe tráfico de cloudflared (NetworkPolicy).
+  TRUSTED_PROXIES: "*"
+  SESSION_SECURE_COOKIE: "true"
+  # El modo mantenimiento (`php artisan down`) se guarda en la base de datos para que lo vean todos los pods.
+  APP_MAINTENANCE_DRIVER: cache
+  APP_MAINTENANCE_STORE: database
+  SESSION_DRIVER: database
+  QUEUE_CONNECTION: database
+  CACHE_STORE: database
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: stramers
+  DB_USERNAME: stramers
+  PHP_CLI_SERVER_WORKERS: "4"
