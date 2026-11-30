@@ -95,14 +95,14 @@ Formato:
 - Detectado en: v0.2/11 / `database/data/logros.json`
 - Hueco: OQ-015 (resuelta) fija la lista de 12 logros y tres tramos de recompensa (100 fáciles, 250 medios, 500 difíciles), pero no dice qué logro va en cada tramo ni cómo se llaman en pantalla.
 - Defecto aplicado: 100 monedas (primera victoria, primer sobre, mazo propio, primer amigo); 250 (10 victorias, ganar en Difícil, récord de TheGrefg, combo de IlloJuan, mitad del catálogo); 500 (50 victorias, remontada, catálogo completo). Los nombres mostrados («Duro de roer», «Diez sobre diez», «Remontada», «Medio catálogo», «Mazo propio»…) son inventados. El nombre «Remontada» no es el término `comeback` del GLOSSARY; su condición es `win_from_behind`. Cambiar tramos o nombres solo toca `logros.json`; los slugs no deben cambiar.
-- Estado: pendiente de revisión por la persona responsable del proyecto en el PR de v0.2/11
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se aceptan los tramos y los nombres, salvo «Remontada», que pasa a llamarse «Vuelta épica» para no chocar con la remontada del glosario (v0.2.1/04)
 
 ## GAP-028: Qué pasa si falla el desbloqueo de un logro y cuándo se evalúan los logros de colección
 - Ref: CAP14-F01-AC03
 - Detectado en: v0.2/12 / `app/Listeners/UnlockAchievements.php`
 - Hueco: la spec no dice si un fallo al desbloquear un logro debe deshacer la operación que lo causó (compra de sobre, mazo, amistad), ni en qué momentos se evalúan «mitad del catálogo» y «catálogo completo».
 - Defecto aplicado: los eventos se emiten tras el commit y el listener captura y reporta (`report()`) cualquier fallo, de modo que la operación original nunca se deshace; el logro no concedido se evalúa de nuevo en el siguiente evento del mismo tipo. Los logros de colección se evalúan solo al abrir un sobre (única vía de ganar cartas en v0.2), sobre las cartas obtenibles sin invocaciones; el kit inicial no los evalúa. «Primer amigo» se concede a los dos jugadores.
-- Estado: pendiente de revisión por la persona responsable del proyecto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 ## GAP-025: El catálogo actual ya cumple los rangos de equilibrio; v0.2/08 no cambia ninguna carta
 - Ref: CAP12-F02-AC02, OQ-013
 - Detectado en: v0.2/08 / `docs/tech/equilibrio.md`
@@ -110,41 +110,41 @@ Formato:
 - Defecto aplicado: no se cambia ninguna carta ni se crea migración (proponer cambios sin necesidad no es el cambio mínimo). La unidad añade solo el test Vitest `CAP12_F02_AC02 rangos` (`resources/js/Game/sim/__tests__/balance.test.js`), con semillas fijas separadas, que vigilará los rangos si un cambio futuro de datos o de motor los rompe.
 - Nota: el simulador usa las semillas `seed + g` por partida, así que semillas consecutivas (1, 2, 3) comparten casi todas las partidas; para validar hay que separarlas mucho.
 - Pregunta: el AC dice «cuando está en el mazo», así que el criterio aplicado, según el texto literal del AC, es la victoria en mazo. La tasa de carta jugada no es comparable al rango de 44–56 %, porque jugar la carta indica que la partida va ganándose; en la semilla 1 quedan fuera de ese rango jagger 76,5 %, podcast 70,6 %, asmr 69,6 %, willy 61,1 %, millor 59,1 %, dross 58,7 %, raid 58,1 %, camera 56,5 % y andorra 40,4 %. ¿Se quiere aun así otra métrica para vigilarlas? No se cambia nada.
-- Estado: abierto (pregunta sobre la métrica de carta jugada; el test CAP12_F02_AC02 mide en mazo)
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): el equilibrio se mide con «victoria en el mazo», como dice CAP12-F02-AC02; la métrica de «carta jugada» solo es informativa. v0.2/08 se cierra sin cambios de cartas
 ## GAP-013: Cómo se anima el turno de la IA cuando llega de golpe en la respuesta a una acción
 - Ref: CAP11-F01-AC09
 - Detectado en: v0.2/01 / `resources/js/Game/ui/useMatch.js`
 - Hueco: el AC09 dice que los eventos del turno de la IA llegan en la respuesta, pero no si el navegador los anima acción a acción (como en v0.1, con pausas y estados intermedios) o todos juntos.
 - Defecto aplicado: la respuesta lleva el estado visible final y todos los eventos juntos; el navegador los presenta de una vez (efectos, sonido, chat y vibración por daño a tu canal), sin las pausas ni los lunges de la IA de v0.1. Animar paso a paso exigiría `view` intermedios en la respuesta; queda pendiente para v0.2/02, que decide si cambia el contrato.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): el turno de la IA se anima acción a acción, con las pausas y embestidas de v0.1 (CAP11-F01-AC15, v0.2.1/02)
 
 ## GAP-014: CAP08-F02-AC02 queda sustituido por CAP11-F01-AC01 y AC05
 - Ref: CAP08-F02-AC02, CAP11-F01-AC01, CAP11-F01-AC05
 - Detectado en: v0.2/01 / `tests/Feature/Match`
 - Hueco: CAP08-F02-AC02 (una partida abandonada sin terminar no se registra) describe el cliente de v0.1, que enviaba el resultado. Con el servidor al mando la partida se registra al empezar y se queda `started` o pasa a `abandoned`. En esta unidad se borró `resources/js/Game/ui/__tests__/report.test.js` (con `useMatchReport.js`), que lo probaba.
 - Defecto aplicado: ninguno sobre la spec; el comportamiento nuevo lo cubren CAP11-F01-AC01 y AC05. La persona responsable debe actualizar o retirar CAP08-F02-AC02 en la spec.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): CAP08-F02-AC02 se retira; lo cubren CAP11-F01-AC01 y AC05
 
 ## GAP-015: La semilla de 31 bits permitiría recuperar la información oculta por fuerza bruta
 - Ref: CAP11-F01-AC07
 - Detectado en: v0.2/01 / `resources/js/Game/engine/rng.js`, `app/Services/SeedGenerator.php`
 - Hueco: la semilla tiene 31 bits y el generador es mulberry32 (estado de 32 bits). Con la mano inicial y el mazo propio, un jugador podría recuperar la semilla por fuerza bruta y deducir el orden de los mazos y la mano de la IA, lo que vacía en la práctica el AC07.
 - Defecto aplicado: ninguno (el generador no se cambia). Decide la persona responsable; la solución probable es una semilla con más bits o un generador con más estado.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): semilla de 128 bits y generador con 128 bits de estado (CAP11-F01-AC14, v0.2.1/01)
 
 ## GAP-016: ADR-0006 y arquitectura dicen «bloquea la fila»; el código usa concurrencia optimista
 - Ref: CAP11-F01-AC09
 - Detectado en: v0.2/01 / `app/Services/MatchService.php`, `docs/tech/adr/ADR-0006-el-servidor-dirige-la-partida.md`, `docs/tech/arquitectura.md`
 - Hueco: el ADR-0006 (decisión 2) y la sección v0.2 de arquitectura dicen que Laravel «bloquea la fila de la partida» durante la acción. El código no mantiene una transacción abierta mientras corre Node: lee la partida, ejecuta el motor y guarda con un UPDATE condicional a `seq` (0 filas afectadas -> 409). `lockForUpdate` no hace nada en SQLite.
 - Defecto aplicado: concurrencia optimista (UPDATE condicional por `seq`). Un PR de documentación debe ajustar el ADR y arquitectura.md. Para v0.2/04: el UPDATE condicional del fin de partida y el reparto de recompensas (`Progression::rewardMatch`) deben ir en la misma transacción, y las recompensas solo se dan si el UPDATE afectó a una fila.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado; PR de documentación de `docs/tech` en jfarellcabrera0/stramers#52
 
 ## GAP-017: El contrato no lleva `view` intermedios del turno de la IA
 - Ref: CAP11-F01-AC08, CAP11-F01-AC09 (decide el pendiente de GAP-013)
 - Detectado en: v0.2/02 / `resources/js/Game/ui/useMatch.js`, `resources/js/Game/server/cli.js`
 - Hueco: el AC09 no dice si el navegador anima el turno de la IA paso a paso. Animar paso a paso exigiría un `view` por acción de la IA en cada respuesta, lo que multiplica el tamaño de la respuesta y obliga a filtrar información oculta en cada uno.
 - Defecto aplicado: el contrato no cambia. La respuesta lleva el `view` final y todos los eventos (ya filtrados con `filterEvents`); el navegador los presenta juntos, sin pausas ni embestidas de la IA. Los ataques propios sí llevan la embestida antes de enviar. Si la persona responsable quiere el ritmo de v0.1, es un cambio de contrato (clave `steps` con `{events, view}`) en una unidad propia.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): cambia el contrato, con una clave `steps` de `{ events, view }` por cada acción de la IA (CAP11-F01-AC15, v0.2.1/02)
 
 ## GAP-018: `stats` de la partida solo lleva `cardsPlayed`
 - Ref: CAP11-F01-AC12
@@ -165,63 +165,49 @@ Formato:
 - Detectado en: v0.2/02 / `app/Services/MatchService.php`, `app/Models/GameMatch.php`, `app/Http/Requests/MatchActionRequest.php`
 - Hueco: (1) el AC11 habla de «una acción ya aplicada» pero el contrato identifica la acción por su `seq`: con dos pestañas, una acción distinta enviada con el mismo `seq` recibe la respuesta de la otra. (2) Las partidas de v0.1 se migraron a `finished` con el resultado que envió el navegador; el AC12 dice que solo cuentan las terminadas por el servidor. (3) El tope de 4 KB mide `getContent()`, que va vacío en una petición multipart. (4) La carrera real entre dos peticiones no se puede reproducir en SQLite y el contrato dice `lockForUpdate` mientras el código es optimista (GAP-016).
 - Defecto aplicado: (1) idempotencia por `seq`; no hay fuga (la respuesta es del mismo jugador) y el navegador se resincroniza con el `view` recibido. (2) `GameMatch::valid()` cuenta solo partidas `finished` con `last_response` (las de v0.1 no lo tienen); no se borra ni se reclasifica ninguna fila. (3) Sin efecto: la lista cerrada de claves rechaza lo demás. (4) Los tests usan un doble del motor para simular la carrera; la carrera real queda pendiente de integración con una base de datos real.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-021: Qué cuenta como «partida en curso» y las 24 horas
 - Ref: CAP11-F01-AC05, CAP11-F01-AC10, OT-007
 - Detectado en: v0.2/03 / `app/Services/MatchLifecycle.php`
 - Hueco: la spec no dice desde cuándo corren las 24 horas ni qué pasa con una `started` caducada que la tarea programada aún no ha marcado, ni si se puede retomar o terminar una caducada aún sin marcar, ni si se puede abrir una abandonada. La tarea corre cada hora, así que una partida puede estar caducada hasta 1 h sin marcar.
 - Defecto aplicado: las 24 horas cuentan desde `created_at` (ADR-0006, decisión 7: «desde su inicio»; no hay `updated_at`). «En curso» es `started`, con estado de servidor y de menos de 24 h; «Jugar» abandona antes las caducadas del jugador y retoma o crea. Abrir una abandonada responde 404. Una `started` de 24 h o más aún sin marcar se abandona al tocarla: `show` da 404 y `act` da 409 `match_not_active`, sin pasar a `finished` ni contar en V/D. La tarea `matches:abandon-stale` es cada hora. «Jugar» crea o retoma bajo `Cache::lock("match-start:{user}")` (necesita un driver de caché con cerrojos; en entornos con varios servidores, uno compartido). La carrera real queda pendiente de integración: los tests solo cubren el camino con el cerrojo. Sin índice único parcial por portabilidad; `current()` devuelve la más reciente.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-022: Cómo se reparte la recompensa en el fin y qué dice la respuesta del fin
 - Ref: CAP11-F02-AC01, CAP11-F02-AC02, CAP11-F02-AC03, GAP-016
 - Detectado en: v0.2/04 / `app/Services/Progression.php`, `app/Services/MatchService.php`
 - Hueco: (1) arquitectura.md (líneas 92 y 102) habla de la respuesta plana `{ result, coins, xp, levelUp, achievements[], dailyCapReached }` y de «la misma transacción», pero el fin usa un UPDATE condicional (GAP-016). (2) El tope diario cuenta partidas con `reward_coins > 0`: dos fines simultáneos podrían leer el mismo recuento. (3) La spec no dice si el aviso de tope sale también en la victoria que alcanza el tope (la 5.ª), ni si aparece al ganar sin monedas por otra causa. (4) El UPDATE del fin no exige que la partida tenga menos de 24 h: una caducada sin marcar que termina justo en la ventana entre la comprobación de `abandonIfStale` y el UPDATE (segundos) cobra.
 - Defecto aplicado: (1) el UPDATE del fin, `Progression::rewardMatch` (vía `Wallet`) y el guardado de `reward` en `last_response` van en una transacción y solo si el UPDATE afectó a una fila: quien pierde la carrera no cobra y, si el pago falla, el fin se deshace. La respuesta lleva `reward: { coins, dailyCapReached }` anidado (las claves `xp`, `levelUp` y `achievements` llegan con sus unidades) y se conserva en `last_response`, así que un reintento del último `seq` y la recarga de la pantalla de fin la recuperan. Un PR de documentación debe alinear arquitectura.md:92 y :102 con esa forma. (2) La PRIMERA sentencia de la transacción del fin es `lockForUpdate` sobre la fila del jugador, antes del UPDATE de la partida y de cualquier lectura: con REPEATABLE READ (InnoDB) la instantánea se fija con el bloqueo ya tomado, así que el recuento del tope ve el fin de otra partida del mismo jugador que acabó antes. Orden de bloqueos jugador -> partida, el mismo que `Wallet` y `PackOpener` (sin deadlock). No se usa `count()` con bloqueo sobre `matches`. En SQLite el bloqueo es un no-op y no se puede reproducir: los tests cubren el orden secuencial y la carrera del UPDATE con un doble del motor; la concurrencia real queda pendiente de integración con una BD real. (3) El aviso solo sale cuando la victoria ya no da monedas por el tope; la victoria que alcanza el tope cobra y no avisa. (4) Se acepta: la ventana es de segundos y el resultado (una victoria legítima cobrada) es inocuo; no se cambia el UPDATE del fin.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-023: Dificultad: partidas grabadas de v0.1, valor por defecto, 422 y perfil
 - Ref: CAP12-F01-AC01, CAP12-F01-AC02, CAP12-F01-AC04
 - Detectado en: v0.2/05 / `resources/js/Game/ai/__tests__/fixtures/v01-normal-games.json`, `app/Http/Requests/StartMatchRequest.php`, `resources/js/Pages/Menu.vue`
 - Hueco: (1) AC02 habla de «partidas grabadas de v0.1» y no existen como fixtures en el repo. (2) La spec no dice qué dificultad se usa si `POST /partidas` no lleva `difficulty`. (3) «Devuelve 422» choca con el comportamiento estándar de Laravel con peticiones Inertia (redirección con errores); 422 solo en peticiones JSON. (4) AC04 pide V/D también en el «perfil», pero aún no hay pantalla de perfil de juego (la de Jetstream no muestra partidas).
 - Defecto aplicado: (1) se grabaron 8 partidas completas (semillas 1 a 8) con la IA sin tocar, antes de añadir el parámetro, y el test comprueba que Normal repite cada acción; es el defecto más estrecho, pero las grabó el implementador, no el responsable. (2) La última dificultad usada o Normal si nunca ha jugado (`DifficultyRecord::suggested`), sin sobrescribir `last_difficulty` con otra; «Jugar otra vez» envía además la de la partida. (3) Form Request estándar, 422 para JSON. (4) V/D por dificultad en el menú (`recordByDifficulty`); el perfil queda para la unidad que lo cree.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-024: IA Fácil y Difícil: métrica, evaluación y qué cuenta como «un paso por delante»
 - Ref: CAP12-F01-AC03, OQ-012
 - Detectado en: v0.2/06 / `resources/js/Game/ai/index.js`, `resources/js/Game/sim/simulate.js`
 - Hueco: (1) El AC no dice cómo se cuenta «gana»: se mide la tasa de victorias del sujeto contra Normal, sobre las 2000 partidas (las tablas no cuentan como victoria), alternando el canal del sujeto. La referencia «Normal» es Normal contra Normal (48,5 %, por las tablas y el empate de lados). (2) OQ-012 dice «prueba cada acción un paso por delante y elige la que deja mejor la mesa» sin definir «mejor» ni el paso. (3) Probar solo la acción suelta no superaba a Normal (45 a 55 % en simulación).
 - Defecto aplicado: (1) como se describe; resultado con la semilla 1: Fácil 11,3 %, Normal 48,5 %, Difícil 69,8 %. (2) Difícil prueba cada acción legal, termina el turno con la lógica de Normal y puntúa la mesa (viewers + creadores x2 + cartas en mano + coste de las cartas en mano - bits sin gastar, para el canal propio menos el rival); elige la mejor y, a igualdad, la de Normal. El azar del ensayo se desvía para no adelantar el del juego real. Los pesos están en `HARD_WEIGHTS`. Fácil usa `state.rng`: avanza el generador en cada decisión suya (`nextFloat`) y otra vez la mitad de las veces (`randInt`); por tanto, con la misma semilla el azar posterior de la partida (también el del jugador: robos, efectos de azar) difiere del de una partida contra Normal. Sigue siendo determinista con la semilla. Difícil no mira la mano rival más que por su número de cartas, pero el ensayo recorre el orden real del mazo propio y conoce el siguiente robo propio: queda como decisión para la persona responsable si debe evitarse.
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-026: Cómo se da la experiencia en el fin, qué lleva la respuesta y el tope de nivel
 - Ref: CAP13-F01-AC01, CAP13-F01-AC02, CAP13-F01-AC04, OQ-014
 - Detectado en: v0.2/09 / `app/Services/Progression.php`, `app/Services/MatchService.php`, `routes/web.php`
 - Hueco: (1) OQ-014 no dice qué pasa con la XP cuando se ha alcanzado el tope diario de monedas. (2) arquitectura.md:102 pone `xp` plano en la respuesta del fin, pero GAP-022 anida `reward`. (3) La spec no define la barra en el nivel máximo ni qué hace `level` si cambia la tabla. (4) Las partidas heredadas de v0.1 ya tienen `matches.xp = 0`.
 - Defecto aplicado: (1) la XP es independiente del tope diario de monedas: se da siempre (valores de OQ-014). (2) `xp` va plano en la respuesta (`{ ..., xp, reward: { coins, dailyCapReached } }`), se conserva en `last_response` y llega a la pantalla recargada; `levelUp` llega con v0.2/10. La XP se suma dentro de la transacción del fin, solo si el UPDATE condicional afectó a una fila (GAP-016, GAP-022). (3) Con `level_step` 100 y `max_level` 50 el nivel 50 empieza en 122 500 XP; la XP sigue acumulándose pero `level` se queda en 50 y la barra sale llena («Nivel máximo»). `level` se guarda, pero se calcula siempre con `Progression::levelFor`; si cambia la tabla, `level` guardado no se recalcula hasta el siguiente fin. (4) Sin XP retroactiva: las partidas de v0.1 y los usuarios existentes empiezan en 0 XP, nivel 1. Valores en `config/stramers.php` (`xp`).
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-027: Subida de nivel: cuántos niveles se pagan, tope diario, nivel máximo y forma de `levelUp`
 - Ref: CAP13-F01-AC03, OQ-014, GAP-016, GAP-022, GAP-026
 - Detectado en: v0.2/10 / `app/Services/Progression.php`, `app/Services/MatchService.php`, `resources/js/Components/Match/EndOverlay.vue`
 - Hueco: (1) el AC03 habla de «el nuevo nivel» en singular: no dice qué pasa si una partida cruza varios niveles de golpe. (2) No dice si la recompensa de nivel cuenta para el tope diario de monedas, ni si la derrota o el empate que suben de nivel también la dan. (3) No dice qué pasa en el nivel máximo ni con XP que sobrepasa el tope. (4) arquitectura.md:102 pone `levelUp` en la respuesta sin definir su forma. (5) Las monedas de un nivel que cambia la tabla después no se reajustan.
 - Defecto aplicado: (1) se pagan TODOS los niveles cruzados, 200 por cada uno (`stramers.xp.level_reward`), con un movimiento `level_up` por nivel y `meta.level` (más `meta.match_id`). (2) El tope diario solo cuenta `match_reward`; la recompensa de nivel no lo consume ni se bloquea por él, y cualquier resultado que suba de nivel la da (la XP la dan todos). Con recompensa 0 no hay movimiento, pero `levelUp` se informa. (3) El nivel se mide con `Progression::levelFor` sobre la XP (no con `users.level`, GAP-026), que topa en `max_level`: no se paga más allá del 50 y la XP que sobra no da nada. (4) `levelUp` va plano en la respuesta del fin: `null` si no hay subida, o `{ from, level, levels[], coins }` (nivel anterior, nuevo, niveles cruzados y total abonado). Se guarda en `last_response`, así que el reintento y la recarga de la pantalla de fin lo recuperan; se paga dentro de la transacción del fin y solo si el UPDATE condicional afectó a una fila (GAP-016, GAP-022). (5) Sin reajuste ni XP retroactiva (GAP-026). Riesgo conocido: si el operador cambia `level_step` o `max_level`, `levelFor` puede bajar y al volver a cruzar un nivel se repetiría `meta.level` y su pago (`users.level` se reescribe a la baja). Alternativa descartada por estrecha: no abonar un `meta.level` ya presente en el libro de ese jugador. La pantalla de fin muestra «¡Nivel N!», cuántos niveles y las monedas. Un PR de documentación debe alinear arquitectura.md:102.
-- Estado: abierto
-
-## GAP-012: Asignación de tramos de recompensa y nombres mostrados de los logros
-- Ref: CAP14-F01-AC01, OQ-015
-- Detectado en: v0.2/11 / `database/data/logros.json`
-- Hueco: OQ-015 (resuelta) fija la lista de 12 logros y tres tramos de recompensa (100 fáciles, 250 medios, 500 difíciles), pero no dice qué logro va en cada tramo ni cómo se llaman en pantalla.
-- Defecto aplicado: 100 monedas (primera victoria, primer sobre, mazo propio, primer amigo); 250 (10 victorias, ganar en Difícil, récord de TheGrefg, combo de IlloJuan, mitad del catálogo); 500 (50 victorias, remontada, catálogo completo). Los nombres mostrados («Duro de roer», «Diez sobre diez», «Remontada», «Medio catálogo», «Mazo propio»…) son inventados. El nombre «Remontada» no es el término `comeback` del GLOSSARY; su condición es `win_from_behind`. Cambiar tramos o nombres solo toca `logros.json`; los slugs no deben cambiar.
-- Estado: pendiente de revisión por la persona responsable del proyecto en el PR de v0.2/11
-
-## GAP-028: Qué pasa si falla el desbloqueo de un logro y cuándo se evalúan los logros de colección
-- Ref: CAP14-F01-AC03
-- Detectado en: v0.2/12 / `app/Listeners/UnlockAchievements.php`
-- Hueco: la spec no dice si un fallo al desbloquear un logro debe deshacer la operación que lo causó (compra de sobre, mazo, amistad), ni en qué momentos se evalúan «mitad del catálogo» y «catálogo completo».
-- Defecto aplicado: los eventos se emiten tras el commit y el listener captura y reporta (`report()`) cualquier fallo, de modo que la operación original nunca se deshace; el logro no concedido se evalúa de nuevo en el siguiente evento del mismo tipo. Los logros de colección se evalúan solo al abrir un sobre (única vía de ganar cartas en v0.2), sobre las cartas obtenibles sin invocaciones; el kit inicial no los evalúa. «Primer amigo» se concede a los dos jugadores.
-- Estado: pendiente de revisión por la persona responsable del proyecto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-030: Perfil público: qué cuenta como «nivel», «V/D», «logros» y la búsqueda por nick
 - Ref: CAP15-F01-AC01, CAP15-F01-AC02, CAP15-F01-AC03, OQ-016
@@ -229,16 +215,18 @@ Formato:
 - Hueco: (1) AC01 no dice si «X de N» cuenta o no las invocaciones; (2) la «búsqueda por nick» de la sección de rutas no tiene pantalla definida; (3) AC02 no dice qué pasa con nicks que no cumplen el formato; (4) no se define si el perfil dice quién lo mira.
 - Defecto aplicado: (1) «X de N» cuenta cartas del catálogo (sin invocaciones, `is_token`), como la pantalla Colección. (2) La búsqueda es la URL `/jugadores/{nick}` (sin distinguir mayúsculas), con enlace desde «Amigos» y «Mi perfil» en el menú; no hay campo de búsqueda nuevo (el de «Añadir un amigo» no cambia). (3) La ruta solo acepta 3 a 20 letras, números o guion bajo: cualquier otro nick da el mismo 404 que uno inexistente. La ruta va en el grupo con `verified`, pero `User` no implementa `MustVerifyEmail`, así que hoy `verified` no protege nada. (4) La prop `own` (booleano) indica si el perfil es del propio jugador, solo para elegir el botón de volver. Nivel = `Progression::levelFor(xp)`; V/D = `DifficultyRecord` (solo partidas válidas, GAP-020); logros = solo los de `logros.json` desbloqueados, con fecha. Sin id, email, monedas, mazos, rol ni amistad en las props. Límite de 60 por minuto y jugador (`throttle:profiles`); el 429 distingue exceso de uso, no existencia del nick. Sin avatar subido: el pixelado sale del nick con `spriteGrid`.
 - Más: (5) `joined_at` lleva solo la fecha. (6) Cualquier denegación de la política es la misma 404. (7) La existencia de un nick se puede inferir por el tiempo de respuesta y ya se revela en `Friends::request` y en el registro: el 404 idéntico es una defensa más, no una garantía; el límite de 60/min frena el barrido. (8) «Mi perfil» (público) y «Perfil» (cuenta de Jetstream) pueden confundirse: decisión de interfaz para la persona responsable. (9) `docs/tech/dominios.md` dice «SOC usa IDN y MSG»: el perfil lee además PRG, CMB y COL/CAT; un PR de documentación debe actualizarlo.
-- Estado: abierto; el punto (2) (la «búsqueda» es la URL y los enlaces) debe confirmarlo la persona responsable
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado, incluido el punto (2): la búsqueda es la URL `/jugadores/{nick}` con enlaces desde «Amigos» y «Mi perfil»
 
 ## GAP-031: El índice único de `nick` distingue mayúsculas
 - Ref: CAP15-F01-AC02, CAP01 (nick único)
 - Detectado en: v0.2/14 / `app/Rules/ValidNick.php`, `database/migrations/2026_11_29_110000_add_nick_to_users_table.php`
 - Hueco: la unicidad sin distinguir mayúsculas solo la comprueba `ValidNick` con `lower(nick)`, que no usa índice; el índice único de BD distingue mayúsculas. Dos registros simultáneos podrían crear «Ana» y «ana», y `/jugadores/{nick}` mostraría solo uno.
 - Defecto aplicado: ninguno (fuera de esta unidad). Solución probable: índice único sobre `lower(nick)`.
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): índice único sobre `lower(nick)` con una migración (v0.2.1/03)
+
 ## GAP-029: Cómo se miden los stats de los logros de partida, qué cuenta y qué pasa si falla
 - Ref: CAP14-F01-AC05, OQ-015, GAP-016, GAP-018, GAP-022, GAP-028
 - Detectado en: v0.2/13 / `resources/js/Game/engine/stats.js`, `resources/js/Game/server/cli.js`, `app/Services/MatchAchievements.php`
 - Hueco: (1) OQ-015 dice «remontar: ganar tras ir 10 o más viewers por detrás» sin precisar cuándo se mide la diferencia; el motor tiene además «remontada» (bit extra desde 5 viewers, GLOSSARY), que es otra cosa. (2) «Hacer el combo de IlloJuan» no dice si hay que ganar. (3) «Ganar con el récord de TheGrefg»: no dice si cuenta el récord de la IA (no). (4) La spec no dice si un fallo al desbloquear deshace el fin (GAP-028 solo cubre los logros fuera de partida). (5) Partidas `started` creadas antes de esta unidad no llevan acumulador.
 - Defecto aplicado: (1) `maxDeficitOvercome` es el mayor déficit (viewers de la IA menos los del jugador) visto en el estado antes de cada acción del jugador y tras cada acción de cualquiera, solo si el jugador gana (0 si no); el logro exige >= 10 (`trigger.deficit`) y victoria. No se mira dentro de una misma acción: un bache que se recupera en una sola acción no cuenta. (2) `illoCombo` es verdadero si el jugador (canal 0) provocó el combo, aunque pierda; el logro se concede al terminar una partida válida, no en el momento. (3) `grefgRecord` solo si gana el jugador por el récord de SU TheGrefg. El acumulador (`tally`) va en el estado guardado en el servidor y solo sus tres cifras salen a `matches.stats`; ni `stats` ni `tally` llegan al navegador, y solo cuentan hechos del jugador y viewers (públicos), así que no filtran la mano ni el mazo de la IA. (4) El desbloqueo va en la misma transacción del fin (tras las monedas y la XP, jugador bloqueado -> partida) y sin captura: si falla, el fin se deshace y se puede reintentar la misma acción. `achievements[]` (`{ slug, name, icon, reward }`) va plano en la respuesta y en `last_response`: el reintento y la recarga lo recuperan sin pagar de nuevo. Los logros de victorias cuentan partidas válidas ganadas, incluida la actual. (5) El acumulador se inicia desde el estado en la primera acción; el déficit anterior se pierde. El logro «Remontada» (condición `win_from_behind`, 10 viewers por detrás) no es el término `comeback` del GLOSSARY (bit extra desde 5 viewers): lo revisa la persona responsable; el slug no se renombra. Los stats se toman del estado y de `overReason` del servidor, equivalente a los eventos del motor, y la evaluación vive en `MatchAchievements` en lugar de `Progression`. Un PR de documentación debe alinear arquitectura.md (flujo «Fin»).
-- Estado: abierto
+- Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado

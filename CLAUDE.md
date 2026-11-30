@@ -35,7 +35,7 @@ Nunca inventes una respuesta a una OQ abierta.
 
 ## Alcance y plazo
 - Quédate en la tarea. Sin refactors ni "ya que estoy".
-- Versión en curso: **v0.2** (CAP11 a CAP16 en `docs/spec/PRD.md`; plan en `docs/plan/v0.2`). v0.1 está terminada. Lo que está en `LATER.md` queda fuera.
+- Versión en curso: **v0.2.1**, el cierre de v0.2 (plan en `docs/plan/v0.2.1`). v0.1 y v0.2 están terminadas. Lo que está en `LATER.md` queda fuera.
 - No preguntes lo que puedes resolver: elige un defecto razonable y declara la suposición.
 - Termina y para.
 
