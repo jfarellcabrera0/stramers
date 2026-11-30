@@ -2,7 +2,7 @@
 // primero juega cartas (la más cara que pueda) y después ataca con cada creador; al final, pasa turno.
 // Es determinista: todo el azar (solo el de Fácil) sale del generador sembrado del estado; nunca Math.random.
 import { applyActionInPlace, canAttack, canPlay, cloneState, deriveSeed, hasEffect, legalActions, needsPick, opponentOf, targetsFor } from '../engine/index.js';
-import { randInt, nextFloat } from '../engine/rng.js';
+import { randInt, nextFloat, toSeed } from '../engine/rng.js';
 
 const score = (u) => u.atk * 2 + u.hp + (u.silenced ? 0 : 2) + (u.id === 'grefg' ? 20 : 0);
 const byScore = (list) => list.slice().sort((a, b) => score(b) - score(a))[0];
@@ -124,7 +124,7 @@ function chooseHard(state) {
         } else {
             const probe = cloneState(state);
             // El generador del ensayo se desvía (los 128 bits) para no adelantar el azar real de la partida (GAP-024).
-            probe.rng = deriveSeed(probe.rng, 3);
+            probe.rng = toSeed(deriveSeed(probe.rng, 3));
             applyActionInPlace(probe, action);
             // Tras la acción probada se termina el turno como Normal y se mira cómo queda la mesa.
             for (let guard = 0; guard < 40 && !probe.over && probe.cur === index; guard++) {
