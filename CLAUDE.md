@@ -7,11 +7,19 @@ Juego de cartas coleccionables sobre la cultura de internet: las cartas son stre
 - `docs/tech`: el CÓMO. Entradas: `docs/tech/arquitectura.md`, `docs/tech/dominios.md`, `docs/tech/legado.md` y `docs/tech/adr/`.
 - `docs/design`: el ASPECTO. Entrada: `docs/design/estilo.md`.
 - `docs/process`: cómo se trabaja (briefs, plantilla de unidad, perfil de comandos).
-- `docs/plan`: unidades de trabajo. La definición vive aquí y el estado en el tracker.
+- `docs/plan`: unidades de trabajo. La definición vive aquí y el estado en el tracker (ver «Seguimiento»).
 - `prototipo/`: prototipo jugable del combate (HTML único). Es la referencia de reglas y aspecto del combate hasta que se porte (ver `docs/plan/v0.1`).
 - Código Laravel 13 + Jetstream + Inertia + Vue 3 + Tailwind: `app/`, `routes/`, `database/`, `resources/js/` y `tests/`. Las reglas del árbol de código están en `app/CLAUDE.md`.
 
 Cada árbol tiene su propio `CLAUDE.md`. Este solo contiene lo que aplica a todo el repo.
+
+## Seguimiento (GitHub Project)
+- El tracker es el Project privado «Stramers» (https://github.com/users/jfarellcabrera0/projects/4). Una unidad de `docs/plan` = un issue con su id en el título (`v0.3/04: …`), con el milestone de su versión.
+- El estado vive solo en el Project. Nunca lo escribas en los ficheros de `docs/plan`.
+- Cada PR de una unidad lleva `Closes #n` en el cuerpo y su id (`vX.Y/NN`) en el título. Así el issue pasa a Hecho al hacer merge.
+- Antes de empezar una unidad, comprueba su issue y sus dependencias en el Project. Si una dependencia no está Hecha, no la empieces.
+- Al abrir el PR, deja el issue en «En revisión». Al terminar la sesión, informa en el PR de lo hecho y de lo pendiente.
+- Una sesión no crea, borra ni re-corta issues del Project. Si falta una unidad o sobra, lo dice en el informe final.
 
 ## Autonomía
 - **Sin confirmar:** leer y editar, formatear, lint, compilar, ejecutar tests, hacer commit en la rama de la tarea (en su worktree), hacer push de esa rama y abrir PR.
