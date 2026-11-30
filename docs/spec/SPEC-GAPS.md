@@ -122,7 +122,7 @@ Formato:
 - Ref: CAP11-F01-AC08, CAP11-F01-AC09 (decide el pendiente de GAP-013)
 - Detectado en: v0.2/02 / `resources/js/Game/ui/useMatch.js`, `resources/js/Game/server/cli.js`
 - Hueco: el AC09 no dice si el navegador anima el turno de la IA paso a paso. Animar paso a paso exigiría un `view` por acción de la IA en cada respuesta, lo que multiplica el tamaño de la respuesta y obliga a filtrar información oculta en cada uno.
-- Defecto aplicado: el contrato no cambia. La respuesta lleva el `view` final y todos los eventos (ya filtrados con `filterEvents`); el navegador los presenta juntos, sin pausas ni embestidas de la IA. Los ataques propios sí llevan la embestida antes de enviar. Si la persona responsable quiere el ritmo de v0.1, es un cambio de contrato (campo `steps` con `{events, view}`) en una unidad propia.
+- Defecto aplicado: el contrato no cambia. La respuesta lleva el `view` final y todos los eventos (ya filtrados con `filterEvents`); el navegador los presenta juntos, sin pausas ni embestidas de la IA. Los ataques propios sí llevan la embestida antes de enviar. Si la persona responsable quiere el ritmo de v0.1, es un cambio de contrato (clave `steps` con `{events, view}`) en una unidad propia.
 - Estado: abierto
 
 ## GAP-018: `stats` de la partida solo lleva `cardsPlayed`
@@ -144,4 +144,11 @@ Formato:
 - Detectado en: v0.2/03 / `app/Services/MatchLifecycle.php`
 - Hueco: la spec no dice desde cuándo corren las 24 horas ni qué pasa con una `started` caducada que la tarea programada aún no ha marcado, ni si se puede abrir una abandonada. La tarea corre cada hora, así que una partida puede estar caducada hasta 1 h sin marcar.
 - Defecto aplicado: las 24 horas cuentan desde `created_at` (ADR-0006, decisión 7: «desde su inicio»; no hay `updated_at`). «En curso» es `started`, con estado de servidor y de menos de 24 h; «Jugar» abandona antes las caducadas del jugador y retoma o crea. Abrir una abandonada responde 404. La tarea `matches:abandon-stale` es cada hora. Una carrera de dos «Jugar» simultáneos podría crear dos `started` (sin índice único parcial por portabilidad); `current()` devuelve la más reciente.
+- Estado: abierto
+
+## GAP-020: Idempotencia por seq, partidas heredadas de v0.1 y límites de la validación
+- Ref: CAP11-F01-AC08, CAP11-F01-AC11, CAP11-F01-AC12
+- Detectado en: v0.2/02 / `app/Services/MatchService.php`, `app/Models/GameMatch.php`, `app/Http/Requests/MatchActionRequest.php`
+- Hueco: (1) el AC11 habla de «una acción ya aplicada» pero el contrato identifica la acción por su `seq`: con dos pestañas, una acción distinta enviada con el mismo `seq` recibe la respuesta de la otra. (2) Las partidas de v0.1 se migraron a `finished` con el resultado que envió el navegador; el AC12 dice que solo cuentan las terminadas por el servidor. (3) El tope de 4 KB mide `getContent()`, que va vacío en una petición multipart. (4) La carrera real entre dos peticiones no se puede reproducir en SQLite y el contrato dice `lockForUpdate` mientras el código es optimista (GAP-016).
+- Defecto aplicado: (1) idempotencia por `seq`; no hay fuga (la respuesta es del mismo jugador) y el navegador se resincroniza con el `view` recibido. (2) `GameMatch::valid()` cuenta solo partidas `finished` con `last_response` (las de v0.1 no lo tienen); no se borra ni se reclasifica ninguna fila. (3) Sin efecto: la lista cerrada de claves rechaza lo demás. (4) Los tests usan un doble del motor para simular la carrera; la carrera real queda pendiente de integración con una base de datos real.
 - Estado: abierto

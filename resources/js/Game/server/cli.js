@@ -2,8 +2,10 @@
 // la salida estándar. Laravel lo lanza en cada acción. Sin Vite: solo importa `engine/` y `ai/`.
 //
 //   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, view, legalActions, over }
-//   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, view, legalActions, over }
+//   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, view, legalActions, over, stats? }
 //                                                              | { error: 'illegal_action' | 'match_over' }
+//   { op: 'view', snapshot, state }                           -> { state, events: [], view, legalActions, over, stats? }
+// `stats` solo viene cuando la partida ha terminado (`over` no es null).
 // `state` se guarda sin el catálogo; `view` y `events` ya vienen filtrados para el canal 0 (el jugador).
 import { isDeepStrictEqual } from 'node:util';
 import { chooseAction } from '../ai/index.js';
@@ -80,11 +82,14 @@ function act({ snapshot, state: stored, action }) {
     return respond(ai.state, [...result.events, ...ai.events]);
 }
 
+/** Estado visible y acciones legales de un estado guardado, sin aplicar nada (los tests montan mesas con ella). */
+const view = ({ snapshot, state: stored }) => respond(hydrate(stored, snapshot), []);
+
 async function main() {
     let input = '';
     for await (const chunk of process.stdin) input += chunk;
     const request = JSON.parse(input);
-    const handlers = { create, act };
+    const handlers = { create, act, view };
     if (!handlers[request.op]) throw new Error(`Operación desconocida: ${request.op}`);
     process.stdout.write(JSON.stringify(handlers[request.op](request)));
 }

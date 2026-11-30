@@ -68,7 +68,8 @@ class MatchService
     /**
      * Aplica la acción del jugador (jugar, atacar o pasar turno) y, si pasa el turno, el turno de la IA (CAP11-F01-AC08, AC09).
      * Node corre sin transacción abierta; el guardado es un UPDATE condicional a `seq`, así que dos envíos
-     * a la vez no aplican la misma acción dos veces (el segundo recibe 409).
+     * a la vez no aplican la misma acción dos veces: la petición que pierde la carrera recibe la respuesta de la ganadora
+     * (200 si guardó su mismo seq, 409 si guardó otro). La idempotencia es por seq, no por acción (GAP-020).
      *
      * @param  array<string, mixed>  $action
      * @return array{0: int, 1: array<string, mixed>} código HTTP y cuerpo
@@ -87,13 +88,15 @@ class MatchService
             return [409, $match->last_response];
         }
 
+        // Primera barrera, sin arrancar Node: solo se aplica lo que el servidor ofreció como legal en su última respuesta.
+        // La segunda es la de `cli.js`, que repite la comprobación sobre el estado.
+        if (! $this->isOffered($action, $match->last_response['legalActions'] ?? [])) {
+            return [422, $this->illegal('illegal_action')];
+        }
+
         $result = $this->engine->act($match->catalog_snapshot, $match->state, $action, $match->difficulty);
         if (isset($result['error'])) {
-            return [422, [
-                'error' => $result['error'],
-                'message' => 'La acción no es legal ahora mismo.',
-                'errors' => ['action' => ['La acción no es legal ahora mismo.']],
-            ]];
+            return [422, $this->illegal($result['error'])];
         }
 
         $response = $this->response($seq, $result);
@@ -127,6 +130,33 @@ class MatchService
         }
 
         return [200, $response];
+    }
+
+    /**
+     * @param  array<string, mixed>  $action
+     * @param  array<int, array<string, mixed>>  $legalActions
+     */
+    private function isOffered(array $action, array $legalActions): bool
+    {
+        ksort($action);
+        foreach ($legalActions as $legal) {
+            ksort($legal);
+            if ($legal === $action) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<string, mixed> cuerpo de un 422 con la forma de un error de validación */
+    private function illegal(string $code): array
+    {
+        return [
+            'error' => $code,
+            'message' => 'La acción no es legal ahora mismo.',
+            'errors' => ['action' => ['La acción no es legal ahora mismo.']],
+        ];
     }
 
     /**
