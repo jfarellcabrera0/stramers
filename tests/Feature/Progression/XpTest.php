@@ -228,6 +228,7 @@ class XpTest extends TestCase
         $legacy = GameMatch::forceCreate(['user_id' => $user->id, 'result' => 'win', 'turns' => 5, 'seed' => 1, 'status' => 'finished']);
 
         $this->assertSame(0, GameMatch::valid()->where('user_id', $user->id)->count());
+        $this->act($user, $legacy, 1, ['type' => 'endTurn'])->assertStatus(409); // ya terminada: no se juega ni se paga
         $this->assertSame([0, 0], [$legacy->fresh()->xp, $user->fresh()->xp]);
     }
 
