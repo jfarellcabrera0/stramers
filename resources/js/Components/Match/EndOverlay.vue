@@ -8,6 +8,7 @@ const props = defineProps({
     xp: { type: Number, default: null }, // XP ganada: la dan todas las partidas válidas (CAP13-F01-AC01)
     reward: { type: Object, default: null }, // { coins, dailyCapReached }: solo la victoria da monedas (CAP11-F02)
     levelUp: { type: Object, default: null }, // { from, level, levels[], coins }: niveles cruzados con la partida (CAP13-F01-AC03)
+    achievements: { type: Array, default: () => [] }, // [{ slug, name, icon, reward }]: logros desbloqueados con la partida (CAP14-F01-AC05)
 });
 defineEmits(['again', 'back']);
 
@@ -35,6 +36,7 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
             </p>
             <p v-if="levelUp?.levels?.length > 1" class="reward"><span class="chip" data-testid="level-up-count">Has subido {{ levelUp.levels.length }} niveles</span></p>
             <p v-if="levelUp?.coins > 0" class="reward"><span class="chip coin" data-testid="level-up-coins">+{{ levelUp.coins }} {{ levelUp.coins === 1 ? 'moneda' : 'monedas' }} por subir de nivel</span></p>
+            <p v-for="a in achievements" :key="a.slug" class="reward"><span class="chip coin" data-testid="achievement">Logro: {{ a.name }} (+{{ a.reward }})</span></p>
             <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
             <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins">+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
             <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>

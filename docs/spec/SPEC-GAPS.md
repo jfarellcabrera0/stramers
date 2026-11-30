@@ -130,7 +130,7 @@ Formato:
 - Detectado en: v0.2/02 / `resources/js/Game/server/cli.js`, `app/Services/MatchService.php`
 - Hueco: arquitectura.md define `stats` como `{ maxDeficitOvercome, grefgRecord, illoCombo, cardsPlayed[] }`, pero el cálculo de los tres primeros pertenece a v0.2/13.
 - Defecto aplicado: al terminar, `stats` guarda `{ cardsPlayed }` (cartas que el jugador ha jugado, del estado del motor). v0.2/13 añade el resto de claves.
-- Estado: abierto
+- Estado: resuelto en v0.2/13 (`engine/stats.js`: `stats` lleva `cardsPlayed`, `maxDeficitOvercome`, `grefgRecord` e `illoCombo`; GAP-029)
 
 ## GAP-019: «Una partida en curso por jugador» (OT-007) aún no se impone
 - Ref: OT-007, CAP11-F01-AC10
@@ -201,3 +201,10 @@ Formato:
 - Hueco: la spec no dice si un fallo al desbloquear un logro debe deshacer la operación que lo causó (compra de sobre, mazo, amistad), ni en qué momentos se evalúan «mitad del catálogo» y «catálogo completo».
 - Defecto aplicado: los eventos se emiten tras el commit y el listener captura y reporta (`report()`) cualquier fallo, de modo que la operación original nunca se deshace; el logro no concedido se evalúa de nuevo en el siguiente evento del mismo tipo. Los logros de colección se evalúan solo al abrir un sobre (única vía de ganar cartas en v0.2), sobre las cartas obtenibles sin invocaciones; el kit inicial no los evalúa. «Primer amigo» se concede a los dos jugadores.
 - Estado: pendiente de revisión por la persona responsable del proyecto
+
+## GAP-029: Cómo se miden los stats de los logros de partida, qué cuenta y qué pasa si falla
+- Ref: CAP14-F01-AC05, OQ-015, GAP-016, GAP-018, GAP-022, GAP-028
+- Detectado en: v0.2/13 / `resources/js/Game/engine/stats.js`, `resources/js/Game/server/cli.js`, `app/Services/MatchAchievements.php`
+- Hueco: (1) OQ-015 dice «remontar: ganar tras ir 10 o más viewers por detrás» sin precisar cuándo se mide la diferencia; el motor tiene además «remontada» (bit extra desde 5 viewers, GLOSSARY), que es otra cosa. (2) «Hacer el combo de IlloJuan» no dice si hay que ganar. (3) «Ganar con el récord de TheGrefg»: no dice si cuenta el récord de la IA (no). (4) La spec no dice si un fallo al desbloquear deshace el fin (GAP-028 solo cubre los logros fuera de partida). (5) Partidas `started` creadas antes de esta unidad no llevan acumulador.
+- Defecto aplicado: (1) `maxDeficitOvercome` es el mayor déficit (viewers de la IA menos los del jugador) visto en el estado antes de cada acción del jugador y tras cada acción de cualquiera, solo si el jugador gana (0 si no); el logro exige >= 10 (`trigger.deficit`) y victoria. No se mira dentro de una misma acción: un bache que se recupera en una sola acción no cuenta. (2) `illoCombo` es verdadero si el jugador (canal 0) provocó el combo, aunque pierda; el logro se concede al terminar una partida válida, no en el momento. (3) `grefgRecord` solo si gana el jugador por el récord de SU TheGrefg. El acumulador (`tally`) va en el estado guardado en el servidor y solo sus tres cifras salen a `matches.stats`; ni `stats` ni `tally` llegan al navegador, y solo cuentan hechos del jugador y viewers (públicos), así que no filtran la mano ni el mazo de la IA. (4) El desbloqueo va en la misma transacción del fin (tras las monedas y la XP, jugador bloqueado -> partida) y sin captura: si falla, el fin se deshace y se puede reintentar la misma acción. `achievements[]` (`{ slug, name, icon, reward }`) va plano en la respuesta y en `last_response`: el reintento y la recarga lo recuperan sin pagar de nuevo. Los logros de victorias cuentan partidas válidas ganadas, incluida la actual. (5) El acumulador se inicia desde el estado en la primera acción; el déficit anterior se pierde. Un PR de documentación debe alinear arquitectura.md (flujo «Fin»).
+- Estado: abierto

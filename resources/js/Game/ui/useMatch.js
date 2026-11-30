@@ -35,6 +35,7 @@ export function useMatch({ initial, send, root, layer }) {
 
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
+    const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
 
     const s = () => state.value;
     const myTurn = () => s().cur === 0 && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
@@ -98,6 +99,7 @@ export function useMatch({ initial, send, root, layer }) {
         if (response.reward) reward.value = response.reward;
         if (response.xp != null) xp.value = response.xp;
         if (response.levelUp) levelUp.value = response.levelUp;
+        if (response.achievements?.length) achievements.value = response.achievements;
         ui.sel = null;
         if (response.view.over) ui.peek = null;
         present(before, s(), response.events, oldRects);
@@ -153,7 +155,7 @@ export function useMatch({ initial, send, root, layer }) {
     });
 
     return {
-        state, ui, reward, xp, levelUp, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
+        state, ui, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,
