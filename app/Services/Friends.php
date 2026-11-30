@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\FriendshipCreated;
 use App\Models\FriendRequest;
 use App\Models\Friendship;
 use App\Models\User;
@@ -67,6 +68,10 @@ class Friends
             Friendship::firstOrCreate(['user_id' => $pending->sender_id, 'friend_id' => $pending->recipient_id]);
             Friendship::firstOrCreate(['user_id' => $pending->recipient_id, 'friend_id' => $pending->sender_id]);
             $pending->delete();
+
+            // Una amistad son dos filas: un evento por jugador, entregados tras el commit.
+            FriendshipCreated::dispatch($pending->sender, $pending->recipient);
+            FriendshipCreated::dispatch($pending->recipient, $pending->sender);
         });
     }
 
