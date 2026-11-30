@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Difficulty;
 use App\Enums\MatchStatus;
 use App\Models\Card;
 use App\Models\Deck;
@@ -17,9 +18,6 @@ use Illuminate\Support\Facades\DB;
  */
 class MatchService
 {
-    /** Las dificultades llegan en v0.2/05; hasta entonces toda partida es normal. */
-    private const DEFAULT_DIFFICULTY = 'normal';
-
     private const MAX_TURNS = 200;
 
     private const SEED_ATTEMPTS = 5;
@@ -35,7 +33,7 @@ class MatchService
      * Crea la partida con la semilla del servidor, el mazo y una instantánea del catálogo (CAP11-F01-AC01).
      * El motor se ejecuta fuera de cualquier transacción. Si la semilla ya la usa otra partida del jugador, prueba otra.
      */
-    public function start(User $user, Deck $deck): GameMatch
+    public function start(User $user, Deck $deck, Difficulty $difficulty = Difficulty::Normal): GameMatch
     {
         $snapshot = Card::orderBy('id')->get()
             ->map(fn (Card $card) => collect($card->toCatalogArray())->except(['obtainable', 'image_url'])->all())
@@ -44,13 +42,13 @@ class MatchService
 
         for ($attempt = 1; ; $attempt++) {
             $seed = $this->seeds->next();
-            $result = $this->engine->create($snapshot, $slugs, self::DEFAULT_DIFFICULTY, $seed);
+            $result = $this->engine->create($snapshot, $slugs, $difficulty->value, $seed);
 
             $match = new GameMatch;
             $match->user_id = $user->id;
             $match->deck_id = $deck->id;
             $match->status = MatchStatus::Started;
-            $match->difficulty = self::DEFAULT_DIFFICULTY;
+            $match->difficulty = $difficulty->value;
             $match->seed = $seed;
             $match->catalog_snapshot = $snapshot;
             $match->state = $result['state'];
@@ -59,6 +57,8 @@ class MatchService
 
             try {
                 $match->save();
+                // La última dificultad usada es la que el menú propone la próxima vez (CAP12-F01-AC01).
+                $user->forceFill(['last_difficulty' => $difficulty->value])->save();
             } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
                 if ($attempt >= self::SEED_ATTEMPTS) {
                     throw $e;

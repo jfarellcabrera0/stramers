@@ -9,6 +9,7 @@ use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ShopController;
+use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
@@ -39,6 +40,9 @@ Route::middleware([
             ->valid()
             ->selectRaw("coalesce(sum(case when result = 'win' then 1 else 0 end), 0) as wins, coalesce(sum(case when result = 'lose' then 1 else 0 end), 0) as losses")
             ->first()->only(['wins', 'losses']),
+        // Dificultad propuesta y V/D por dificultad (CAP12-F01-AC01, AC04).
+        'suggestedDifficulty' => app(DifficultyRecord::class)->suggested($request->user()),
+        'recordByDifficulty' => app(DifficultyRecord::class)->for($request->user()),
     ]))->name('menu');
 
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).

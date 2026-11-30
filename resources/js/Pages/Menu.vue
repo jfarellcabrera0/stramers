@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import GameLayout from '@/Layouts/GameLayout.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
@@ -35,6 +35,15 @@ const warning = computed(() => page.props.flash?.warning);
 const unread = computed(() => page.props.notifications?.unread ?? 0);
 const currentMatch = computed(() => page.props.currentMatch);
 const record = computed(() => page.props.record);
+
+// Dificultad (CAP12-F01): se propone la última usada; la valida y guarda el servidor.
+const difficulties = [
+    { key: 'easy', label: 'Fácil' },
+    { key: 'normal', label: 'Normal' },
+    { key: 'hard', label: 'Difícil' },
+];
+const difficulty = ref(page.props.suggestedDifficulty ?? 'normal');
+const recordByDifficulty = computed(() => page.props.recordByDifficulty ?? {});
 </script>
 
 <template>
@@ -54,6 +63,9 @@ const record = computed(() => page.props.record);
                 <Chip data-testid="record">V {{ record.wins }} · D {{ record.losses }}</Chip>
                 <Chip data-testid="selected-deck">{{ selectedDeck ? `Mazo: ${selectedDeck}` : 'Sin mazo seleccionado' }}</Chip>
             </p>
+            <p class="mt-2" data-testid="record-by-difficulty">
+                <Chip v-for="d in difficulties" :key="d.key">{{ d.label }} V {{ recordByDifficulty[d.key]?.wins ?? 0 }} · D {{ recordByDifficulty[d.key]?.losses ?? 0 }}</Chip>
+            </p>
         </Panel>
 
         <Panel v-if="warning" class="mb-4" data-testid="warning">
@@ -68,9 +80,25 @@ const record = computed(() => page.props.record);
                     Continuar partida
                 </PixelButton>
                 <PixelButton v-else-if="entry.needsDeck && !selectedDeck" disabled data-testid="play-disabled">Elige un mazo</PixelButton>
-                <PixelButton v-else :href="entry.href" :method="entry.method ?? 'get'" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
-                    {{ entry.label }}
-                </PixelButton>
+                <template v-else>
+                    <div v-if="entry.key === 'play'" class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Dificultad">
+                        <button
+                            v-for="d in difficulties"
+                            :key="d.key"
+                            type="button"
+                            role="radio"
+                            :aria-checked="difficulty === d.key"
+                            :data-testid="`difficulty-${d.key}`"
+                            :class="['min-h-[44px] border-[3px] px-1 font-display text-[10px] shadow-pixel', difficulty === d.key ? 'border-text bg-panel text-text' : 'border-line bg-panel-2 text-muted']"
+                            @click="difficulty = d.key"
+                        >
+                            {{ d.label }}
+                        </button>
+                    </div>
+                    <PixelButton :href="entry.href" :method="entry.method ?? 'get'" :data="entry.key === 'play' ? { difficulty } : {}" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
+                        {{ entry.label }}
+                    </PixelButton>
+                </template>
             </template>
             <PixelButton :href="route('logout')" method="post">Cerrar sesión</PixelButton>
         </nav>
