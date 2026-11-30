@@ -19,41 +19,41 @@ const verificationLinkSent = computed(() => props.status === 'verification-link-
 </script>
 
 <template>
-    <Head title="Email Verification" />
+    <Head title="Verificar correo" />
 
     <AuthenticationCard>
         <template #logo>
             <AuthenticationCardLogo />
         </template>
 
-        <div class="mb-4 text-sm text-gray-600">
-            Before continuing, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.
+        <div class="mb-4 font-body text-[19px] text-muted">
+            Antes de continuar, verifica tu correo electrónico con el enlace que te acabamos de enviar. Si no lo has recibido, te enviamos otro.
         </div>
 
-        <div v-if="verificationLinkSent" class="mb-4 font-medium text-sm text-green-600">
-            A new verification link has been sent to the email address you provided in your profile settings.
+        <div v-if="verificationLinkSent" class="mb-4 font-body text-[19px] text-ok">
+            Hemos enviado un nuevo enlace de verificación al correo electrónico de tu perfil.
         </div>
 
         <form @submit.prevent="submit">
             <div class="mt-4 flex items-center justify-between">
                 <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Resend Verification Email
+                    Reenviar correo
                 </PrimaryButton>
 
                 <div>
                     <Link
                         :href="route('profile.show')"
-                        class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="inline-flex min-h-[44px] items-center font-body text-[19px] underline text-muted hover:text-text focus:outline-none focus-visible:text-text"
                     >
-                        Edit Profile</Link>
+                        Editar perfil</Link>
 
                     <Link
                         :href="route('logout')"
                         method="post"
                         as="button"
-                        class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ms-2"
+                        class="inline-flex min-h-[44px] items-center font-body text-[19px] underline text-muted hover:text-text focus:outline-none focus-visible:text-text ms-2"
                     >
-                        Log Out
+                        Cerrar sesión
                     </Link>
                 </div>
             </div>

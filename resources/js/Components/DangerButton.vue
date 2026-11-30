@@ -8,7 +8,7 @@ defineProps({
 </script>
 
 <template>
-    <button :type="type" class="inline-flex items-center justify-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150">
+    <button :type="type" class="inline-flex min-h-[44px] items-center justify-center border-[3px] px-3 py-2 text-center font-display text-[10px] shadow-pixel hover:border-text focus:outline-none focus-visible:border-text active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50 border-[#f07a6a] bg-live text-white">
         <slot />
     </button>
 </template>

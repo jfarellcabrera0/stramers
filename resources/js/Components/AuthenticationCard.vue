@@ -1,11 +1,16 @@
-<template>
-    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-        <div>
-            <slot name="logo" />
-        </div>
+<script setup>
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import Panel from '@/Components/Pixel/Panel.vue';
+</script>
 
-        <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+<template>
+    <AuthLayout>
+        <template #logo>
+            <slot name="logo" />
+        </template>
+
+        <Panel>
             <slot />
-        </div>
-    </div>
+        </Panel>
+    </AuthLayout>
 </template>

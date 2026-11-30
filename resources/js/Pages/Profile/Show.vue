@@ -1,5 +1,6 @@
 <script setup>
-import AppLayout from '@/Layouts/AppLayout.vue';
+import GameLayout from '@/Layouts/GameLayout.vue';
+import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import DeleteUserForm from '@/Pages/Profile/Partials/DeleteUserForm.vue';
 import LogoutOtherBrowserSessionsForm from '@/Pages/Profile/Partials/LogoutOtherBrowserSessionsForm.vue';
 import SectionBorder from '@/Components/SectionBorder.vue';
@@ -14,44 +15,37 @@ defineProps({
 </script>
 
 <template>
-    <AppLayout title="Profile">
-        <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Profile
-            </h2>
-        </template>
+    <GameLayout title="Perfil">
+        <h2 class="mb-4 font-display text-[14px] text-text">Perfil</h2>
 
-        <div>
-            <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
-                <div v-if="$page.props.jetstream.canUpdateProfileInformation">
-                    <UpdateProfileInformationForm :user="$page.props.auth.user" />
+        <div class="flex flex-col gap-4">
+            <template v-if="$page.props.jetstream.canUpdateProfileInformation">
+                <UpdateProfileInformationForm :user="$page.props.auth.user" />
 
-                    <SectionBorder />
-                </div>
+                <SectionBorder />
+            </template>
 
-                <div v-if="$page.props.jetstream.canUpdatePassword">
-                    <UpdatePasswordForm class="mt-10 sm:mt-0" />
+            <template v-if="$page.props.jetstream.canUpdatePassword">
+                <UpdatePasswordForm />
 
-                    <SectionBorder />
-                </div>
+                <SectionBorder />
+            </template>
 
-                <div v-if="$page.props.jetstream.canManageTwoFactorAuthentication">
-                    <TwoFactorAuthenticationForm
-                        :requires-confirmation="confirmsTwoFactorAuthentication"
-                        class="mt-10 sm:mt-0"
-                    />
+            <template v-if="$page.props.jetstream.canManageTwoFactorAuthentication">
+                <TwoFactorAuthenticationForm :requires-confirmation="confirmsTwoFactorAuthentication" />
 
-                    <SectionBorder />
-                </div>
+                <SectionBorder />
+            </template>
 
-                <LogoutOtherBrowserSessionsForm :sessions="sessions" class="mt-10 sm:mt-0" />
+            <LogoutOtherBrowserSessionsForm :sessions="sessions" />
 
-                <template v-if="$page.props.jetstream.hasAccountDeletionFeatures">
-                    <SectionBorder />
+            <template v-if="$page.props.jetstream.hasAccountDeletionFeatures">
+                <SectionBorder />
 
-                    <DeleteUserForm class="mt-10 sm:mt-0" />
-                </template>
-            </div>
+                <DeleteUserForm />
+            </template>
+
+            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
-    </AppLayout>
+    </GameLayout>
 </template>
