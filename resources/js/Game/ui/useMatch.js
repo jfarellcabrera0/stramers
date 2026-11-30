@@ -1,12 +1,13 @@
 // Cliente fino de la partida (ADR-0006): pinta el estado visible que manda el servidor, anima sus eventos
 // (efectos, sonido y chat del directo) y solo ofrece las acciones legales que el servidor indica.
-// El motor ya no corre en el navegador. Jugar cartas y atacar llegan en v0.2/02: de momento solo se pasa el turno.
+// El motor ya no corre en el navegador: jugar cartas, atacar y pasar el turno son acciones que el servidor aplica.
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { DONATIONS, reactionsFor } from './chat.js';
 import { logLines, makeNameOf } from './describe.js';
 import { captureRects, playVisuals } from './effects.js';
 import { sound } from './sound.js';
 import { useStreamChat } from './useStreamChat.js';
+import { useTableInput } from './useTableInput.js';
 import { visualsFor } from './visuals.js';
 
 const MAX_VIEWERS = 20;
@@ -33,12 +34,25 @@ export function useMatch({ initial, send, root, layer }) {
 
     const s = () => state.value;
     const myTurn = () => s().cur === 0 && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
+
+    const input = useTableInput({ state, legal, ui, compact, myTurn, dispatch, root });
     const viewers = computed(() => s().channels.map((ch) => Math.max(0, ch.viewers)));
     const hint = computed(() => {
-        if (s().over) return '';
-        if (s().cur !== 0 || ui.busy) return 'La IA está jugando…';
+        const st = s();
+        if (st.over) return '';
+        if (st.cur !== 0 || ui.busy) return 'La IA está jugando…';
+        const cancel = compact.value ? 'Toca la carta otra vez para cancelar.' : 'Esc para cancelar.';
+        if (ui.sel?.type === 'hand') {
+            const n = input.picksFor(ui.sel.idx);
 
-        return 'De momento solo puedes pasar el turno: jugar cartas y atacar llegan pronto.';
+            return n > 1 ? `Elige objetivo ${ui.sel.picks.length + 1} de ${n}, marcado en rojo. ${cancel}` : `Elige un objetivo marcado en rojo. ${cancel}`;
+        }
+        if (ui.sel?.type === 'unit') return `Elige a quién atacar. ${compact.value ? 'Toca otra vez a tu creador para cancelar.' : 'Esc para cancelar.'}`;
+        if (legal.value.some((a) => a.type !== 'endTurn')) {
+            return compact.value ? 'Toca una carta verde para jugarla o un creador listo para atacar.' : 'Juega cartas con borde verde o ataca con tus creadores listos.';
+        }
+
+        return 'No te quedan acciones. Pasa el turno.';
     });
 
     const flash = (set, uids) => {
@@ -82,75 +96,44 @@ export function useMatch({ initial, send, root, layer }) {
         present(before, s(), response.events, oldRects);
     }
 
-    async function endTurn() {
-        if (!myTurn()) return;
+    /** Envía con seq+1. Si no llega respuesta, reintenta una vez con el mismo seq: el servidor no aplica dos veces (CAP11-F01-AC11). */
+    async function sendOnce(action) {
+        try {
+            return await send(seq + 1, action);
+        } catch (error) {
+            if (error?.response) throw error;
+
+            return send(seq + 1, action);
+        }
+    }
+
+    /** Envía una acción al servidor y pinta su respuesta. Con la acción en vuelo los botones quedan desactivados (`ui.busy`). */
+    async function dispatch(action) {
+        if (ui.busy) return;
         const oldRects = root.value ? captureRects(root.value) : {};
         ui.busy = true;
         try {
-            apply(await send(seq + 1, { type: 'endTurn' }), oldRects);
+            apply(await sendOnce(action), oldRects);
         } catch (error) {
+            const data = error?.response?.data;
             // 409: la partida ya iba por otro punto (otra pestaña o un reintento): se retoma desde el estado del servidor.
-            if (error?.response?.status === 409) apply({ ...error.response.data, events: [] }, {});
-            else pushChat({ sys: true, text: 'No se ha podido conectar con el servidor. Inténtalo de nuevo.' });
+            if (error?.response?.status === 409 && data?.view) apply({ ...data, events: [] }, {});
+            else {
+                ui.sel = null;
+                pushChat({ sys: true, text: 'No se ha podido aplicar, inténtalo de nuevo.' });
+            }
         } finally {
             ui.busy = false;
         }
     }
 
-    // ---------- Toques: solo mirar cartas hasta v0.2/02 ----------
-    const openPeek = (el) => {
-        ui.peek = el.dataset.unit !== undefined ? { type: 'unit', uid: +el.dataset.unit } : { type: 'hand', idx: +el.dataset.hand };
-    };
-    let press = null;
-    let pressFired = false;
-    const cancelPress = () => {
-        if (press) clearTimeout(press.timer);
-        press = null;
-    };
+    const endTurn = () => myTurn() && dispatch({ type: 'endTurn' });
 
-    /** Pulsación larga sobre una carta de la mano o de la mesa: la abre en grande (móvil y tableta). */
-    function onPointerDown(e) {
-        pressFired = false;
-        if (e.pointerType === 'mouse') return;
-        const el = e.target.closest?.('[data-unit], [data-hand]');
-        if (!el) return;
-        press = {
-            x: e.clientX,
-            y: e.clientY,
-            timer: setTimeout(() => {
-                press = null;
-                pressFired = true;
-                if (navigator.vibrate && sound.on) navigator.vibrate(12);
-                openPeek(el);
-            }, 430),
-        };
-    }
-    const onPointerMove = (e) => {
-        if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress();
-    };
-
-    function onTableClick(e) {
-        if (pressFired) {
-            pressFired = false;
-
-            return;
-        }
-        const unitEl = e.target.closest('[data-unit]');
-        if (unitEl) ui.inspect = +unitEl.dataset.unit;
-        const handEl = e.target.closest('[data-hand]');
-        if (handEl) openPeek(handEl);
-        else if (unitEl && compact.value) openPeek(unitEl);
-    }
-
-    const closePeek = () => (ui.peek = null);
-    const onKey = (e) => {
-        if (e.key === 'Escape' && ui.peek) ui.peek = null;
-    };
     const toggleSound = () => (sfxOn.value = sound.toggle());
 
     onMounted(() => {
         mq.addEventListener?.('change', onMq);
-        document.addEventListener('keydown', onKey);
+        document.addEventListener('keydown', input.onKey);
         const first = s().firstChannel;
         pushChat({ sys: true, text: first === 0 ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
         fake(pick(['empieza el directo POG', 'VAMOOOS', 'llego justo', 'a por la W']));
@@ -158,13 +141,14 @@ export function useMatch({ initial, send, root, layer }) {
     });
     onBeforeUnmount(() => {
         mq.removeEventListener?.('change', onMq);
-        document.removeEventListener('keydown', onKey);
-        cancelPress();
+        document.removeEventListener('keydown', input.onKey);
+        input.cancelPress();
     });
 
     return {
-        state, ui, chat, sfxOn, compact, hint, viewers,
-        myTurn, validTargets: () => new Set(), canPlayCard: () => false, canAttackUnit: () => false,
-        endTurn, sendChat, toggleSound, closePeek, onTableClick, onPointerDown, onPointerMove, cancelPress,
+        state, ui, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
+        validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
+        closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
+        onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,
     };
 }

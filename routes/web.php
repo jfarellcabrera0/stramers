@@ -31,8 +31,9 @@ Route::middleware([
     Route::get('/menu', fn (Request $request) => Inertia::render('Menu', [
         // Nombre del mazo seleccionado, o null si no tiene (CAP06-F03-AC02).
         'selectedDeck' => $request->user()->selectedDeck()->value('name'),
-        // Victorias y derrotas totales (CAP08-F02-AC01).
+        // Victorias y derrotas totales (CAP08-F02-AC01): solo cuentan las partidas válidas, las terminadas en el servidor (CAP11-F01-AC12).
         'record' => $request->user()->matches()
+            ->valid()
             ->selectRaw("coalesce(sum(case when result = 'win' then 1 else 0 end), 0) as wins, coalesce(sum(case when result = 'lose' then 1 else 0 end), 0) as losses")
             ->first()->only(['wins', 'losses']),
     ]))->name('menu');

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MatchStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -36,6 +37,15 @@ class GameMatch extends Model
             'stats' => 'array',
             'finished_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Partidas válidas (CAP11-F01-AC12): terminadas por el servidor. Las de v0.1 también están `finished`, pero su
+     * resultado lo envió el navegador y no tienen estado de servidor (`last_response` nulo): no cuentan (GAP-020).
+     */
+    public function scopeValid(Builder $query): Builder
+    {
+        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response');
     }
 
     public function user(): BelongsTo
