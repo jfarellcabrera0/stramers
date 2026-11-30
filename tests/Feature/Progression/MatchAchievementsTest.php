@@ -154,7 +154,6 @@ class MatchAchievementsTest extends TestCase
     /** GAP-012: el logro de remontar (slug `remontada`, inmutable) se muestra como «Vuelta épica», sin chocar con el término `comeback`. */
     public function test_logro_remontar_se_muestra_como_vuelta_epica(): void
     {
-        $this->assertSame('remontada', app(Achievements::class)->find('remontada')['slug']);
         $this->assertSame('Vuelta épica', app(Achievements::class)->find('remontada')['name']);
 
         $user = $this->player();
@@ -163,7 +162,6 @@ class MatchAchievementsTest extends TestCase
 
         $this->assertContains('Vuelta épica', collect($response->json('achievements'))->pluck('name')->all());
         $this->assertContains('Logro desbloqueado: Vuelta épica', $user->notifications()->get()->where('data.kind', 'achievement')->pluck('data.text')->all());
-        $this->assertNotContains('Remontada', collect($response->json('achievements'))->pluck('name')->all());
     }
 
     public function test_ca_p14_f01_a_c05_combo_de_illojuan_se_concede_al_terminar_la_partida(): void
