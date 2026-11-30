@@ -68,7 +68,7 @@ class ServerMatchTest extends TestCase
         $user = $this->player();
         $deck = $user->selectedDeck;
 
-        $response = $this->actingAs($user)->post('/partidas', ['seed' => 1, 'deck_id' => 999, 'difficulty' => 'hard']);
+        $response = $this->actingAs($user)->post('/partidas', ['seed' => 1, 'deck_id' => 999]); // la dificultad sí la elige el jugador (v0.2/05): ver DifficultyTest
 
         $match = GameMatch::sole();
         $response->assertRedirect(route('match.show', $match));

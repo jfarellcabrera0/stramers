@@ -84,8 +84,15 @@ function chooseAttackTarget(state, unit) {
 
 const targetId = (t) => (t === 'face' ? 'face' : t?.uid);
 
-/** Acción que juega la IA ahora mismo para el canal que tiene el turno. */
-export function chooseAction(state) {
+/** Dificultades válidas (GLOSSARY). Contrato compartido con el servidor y la simulación. */
+export const DIFFICULTIES = ['easy', 'normal', 'hard'];
+
+/**
+ * Acción que juega la IA ahora mismo para el canal que tiene el turno.
+ * `options.difficulty`: hasta v0.2/06 las tres se comportan como normal, que es la IA de v0.1 (CAP12-F01-AC02).
+ */
+export function chooseAction(state, { difficulty = 'normal' } = {}) {
+    if (!DIFFICULTIES.includes(difficulty)) throw new Error(`Dificultad desconocida: ${difficulty}`);
     const ch = state.channels[state.cur];
 
     // Primero las cartas; en cuanto se ha atacado, ya no se juegan más (como en el prototipo).

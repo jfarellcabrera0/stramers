@@ -42,11 +42,11 @@ function respond(state, events) {
 }
 
 /** Juega el turno completo de la IA (canal 1) hasta que pasa el turno o termina la partida. */
-function playAiTurn(state) {
+function playAiTurn(state, difficulty) {
     const events = [];
     let current = state;
     for (let guard = 0; guard < MAX_AI_ACTIONS && !current.over && current.cur !== PLAYER; guard++) {
-        const result = applyAction(current, chooseAction(current));
+        const result = applyAction(current, chooseAction(current, { difficulty }));
         current = result.state;
         events.push(...result.events);
     }
@@ -54,16 +54,16 @@ function playAiTurn(state) {
     return { state: current, events };
 }
 
-function create({ snapshot, playerDeck, seed }) {
+function create({ snapshot, playerDeck, difficulty, seed }) {
     const rng = Number(seed) >>> 0;
     const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, rng + 2), seed: rng });
     const events = [...state.initialEvents];
-    const ai = playAiTurn(state);
+    const ai = playAiTurn(state, difficulty);
 
     return respond(ai.state, [...events, ...ai.events]);
 }
 
-function act({ snapshot, state: stored, action }) {
+function act({ snapshot, state: stored, action, difficulty }) {
     const state = hydrate(stored, snapshot);
     if (state.over) return { error: 'match_over' };
     if (state.cur !== PLAYER) return { error: 'illegal_action' };
@@ -77,7 +77,7 @@ function act({ snapshot, state: stored, action }) {
     } catch {
         return { error: 'illegal_action' };
     }
-    const ai = playAiTurn(result.state);
+    const ai = playAiTurn(result.state, difficulty);
 
     return respond(ai.state, [...result.events, ...ai.events]);
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\MatchStatus;
 use App\Exceptions\MatchEngineFailed;
 use App\Http\Requests\MatchActionRequest;
+use App\Http\Requests\StartMatchRequest;
 use App\Models\Card;
 use App\Models\GameMatch;
 use App\Services\MatchLifecycle;
@@ -24,7 +25,7 @@ use Inertia\Response;
 class MatchController extends Controller
 {
     /** «Jugar»: retoma la partida en curso o crea una con el mazo seleccionado, nunca uno de la petición. */
-    public function store(Request $request, MatchService $matches, MatchLifecycle $lifecycle): RedirectResponse
+    public function store(StartMatchRequest $request, MatchService $matches, MatchLifecycle $lifecycle): RedirectResponse
     {
         // Una sola partida en curso por jugador (OT-007, CAP11-F01-AC10, GAP-019).
         // El cerrojo evita que dos «Jugar» simultáneos creen dos partidas (GAP-021).
@@ -35,7 +36,7 @@ class MatchController extends Controller
         }
     }
 
-    private function startOrResume(Request $request, MatchService $matches, MatchLifecycle $lifecycle): RedirectResponse
+    private function startOrResume(StartMatchRequest $request, MatchService $matches, MatchLifecycle $lifecycle): RedirectResponse
     {
         $lifecycle->abandonStale($request->user());
         if ($current = $lifecycle->current($request->user())) {
@@ -49,7 +50,7 @@ class MatchController extends Controller
         }
 
         try {
-            $match = $matches->start($request->user(), $deck);
+            $match = $matches->start($request->user(), $deck, $request->difficulty());
         } catch (MatchEngineFailed $e) {
             report($e);
 
