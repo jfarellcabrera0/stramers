@@ -10,4 +10,5 @@ enum CoinReason: string
     case Achievement = 'achievement';
     case MatchReward = 'match_reward';
     case LevelUp = 'level_up';
+    case Achievement = 'achievement';
 }

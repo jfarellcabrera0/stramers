@@ -31,6 +31,25 @@ function mountMatch(send, prepare = () => {}, extra = {}) {
 }
 
 describe('cliente fino de la partida', () => {
+    it('CAP14_F01_AC05 achievements sale de la partida recargada y de la respuesta del fin', async () => {
+        const achievements = [{ slug: 'victoria_dificil', name: 'Duro de roer', icon: 'x', reward: 250 }];
+        const next = newMatch(9);
+        giveTurn(next, 0);
+        const { state: after, events } = applyAction(next, { type: 'endTurn' });
+        const send = vi.fn().mockResolvedValue({ ...respond(after, 1, events), achievements });
+        const { api, wrapper } = mountMatch(send);
+        expect(api.achievements.value).toEqual([]);
+
+        await api.endTurn();
+        await flushPromises();
+        expect(api.achievements.value).toEqual(achievements);
+        wrapper.unmount();
+
+        const reloaded = mountMatch(vi.fn(), () => {}, { achievements });
+        expect(reloaded.api.achievements.value).toEqual(achievements);
+        reloaded.wrapper.unmount();
+    });
+
     it('CAP13_F01_AC03 levelUp sale de la partida recargada y de la respuesta del fin', async () => {
         const levelUp = { from: 1, level: 2, levels: [2], coins: 200 };
         const next = newMatch(9);

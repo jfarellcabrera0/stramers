@@ -22,6 +22,7 @@ const props = defineProps({
     reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
     xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
     levelUp: { type: Object, default: null }, // niveles cruzados con la partida si ya terminó (CAP13-F01-AC03)
+    achievements: { type: Array, default: () => [] }, // logros desbloqueados con la partida si ya terminó (CAP14-F01-AC05)
     arts: { type: Object, default: () => ({}) },
 });
 
@@ -172,7 +173,7 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" @again="again" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" @again="again" @back="back" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>

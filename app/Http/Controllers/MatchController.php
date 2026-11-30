@@ -79,6 +79,7 @@ class MatchController extends Controller
             'reward' => $last['reward'] ?? null,
             'xp' => $last['xp'] ?? null,
             'levelUp' => $last['levelUp'] ?? null,
+            'achievements' => $last['achievements'] ?? [],
             // Imagen de cada carta (el catálogo es público); las definiciones llegan dentro de `view`.
             'arts' => Card::whereNotNull('image_path')->get()->mapWithKeys(fn (Card $card) => [$card->slug => $card->image_url])->all(),
         ]);
