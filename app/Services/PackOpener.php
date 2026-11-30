@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\CoinReason;
 use App\Enums\PackType;
+use App\Events\PackOpened;
 use App\Exceptions\EmptyPool;
 use App\Exceptions\InsufficientCoins;
 use App\Models\Card;
@@ -58,6 +59,9 @@ class PackOpener
 
                 $result[] = ['card' => $card, 'isNew' => $isNew, 'coins' => $coins];
             }
+
+            // Solo se emite el evento: se entrega tras el commit y esta clase no conoce los logros.
+            PackOpened::dispatch($user);
 
             return $result;
         });

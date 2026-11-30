@@ -9,4 +9,5 @@ enum CoinReason: string
     case DuplicateRefund = 'duplicate_refund';
     case MatchReward = 'match_reward';
     case LevelUp = 'level_up';
+    case Achievement = 'achievement';
 }

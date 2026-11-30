@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\DeckCreated;
 use App\Http\Requests\DeckRequest;
 use App\Models\Card;
 use App\Models\Deck;
@@ -48,6 +49,8 @@ class DeckController extends Controller
     public function store(DeckRequest $request, DeckBuilder $builder): RedirectResponse
     {
         $builder->create($request->user(), $request->validated('name'), $request->cardIds());
+        // Solo el mazo que crea el jugador: el inicial lo crea StarterKit y no pasa por aquí.
+        DeckCreated::dispatch($request->user());
 
         return redirect()->route('decks.index');
     }
