@@ -246,3 +246,21 @@ Formato:
 - Hueco: la spec no dice qué hacer con las semillas de 31 bits ya guardadas, ni con las partidas `started` cuyo `state.rng` es un entero de mulberry32, ni cómo se representa un valor de 128 bits.
 - Defecto aplicado: la columna `matches.seed` pasa a `string(32)` y el índice único `(user_id, seed)` se conserva. Las semillas antiguas se reescriben como hexadecimal con ceros a la izquierda (siguen siendo únicas por jugador). Las partidas `started` pasan a `abandoned` en la migración (sin recompensa, sin cambios en monedas ni XP: nunca se habían cobrado) y su `state` no se modifica, ya que ninguna ruta juega ni retoma una abandonada. La semilla viaja como cadena hexadecimal (Laravel -> Node en JSON, nunca como número, para no perder bits en JS ni en PHP) y `state.rng` como 4 enteros de 32 bits, que caben en un entero de JSON y de PHP de 64 bits. `down()` no puede devolver la semilla de 128 bits: conserva los 48 bits bajos y un choque en el índice único haría fallar la reversión. Despliegue: hay que migrar en ventana de mantenimiento (`php artisan down`, `migrate`, cambio de versión, `php artisan up`): si el código viejo sirviera tras migrar, crearía partidas `started` con `state.rng` entero y, con el motor nuevo, cada acción daría 503 y el jugador quedaría bloqueado hasta 24 h. La migración actualiza fila a fila (`each`), aceptable con SQLite en esa ventana.
 - Estado: propuesto (defecto aplicado en v0.2.1/01; pendiente de confirmar por la persona responsable)
+
+## GAP-034: La partida nueva no reproduce el primer turno de la IA paso a paso
+- Ref: CAP11-F01-AC15
+- Detectado en: v0.2.1/02 / `resources/js/Game/server/cli.js`
+- Hueco: el AC15 habla del turno de la IA tras «Pasar turno», pero si la IA empieza la partida su primer turno ocurre al crearla. La pantalla se abre ya con el `view` final y no hay estado previo desde el que reproducir pasos.
+- Defecto aplicado: `create` devuelve `steps: []` y los eventos de ese primer turno juntos en `events`, que se presentan de una vez al abrir la partida (como hasta ahora). Solo las respuestas a una acción del jugador llevan pasos.
+- Pregunta: el AC15 queda recortado cuando empieza la IA (v0.1 sí animaba ese turno). Lo decide la persona responsable.
+- Estado: abierto
+
+## GAP-035: Respuestas de más de 64 KB y recarga a mitad de reproducción
+- Ref: CAP11-F01-AC15
+- Detectado en: v0.2.1/02 / `app/Services/MatchResponse.php`, `resources/js/Game/ui/aiSteps.js`
+- Hueco: (1) el contrato dice que, pasado 64 KB, se omiten los `view` intermedios, pero no cómo los presenta el navegador, ni qué ve quien recarga mientras se reproducen los pasos. (2) La sección «Diseño» de la unidad pide ~450 ms entre acciones, pero el AC15 y GAP-013 piden las pausas de v0.1. (3) Los eventos de la acción del jugador (los de «Pasar turno») no tienen un `view` propio.
+- Defecto aplicado: sin `view` en algún paso (o sin `steps`, partida guardada antes de v0.2.1) el navegador presenta todos los eventos de golpe sobre el `view` final. Al recargar, la pantalla se abre en el estado visible final sin repetir los pasos (los eventos solo se animan con `seq` 0); el reintento del mismo `seq` sí devuelve los `steps` guardados y los reproduce.
+- Pausas: manda el AC15, así que se usan las de v0.1 (`runAi`): 700 ms antes de la primera acción, 800 ms tras jugar y 650 ms tras atacar, con la embestida antes de cada ataque; el resaltado de 600 ms no pisa al del paso siguiente. Con `prefers-reduced-motion`, sin pausas.
+- Eventos de la acción del jugador: se animan sobre el estado visible anterior (arreglarlo exigiría enviar el `view` posterior a esa acción). Solo afecta a «Pasar turno», cuyos eventos son turno y robos.
+- Si la animación de un paso falla, la pantalla se pinta con el `view` final de la raíz.
+- Estado: abierto

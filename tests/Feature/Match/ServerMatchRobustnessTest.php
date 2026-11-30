@@ -75,7 +75,7 @@ class ServerMatchRobustnessTest extends TestCase
         $response = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk();
         $retry = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk(); // AC11: misma respuesta
 
-        $effect = collect($response->json('events'))->first(fn ($e) => $e['type'] === 'effect' && $e['card'] === 'millor');
+        $effect = collect($response->json('steps'))->flatMap(fn ($step) => $step['events'])->first(fn ($e) => $e['type'] === 'effect' && $e['card'] === 'millor');
         $this->assertNotNull($effect, 'La IA ha jugado Millor.');
         $this->assertNull($effect['gained']);
         foreach ([$response->getContent(), json_encode($match->fresh()->last_response), $retry->getContent()] as $json) {

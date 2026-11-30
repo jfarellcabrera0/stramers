@@ -54,7 +54,7 @@ class MatchService
             $match->catalog_snapshot = $snapshot;
             $match->state = $result['state'];
             $match->seq = 0;
-            $match->last_response = $this->response(0, $result);
+            $match->last_response = MatchResponse::build(0, $result);
 
             try {
                 $match->save();
@@ -110,7 +110,7 @@ class MatchService
             return [422, $this->illegal($result['error'])];
         }
 
-        $response = $this->response($seq, $result);
+        $response = MatchResponse::build($seq, $result);
         $values = [
             'seq' => $seq,
             'state' => json_encode($result['state']),
@@ -202,23 +202,6 @@ class MatchService
             'error' => $code,
             'message' => 'La acción no es legal ahora mismo.',
             'errors' => ['action' => ['La acción no es legal ahora mismo.']],
-        ];
-    }
-
-    /**
-     * Lo que ve el navegador. Es el único lugar donde se decide qué sale de `result`.
-     *
-     * @param  array<string, mixed>  $result
-     * @return array<string, mixed>
-     */
-    private function response(int $seq, array $result): array
-    {
-        return [
-            'seq' => $seq,
-            'events' => $result['events'],
-            'view' => $result['view'],
-            'legalActions' => $result['legalActions'],
-            'over' => $result['over'],
         ];
     }
 }
