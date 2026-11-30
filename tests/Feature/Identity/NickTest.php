@@ -182,7 +182,7 @@ class NickTest extends TestCase
         $this->assertContains('users_nick_unique', array_column(Schema::getIndexes('users'), 'name'));
     }
 
-    public function test_carrera_de_registro_da_nick_en_uso_y_no_500(): void
+    public function test_ca_p01_f01_a_c02_carrera_de_registro_da_nick_en_uso_y_no_500(): void
     {
         // Otro registro gana la carrera entre la validación y el INSERT.
         User::creating(function () {
@@ -201,7 +201,7 @@ class NickTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'ibai@example.com']);
     }
 
-    public function test_carrera_de_edicion_de_perfil_da_nick_en_uso_y_no_500(): void
+    public function test_ca_p01_f02_a_c01_carrera_de_edicion_de_perfil_da_nick_en_uso_y_no_500(): void
     {
         $this->actingAs($user = User::factory()->create(['nick' => 'libre']));
 
@@ -217,5 +217,39 @@ class NickTest extends TestCase
             ->assertSessionHasErrorsIn('updateProfileInformation', ['nick' => 'Ese nick ya está en uso']);
 
         $this->assertSame('libre', $user->fresh()->nick);
+    }
+
+    public function test_ca_p01_f01_a_c02_carrera_de_registro_por_email_no_se_muestra_como_nick(): void
+    {
+        User::creating(function () {
+            static $done = false;
+            if (! $done) {
+                $done = true;
+                $this->insertUser('otro_nick', 'nick@example.com');
+            }
+        });
+
+        $this->withoutExceptionHandling();
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        $this->post('/register', $this->registration(['nick' => 'distinto', 'email' => 'nick@example.com']));
+    }
+
+    public function test_ca_p01_f02_a_c01_carrera_de_edicion_por_email_no_se_muestra_como_nick(): void
+    {
+        $this->actingAs($user = User::factory()->create(['nick' => 'libre']));
+
+        User::updating(function () {
+            static $done = false;
+            if (! $done) {
+                $done = true;
+                $this->insertUser('otro_nick', 'nick@example.com');
+            }
+        });
+
+        $this->withoutExceptionHandling();
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        $this->put('/user/profile-information', ['name' => 'Nick Nick', 'nick' => 'Nuevo_nick', 'email' => 'nick@example.com']);
     }
 }

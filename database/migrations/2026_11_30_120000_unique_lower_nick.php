@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Schema;
  * `CREATE UNIQUE INDEX ... ON users (lower(nick))` es válido tal cual en SQLite (3.9+) y Postgres.
  * MySQL/MariaDB no se usan: su colación por defecto ya compara sin distinguir mayúsculas, así que el
  * índice antiguo ya da la garantía y aquí no se crea nada (su sintaxis de índice funcional es otra).
+ * Esa garantía en MySQL depende de DB_COLLATION (por defecto utf8mb4_unicode_ci; con una colación _bin se
+ * pierde). OT-004 deja la base de producción sin decidir (Postgres según arquitectura.md).
  */
 return new class extends Migration
 {

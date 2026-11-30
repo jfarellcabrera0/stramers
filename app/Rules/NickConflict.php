@@ -20,12 +20,36 @@ class NickConflict
      */
     public static function convert(UniqueConstraintViolationException $e, ?string $errorBag = null): never
     {
-        if (! str_contains(strtolower($e->getMessage()), 'nick')) {
+        if (! self::isNickViolation($e)) {
             throw $e;
         }
 
         $exception = ValidationException::withMessages(['nick' => self::MESSAGE]);
 
         throw $errorBag ? $exception->errorBag($errorBag) : $exception;
+    }
+
+    /**
+     * Decide con el índice, las columnas o el mensaje del driver (sin la SQL ni los bindings, que pueden
+     * contener «nick» en un email o un nombre). Nombres: SQLite `index 'users_nick_lower_unique'` o
+     * `users.nick`; Postgres `users_nick_lower_unique`/`users_nick_unique`; MySQL `users.users_nick_unique`.
+     */
+    private static function isNickViolation(UniqueConstraintViolationException $e): bool
+    {
+        $names = ['users_nick_lower_unique', 'users_nick_unique', 'users.nick'];
+
+        if (in_array($e->index, ['users_nick_lower_unique', 'users_nick_unique'], true) || in_array('nick', $e->columns, true)) {
+            return true;
+        }
+
+        $driverMessage = $e->getPrevious()?->getMessage() ?? '';
+
+        foreach ($names as $name) {
+            if (str_contains($driverMessage, $name)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
