@@ -23,5 +23,9 @@
         "vite": "^6.0",
         "vitest": "^3.2.7",
         "vue": "^3.3.13"
+    },
+    "dependencies": {
+        "laravel-echo": "2.6.3",
+        "pusher-js": "8.6.0"
     }
 }

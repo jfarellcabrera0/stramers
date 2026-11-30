@@ -271,3 +271,17 @@ Formato:
 - Hueco: (1) la spec no dice qué hacer en MySQL/MariaDB; (2) no dice si el índice único antiguo (`users_nick_unique`) se conserva; (3) no dice qué hacer si ya hay nicks que solo difieren en mayúsculas; (4) no dice qué mensaje da la carrera de dos registros.
 - Defecto aplicado: (1) `CREATE UNIQUE INDEX users_nick_lower_unique ON users (lower(nick))` en SQLite y Postgres; en MySQL/MariaDB la migración no hace nada (su colación por defecto ya compara sin distinguir mayúsculas y la sintaxis funcional es otra), sin probar en MySQL, y su garantía depende de DB_COLLATION (por defecto `utf8mb4_unicode_ci`; con una colación `_bin` se pierde). OT-004 deja la base de producción sin decidir (Postgres según arquitectura.md) y la CI solo usa SQLite (no hay job de Postgres todavía). (2) Se conserva el índice antiguo (redundante, pero sin riesgo). (3) La migración falla con un mensaje que lista los nicks en conflicto y no modifica datos; la resolución es manual. (4) La violación de unicidad del nick en el registro y en la edición de perfil se convierte en «Ese nick ya está en uso» (mismo error de validación); otras violaciones se relanzan. Probado en SQLite; Postgres real sin probar.
 - Estado: abierto
+
+## GAP-039: Qué hacen «Aceptar» y «Rechazar» antes de v0.3/05 y qué ve quien no estaba conectado
+- Ref: CAP18-F01-AC01, CAP18-F01-AC02
+- Detectado en: v0.3/04 / `resources/js/Components/Invitations/`
+- Hueco: el AC01 pide que el aviso lleve «Aceptar» y «Rechazar», pero aceptar crea la partida (v0.3/05) y rechazar/caducar es el AC02 (v0.3/05). Tampoco dice qué ve quien abre la web con una invitación pendiente que se emitió cuando no estaba conectado.
+- Defecto aplicado: «Aceptar» se muestra deshabilitado; «Rechazar» solo oculta el aviso en ese navegador (la invitación sigue `pending` en el servidor hasta caducar). El aviso desaparece solo a la hora `expiresAt`. No hay lectura de invitaciones pendientes: quien recarga o se conecta después no ve el aviso. El componente solo está en las pantallas con `GameLayout` (no en la pantalla de partida ni en las de autenticación). v0.3/05 conecta las rutas y las invitaciones pendientes.
+- Estado: propuesto (defecto aplicado en v0.3/04)
+
+## GAP-040: Autorización de «Invitar», errores sin filtración y límite de frecuencia
+- Ref: CAP18-F01-AC01, CAP18-F01-AC03, OQ-018
+- Detectado en: v0.3/04 / `app/Policies/InvitationPolicy.php`, `app/Http/Requests/InviteFriendRequest.php`, `routes/channels.php`
+- Hueco: la spec no dice qué pasa con un nick que no existe o que no es amigo (AC03 pide mostrar el motivo), ni cuántas invitaciones se pueden enviar, ni cómo se autentica el canal.
+- Defecto aplicado: un nick inexistente y un jugador que no es amigo dan el mismo error `invitation` («Solo puedes invitar a tus amigos»), para no revelar si el nick existe. Otros motivos: a uno mismo, sin mazo seleccionado («Elige un mazo») e invitación pendiente (sin caducar) al mismo amigo. Límite de 10 invitaciones por minuto y jugador. Que el invitado esté en una partida y la regla de una sola invitación enviada pendiente quedan para v0.3/05 (AC02, AC03). Caducidad en `config/stramers.php` (`invitations.ttl_seconds`, 120 s, OQ-018 abierta). La autorización del canal usa la sesión web (`POST /broadcasting/auth`, `web` + `auth:sanctum`): un visitante recibe 401 y otro jugador 403.
+- Estado: propuesto (defecto aplicado en v0.3/04)
