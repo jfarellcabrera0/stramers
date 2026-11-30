@@ -22,6 +22,7 @@ import { cloneState, createMatch } from './state.js';
 
 export { createMatch, cloneState, canAttack, canPlay, needsPick, targetsFor, opponentOf };
 export { buildRandomDeck } from './deck.js';
+export { deriveSeed } from './rng.js';
 export { hasEffect, ownerOf, findUnit } from './core.js';
 export { buildCardIndex, unprogrammedSlugs } from './mechanics.js';
 export { cardDefsFor, eventSlugs, filterEvents, legalActionsFor, viewFor } from './view.js';

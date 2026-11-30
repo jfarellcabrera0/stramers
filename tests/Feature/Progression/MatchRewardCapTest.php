@@ -105,7 +105,7 @@ class MatchRewardCapTest extends TestCase
         $user = $this->player();
         $first = $this->setUpTable($this->start($user), [], 3, [$this->unit(901, 'xokas', 4, 4)], [], 3);
         $second = $first->replicate();
-        $second->forceFill(['seed' => $first->seed + 1])->save();
+        $second->forceFill(['seed' => strrev($first->seed)])->save();
         $second = $this->setUpTable($second, [], 3, [$this->unit(901, 'xokas', 4, 4)], [], 3);
 
         $this->act($user, $first, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertJsonPath('reward.coins', 100);
