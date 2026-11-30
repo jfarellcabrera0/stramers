@@ -89,7 +89,7 @@ const targetId = (t) => (t === 'face' ? 'face' : t?.uid);
 export const DIFFICULTIES = ['easy', 'normal', 'hard'];
 
 /** Probabilidad de que Fácil juegue una acción legal al azar en vez de como Normal (OQ-012). */
-export const EASY_RANDOM_RATE = 0.5;
+const EASY_RANDOM_RATE = 0.5;
 
 /** Pesos de la evaluación de Difícil, ajustados con simulaciones (CAP12-F01-AC03). */
 const HARD_WEIGHTS = { viewers: 1, board: 2, card: 1, cardCost: 1, unspentBit: 1 };
@@ -99,10 +99,11 @@ function evaluate(state, index) {
     const me = state.channels[index];
     const rival = state.channels[1 - index];
     if (state.over) return state.over === 'draw' ? 0 : (state.over === 'win') === (index === 0) ? 1e6 : -1e6;
+    // De la mano rival solo se cuenta cuántas cartas hay (es público); de la propia, también su coste.
     const side = (ch) =>
         ch.viewers * HARD_WEIGHTS.viewers +
         ch.board.reduce((n, u) => n + (u.building ? score(u) * 0.5 : score(u)) * HARD_WEIGHTS.board, 0) +
-        ch.hand.reduce((n, c) => n + HARD_WEIGHTS.card + state.cards[c.id].cost * HARD_WEIGHTS.cardCost, 0) -
+        ch.hand.reduce((n, c) => n + HARD_WEIGHTS.card + (ch === me ? state.cards[c.id].cost * HARD_WEIGHTS.cardCost : 0), 0) -
         (ch === me ? ch.bits * HARD_WEIGHTS.unspentBit : 0);
 
     return side(me) - side(rival);

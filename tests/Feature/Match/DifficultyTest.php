@@ -140,7 +140,7 @@ class DifficultyTest extends TestCase
 
             // Node real: el jugador pasa turno varias veces y la IA responde con su estrategia, sin error.
             for ($seq = 1; $seq <= 3; $seq++) {
-                $response = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => $seq, 'action' => ['type' => 'endTurn']])->assertOk();
+                $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => $seq, 'action' => ['type' => 'endTurn']])->assertOk();
             }
             $this->assertSame(3, $match->fresh()->seq);
         }

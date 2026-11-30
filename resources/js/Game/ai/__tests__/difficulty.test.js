@@ -24,7 +24,7 @@ describe('Dificultad de la IA', () => {
         expect(chooseAction(start(games[0].seed))).toEqual(games[0].actions[0]);
     });
 
-    it('CAP12_F01_AC01 las tres dificultades existen y devuelven una acción legal', () => {
+    it('CAP12_F01_AC03 las tres dificultades existen y devuelven una acción legal', () => {
         expect(DIFFICULTIES).toEqual(['easy', 'normal', 'hard']);
         for (const difficulty of DIFFICULTIES) {
             const state = start(games[0].seed);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { applyAction, buildRandomDeck, createMatch } from '../../engine/index.js';
 import { cards } from '../../engine/__tests__/helpers.js';
 import { simulateVersus } from '../../sim/simulate.js';
@@ -9,9 +9,14 @@ const start = (seed) => createMatch({ cards, playerDeck: buildRandomDeck(cards, 
 
 describe('Fuerza de las dificultades (CAP12-F01-AC03)', () => {
     // Normal contra Normal es el punto de referencia: ambos lados juegan igual.
-    const normal = simulateVersus(cards, { games: GAMES, seed: 1, subject: 'normal', opponent: 'normal' });
-    const easy = simulateVersus(cards, { games: GAMES, seed: 1, subject: 'easy', opponent: 'normal' });
-    const hard = simulateVersus(cards, { games: GAMES, seed: 1, subject: 'hard', opponent: 'normal' });
+    let normal;
+    let easy;
+    let hard;
+    beforeAll(() => {
+        normal = simulateVersus(cards, { games: GAMES, seed: 1, subject: 'normal', opponent: 'normal' });
+        easy = simulateVersus(cards, { games: GAMES, seed: 1, subject: 'easy', opponent: 'normal' });
+        hard = simulateVersus(cards, { games: GAMES, seed: 1, subject: 'hard', opponent: 'normal' });
+    }, 120000);
 
     it('CAP12_F01_AC03 fácil gana 10 puntos menos que normal', () => {
         expect(easy.winRate).toBeLessThanOrEqual(normal.winRate - 0.1);
@@ -61,13 +66,17 @@ describe('Fuerza de las dificultades (CAP12-F01-AC03)', () => {
         expect(worst).toBeLessThan(1000);
     });
 
-    it('CAP12_F01_AC03 las estrategias no usan Math.random', () => {
+    it('CAP12_F01_AC03 las estrategias no usan Math.random durante una partida completa', () => {
         const original = Math.random;
         Math.random = () => {
             throw new Error('Math.random');
         };
         try {
-            for (const difficulty of ['easy', 'hard']) expect(() => chooseAction(start(3), { difficulty })).not.toThrow();
+            for (const difficulty of ['easy', 'hard']) {
+                let state = start(3);
+                for (let i = 0; i < 400 && !state.over; i++) state = applyAction(state, chooseAction(state, { difficulty })).state;
+                expect(state.over).toBeTruthy();
+            }
         } finally {
             Math.random = original;
         }
