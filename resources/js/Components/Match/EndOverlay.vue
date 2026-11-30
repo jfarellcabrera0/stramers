@@ -5,6 +5,9 @@ import { computed } from 'vue';
 const props = defineProps({
     result: { type: String, required: true }, // win | lose | draw
     reason: { type: String, default: null }, // grefg si ha ganado por el récord
+    xp: { type: Number, default: null }, // XP ganada: la dan todas las partidas válidas (CAP13-F01-AC01)
+    reward: { type: Object, default: null }, // { coins, dailyCapReached }: solo la victoria da monedas (CAP11-F02)
+    levelUp: { type: Object, default: null }, // { from, level, levels[], coins }: niveles cruzados con la partida (CAP13-F01-AC03)
 });
 defineEmits(['again', 'back']);
 
@@ -18,6 +21,8 @@ const message = computed(() => {
         draw: 'Los dos canales se han quedado sin viewers a la vez.',
     }[props.result];
 });
+const coins = computed(() => (props.result === 'win' && props.reward?.coins > 0 ? props.reward.coins : 0));
+const capReached = computed(() => props.result === 'win' && props.reward?.dailyCapReached === true);
 </script>
 
 <template>
@@ -25,6 +30,14 @@ const message = computed(() => {
         <div class="box" role="dialog" aria-modal="true" aria-labelledby="end-title">
             <h2 id="end-title" data-testid="end-title">{{ title }}</h2>
             <p data-testid="end-message">{{ message }}</p>
+            <p v-if="levelUp" class="reward">
+                <span class="float banner level-up" data-testid="level-up">¡Nivel {{ levelUp.level }}!</span>
+            </p>
+            <p v-if="levelUp?.levels?.length > 1" class="reward"><span class="chip" data-testid="level-up-count">Has subido {{ levelUp.levels.length }} niveles</span></p>
+            <p v-if="levelUp?.coins > 0" class="reward"><span class="chip coin" data-testid="level-up-coins">+{{ levelUp.coins }} {{ levelUp.coins === 1 ? 'moneda' : 'monedas' }} por subir de nivel</span></p>
+            <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
+            <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins">+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
+            <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>
             <button class="btn primary" data-testid="again" @click="$emit('again')">Otra partida</button>
             <button class="btn" data-testid="back" @click="$emit('back')">Volver al menú</button>
         </div>

@@ -40,7 +40,7 @@ Experiencia, Nivel, Partida válida.
 Chip «Nv. N» y una barra pixelada de 10 segmentos.
 
 ## Relaciones y prerrequisitos
-**OQ-014 (valores).** Sin resolver, se usa el defecto A y se anota como GAP.
+OQ-014 (resuelta: opción A).
 
 ## Primer checkpoint
 Falla primero `test_CAP13_F01_AC01_victoria_valida_da_xp`.

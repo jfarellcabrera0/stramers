@@ -43,8 +43,9 @@ Términos canónicos de Stramers:
 | Chat del directo | `stream_chat` | Chat simulado que reacciona a la partida. No es mensajería entre jugadores. | chat (a secas, en código) |
 | Motor de combate | `engine` | Módulo puro que aplica las reglas de la partida. | lógica del juego, game manager |
 | Semilla | `seed` | Número que fija el azar de una partida para reproducirla. | random id |
-| Partida válida | `MatchStatus::Valid` | Partida cuyo resultado ha confirmado el servidor al repetirla. Solo estas dan recompensas. | partida verificada, legit |
-| Repetición | `replay` | Volver a jugar en el servidor una partida con su semilla, sus mazos y las acciones del jugador para obtener el resultado real. | simulación (para esto), reproducción |
+| Partida válida | `MatchStatus::Finished` | Partida que el servidor ha llevado hasta el final (ADR-0006). Solo estas cuentan en las victorias y derrotas y dan recompensas. | partida verificada, legit |
+| Estado visible | `view` | Lo que el servidor deja ver al jugador de una partida: su mano, las dos mesas, los contadores de cada canal y el turno. Nunca la semilla, el orden de los mazos ni la mano de la IA. | estado (a secas, en la API), snapshot |
+| Acción | `action` | Intención del jugador (jugar una carta, atacar o pasar el turno), con su número de secuencia, que el servidor aplica si es legal. | jugada (en código), movimiento |
 | Dificultad | `difficulty` (`easy`, `normal`, `hard`) | Nivel de juego de la IA: Fácil, Normal o Difícil. Solo cambia sus decisiones. | modo, nivel (para esto) |
 | Recompensa | `reward` | Monedas que da una victoria válida, una subida de nivel o un logro. | premio, botín |
 | Experiencia | `xp` | Puntos que da cada partida válida y que suben el nivel. | puntos, exp |

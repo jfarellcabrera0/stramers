@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import GameLayout from '@/Layouts/GameLayout.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
@@ -12,7 +12,7 @@ const page = usePage();
 // Lista declarativa de accesos: una entrada por función (contrato compartido).
 // Cada unidad posterior añade la suya; solo se muestra si su ruta existe (CAP07-F01-AC02).
 const entries = [
-    { key: 'play', label: 'Jugar', route: 'match.play', needsDeck: true },
+    { key: 'play', label: 'Jugar', route: 'match.store', method: 'post', needsDeck: true },
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
     { key: 'collection', label: 'Colección', route: 'collection.index' },
     { key: 'decks', label: 'Mis mazos', route: 'decks.index' },
@@ -33,7 +33,19 @@ const coins = computed(() => page.props.coins);
 const selectedDeck = computed(() => page.props.selectedDeck);
 const warning = computed(() => page.props.flash?.warning);
 const unread = computed(() => page.props.notifications?.unread ?? 0);
+const currentMatch = computed(() => page.props.currentMatch);
 const record = computed(() => page.props.record);
+const progress = computed(() => page.props.progress ?? { level: 1, into: 0, needed: 100, ratio: 0, max: false });
+const filled = computed(() => Math.floor(progress.value.ratio * 10)); // barra de 10 segmentos
+
+// Dificultad (CAP12-F01): se propone la última usada; la valida y guarda el servidor.
+const difficulties = [
+    { key: 'easy', label: 'Fácil' },
+    { key: 'normal', label: 'Normal' },
+    { key: 'hard', label: 'Difícil' },
+];
+const difficulty = ref(page.props.suggestedDifficulty ?? 'normal');
+const recordByDifficulty = computed(() => page.props.recordByDifficulty ?? {});
 </script>
 
 <template>
@@ -49,9 +61,19 @@ const record = computed(() => page.props.record);
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
             </p>
+            <p class="mt-2 flex items-center gap-2" data-testid="level">
+                <Chip data-testid="level-chip">Nv. {{ progress.level }}</Chip>
+                <span class="flex gap-[2px]" role="progressbar" aria-label="Experiencia" aria-valuemin="0" :aria-valuenow="progress.into" :aria-valuemax="progress.needed" data-testid="xp-bar">
+                    <span v-for="i in 10" :key="i" :data-filled="i <= filled" :class="['h-3 w-3 border-2 border-line', i <= filled ? 'bg-coin' : 'bg-panel-2']" />
+                </span>
+                <span class="text-muted" data-testid="xp-text">{{ progress.max ? 'Nivel máximo' : `${progress.into} / ${progress.needed} XP` }}</span>
+            </p>
             <p class="mt-2">
                 <Chip data-testid="record">V {{ record.wins }} · D {{ record.losses }}</Chip>
                 <Chip data-testid="selected-deck">{{ selectedDeck ? `Mazo: ${selectedDeck}` : 'Sin mazo seleccionado' }}</Chip>
+            </p>
+            <p class="mt-2" data-testid="record-by-difficulty">
+                <Chip v-for="d in difficulties" :key="d.key">{{ d.label }} V {{ recordByDifficulty[d.key]?.wins ?? 0 }} · D {{ recordByDifficulty[d.key]?.losses ?? 0 }}</Chip>
             </p>
         </Panel>
 
@@ -62,10 +84,30 @@ const record = computed(() => page.props.record);
         <nav class="grid gap-3" aria-label="Menú principal">
             <template v-for="entry in visibleEntries" :key="entry.key">
                 <!-- «Jugar» necesita un mazo seleccionado (CAP08-F01-AC02). -->
-                <PixelButton v-if="entry.needsDeck && !selectedDeck" disabled data-testid="play-disabled">Elige un mazo</PixelButton>
-                <PixelButton v-else :href="entry.href" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
-                    {{ entry.label }}
+                <!-- Con una partida en curso, «Jugar» pasa a «Continuar partida» (CAP11-F01-AC10). -->
+                <PixelButton v-if="entry.key === 'play' && currentMatch" :href="route('match.show', currentMatch)" primary data-testid="entry-continue">
+                    Continuar partida
                 </PixelButton>
+                <PixelButton v-else-if="entry.needsDeck && !selectedDeck" disabled data-testid="play-disabled">Elige un mazo</PixelButton>
+                <template v-else>
+                    <div v-if="entry.key === 'play'" class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Dificultad">
+                        <button
+                            v-for="d in difficulties"
+                            :key="d.key"
+                            type="button"
+                            role="radio"
+                            :aria-checked="difficulty === d.key"
+                            :data-testid="`difficulty-${d.key}`"
+                            :class="['min-h-[44px] border-[3px] px-1 font-display text-[10px] shadow-pixel', difficulty === d.key ? 'border-text bg-panel text-text' : 'border-line bg-panel-2 text-muted']"
+                            @click="difficulty = d.key"
+                        >
+                            {{ d.label }}
+                        </button>
+                    </div>
+                    <PixelButton :href="entry.href" :method="entry.method ?? 'get'" :data="entry.key === 'play' ? { difficulty } : {}" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
+                        {{ entry.label }}
+                    </PixelButton>
+                </template>
             </template>
             <PixelButton :href="route('logout')" method="post">Cerrar sesión</PixelButton>
         </nav>

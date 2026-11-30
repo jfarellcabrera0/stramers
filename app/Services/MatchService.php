@@ -1,0 +1,221 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Difficulty;
+use App\Enums\MatchStatus;
+use App\Models\Card;
+use App\Models\Deck;
+use App\Models\GameMatch;
+use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Inicia partidas y aplica acciones (ADR-0006) con concurrencia optimista: lee la partida, ejecuta el motor sin
+ * transacción abierta y guarda con un UPDATE condicional a `seq`; si otra petición se adelantó, responde 409.
+ * Si el motor falla no se guarda nada y la partida no cambia.
+ */
+class MatchService
+{
+    private const MAX_TURNS = 200;
+
+    private const SEED_ATTEMPTS = 5;
+
+    public function __construct(
+        private readonly MatchEngine $engine,
+        private readonly SeedGenerator $seeds,
+        private readonly MatchLifecycle $lifecycle,
+        private readonly Progression $progression,
+    ) {}
+
+    /**
+     * Crea la partida con la semilla del servidor, el mazo y una instantánea del catálogo (CAP11-F01-AC01).
+     * El motor se ejecuta fuera de cualquier transacción. Si la semilla ya la usa otra partida del jugador, prueba otra.
+     */
+    public function start(User $user, Deck $deck, Difficulty $difficulty = Difficulty::Normal): GameMatch
+    {
+        $snapshot = Card::orderBy('id')->get()
+            ->map(fn (Card $card) => collect($card->toCatalogArray())->except(['obtainable', 'image_url'])->all())
+            ->values()->all();
+        $slugs = $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
+
+        for ($attempt = 1; ; $attempt++) {
+            $seed = $this->seeds->next();
+            $result = $this->engine->create($snapshot, $slugs, $difficulty->value, $seed);
+
+            $match = new GameMatch;
+            $match->user_id = $user->id;
+            $match->deck_id = $deck->id;
+            $match->status = MatchStatus::Started;
+            $match->difficulty = $difficulty->value;
+            $match->seed = $seed;
+            $match->catalog_snapshot = $snapshot;
+            $match->state = $result['state'];
+            $match->seq = 0;
+            $match->last_response = $this->response(0, $result);
+
+            try {
+                $match->save();
+                // La última dificultad usada es la que el menú propone la próxima vez (CAP12-F01-AC01). Si la petición
+                // no la traía, `$difficulty` ya es la última usada, así que no se sobrescribe con otra (GAP-023).
+                $user->forceFill(['last_difficulty' => $difficulty->value])->save();
+            } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
+                if ($attempt >= self::SEED_ATTEMPTS) {
+                    throw $e;
+                }
+
+                continue;
+            }
+
+            return $match;
+        }
+    }
+
+    /**
+     * Aplica la acción del jugador (jugar, atacar o pasar turno) y, si pasa el turno, el turno de la IA (CAP11-F01-AC08, AC09).
+     * Node corre sin transacción abierta; el guardado es un UPDATE condicional a `seq`, así que dos envíos
+     * a la vez no aplican la misma acción dos veces: la petición que pierde la carrera recibe la respuesta de la ganadora
+     * (200 si guardó su mismo seq, 409 si guardó otro). La idempotencia es por seq, no por acción (GAP-020).
+     *
+     * @param  array<string, mixed>  $action
+     * @return array{0: int, 1: array<string, mixed>} código HTTP y cuerpo
+     */
+    public function act(GameMatch $match, int $seq, array $action): array
+    {
+        $match = GameMatch::findOrFail($match->id);
+
+        if ($match->last_response === null) { // partida de v0.1: no tiene estado de servidor
+            return [409, ['error' => 'match_not_active']];
+        }
+        if ($this->lifecycle->abandonIfStale($match)) { // caducada y aún sin marcar: no se juega (CAP11-F01-AC05)
+            return [409, ['error' => 'match_not_active']];
+        }
+        if ($seq === $match->seq) { // reintento de la última acción: misma respuesta, sin aplicar nada (CAP11-F01-AC11)
+            return [200, $match->last_response];
+        }
+        if ($match->status !== MatchStatus::Started || $seq !== $match->seq + 1) {
+            return [409, $match->last_response];
+        }
+
+        // Primera barrera, sin arrancar Node: solo se aplica lo que el servidor ofreció como legal en su última respuesta.
+        // La segunda es la de `cli.js`, que repite la comprobación sobre el estado.
+        if (! $this->isOffered($action, $match->last_response['legalActions'] ?? [])) {
+            return [422, $this->illegal('illegal_action')];
+        }
+
+        $result = $this->engine->act($match->catalog_snapshot, $match->state, $action, $match->difficulty);
+        if (isset($result['error'])) {
+            return [422, $this->illegal($result['error'])];
+        }
+
+        $response = $this->response($seq, $result);
+        $values = [
+            'seq' => $seq,
+            'state' => json_encode($result['state']),
+            'last_response' => json_encode($response),
+        ];
+        if ($result['over'] !== null) {
+            $values += [
+                'status' => MatchStatus::Finished->value,
+                'result' => $result['over'],
+                'turns' => min($result['view']['turn'], self::MAX_TURNS),
+                'stats' => json_encode($result['stats'] ?? null),
+                'finished_at' => now(),
+            ];
+        }
+
+        // Sin fin de partida, UPDATE condicional a secas. Con fin, el UPDATE y la recompensa van en la misma transacción
+        // y solo cobra quien gana el UPDATE (GAP-016, GAP-022): la petición que pierde la carrera no cobra.
+        if ($result['over'] === null) {
+            $saved = $this->conditionalUpdate($match, $values);
+        } else {
+            $saved = DB::transaction(function () use ($match, $values, &$response) {
+                // Primera sentencia: bloquear al jugador, antes de cualquier lectura de la partida. Así, con REPEATABLE READ
+                // (InnoDB) la instantánea de la transacción se fija con el bloqueo ya tomado y el recuento del tope diario ve
+                // el fin de otra partida del mismo jugador. Orden de bloqueos jugador -> partida, como Wallet y PackOpener (GAP-022).
+                User::query()->whereKey($match->user_id)->lockForUpdate()->value('id');
+
+                $saved = $this->conditionalUpdate($match, $values);
+                if ($saved === 1) {
+                    $reward = $this->progression->rewardMatch(GameMatch::findOrFail($match->id));
+                    $response['xp'] = $reward['xp'];
+                    $response['levelUp'] = $reward['levelUp'];
+                    $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached']];
+                    // El reintento del último seq devuelve también la recompensa.
+                    GameMatch::whereKey($match->id)->update(['last_response' => json_encode($response)]);
+                }
+
+                return $saved;
+            });
+        }
+
+        if ($saved === 0) { // otra petición se adelantó
+            $current = GameMatch::findOrFail($match->id);
+            $body = $current->last_response ?? ['error' => 'match_not_active'];
+
+            // Si la ganadora guardó este mismo seq, es un reintento simultáneo: recibe la misma respuesta (AC11).
+            return [$current->seq === $seq ? 200 : 409, $body];
+        }
+
+        return [200, $response];
+    }
+
+    /**
+     * UPDATE condicional a `seq` y a que siga en curso: devuelve las filas afectadas (0 = otra petición se adelantó).
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function conditionalUpdate(GameMatch $match, array $values): int
+    {
+        return GameMatch::query()
+            ->whereKey($match->id)
+            ->where('seq', $match->seq)
+            ->where('status', MatchStatus::Started->value)
+            ->update($values);
+    }
+
+    /**
+     * @param  array<string, mixed>  $action
+     * @param  array<int, array<string, mixed>>  $legalActions
+     */
+    private function isOffered(array $action, array $legalActions): bool
+    {
+        ksort($action);
+        foreach ($legalActions as $legal) {
+            ksort($legal);
+            if ($legal === $action) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<string, mixed> cuerpo de un 422 con la forma de un error de validación */
+    private function illegal(string $code): array
+    {
+        return [
+            'error' => $code,
+            'message' => 'La acción no es legal ahora mismo.',
+            'errors' => ['action' => ['La acción no es legal ahora mismo.']],
+        ];
+    }
+
+    /**
+     * Lo que ve el navegador. Es el único lugar donde se decide qué sale de `result`.
+     *
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
+     */
+    private function response(int $seq, array $result): array
+    {
+        return [
+            'seq' => $seq,
+            'events' => $result['events'],
+            'view' => $result['view'],
+            'legalActions' => $result['legalActions'],
+            'over' => $result['over'],
+        ];
+    }
+}
