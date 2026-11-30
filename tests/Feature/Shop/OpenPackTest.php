@@ -4,6 +4,7 @@ namespace Tests\Feature\Shop;
 
 use App\Enums\CoinReason;
 use App\Enums\PackType;
+use App\Events\PackOpened;
 use App\Exceptions\InsufficientCoins;
 use App\Models\Card;
 use App\Models\CoinTransaction;
@@ -12,6 +13,7 @@ use App\Services\PackOpener;
 use App\Services\Wallet;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 use RuntimeException;
@@ -26,6 +28,9 @@ class OpenPackTest extends TestCase
         parent::setUp();
 
         $this->seed(CardSeeder::class);
+        // Doble de test: aquí solo se prueba la tienda; los logros que dispara PackOpened (con sus monedas de
+        // recompensa) se prueban en NonMatchAchievementsTest (v0.2/12).
+        Event::fake([PackOpened::class]);
         // Azar con semilla: los sorteos son reproducibles.
         $this->app->instance(Randomizer::class, new Randomizer(new Mt19937(2026)));
     }
