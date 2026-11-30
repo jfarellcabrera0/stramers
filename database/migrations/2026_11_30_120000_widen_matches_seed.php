@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Schema;
  * La semilla pasa de un entero de 31 bits a 128 bits como 32 caracteres hexadecimales (CAP11-F01-AC14, GAP-015, GAP-032).
  * El índice único (user_id, seed) se conserva. Las partidas terminadas o abandonadas se conservan con su semilla antigua
  * escrita en hexadecimal; las `started` se abandonan, porque su `state.rng` es del generador anterior (mulberry32).
+ *
+ * Despliegue: migrar en ventana de mantenimiento (`php artisan down`, `migrate`, cambio de versión, `php artisan up`).
+ * Si el código viejo siguiera sirviendo tras migrar, crearía partidas `started` con `state.rng` entero y, con el motor
+ * nuevo, cada acción daría 503 y el jugador quedaría bloqueado hasta 24 h (GAP-033). El UPDATE es fila a fila (`each`):
+ * se acepta con SQLite y con la ventana de mantenimiento. `down()` es lossy: ver su comentario.
  */
 return new class extends Migration
 {
@@ -37,7 +42,7 @@ return new class extends Migration
         });
 
         Schema::table('matches', function (Blueprint $table) {
-            $table->unsignedBigInteger('seed')->change();
+            $table->unsignedBigInteger('seed')->using('seed::bigint')->change(); // `using` solo afecta a Postgres
         });
     }
 };

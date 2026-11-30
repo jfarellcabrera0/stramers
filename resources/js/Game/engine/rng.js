@@ -2,7 +2,9 @@
 // (state.rng: 4 enteros sin signo de 32 bits, serializable en JSON), así que clonar el estado clona también el azar
 // y la partida es reproducible. Ni el motor ni la IA usan Math.random. Sustituye a mulberry32 (GAP-015, GAP-032).
 // sfc32 no es criptográfico: la protección de la información oculta es que la semilla tiene 128 bits, la elige el
-// servidor con un CSPRNG y no sale de él (ver docs/tech/equilibrio.md y GAP-032).
+// servidor con un CSPRNG y no sale de él (GAP-015, GAP-032).
+// Es una variante de sfc32: el contador se suma a la salida después de incrementarse (no es el sfc32 canónico, que
+// suma el contador sin incrementar antes). Se deja así: la calidad estadística es la misma y las fixtures dependen de ella.
 
 const WARMUP = 12;
 

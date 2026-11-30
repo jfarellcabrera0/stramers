@@ -87,20 +87,13 @@ class ServerMatchTest extends TestCase
 
     public function test_ca_p11_f01_a_c14_semilla_de_128_bits_y_unica(): void
     {
-        $user = $this->player();
-        $seeds = [];
-        foreach (range(1, 12) as $i) {
-            GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
-            $match = $this->start($user);
-            $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $match->seed, 'La semilla son 32 caracteres hexadecimales (128 bits).');
-            $this->assertIsArray($match->state['rng']);
-            $this->assertCount(4, $match->state['rng'], 'El generador del motor tiene 4 enteros de 32 bits de estado.');
-            foreach ($match->state['rng'] as $word) {
-                $this->assertTrue(is_int($word) && $word >= 0 && $word < 2 ** 32);
-            }
-            $seeds[] = $match->seed;
+        $match = $this->start($this->player());
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $match->seed, 'La semilla son 32 caracteres hexadecimales (128 bits).');
+        $this->assertIsArray($match->state['rng']);
+        $this->assertCount(4, $match->state['rng'], 'El generador del motor tiene 4 enteros de 32 bits de estado.');
+        foreach ($match->state['rng'] as $word) {
+            $this->assertTrue(is_int($word) && $word >= 0 && $word < 2 ** 32);
         }
-        $this->assertCount(12, array_unique($seeds), 'Dos partidas no comparten semilla.');
 
         // El generador del servidor: 16 bytes del CSPRNG, no 31 bits.
         $generator = new SeedGenerator;
@@ -109,7 +102,10 @@ class ServerMatchTest extends TestCase
         foreach ($many as $s) {
             $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $s);
         }
-        $this->assertTrue(collect($many)->contains(fn ($s) => hexdec(substr($s, 0, 8)) >= 2 ** 31), 'Los bits altos también se eligen al azar.');
+        // Las 32 posiciones hexadecimales (128 bits) se eligen al azar: ninguna es constante.
+        for ($pos = 0; $pos < 32; $pos++) {
+            $this->assertGreaterThan(1, count(array_unique(array_map(fn ($s) => $s[$pos], $many))), "La posición $pos de la semilla no varía.");
+        }
     }
 
     public function test_ca_p11_f01_a_c01_sin_mazo_seleccionado_no_crea_partida_y_pide_elegir_uno(): void

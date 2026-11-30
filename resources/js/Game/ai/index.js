@@ -1,7 +1,7 @@
 // IA del prototipo v0.10 sobre la interfaz pública del motor. Decide una acción cada vez:
 // primero juega cartas (la más cara que pueda) y después ataca con cada creador; al final, pasa turno.
 // Es determinista: todo el azar (solo el de Fácil) sale del generador sembrado del estado; nunca Math.random.
-import { applyActionInPlace, canAttack, canPlay, cloneState, hasEffect, legalActions, needsPick, opponentOf, targetsFor } from '../engine/index.js';
+import { applyActionInPlace, canAttack, canPlay, cloneState, deriveSeed, hasEffect, legalActions, needsPick, opponentOf, targetsFor } from '../engine/index.js';
 import { randInt, nextFloat } from '../engine/rng.js';
 
 const score = (u) => u.atk * 2 + u.hp + (u.silenced ? 0 : 2) + (u.id === 'grefg' ? 20 : 0);
@@ -123,8 +123,8 @@ function chooseHard(state) {
             value = evaluate(state, index);
         } else {
             const probe = cloneState(state);
-            // El generador del ensayo se desvía para no adelantar el azar real de la partida.
-            probe.rng[0] = (probe.rng[0] ^ 0x9e3779b9) >>> 0;
+            // El generador del ensayo se desvía (los 128 bits) para no adelantar el azar real de la partida (GAP-024).
+            probe.rng = deriveSeed(probe.rng, 3);
             applyActionInPlace(probe, action);
             // Tras la acción probada se termina el turno como Normal y se mira cómo queda la mesa.
             for (let guard = 0; guard < 40 && !probe.over && probe.cur === index; guard++) {
