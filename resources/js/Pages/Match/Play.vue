@@ -4,7 +4,6 @@ import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
-import { useMatchReport } from '@/Game/ui/useMatchReport.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
@@ -12,23 +11,26 @@ import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
 
-// Partida contra la IA. El catálogo llega como props del servidor (nunca una copia en el cliente) y el motor
-// corre en el navegador (ADR-0002).
+// Partida contra la IA dirigida por el servidor (ADR-0006): la pantalla recibe el estado visible, nunca la semilla.
 const props = defineProps({
-    cards: { type: Array, required: true },
-    deck: { type: Array, default: null },
-    seed: { type: Number, required: true },
-    deckId: { type: Number, required: true },
+    matchId: { type: Number, required: true },
+    seq: { type: Number, required: true },
+    view: { type: Object, required: true },
+    legalActions: { type: Array, required: true },
+    events: { type: Array, default: () => [] },
+    difficulty: { type: String, default: 'normal' },
+    reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
+    xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
+    levelUp: { type: Object, default: null }, // niveles cruzados con la partida si ya terminó (CAP13-F01-AC03)
+    arts: { type: Object, default: () => ({}) },
 });
 
 const root = ref(null);
 const layer = ref(null);
-const m = useMatch({ cards: props.cards, deck: props.deck, seed: props.seed, root, layer });
+const send = async (seq, action) => (await window.axios.post(route('match.act', props.matchId), { seq, action })).data;
+const m = useMatch({ initial: props, send, root, layer });
 const st = computed(() => m.state.value);
-
-// Al terminar la partida se registra en el historial (una partida abandonada no se envía).
-useMatchReport({ state: m.state, deckId: props.deckId, send: (payload) => window.axios.post(route('match.store'), payload) });
-const arts = Object.fromEntries(props.cards.filter((c) => c.image_url).map((c) => [c.slug, c.image_url]));
+const arts = props.arts;
 
 const targets = computed(() => (st.value ? m.validTargets() : new Set()));
 const mine = computed(() => st.value.channels[0]);
@@ -68,7 +70,7 @@ const peekHand = computed(() => {
     return { card, ok, label, cost: bits(card.cost), have: bits(mine.value.bits) };
 });
 
-const again = () => router.visit(route('match.play'), { preserveState: false });
+const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
 const back = () => router.visit(route('menu'));
 </script>
 
@@ -170,7 +172,7 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" @again="again" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" @again="again" @back="back" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>

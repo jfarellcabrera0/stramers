@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Card;
 use App\Models\Deck;
+use App\Models\GameMatch;
 use App\Models\User;
 use App\Services\StarterKit;
 use Database\Seeders\CardSeeder;
@@ -268,10 +269,9 @@ class UpdateCardTest extends TestCase
         $this->actingAs($admin)->put("/admin/cartas/{$raid->id}", $this->form($raid, ['cost' => 7, 'text' => 'Texto editado en administración']))
             ->assertSessionHasNoErrors();
 
-        $this->actingAs($admin->fresh())->get('/partida')->assertInertia(function ($page) {
-            $prop = collect($page->toArray()['props']['cards'])->firstWhere('slug', 'raid');
-            $this->assertSame([7, 'Texto editado en administración'], [$prop['cost'], $prop['text']]);
-        });
+        $this->actingAs($admin->fresh())->post('/partidas')->assertRedirect();
+        $prop = collect(GameMatch::sole()->catalog_snapshot)->firstWhere('slug', 'raid');
+        $this->assertSame([7, 'Texto editado en administración'], [$prop['cost'], $prop['text']]);
     }
 
     public function test_no_admin_no_puede_editar(): void

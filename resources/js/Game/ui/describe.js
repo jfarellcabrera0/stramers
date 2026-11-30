@@ -23,7 +23,7 @@ const effectText = (e, nameOf, cards) => {
         case 'xokas': return `ElXokas manda callar a ${nameOf(e.target)}.`;
         case 'willy': return 'Willyrex invoca un Golem NFT.';
         case 'dalas': return `Dalas destruye a ${nameOf(e.target)}.`;
-        case 'millor': return e.channel === 0 ? `Slots: te toca ${card(e.gained)}.` : 'Slots: el rival se lleva una carta al azar.';
+        case 'millor': return e.channel === 0 ? `Slots: te toca ${e.gained ? card(e.gained) : 'una carta'}.` : 'Slots: el rival se lleva una carta al azar.';
         case 'shylily': return 'Shylily se duplica.';
         case 'patentado': return `${nameOf(e.target)} es inmune hasta tu próximo turno.`;
         case 'impuestos': return `${channelName(1 - e.channel)} pierde 1 bit máximo.`;
@@ -57,7 +57,7 @@ export function logLines(events, nameOf, cards) {
                 break;
             case 'death': text = `${nameOf(e.uid)} (${channelName(e.channel)}) se desconecta.`; break;
             case 'fatigue': text = `${channelName(e.channel)}: sin cartas en el mazo, pierde ${e.amount} viewers.`; break;
-            case 'burn': text = `${channelName(e.channel)}: mano llena, se quema ${card(e.card)}.`; break;
+            case 'burn': text = `${channelName(e.channel)}: mano llena, se quema ${e.card ? card(e.card) : 'una carta'}.`; break;
             case 'comeback': text = e.channel === 1 ? 'El chat del rival se pone de su parte y le dona 1 bit.' : null; break;
             case 'combo': text = '¡COMBO! LMDShow y CameraCafé invocan a IlloJuan.'; break;
             case 'buff': text = e.quiet ? null : `${nameOf(e.uid)} gana +${e.atk}/+${e.hp}.`; break;

@@ -52,6 +52,43 @@ return [
         'legendaria' => 2000,
     ],
 
+    /*
+    | Recompensa por victoria válida (OQ-011, opción A, decidida por el responsable): monedas según la dificultad
+    | de la partida y número máximo de victorias recompensadas por día natural en `timezone`. Pasado el tope la
+    | victoria cuenta, pero no da monedas (CAP11-F02).
+    */
+
+    'rewards' => [
+        'coins' => ['easy' => 50, 'normal' => 100, 'hard' => 200],
+        'daily_cap' => 5,
+        'timezone' => 'Europe/Madrid',
+    ],
+
+    /*
+    | Experiencia y nivel (OQ-014, opción A, decidida por el responsable): XP base por resultado, multiplicada por la
+    | dificultad y redondeada hacia abajo. Pasar del nivel N al N+1 cuesta `level_step` x N XP, hasta `max_level`.
+    | Cada nivel nuevo da `level_reward` monedas (0 = ninguna).
+    */
+
+    'xp' => [
+        'base' => ['win' => 30, 'draw' => 15, 'lose' => 10],
+        'multiplier' => ['easy' => 1, 'normal' => 1.5, 'hard' => 2],
+        'level_step' => 100,
+        'max_level' => 50,
+        'level_reward' => 200,
+    ],
+
+    /*
+    | Motor de combate en el servidor (ADR-0006, OT-007, OT-008): Node lanzado en cada acción.
+    */
+
+    'engine' => [
+        'node' => env('STRAMERS_NODE_BINARY', 'node'),
+        'timeout' => (int) env('STRAMERS_ENGINE_TIMEOUT', 3),
+        // Solo los tests lo cambian con config() (script de prueba); null = resources/js/Game/server/cli.js.
+        'script' => null,
+    ],
+
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],
