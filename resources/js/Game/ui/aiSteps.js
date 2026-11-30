@@ -1,0 +1,40 @@
+// Turno de la IA acción a acción (CAP11-F01-AC15): el servidor manda `steps: [{ events, view }]`, uno por acción de la IA,
+// y el navegador los reproduce con el ritmo de v0.1 (pausa, embestida antes de cada ataque, efectos, sonido y chat).
+// Con `prefers-reduced-motion` los pasos se muestran seguidos, sin pausas.
+
+/** Pausa entre acciones de la IA (prototipo v0.10: unos 450 ms). */
+export const AI_PAUSE_MS = 450;
+
+const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Hay pasos reproducibles: todos traen `view`. Sin `view` (respuesta de más de 64 KB, GAP-035) o sin `steps` (partida guardada antes de v0.2.1) se presenta de golpe. */
+export const hasSteps = (response) => Array.isArray(response.steps) && response.steps.length > 0 && response.steps.every((step) => step.view);
+
+/** Todos los eventos de una respuesta, en orden: la acción del jugador y las de la IA. */
+export const allEvents = (response) => [...response.events, ...(response.steps ?? []).flatMap((step) => step.events)];
+
+/** El ataque de la IA (canal 1) de un paso, si lo hay, como claves de las casillas de la mesa para la embestida. */
+export function aiAttackOf(events) {
+    const attack = events.find((e) => e.type === 'attack' && e.channel === 1);
+
+    return attack ? { attacker: String(attack.attacker), target: attack.target === 'face' ? 'face0' : String(attack.target) } : null;
+}
+
+/**
+ * Reproduce los pasos en orden. `show(step)` pinta el paso; `lunge(attacker, target)` anima la embestida y se espera antes
+ * de pintarlo; `alive()` dice si la pantalla sigue montada. Devuelve false si se interrumpió.
+ */
+export async function playSteps(steps, { show, lunge, alive }) {
+    const reduced = reducedMotion();
+    for (const step of steps) {
+        if (!reduced) await wait(AI_PAUSE_MS);
+        if (!alive()) return false;
+        const attack = aiAttackOf(step.events);
+        if (attack) await lunge(attack.attacker, attack.target);
+        if (!alive()) return false;
+        show(step);
+    }
+
+    return true;
+}

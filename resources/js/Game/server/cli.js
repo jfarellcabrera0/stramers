@@ -1,10 +1,12 @@
 // Motor de combate en el servidor (ADR-0006, OT-008): lee un JSON por la entrada estándar y escribe otro por
 // la salida estándar. Laravel lo lanza en cada acción. Sin Vite: solo importa `engine/` y `ai/`.
 //
-//   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, view, legalActions, over }
-//   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, view, legalActions, over, stats? }
+//   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, steps: [], view, legalActions, over }
+//   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, steps, view, legalActions, over, stats? }
 //                                                              | { error: 'illegal_action' | 'match_over' }
-//   { op: 'view', snapshot, state }                           -> { state, events: [], view, legalActions, over, stats? }
+//   { op: 'view', snapshot, state }                           -> { state, events: [], steps: [], view, legalActions, over, stats? }
+// `events` son los de la acción del jugador; `steps` lleva un `{ events, view }` por cada acción de la IA (CAP11-F01-AC15),
+// cada `view` filtrado para el jugador como el final. `view` en la raíz es el estado tras el último paso.
 // `stats` solo viene cuando la partida ha terminado (`over` no es null).
 // `state` se guarda sin el catálogo; `view` y `events` ya vienen filtrados para el canal 0 (el jugador).
 import { isDeepStrictEqual } from 'node:util';
@@ -30,12 +32,13 @@ const hydrate = (stored, snapshot) => ({ ...stored, cards: buildCardIndex(snapsh
  * `tally` es el acumulador de estadísticas (engine/stats.js): se guarda dentro del estado, en el servidor, y nunca sale
  * en `view`, `events` ni `legalActions`. `stats` solo se devuelve a Laravel, que no lo reenvía al navegador.
  */
-function respond(state, events, tally) {
+function respond(state, events, tally, steps = []) {
     const visible = filterEvents(events, PLAYER);
 
     return {
         state: { ...dehydrate(state), tally },
         events: visible,
+        steps,
         view: viewFor(state, PLAYER, eventSlugs(visible)),
         legalActions: state.over ? [] : legalActionsFor(state, PLAYER),
         over: state.over,
@@ -43,9 +46,10 @@ function respond(state, events, tally) {
     };
 }
 
-/** Juega el turno completo de la IA (canal 1) hasta que pasa el turno o termina la partida. */
+/** Juega el turno completo de la IA (canal 1) hasta que pasa el turno o termina la partida. Un paso por acción (CAP11-F01-AC15). */
 function playAiTurn(state, difficulty, previous) {
     const events = [];
+    const steps = [];
     let current = state;
     let tally = previous;
     for (let guard = 0; guard < MAX_AI_ACTIONS && !current.over && current.cur !== PLAYER; guard++) {
@@ -53,9 +57,12 @@ function playAiTurn(state, difficulty, previous) {
         current = result.state;
         events.push(...result.events);
         tally = track(tally, current, result.events);
+        // Cada paso lleva lo que el jugador ve en ese momento: eventos filtrados y estado visible (nunca la mano de la IA).
+        const visible = filterEvents(result.events, PLAYER);
+        steps.push({ events: visible, view: viewFor(current, PLAYER, eventSlugs(visible)) });
     }
 
-    return { state: current, events, tally };
+    return { state: current, events, steps, tally };
 }
 
 function create({ snapshot, playerDeck, difficulty, seed }) {
@@ -64,6 +71,7 @@ function create({ snapshot, playerDeck, difficulty, seed }) {
     const events = [...state.initialEvents];
     const ai = playAiTurn(state, difficulty, newTally(state));
 
+    // La partida nueva no reproduce el primer turno de la IA paso a paso (GAP-034): llega junto, en `events`.
     return respond(ai.state, [...events, ...ai.events], ai.tally);
 }
 
@@ -85,7 +93,7 @@ function act({ snapshot, state: stored, action, difficulty }) {
     }
     const ai = playAiTurn(result.state, difficulty, track(before, result.state, result.events));
 
-    return respond(ai.state, [...result.events, ...ai.events], ai.tally);
+    return respond(ai.state, result.events, ai.tally, ai.steps);
 }
 
 /** Estado visible y acciones legales de un estado guardado, sin aplicar nada (los tests montan mesas con ella). */
