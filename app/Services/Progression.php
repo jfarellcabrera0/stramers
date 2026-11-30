@@ -8,7 +8,7 @@ use App\Models\User;
 
 /**
  * Progresión del jugador (PRG). Reparte las monedas de una victoria válida (CAP11-F02) y la experiencia y el nivel de cada
- * partida válida (CAP13-F01); la recompensa por nivel y los logros llegan en unidades posteriores. Las monedas pasan siempre por `Wallet` (ADR-0004).
+ * partida válida (CAP13-F01); la recompensa de cada nivel nuevo (CAP13-F01-AC03); los logros llegan en una unidad posterior. Las monedas pasan siempre por `Wallet` (ADR-0004).
  */
 class Progression
 {
@@ -25,14 +25,16 @@ class Progression
      * También da la experiencia de la partida (CAP13-F01, GAP-026) con las mismas garantías: una vez por partida, y
      * `matches.xp` y `users.xp` se escriben juntos.
      *
-     * @return array{coins: int, dailyCapReached: bool, xp: int}
+     * Y, si esa XP cruza uno o varios niveles, abona la recompensa de CADA nivel nuevo (CAP13-F01-AC03, OQ-014, GAP-027).
+     *
+     * @return array{coins: int, dailyCapReached: bool, xp: int, levelUp: array{from: int, level: int, levels: list<int>, coins: int}|null}
      */
     public function rewardMatch(GameMatch $match): array
     {
         $user = User::query()->whereKey($match->user_id)->lockForUpdate()->firstOrFail();
-        $xp = $this->awardXp($user, $match);
+        [$xp, $levelUp] = $this->awardXp($user, $match);
 
-        return ['xp' => $xp] + $this->rewardCoins($user, $match);
+        return ['xp' => $xp, 'levelUp' => $levelUp] + $this->rewardCoins($user, $match);
     }
 
     /** XP de un resultado (`win`, `draw` o `lose`) a una dificultad: la base por el multiplicador, hacia abajo. */
@@ -67,19 +69,44 @@ class Progression
         return ['level' => $level, 'xp' => $xp, 'into' => $into, 'needed' => $needed, 'ratio' => round($into / $needed, 4), 'max' => $max];
     }
 
-    /** Suma la XP de la partida al jugador (ya bloqueado) y la guarda en la partida; devuelve la XP dada. */
-    private function awardXp(User $user, GameMatch $match): int
+    /**
+     * Suma la XP de la partida al jugador (ya bloqueado), la guarda en la partida y abona los niveles cruzados.
+     * El nivel de partida se mide con la XP, no con `users.level` (GAP-026). `levelFor` topa en `max_level`: no hay pago más allá.
+     *
+     * @return array{0: int, 1: array{from: int, level: int, levels: list<int>, coins: int}|null} la XP dada y la subida de nivel
+     */
+    private function awardXp(User $user, GameMatch $match): array
     {
         $xp = $this->xpFor((string) $match->result, (string) $match->difficulty);
         if ($xp <= 0) {
-            return 0;
+            return [0, null];
         }
 
+        $from = $this->levelFor((int) $user->xp);
         $total = (int) $user->xp + $xp;
-        User::whereKey($user->id)->update(['xp' => $total, 'level' => $this->levelFor($total)]);
+        $level = $this->levelFor($total);
+        User::whereKey($user->id)->update(['xp' => $total, 'level' => $level]);
         GameMatch::whereKey($match->id)->update(['xp' => $xp]);
 
-        return $xp;
+        return [$xp, $this->rewardLevels($user, $match, $from, $level)];
+    }
+
+    /** Un movimiento `level_up` por cada nivel cruzado (`meta.level`); con recompensa 0 no hay movimiento pero sí subida. */
+    private function rewardLevels(User $user, GameMatch $match, int $from, int $level): ?array
+    {
+        if ($level <= $from) {
+            return null;
+        }
+
+        $reward = max(0, (int) config('stramers.xp.level_reward'));
+        $levels = range($from + 1, $level);
+        if ($reward > 0) {
+            foreach ($levels as $new) {
+                $this->wallet->credit($user, $reward, CoinReason::LevelUp, ['level' => $new, 'match_id' => $match->id]);
+            }
+        }
+
+        return ['from' => $from, 'level' => $level, 'levels' => $levels, 'coins' => $reward * count($levels)];
     }
 
     private function maxLevel(): int

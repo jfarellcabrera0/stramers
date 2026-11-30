@@ -78,6 +78,7 @@ class MatchController extends Controller
             // Si la partida ya terminó (recarga de la pantalla de fin), lo que ganó con ella.
             'reward' => $last['reward'] ?? null,
             'xp' => $last['xp'] ?? null,
+            'levelUp' => $last['levelUp'] ?? null,
             // Imagen de cada carta (el catálogo es público); las definiciones llegan dentro de `view`.
             'arts' => Card::whereNotNull('image_path')->get()->mapWithKeys(fn (Card $card) => [$card->slug => $card->image_url])->all(),
         ]);

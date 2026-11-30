@@ -140,6 +140,7 @@ class MatchService
                 if ($saved === 1) {
                     $reward = $this->progression->rewardMatch(GameMatch::findOrFail($match->id));
                     $response['xp'] = $reward['xp'];
+                    $response['levelUp'] = $reward['levelUp'];
                     $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached']];
                     // El reintento del último seq devuelve también la recompensa.
                     GameMatch::whereKey($match->id)->update(['last_response' => json_encode($response)]);

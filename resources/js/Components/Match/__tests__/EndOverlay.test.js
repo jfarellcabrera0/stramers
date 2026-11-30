@@ -49,6 +49,30 @@ describe('fin de la partida', () => {
         expect(show({ result }).find('[data-testid=reward-xp]').exists()).toBe(false);
     });
 
+    it('CAP13_F01_AC03 una subida de nivel muestra «¡Nivel N!» y las monedas del nivel', () => {
+        const wrapper = show({ result: 'win', levelUp: { from: 1, level: 2, levels: [2], coins: 200 } });
+
+        expect(wrapper.get('[data-testid=level-up]').text()).toBe('¡Nivel 2!');
+        expect(wrapper.get('[data-testid=level-up-coins]').text()).toBe('+200 monedas por subir de nivel');
+        expect(wrapper.find('[data-testid=level-up-count]').exists()).toBe(false);
+    });
+
+    it('CAP13_F01_AC03 varios niveles de golpe muestran el último, cuántos son y todas las monedas', () => {
+        const wrapper = show({ result: 'win', levelUp: { from: 1, level: 3, levels: [2, 3], coins: 400 } });
+
+        expect(wrapper.get('[data-testid=level-up]').text()).toBe('¡Nivel 3!');
+        expect(wrapper.get('[data-testid=level-up-count]').text()).toBe('Has subido 2 niveles');
+        expect(wrapper.get('[data-testid=level-up-coins]').text()).toBe('+400 monedas por subir de nivel');
+    });
+
+    it('CAP13_F01_AC03 con recompensa 0 celebra el nivel sin monedas; sin subida no muestra nada', () => {
+        const zero = show({ result: 'lose', levelUp: { from: 1, level: 2, levels: [2], coins: 0 } });
+        expect(zero.get('[data-testid=level-up]').text()).toBe('¡Nivel 2!');
+        expect(zero.find('[data-testid=level-up-coins]').exists()).toBe(false);
+
+        expect(show({ result: 'win', levelUp: null }).find('[data-testid=level-up]').exists()).toBe(false);
+    });
+
     it('CAP08_F01_AC06 los botones avisan al pulsarlos', async () => {
         const wrapper = show({ result: 'win' });
 

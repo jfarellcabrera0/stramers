@@ -39,7 +39,8 @@ class MatchRewardCapTest extends TestCase
         $third = $this->win($user);
 
         $this->finish->assertJsonPath('over', 'win')->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
-        $this->assertSame($coins, $user->fresh()->coins);
+        // Esta tercera victoria llega a 135 XP y sube al nivel 2: la recompensa de nivel no cuenta para el tope diario (GAP-027).
+        $this->assertSame($coins + 200, $user->fresh()->coins);
         $this->assertSame(2, $this->rewards($user)->count());
         $this->assertSame(0, $third->reward_coins);
         $this->assertSame([MatchStatus::Finished, 'win'], [$third->status, $third->result]);

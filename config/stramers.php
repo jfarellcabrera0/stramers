@@ -67,6 +67,7 @@ return [
     /*
     | Experiencia y nivel (OQ-014, opción A, decidida por el responsable): XP base por resultado, multiplicada por la
     | dificultad y redondeada hacia abajo. Pasar del nivel N al N+1 cuesta `level_step` x N XP, hasta `max_level`.
+    | Cada nivel nuevo da `level_reward` monedas (0 = ninguna).
     */
 
     'xp' => [
@@ -74,6 +75,7 @@ return [
         'multiplier' => ['easy' => 1, 'normal' => 1.5, 'hard' => 2],
         'level_step' => 100,
         'max_level' => 50,
+        'level_reward' => 200,
     ],
 
     /*
