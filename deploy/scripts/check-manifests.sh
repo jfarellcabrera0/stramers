@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Contrato de seguridad de los manifiestos (CAP17-F01-AC02 y AC03, ADR-0007). Complementa a kubeconform:
+# Contrato de seguridad de los manifiestos (CAP17-F01-AC03, ADR-0007). Complementa a kubeconform:
 # kubeconform comprueba que los YAML son válidos; esto comprueba que no abren puertas ni llevan secretos.
 # Uso: deploy/scripts/check-manifests.sh [kustomize|kubectl]   (necesita `kustomize build` o `kubectl kustomize`)
 set -euo pipefail
@@ -30,9 +30,10 @@ for dir in deploy/k8s/base deploy/k8s/overlays/casa; do
     containers="$(grep -Ec '^\s+image: ' <<<"$out")"
     [ "$(grep -Ec '^\s+limits:$' <<<"$out")" -ge "$containers" ] || bad "$dir: falta resources.limits en algún contenedor"
     [ "$(grep -Ec 'allowPrivilegeEscalation: false' <<<"$out")" -ge "$containers" ] || bad "$dir: falta allowPrivilegeEscalation: false"
-    [ "$(grep -Ec 'runAsNonRoot: true' <<<"$out")" -ge 3 ] || bad "$dir: falta runAsNonRoot en web, postgres o cloudflared"
+    pods="$(grep -Ec '^kind: (Deployment|StatefulSet|DaemonSet|Job|CronJob)$' <<<"$out")"
+    [ "$(grep -Ec 'runAsNonRoot: true' <<<"$out")" -ge "$pods" ] || bad "$dir: alguna plantilla de pod no lleva runAsNonRoot"
 
-    # La web se comprueba con /up (CAP17-F01-AC06).
+    # La web se comprueba con /up (sondas de salud).
     [ "$(grep -Ec 'path: /up$' <<<"$out")" -ge 3 ] || bad "$dir: la web debe tener las sondas de arranque, disponibilidad y vida en /up"
 done
 

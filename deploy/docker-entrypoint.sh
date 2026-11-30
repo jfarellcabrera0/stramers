@@ -6,6 +6,9 @@ set -e
 
 cd /var/www/html
 
+# Falla cerrado: sin clave de aplicación /up respondería 200 y todas las páginas darían 500.
+[ -n "${APP_KEY:-}" ] || { echo 'APP_KEY vacía: crea el Secret stramers-app (deploy/README.md)' >&2; exit 1; }
+
 if [ "${STRAMERS_OPTIMIZE:-1}" = "1" ]; then
     php artisan config:cache
     php artisan route:cache

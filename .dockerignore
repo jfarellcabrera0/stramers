@@ -2,9 +2,11 @@
 .env
 .env.*
 !.env.example
-*.sqlite
-*.sqlite-journal
+**/*.sqlite*
 auth.json
+storage/*.key
+storage/pail
+Homestead.*
 
 .git
 .github

@@ -25,12 +25,14 @@ Cada fusión en `main` con la CI en verde publica `ghcr.io/jfarellcabrera0/stram
 
 Busca el commit que quieres desplegar y comprueba que su imagen existe en GHCR (Packages del repositorio).
 
-**Si el paquete es privado** (lo habitual en un repositorio privado), k3s necesita credenciales para descargarlo. Crea un token clásico de GitHub con solo el permiso `read:packages` y guárdalo como `Secret` (el manifiesto de `web` ya lo referencia con el nombre `ghcr-pull`):
+**El paquete de GHCR debe ser privado y no hacerse público nunca:** la imagen lleva el catálogo (`database/data/cartas.json`) con nombres de creadores reales y el juego es solo para uso privado (OQ-008). Por tanto k3s necesita credenciales para descargarlo. Crea un token clásico de GitHub con solo el permiso `read:packages` y guárdalo como `Secret` (el manifiesto de `web` ya lo referencia con el nombre `ghcr-pull`). El token se lee sin eco y no queda en el historial ni en `ps`:
 
 ```bash
 kubectl create namespace stramers          # si aún no existe (el paso 5 también lo crea)
+read -rsp 'Token read:packages de GitHub: ' GHCR_TOKEN; echo
 kubectl -n stramers create secret docker-registry ghcr-pull \
-  --docker-server=ghcr.io --docker-username=<tu-usuario-de-github> --docker-password='<TOKEN_read:packages>'
+  --docker-server=ghcr.io --docker-username=<tu-usuario-de-github> --docker-password="$GHCR_TOKEN"
+unset GHCR_TOKEN
 ```
 
 ## 2. Cloudflare: el túnel y Cloudflare Access
@@ -50,19 +52,24 @@ Esto se configura en el panel de Cloudflare; no se puede automatizar desde el re
 5. Para dar de alta o baja a un amigo: edita esa lista en el panel. No hay que tocar el clúster ni la aplicación.
 
 ## 3. Secretos
-Se crean en el clúster, nunca en el repositorio. Sustituye los valores entre `< >`; los generados se muestran solo una vez, guárdalos en tu gestor de contraseñas.
+Se crean en el clúster, nunca en el repositorio. Los valores se generan en variables de tu terminal, se muestran **una vez** para que los guardes en tu gestor de contraseñas, y no quedan en el historial ni en la lista de procesos (los tokens se leen con `read -rs`, sin eco).
 
 ```bash
 kubectl create namespace stramers    # si no existe
 
 # APP_KEY: clave de cifrado de Laravel. DB_PASSWORD: contraseña de Postgres (la usan la web y la base).
-kubectl -n stramers create secret generic stramers-app \
-  --from-literal=APP_KEY="base64:$(openssl rand -base64 32)" \
-  --from-literal=DB_PASSWORD="$(openssl rand -hex 24)"
+APP_KEY="base64:$(openssl rand -base64 32)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+echo "Guarda estos valores ahora:"; echo "APP_KEY=$APP_KEY"; echo "DB_PASSWORD=$DB_PASSWORD"
+printf '%s' "$APP_KEY" | kubectl -n stramers create secret generic stramers-app \
+  --from-file=APP_KEY=/dev/stdin --from-literal=DB_PASSWORD="$DB_PASSWORD" --dry-run=client -o yaml | kubectl apply -f -
+unset APP_KEY DB_PASSWORD
 
-# Token del túnel (el del paso 2).
-kubectl -n stramers create secret generic cloudflared-token \
-  --from-literal=TUNNEL_TOKEN='<TOKEN_DEL_TUNEL>'
+# Token del túnel (el del paso 2): se pega sin eco.
+read -rsp 'Token del túnel de Cloudflare: ' TUNNEL_TOKEN; echo
+printf '%s' "$TUNNEL_TOKEN" | kubectl -n stramers create secret generic cloudflared-token \
+  --from-file=TUNNEL_TOKEN=/dev/stdin
+unset TUNNEL_TOKEN
 ```
 
 Equivalente en YAML, **solo como ejemplo con marcadores; no lo guardes en el repositorio con valores reales**:
@@ -79,7 +86,7 @@ stringData:
   DB_PASSWORD: "<CONTRASENA_GENERADA>"
 ```
 
-**Pierdes `APP_KEY`, pierdes las sesiones y lo cifrado**; guárdala aparte. Cambiar `DB_PASSWORD` después de crear la base **no** cambia la contraseña ya guardada en Postgres (solo se usa al crear el volumen).
+**Pierdes `APP_KEY`, pierdes las sesiones y lo cifrado**; guárdala aparte. Si no la guardaste, puedes recuperarla mientras el `Secret` exista: `kubectl -n stramers get secret stramers-app -o jsonpath='{.data.APP_KEY}' | base64 -d`. Cambiar `DB_PASSWORD` después de crear la base **no** cambia la contraseña ya guardada en Postgres (solo se usa al crear el volumen).
 
 ## 4. Fijar la imagen y el dominio
 Edita la superposición `deploy/k8s/overlays/casa/`:
@@ -109,7 +116,14 @@ kubectl -n stramers exec deploy/web -- php artisan db:seed --class=CardSeeder --
 
 > **No ejecutes `php artisan db:seed` a secas en producción:** el sembrador general crea además el usuario de pruebas `test@example.com` con una contraseña conocida.
 
-Para tu cuenta de administración: regístrate en la web y marca la cuenta como administradora con `php artisan tinker` (`User::where('email', '...')->update(['is_admin' => true])`).
+Para tu cuenta de administración: regístrate en la web y marca la cuenta como administradora:
+
+```bash
+kubectl -n stramers exec -it deploy/web -- php artisan tinker
+# dentro: App\Models\User::where('email', 'tu@email')->update(['is_admin' => true]);
+```
+
+(El usuario sin privilegios no tiene directorio personal: si `tinker` se queja de que no puede escribir su configuración, lánzalo con `HOME=/tmp`: `kubectl -n stramers exec -it deploy/web -- env HOME=/tmp php artisan tinker`.)
 
 ## 6. Comprobar
 1. **Dentro del clúster:** `kubectl -n stramers get pods` (todos `Running` y `READY`), y

@@ -42,6 +42,17 @@ class TrustedProxiesTest extends TestCase
             ->assertSee('secure');
     }
 
+    public function test_ca_p17_f01_a_c03_con_truste_d_proxie_s_se_ignora_x_forwarded_host(): void
+    {
+        $this->bootWithTrustedProxies('*');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.42.0.7'])
+            ->get('/_host', ['X-Forwarded-Host' => 'evil.example', 'X-Forwarded-Proto' => 'https'])
+            ->assertOk()
+            ->assertDontSee('evil.example')
+            ->assertSee('localhost');
+    }
+
     /** Arranca la aplicación de nuevo: bootstrap/app.php lee la variable al construirse. */
     private function bootWithTrustedProxies(?string $value): void
     {
@@ -50,6 +61,7 @@ class TrustedProxiesTest extends TestCase
         $this->refreshApplication();
 
         Route::get('/_scheme', fn (Request $request) => $request->isSecure() ? 'secure' : 'plain');
+        Route::get('/_host', fn (Request $request) => $request->getHost());
     }
 
     private function setTrustedProxies(?string $value): void

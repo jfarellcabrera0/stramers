@@ -22,7 +22,14 @@ concurrency:
 jobs:
   publicar:
     # Con la CI en verde (o a mano). Una CI en rojo no publica nada.
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # Seguridad: `workflow_run` también se dispara con la CI de un `pull_request`, y un PR desde la rama
+    # `main` de un fork llevaría su Dockerfile y su script de humo a un trabajo con `packages: write`.
+    # Solo se publica el `push` de este mismo repositorio (nunca un PR ni un fork).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -31,7 +38,7 @@ jobs:
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ env.COMMIT }}
           persist-credentials: false
@@ -39,10 +46,10 @@ jobs:
       - name: Nombre de la imagen (GHCR exige minúsculas)
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       # 1) Construir sin publicar y comprobar que arranca y que /up responde 200.
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile
@@ -55,13 +62,13 @@ jobs:
       - run: deploy/scripts/smoke-image.sh "${IMAGE}:${COMMIT}"
 
       # 2) Solo si arrancó: iniciar sesión en GHCR y publicar (reutiliza las capas ya construidas).
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile

@@ -34,6 +34,12 @@ done
 [ "$code" = "200" ] || fail "/up devolvió $code"
 echo "OK /up responde 200"
 
+status() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}$1" || true; }
+[ "$(status /build/manifest.json)" = 200 ] || fail "el router no sirve los estáticos (/build/manifest.json)"
+[ "$(status /.env)" = 404 ] || fail "/.env no da 404"
+[ "$(status /x.php)" = 404 ] || fail "/x.php no da 404 (se ejecuta o se expone un .php)"
+echo "OK estáticos servidos; /.env y /x.php dan 404"
+
 run() { docker exec "$NAME" "$@"; }
 
 [ "$(run id -u)" != "0" ] || fail "el contenedor corre como root"
