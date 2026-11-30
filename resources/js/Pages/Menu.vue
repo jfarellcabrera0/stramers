@@ -33,6 +33,7 @@ const coins = computed(() => page.props.coins);
 const selectedDeck = computed(() => page.props.selectedDeck);
 const warning = computed(() => page.props.flash?.warning);
 const unread = computed(() => page.props.notifications?.unread ?? 0);
+const currentMatch = computed(() => page.props.currentMatch);
 const record = computed(() => page.props.record);
 </script>
 
@@ -62,7 +63,11 @@ const record = computed(() => page.props.record);
         <nav class="grid gap-3" aria-label="Menú principal">
             <template v-for="entry in visibleEntries" :key="entry.key">
                 <!-- «Jugar» necesita un mazo seleccionado (CAP08-F01-AC02). -->
-                <PixelButton v-if="entry.needsDeck && !selectedDeck" disabled data-testid="play-disabled">Elige un mazo</PixelButton>
+                <!-- Con una partida en curso, «Jugar» pasa a «Continuar partida» (CAP11-F01-AC10). -->
+                <PixelButton v-if="entry.key === 'play' && currentMatch" :href="route('match.show', currentMatch)" primary data-testid="entry-continue">
+                    Continuar partida
+                </PixelButton>
+                <PixelButton v-else-if="entry.needsDeck && !selectedDeck" disabled data-testid="play-disabled">Elige un mazo</PixelButton>
                 <PixelButton v-else :href="entry.href" :method="entry.method ?? 'get'" :primary="entry.needsDeck" :data-testid="`entry-${entry.key}`">
                     {{ entry.label }}
                 </PixelButton>

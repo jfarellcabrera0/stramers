@@ -215,6 +215,7 @@ class MatchActionsTest extends TestCase
 
         // La pantalla de la partida también sigue con lo del inicio, y una partida nueva ya usa lo editado.
         $this->actingAs($user)->get("/partidas/{$match->id}")->assertInertia(fn ($page) => $page->where('view.cards.xokas.cost', 4));
+        GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
         $this->assertSame(0, collect($this->start($user)->catalog_snapshot)->firstWhere('slug', 'xokas')['cost']);
     }
 

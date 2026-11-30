@@ -217,6 +217,7 @@ class ServerMatchRobustnessTest extends TestCase
     {
         $user = $this->player();
         foreach (range(1, 5) as $i) {
+            GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
             $this->start($user);
         }
 
@@ -229,6 +230,7 @@ class ServerMatchRobustnessTest extends TestCase
         $this->fixedSeeds([42, 42, 43]);
 
         $this->start($user);
+        GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
         $this->start($user); // 42 ya existe para este jugador: usa 43 sin dar error
 
         $this->assertSame([42, 43], GameMatch::orderBy('id')->pluck('seed')->all());
@@ -239,6 +241,7 @@ class ServerMatchRobustnessTest extends TestCase
         $user = $this->player();
 
         foreach (range(1, 30) as $i) {
+            GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
             $this->actingAs($user)->post('/partidas')->assertRedirect();
         }
 

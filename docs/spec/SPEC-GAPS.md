@@ -137,11 +137,18 @@ Formato:
 - Detectado en: v0.2/02 / `app/Http/Controllers/MatchController.php`
 - Hueco: la unidad v0.2/03 retoma y abandona la partida en curso. Hasta entonces «Jugar» crea una partida nueva aunque haya otra `started`.
 - Defecto aplicado: ninguno; se deja a v0.2/03. Las demás cotas de OT-007 sí están: 3 s por ejecución, 4 KB por acción (422) y 120 acciones por minuto (429).
-- Estado: abierto
+- Estado: resuelto en v0.2/03 (`MatchLifecycle`, `MatchController::store`)
 
 ## GAP-020: Idempotencia por seq, partidas heredadas de v0.1 y límites de la validación
 - Ref: CAP11-F01-AC08, CAP11-F01-AC11, CAP11-F01-AC12
 - Detectado en: v0.2/02 / `app/Services/MatchService.php`, `app/Models/GameMatch.php`, `app/Http/Requests/MatchActionRequest.php`
 - Hueco: (1) el AC11 habla de «una acción ya aplicada» pero el contrato identifica la acción por su `seq`: con dos pestañas, una acción distinta enviada con el mismo `seq` recibe la respuesta de la otra. (2) Las partidas de v0.1 se migraron a `finished` con el resultado que envió el navegador; el AC12 dice que solo cuentan las terminadas por el servidor. (3) El tope de 4 KB mide `getContent()`, que va vacío en una petición multipart. (4) La carrera real entre dos peticiones no se puede reproducir en SQLite y el contrato dice `lockForUpdate` mientras el código es optimista (GAP-016).
 - Defecto aplicado: (1) idempotencia por `seq`; no hay fuga (la respuesta es del mismo jugador) y el navegador se resincroniza con el `view` recibido. (2) `GameMatch::valid()` cuenta solo partidas `finished` con `last_response` (las de v0.1 no lo tienen); no se borra ni se reclasifica ninguna fila. (3) Sin efecto: la lista cerrada de claves rechaza lo demás. (4) Los tests usan un doble del motor para simular la carrera; la carrera real queda pendiente de integración con una base de datos real.
+- Estado: abierto
+
+## GAP-021: Qué cuenta como «partida en curso» y las 24 horas
+- Ref: CAP11-F01-AC05, CAP11-F01-AC10, OT-007
+- Detectado en: v0.2/03 / `app/Services/MatchLifecycle.php`
+- Hueco: la spec no dice desde cuándo corren las 24 horas ni qué pasa con una `started` caducada que la tarea programada aún no ha marcado, ni si se puede retomar o terminar una caducada aún sin marcar, ni si se puede abrir una abandonada. La tarea corre cada hora, así que una partida puede estar caducada hasta 1 h sin marcar.
+- Defecto aplicado: las 24 horas cuentan desde `created_at` (ADR-0006, decisión 7: «desde su inicio»; no hay `updated_at`). «En curso» es `started`, con estado de servidor y de menos de 24 h; «Jugar» abandona antes las caducadas del jugador y retoma o crea. Abrir una abandonada responde 404. Una `started` de 24 h o más aún sin marcar se abandona al tocarla: `show` da 404 y `act` da 409 `match_not_active`, sin pasar a `finished` ni contar en V/D. La tarea `matches:abandon-stale` es cada hora. «Jugar» crea o retoma bajo `Cache::lock("match-start:{user}")` (necesita un driver de caché con cerrojos; en entornos con varios servidores, uno compartido). La carrera real queda pendiente de integración: los tests solo cubren el camino con el cerrojo. Sin índice único parcial por portabilidad; `current()` devuelve la más reciente.
 - Estado: abierto
