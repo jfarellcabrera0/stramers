@@ -119,6 +119,21 @@ class DifficultyTest extends TestCase
         $this->assertSame(['hard'], $seen);
     }
 
+    public function test_cap12_f01_ac03_el_servidor_juega_turnos_con_cada_dificultad_en_el_motor_real(): void
+    {
+        foreach (['easy', 'normal', 'hard'] as $difficulty) {
+            $user = $this->player();
+            $this->actingAs($user)->post('/partidas', ['difficulty' => $difficulty])->assertRedirect();
+            $match = GameMatch::where('user_id', $user->id)->sole();
+
+            // Node real: el jugador pasa turno varias veces y la IA responde con su estrategia, sin error.
+            for ($seq = 1; $seq <= 3; $seq++) {
+                $response = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => $seq, 'action' => ['type' => 'endTurn']])->assertOk();
+            }
+            $this->assertSame(3, $match->fresh()->seq);
+        }
+    }
+
     public function test_ca_p12_f01_a_c04_dificultad_guardada_y_vd_por_dificultad(): void
     {
         $user = $this->player();

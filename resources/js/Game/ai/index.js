@@ -1,7 +1,8 @@
 // IA del prototipo v0.10 sobre la interfaz pública del motor. Decide una acción cada vez:
 // primero juega cartas (la más cara que pueda) y después ataca con cada creador; al final, pasa turno.
-// Es determinista: no usa azar ni Math.random.
-import { canAttack, canPlay, hasEffect, needsPick, opponentOf, targetsFor } from '../engine/index.js';
+// Es determinista: todo el azar (solo el de Fácil) sale del generador sembrado del estado; nunca Math.random.
+import { applyActionInPlace, canAttack, canPlay, cloneState, hasEffect, legalActions, needsPick, opponentOf, targetsFor } from '../engine/index.js';
+import { randInt, nextFloat } from '../engine/rng.js';
 
 const score = (u) => u.atk * 2 + u.hp + (u.silenced ? 0 : 2) + (u.id === 'grefg' ? 20 : 0);
 const byScore = (list) => list.slice().sort((a, b) => score(b) - score(a))[0];
@@ -87,12 +88,74 @@ const targetId = (t) => (t === 'face' ? 'face' : t?.uid);
 /** Dificultades válidas (GLOSSARY). Contrato compartido con el servidor y la simulación. */
 export const DIFFICULTIES = ['easy', 'normal', 'hard'];
 
-/**
- * Acción que juega la IA ahora mismo para el canal que tiene el turno.
- * `options.difficulty`: hasta v0.2/06 las tres se comportan como normal, que es la IA de v0.1 (CAP12-F01-AC02).
- */
-export function chooseAction(state, { difficulty = 'normal' } = {}) {
-    if (!DIFFICULTIES.includes(difficulty)) throw new Error(`Dificultad desconocida: ${difficulty}`);
+/** Probabilidad de que Fácil juegue una acción legal al azar en vez de como Normal (OQ-012). */
+export const EASY_RANDOM_RATE = 0.5;
+
+/** Pesos de la evaluación de Difícil, ajustados con simulaciones (CAP12-F01-AC03). */
+const HARD_WEIGHTS = { viewers: 1, board: 2, card: 1, cardCost: 1, unspentBit: 1 };
+
+/** Cuánto vale la mesa para el canal `index` (viewers, creadores y cartas en mano); alto es mejor. */
+function evaluate(state, index) {
+    const me = state.channels[index];
+    const rival = state.channels[1 - index];
+    if (state.over) return state.over === 'draw' ? 0 : (state.over === 'win') === (index === 0) ? 1e6 : -1e6;
+    const side = (ch) =>
+        ch.viewers * HARD_WEIGHTS.viewers +
+        ch.board.reduce((n, u) => n + (u.building ? score(u) * 0.5 : score(u)) * HARD_WEIGHTS.board, 0) +
+        ch.hand.reduce((n, c) => n + HARD_WEIGHTS.card + state.cards[c.id].cost * HARD_WEIGHTS.cardCost, 0) -
+        (ch === me ? ch.bits * HARD_WEIGHTS.unspentBit : 0);
+
+    return side(me) - side(rival);
+}
+
+/** Difícil: prueba cada acción legal (y termina el turno como Normal) y elige la que deja mejor la mesa (OQ-012). */
+function chooseHard(state) {
+    const index = state.cur;
+    const fallback = chooseNormal(state);
+    const key = (a) => JSON.stringify(a);
+    let best = fallback;
+    let bestValue = -Infinity;
+
+    for (const action of legalActions(state)) {
+        let value;
+        if (action.type === 'endTurn') {
+            value = evaluate(state, index);
+        } else {
+            const probe = cloneState(state);
+            // El generador del ensayo se desvía para no adelantar el azar real de la partida.
+            probe.rng = (probe.rng ^ 0x9e3779b9) >>> 0;
+            applyActionInPlace(probe, action);
+            // Tras la acción probada se termina el turno como Normal y se mira cómo queda la mesa.
+            for (let guard = 0; guard < 40 && !probe.over && probe.cur === index; guard++) {
+                const next = chooseNormal(probe);
+                if (next.type === 'endTurn') break;
+                applyActionInPlace(probe, next);
+            }
+            value = evaluate(probe, index);
+        }
+        // A igualdad de valor gana la acción de Normal.
+        if (value > bestValue || (value === bestValue && key(action) === key(fallback))) {
+            best = action;
+            bestValue = value;
+        }
+    }
+
+    return best;
+}
+
+/** Fácil: la mitad de las veces una acción legal al azar (RNG del estado); si no, como Normal. */
+function chooseEasy(state) {
+    if (nextFloat(state) < EASY_RANDOM_RATE) {
+        const actions = legalActions(state);
+
+        return actions[randInt(state, actions.length)];
+    }
+
+    return chooseNormal(state);
+}
+
+/** Acción que juega la IA de v0.1 (Normal) para el canal que tiene el turno. */
+function chooseNormal(state) {
     const ch = state.channels[state.cur];
 
     // Primero las cartas; en cuanto se ha atacado, ya no se juegan más (como en el prototipo).
@@ -110,4 +173,17 @@ export function chooseAction(state, { difficulty = 'normal' } = {}) {
     }
 
     return { type: 'endTurn' };
+}
+
+/**
+ * Acción que juega la IA ahora mismo para el canal que tiene el turno.
+ * `options.difficulty`: normal es la IA de v0.1 (CAP12-F01-AC02); fácil y difícil, CAP12-F01-AC03.
+ * Fácil avanza el generador `state.rng`; con la misma semilla la partida es la misma.
+ */
+export function chooseAction(state, { difficulty = 'normal' } = {}) {
+    if (!DIFFICULTIES.includes(difficulty)) throw new Error(`Dificultad desconocida: ${difficulty}`);
+    if (difficulty === 'easy') return chooseEasy(state);
+    if (difficulty === 'hard') return chooseHard(state);
+
+    return chooseNormal(state);
 }
