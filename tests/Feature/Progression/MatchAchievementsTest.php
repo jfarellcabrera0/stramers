@@ -183,13 +183,48 @@ class MatchAchievementsTest extends TestCase
         $this->assertSame(0, CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::Achievement->value)->count());
     }
 
-    public function test_ca_p14_f01_a_c05_una_derrota_no_desbloquea_victorias(): void
+    /** Pone la mesa en la que el jugador pierde al pasar turno: 1 viewer y un creador rival que lo remata. */
+    private function lossTable(User $user, array $hand = [], array $mine = [], int $bits = 1): GameMatch
+    {
+        return $this->withViewers($this->setUpTable($this->start($user), $hand, $bits, $mine, [$this->unit(902, 'xokas', 9, 9)]), 1);
+    }
+
+    public function test_ca_p14_f01_a_c05_una_derrota_no_desbloquea_victorias_ni_dificil(): void
     {
         $user = $this->player();
-        $match = $this->withViewers($this->setUpTable($this->start($user), [], 1, [], [$this->unit(902, 'xokas', 9, 9)]), 1);
+        $this->seedWins($user, 1); // con una victoria válida, «primera victoria» se concedería si la condición no exigiera ganar esta partida
+        $match = $this->lossTable($user);
+        GameMatch::whereKey($match->id)->update(['difficulty' => 'hard']);
 
-        $this->act($user, $match, 1, ['type' => 'endTurn'])->assertOk()->assertJsonPath('over', 'lose')->assertJsonPath('achievements', []);
+        $this->act($user, $match->fresh(), 1, ['type' => 'endTurn'])->assertOk()->assertJsonPath('over', 'lose')->assertJsonPath('achievements', []);
+
         $this->assertSame([], $this->unlocked($user));
+    }
+
+    public function test_ca_p14_f01_a_c05_el_combo_se_concede_aunque_se_pierda(): void
+    {
+        $user = $this->player();
+        $match = $this->lossTable($user, ['lmd'], [$this->unit(901, 'camera', 2, 4)], 6);
+
+        $this->act($user, $match, 1, ['type' => 'play', 'handIndex' => 0, 'targets' => []])->assertOk();
+        $this->act($user, $match, 2, ['type' => 'endTurn'])->assertOk()->assertJsonPath('over', 'lose');
+
+        $this->assertSame(['combo_illojuan'], $this->unlocked($user)); // GAP-029 (2)
+    }
+
+    public function test_ca_p14_f01_a_c05_abandonadas_y_heredadas_no_cuentan_como_victorias(): void
+    {
+        $user = $this->player();
+        for ($i = 0; $i < 5; $i++) { // heredadas de v0.1: ganadas, sin estado de servidor
+            GameMatch::forceCreate(['user_id' => $user->id, 'result' => 'win', 'turns' => 5, 'seed' => 5000 + $i, 'status' => 'finished', 'difficulty' => 'normal']);
+        }
+        for ($i = 0; $i < 4; $i++) { // abandonadas con un resultado de ganada
+            GameMatch::forceCreate(['user_id' => $user->id, 'result' => 'win', 'turns' => 5, 'seed' => 6000 + $i, 'status' => 'abandoned', 'difficulty' => 'normal', 'last_response' => ['seq' => 1]]);
+        }
+
+        $this->win($user); // la décima «victoria» solo lo sería contando las 9 anteriores
+
+        $this->assertSame(['primera_victoria'], $this->unlocked($user));
     }
 
     public function test_ca_p14_f01_a_c05_reintento_y_recarga_recuperan_los_logros_sin_pagar_dos_veces(): void

@@ -1,39 +1,72 @@
 import { describe, expect, it } from 'vitest';
 import { chooseAction } from '../../ai/index.js';
+import { MAX_VIEWERS } from '../constants.js';
 import { applyAction } from '../index.js';
 import { newTally, statsOf, track } from '../stats.js';
-import { giveTurn, newMatch, setBoard, setHand } from './helpers.js';
+import { PLAIN_DECK, giveTurn, newMatch, setBoard, setHand } from './helpers.js';
 
-/** Juega una partida completa con la IA en los dos canales y devuelve el estado, todos los eventos y los viewers tras cada paso. */
+// Mazo del jugador con TheGrefg y la combo de IlloJuan, para que las partidas simuladas los produzcan de verdad.
+const COMBO_DECK = [...PLAIN_DECK.slice(0, 17), 'grefg', 'lmd', 'camera'];
+
+/** Juega una partida completa con la IA en los dos canales y devuelve el estado, todos los eventos y el acumulador. */
 function playOut(seed) {
-    let state = newMatch(seed);
+    let state = newMatch(seed, COMBO_DECK);
     let tally = newTally(state);
     const events = [];
-    const deficits = [Math.max(0, state.channels[1].viewers - state.channels[0].viewers)];
     for (let guard = 0; guard < 600 && !state.over; guard++) {
         const result = applyAction(state, chooseAction(state, { difficulty: 'normal' }));
         state = result.state;
         events.push(...result.events);
         tally = track(tally, state, result.events);
-        deficits.push(state.channels[1].viewers - state.channels[0].viewers);
     }
 
-    return { state, tally, events, deficits };
+    return { state, tally, events };
 }
+
+/** Oráculo independiente: reconstruye los viewers solo con los eventos (daño y curación a los viewers, fatiga) y devuelve el mayor déficit del jugador. */
+function deficitFromEvents(events) {
+    const viewers = [MAX_VIEWERS, MAX_VIEWERS];
+    let max = 0;
+    for (const e of events) {
+        if (e.type === 'damage' && e.target === 'face') viewers[e.channel] -= e.amount;
+        else if (e.type === 'heal' && e.target === 'face') viewers[e.channel] += e.amount;
+        else if (e.type === 'fatigue') viewers[e.channel] -= e.amount;
+        else continue;
+        max = Math.max(max, viewers[1] - viewers[0]);
+    }
+
+    return max;
+}
+
+const seeds = Array.from({ length: 300 }, (_, i) => i + 1);
 
 describe('estadísticas de la partida', () => {
     it('CAP14_F01_AC05 los stats coinciden con los eventos del motor en partidas con semilla fija', () => {
-        for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
-            const { state, tally, events, deficits } = playOut(seed);
+        const games = seeds.map((seed) => ({ seed, ...playOut(seed) }));
+        const seen = { combo: 0, noCombo: 0, record: 0, noRecord: 0, comeback: 0 };
+
+        for (const { seed, state, tally, events } of games) {
             const stats = statsOf(tally, state);
             const over = events.find((e) => e.type === 'over');
+            const combo = events.some((e) => e.type === 'combo' && e.channel === 0);
+            const record = over.result === 'win' && over.reason === 'grefg';
+            const deficit = over.result === 'win' ? deficitFromEvents(events) : 0;
 
-            expect(state.over, `semilla ${seed}`).not.toBeNull();
-            expect(stats.illoCombo).toBe(events.some((e) => e.type === 'combo' && e.channel === 0));
-            expect(stats.grefgRecord).toBe(over.result === 'win' && over.reason === 'grefg');
-            expect(stats.maxDeficitOvercome).toBe(over.result === 'win' ? Math.max(0, ...deficits) : 0);
+            expect(stats.illoCombo, `combo, semilla ${seed}`).toBe(combo);
+            expect(stats.grefgRecord, `récord, semilla ${seed}`).toBe(record);
+            expect(stats.maxDeficitOvercome, `déficit, semilla ${seed}`).toBe(deficit);
             expect(stats.cardsPlayed).toEqual(state.channels[0].played);
+            seen[combo ? 'combo' : 'noCombo']++;
+            seen[record ? 'record' : 'noRecord']++;
+            if (deficit >= 10) seen.comeback++;
         }
+
+        // Las semillas elegidas cubren los dos lados de cada estadística: no es verdadero por ser siempre falso.
+        expect(seen.combo).toBeGreaterThan(0);
+        expect(seen.noCombo).toBeGreaterThan(0);
+        expect(seen.record).toBeGreaterThan(0);
+        expect(seen.noRecord).toBeGreaterThan(0);
+        expect(seen.comeback).toBeGreaterThan(0);
     });
 
     it('CAP14_F01_AC05 el combo cuenta solo si lo hace el jugador, no la IA', () => {
