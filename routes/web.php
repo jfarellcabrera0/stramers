@@ -9,6 +9,7 @@ use App\Http\Controllers\FriendController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
 use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
@@ -87,6 +88,8 @@ Route::middleware([
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
+
+    Route::get('/jugadores/{nick}', [ProfileController::class, 'show'])->where('nick', '[A-Za-z0-9_]{3,20}')->middleware('throttle:profiles')->name('players.show');
 
     Route::get('/logros', [AchievementController::class, 'index'])->name('achievements.index');
 });
