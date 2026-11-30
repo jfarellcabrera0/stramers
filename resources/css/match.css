@@ -82,6 +82,7 @@
 
 .match .chip.construccion { border-color: var(--c-construccion); color: var(--text); }
 
+.match .chip.coin { border-color: var(--coin); color: var(--coin); white-space: normal; }
 .match .chip.evento { border-color: var(--c-evento); color: var(--text); }
 
 .match .chip.frozen { border-color: var(--c-evento); color: var(--c-evento); }

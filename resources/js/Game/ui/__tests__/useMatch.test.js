@@ -13,11 +13,11 @@ window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEven
 /** Respuesta del servidor para un estado (lo que haría cli.js). */
 const respond = (state, seq, events = []) => ({ seq, events: filterEvents(events, 0), view: viewFor(state, 0), legalActions: legalActionsFor(state, 0), over: state.over });
 
-function mountMatch(send, prepare = () => {}) {
+function mountMatch(send, prepare = () => {}, extra = {}) {
     const state = newMatch(9);
     giveTurn(state, 0);
     prepare(state);
-    const initial = respond(state, 0);
+    const initial = { ...respond(state, 0), ...extra };
     let api;
     const wrapper = mount(defineComponent({
         setup() {
@@ -31,6 +31,25 @@ function mountMatch(send, prepare = () => {}) {
 }
 
 describe('cliente fino de la partida', () => {
+    it('CAP11_F02_AC01 reward sale de la partida recargada y de la respuesta del fin', async () => {
+        const next = newMatch(9);
+        giveTurn(next, 0);
+        const { state: after, events } = applyAction(next, { type: 'endTurn' });
+        const reward = { coins: 100, dailyCapReached: false };
+        const send = vi.fn().mockResolvedValue({ ...respond(after, 1, events), reward });
+        const { api, wrapper } = mountMatch(send);
+        expect(api.reward.value).toBeNull();
+
+        await api.endTurn();
+        await flushPromises();
+        expect(api.reward.value).toEqual(reward);
+        wrapper.unmount();
+
+        const reloaded = mountMatch(vi.fn(), () => {}, { reward: { coins: 0, dailyCapReached: true } });
+        expect(reloaded.api.reward.value).toEqual({ coins: 0, dailyCapReached: true });
+        reloaded.wrapper.unmount();
+    });
+
     it('CAP11_F01_AC09 pasar turno envía seq+1 al servidor y pinta la respuesta con los eventos de la IA', async () => {
         const next = newMatch(9);
         giveTurn(next, 0);
