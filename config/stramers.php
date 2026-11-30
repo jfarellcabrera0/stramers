@@ -65,6 +65,18 @@ return [
     ],
 
     /*
+    | Experiencia y nivel (OQ-014, opción A, decidida por el responsable): XP base por resultado, multiplicada por la
+    | dificultad y redondeada hacia abajo. Pasar del nivel N al N+1 cuesta `level_step` x N XP, hasta `max_level`.
+    */
+
+    'xp' => [
+        'base' => ['win' => 30, 'draw' => 15, 'lose' => 10],
+        'multiplier' => ['easy' => 1, 'normal' => 1.5, 'hard' => 2],
+        'level_step' => 100,
+        'max_level' => 50,
+    ],
+
+    /*
     | Motor de combate en el servidor (ADR-0006, OT-007, OT-008): Node lanzado en cada acción.
     */
 

@@ -44,6 +44,11 @@ describe('fin de la partida', () => {
         expect(wrapper.find('[data-testid=reward-cap]').exists()).toBe(false);
     });
 
+    it.each(['win', 'lose', 'draw'])('CAP13_F01_AC01 %s muestra «+N XP»', (result) => {
+        expect(show({ result, xp: 45 }).get('[data-testid=reward-xp]').text()).toBe('+45 XP');
+        expect(show({ result }).find('[data-testid=reward-xp]').exists()).toBe(false);
+    });
+
     it('CAP08_F01_AC06 los botones avisan al pulsarlos', async () => {
         const wrapper = show({ result: 'win' });
 

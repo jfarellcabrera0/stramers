@@ -67,4 +67,20 @@ describe('Menu: dificultad', () => {
     it('CAP12_F01_AC04 muestra las victorias y derrotas por dificultad', () => {
         expect(mountMenu().get('[data-testid=record-by-difficulty]').text()).toContain('Fácil V 2 · D 1');
     });
+
+    it('CAP13_F01_AC02 muestra el nivel y una barra de 10 segmentos', () => {
+        const wrapper = mountMenu({ progress: { level: 2, xp: 150, into: 50, needed: 200, ratio: 0.25, max: false } });
+
+        expect(wrapper.get('[data-testid=level-chip]').text()).toBe('Nv. 2');
+        expect(wrapper.findAll('[data-testid=xp-bar] [data-filled]')).toHaveLength(10);
+        expect(wrapper.findAll('[data-testid=xp-bar] [data-filled=true]')).toHaveLength(2);
+        expect(wrapper.get('[data-testid=xp-text]').text()).toBe('50 / 200 XP');
+    });
+
+    it('CAP13_F01_AC02 en el nivel máximo la barra está llena', () => {
+        const wrapper = mountMenu({ progress: { level: 50, xp: 99999, into: 5000, needed: 5000, ratio: 1, max: true } });
+
+        expect(wrapper.findAll('[data-testid=xp-bar] [data-filled=true]')).toHaveLength(10);
+        expect(wrapper.get('[data-testid=xp-text]').text()).toBe('Nivel máximo');
+    });
 });

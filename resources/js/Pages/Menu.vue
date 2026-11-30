@@ -35,6 +35,8 @@ const warning = computed(() => page.props.flash?.warning);
 const unread = computed(() => page.props.notifications?.unread ?? 0);
 const currentMatch = computed(() => page.props.currentMatch);
 const record = computed(() => page.props.record);
+const progress = computed(() => page.props.progress ?? { level: 1, into: 0, needed: 100, ratio: 0, max: false });
+const filled = computed(() => Math.floor(progress.value.ratio * 10)); // barra de 10 segmentos
 
 // Dificultad (CAP12-F01): se propone la última usada; la valida y guarda el servidor.
 const difficulties = [
@@ -58,6 +60,13 @@ const recordByDifficulty = computed(() => page.props.recordByDifficulty ?? {});
             </div>
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
+            </p>
+            <p class="mt-2 flex items-center gap-2" data-testid="level">
+                <Chip data-testid="level-chip">Nv. {{ progress.level }}</Chip>
+                <span class="flex gap-[2px]" role="progressbar" aria-label="Experiencia" aria-valuemin="0" :aria-valuenow="progress.into" :aria-valuemax="progress.needed" data-testid="xp-bar">
+                    <span v-for="i in 10" :key="i" :data-filled="i <= filled" :class="['h-3 w-3 border-2 border-line', i <= filled ? 'bg-coin' : 'bg-panel-2']" />
+                </span>
+                <span class="text-muted" data-testid="xp-text">{{ progress.max ? 'Nivel máximo' : `${progress.into} / ${progress.needed} XP` }}</span>
             </p>
             <p class="mt-2">
                 <Chip data-testid="record">V {{ record.wins }} · D {{ record.losses }}</Chip>
