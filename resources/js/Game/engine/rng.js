@@ -12,6 +12,7 @@
 // Ni el motor ni la IA usan Math.random.
 
 const WORDS_PER_BLOCK = 16;
+const isWord = (w) => Number.isInteger(w) && w >= 0 && w < 2 ** 32;
 const rotl = (v, n) => (v << n) | (v >>> (32 - n));
 
 /** Bloque de ChaCha20 (20 rondas): 16 palabras. `key` son 8 palabras; `nonce`, 3 (cero por omisión). */
@@ -39,6 +40,10 @@ const keyOf = (seed4) => [...seed4, ...seed4];
 let cache = { rng: null, key: '', block: -1, words: null };
 
 function blockFor(r) {
+    // Un estado de otro generador (por ejemplo, los 4 enteros de sfc32) no se interpreta en silencio: sería azar roto.
+    if (!Array.isArray(r) || r.length !== 6 || !r.every(isWord) || r[5] >= WORDS_PER_BLOCK) {
+        throw new Error('Estado del azar no válido: se esperan 6 enteros de 32 bits [clave x4, bloque, posición].');
+    }
     const key = `${r[0]},${r[1]},${r[2]},${r[3]}`;
     if (cache.rng !== r || cache.key !== key || cache.block !== r[4]) {
         cache = { rng: r, key, block: r[4], words: chachaBlock(keyOf(r.slice(0, 4)), r[4]) };
@@ -92,8 +97,6 @@ function splitmix32(seed) {
         return t >>> 0;
     };
 }
-
-const isWord = (w) => Number.isInteger(w) && w >= 0 && w < 2 ** 32;
 
 /**
  * Normaliza una semilla a 4 enteros sin signo de 32 bits (copia nueva). Acepta:

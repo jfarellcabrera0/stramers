@@ -25,6 +25,26 @@ describe('Azar de 128 bits (CAP11-F01-AC14)', () => {
         expect(Array.from(chachaBlock(key, 7))).toEqual(Array.from({ length: 16 }, (_, i) => stream.readUInt32LE(4 * i)));
     });
 
+    it('CAP11_F01_AC14 nextFloat consume el flujo de ChaCha20: 32 salidas = bloque 0 y bloque 1 dividido entre 2^32, y el bloque avanza', () => {
+        const key = seedWords(HEX);
+        const full = [...key, ...key];
+        const expected = [...chachaBlock(full, 0), ...chachaBlock(full, 1)].map((w) => w / 2 ** 32);
+        const holder = { rng: toSeed(HEX) };
+        const got = [];
+        for (let i = 0; i < 32; i++) {
+            got.push(nextFloat(holder));
+            if (i === 15) expect(holder.rng.slice(4)).toEqual([1, 0]);
+        }
+        expect(got).toEqual(expected);
+        expect(holder.rng.slice(4)).toEqual([2, 0]);
+    });
+
+    it('CAP11_F01_AC14 un estado del azar que no son 6 enteros válidos lanza un error en lugar de dar NaN (p. ej. el de sfc32)', () => {
+        for (const bad of [[1, 2, 3, 4], [1, 2, 3, 4, 0, 16], [1, 2, 3, 4, 0, -1], 123456, null, [1, 2, 3, 4, 0, 1.5]]) {
+            expect(() => nextFloat({ rng: bad }), JSON.stringify(bad)).toThrow(/Estado del azar/);
+        }
+    });
+
     it('CAP11_F01_AC14 un estado clonado o restaurado desde JSON continúa la misma secuencia (el ensayo de la IA Difícil)', () => {
         const holder = { rng: toSeed(HEX) };
         for (let i = 0; i < 37; i++) nextFloat(holder);
