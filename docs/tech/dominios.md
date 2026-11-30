@@ -28,7 +28,7 @@ Una flecha `A → B` significa que A usa datos o reglas de B. Ningún dominio es
 - **TND** usa COL y CAT.
 - **MAZ** usa COL, CAT e IDN.
 - **CMB** usa CAT, MAZ e IDN.
-- **SOC** usa IDN y MSG.
+- **SOC** usa IDN y MSG, y el perfil público (v0.2/14) lee PRG (nivel y logros), CMB (`DifficultyRecord`, partidas válidas) y COL/CAT (`card_user`, `cards`).
 - **MSG** usa IDN y SOC (solo para comprobar la amistad antes de mandar un mensaje).
 - **PRG** usa IDN, COL (a través de `Wallet`), CMB (resultado y `stats` de la partida terminada en el servidor), MSG (notificaciones de logro) y los eventos de TND, MAZ y SOC para los logros que no son de partida.
 - **CMB** (v0.2) llama a PRG solo cuando una partida termina en el servidor; PRG nunca ejecuta el motor.

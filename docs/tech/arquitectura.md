@@ -93,13 +93,13 @@ Implementa CAP11 a CAP16. Las decisiones están en ADR-0006 (aceptado, sustituye
    - Si no, crea `matches` con la semilla, el mazo, la dificultad y `catalog_snapshot`, ejecuta `MatchEngine::create`, guarda `state` y redirige a `GET /partidas/{match}`.
 2. **Pantalla:** `GET /partidas/{match}` (Inertia `Match/Play`) recibe como props `{ matchId, seq, view, legalActions, events: initialEvents, difficulty }`. **No recibe la semilla ni el catálogo completo**, solo las cartas que aparecen en `view`.
 3. **Acción:** `POST /partidas/{match}/acciones { seq, action }`.
-   - `MatchService` bloquea la fila y comprueba `seq`.
+   - `MatchService` comprueba `seq` y guarda con un `UPDATE` condicional por `seq` y `status` (concurrencia optimista: `lockForUpdate` no bloquea nada en SQLite). Si el `UPDATE` no afecta a ninguna fila, la petición pierde la carrera y recibe la respuesta ganadora o un 409 (GAP-016, GAP-020).
    - Ejecuta `MatchEngine::act`, que aplica la acción del jugador y, si pasa el turno, el turno completo de la IA.
    - Guarda `state` y responde `{ seq, events, view, legalActions, over }`.
-4. **Fin:** si `over`, en la misma transacción:
+4. **Fin:** si `over`, en una sola transacción que empieza bloqueando la fila del jugador (orden jugador → partida) y solo si el `UPDATE` condicional afectó a una fila:
    - la partida pasa a `finished` con el resultado, los turnos y `stats`;
-   - se llama a `Progression::rewardMatch`;
-   - la respuesta añade `{ result, coins, xp, levelUp, achievements[], dailyCapReached }`.
+   - `Progression::rewardMatch` reparte monedas, experiencia y recompensa de nivel, y `MatchAchievements` desbloquea los logros de partida;
+   - la respuesta y `last_response` añaden `{ xp, reward: { coins, dailyCapReached }, levelUp, achievements[] }`. `xp` va plano, `reward` va anidado, `levelUp` es `null` o `{ from, level, levels[], coins }` y `achievements[]` es una lista plana de `{ slug, name, icon, reward }` (GAP-022, GAP-026, GAP-027, GAP-029).
 5. **Reintento:** reenviar el mismo `seq` devuelve la respuesta guardada de esa acción (`last_response`) sin aplicar nada (CAP11-F01-AC11). Un `seq` distinto del esperado devuelve 409 con el `view` actual, para que el navegador se resincronice.
 
 ### Esquema previsto (además del de v0.1)
@@ -108,7 +108,7 @@ matches   + status (started|finished|abandoned) · difficulty (easy|normal|hard)
           + catalog_snapshot json · state json (sin catálogo) · seq int · last_response json
           + stats json null · reward_coins int default 0 · xp int default 0 · finished_at null   [v0.2/01–04]
           result y turns son null mientras la partida está started
-          índice para «una partida started por jugador»
+          «una partida started por jugador»: sin índice único parcial (portabilidad entre motores); se impone con `MatchLifecycle` y un `Cache::lock` (GAP-021)
 users     + xp int default 0 · level int default 1 · last_difficulty null          [v0.2/05, 09]
 achievement_user  user_id FK · achievement_slug · unlocked_at · único(user_id, achievement_slug)   [v0.2/11]
 ```
