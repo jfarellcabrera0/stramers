@@ -89,3 +89,11 @@ Formato:
 - Hueco: eliminar a un amigo conserva los mensajes ya enviados y bloquea los nuevos, pero la spec no dice si los dos participantes pueden seguir leyendo la conversación antigua.
 - Defecto aplicado: leer y escribir exigen la amistad (`Friends::areFriends`): sin ella, `GET` y `POST /mensajes/{nick}` dan 403 y la conversación deja de verse. Los mensajes siguen en la base de datos; si se vuelven a hacer amigos, reaparecen. Es lo más estrecho y reversible: relajar la lectura más adelante no pierde datos.
 - Estado: resuelto (2026-11-29, defecto aplicado confirmado por la persona responsable del proyecto, en sesión)
+
+## GAP-025: El catálogo actual ya cumple los rangos de equilibrio; v0.2/08 no cambia ninguna carta
+- Ref: CAP12-F02-AC02, OQ-013
+- Detectado en: v0.2/08 / `docs/tech/equilibrio.md`
+- Hueco: el plan cita Andorra, TheGrefg y AuronPlay como cartas fuera de rango, pero con el informe de v0.2/07 (`npm run sim:report -- --games 4000 --seed 1`) sobre el catálogo actual quien empieza gana el 52,3 % y la victoria en mazo de todas las cartas obtenibles está entre el 45,2 % (TheGrefg) y el 55,5 % (Dross). Con semillas separadas (10000, 20000, 30000) tampoco hay ninguna fuera de 44–56 % (quien empieza: 53,0 %, 53,1 %, 53,9 %; mínimo 45,4 %, máximo 54,9 %). Andorra sí está en el 40,4 % como carta jugada, pero el AC mide la carta en el mazo (46,3 %).
+- Defecto aplicado: no se cambia ninguna carta ni se crea migración (proponer cambios sin necesidad no es el cambio mínimo). La unidad queda sin cambios de datos; el test de rangos con semilla fija puede añadirse cuando la persona responsable lo pida.
+- Nota: el simulador usa las semillas `seed + g` por partida, así que semillas consecutivas (1, 2, 3) comparten casi todas las partidas; para validar hay que separarlas mucho.
+- Estado: abierto (a la espera de la persona responsable: confirmar que el criterio es «victoria en mazo»; si es «jugada», Andorra queda por debajo)
