@@ -69,7 +69,7 @@ describe('Partida entre dos personas (CAP18-F02)', () => {
         }
     });
 
-    it('CAP18_F02_AC01 el resultado se ve desde cada canal: lo que gana uno lo pierde el otro', () => {
+    it('GAP_042 el resultado se ve desde cada canal: lo que gana uno lo pierde el otro', () => {
         const state = twoHumans();
         state.over = 'win';
         const events = [{ type: 'over', result: 'win', reason: null }];
@@ -80,7 +80,7 @@ describe('Partida entre dos personas (CAP18-F02)', () => {
         expect(filterEvents(events, 1)[0].result).toBe('lose');
     });
 
-    it('CAP18_F02_AC01 el récord de TheGrefg lo gana el canal 1 cuando es suyo (ninguno es IA)', () => {
+    it('GAP_042 el récord de TheGrefg lo gana el canal 1 cuando es suyo (ninguno es IA)', () => {
         const state = twoHumans();
         state.cur = 0;
         const [grefg] = setBoard(state, 1, ['grefg']);
@@ -102,7 +102,7 @@ describe('Partida entre dos personas (CAP18-F02)', () => {
         expect(legalActions(state).length).toBeGreaterThan(0);
     });
 
-    it('CAP12_F01_AC02 compatible hacia atrás: { playerDeck, aiDeck } es lo mismo que decks con humans [0]', () => {
+    it('ADR_0008 createMatch compatible hacia atrás: { playerDeck, aiDeck } es lo mismo que decks con humans [0]', () => {
         const old = createMatch({ cards, playerDeck: PLAIN_DECK, aiDeck: DECK_B, seed: 7 });
         const next = createMatch({ cards, decks: [PLAIN_DECK, DECK_B], humans: [0], seed: 7 });
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MatchMode;
 use App\Enums\MatchStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,10 +18,6 @@ class GameMatch extends Model
 
     public const RESULTS = ['win', 'lose', 'draw'];
 
-    public const MODE_SINGLE = 'single';
-
-    public const MODE_FRIEND = 'friend';
-
     protected $table = 'matches';
 
     // Todo se asigna desde el servicio, nunca desde la petición.
@@ -32,6 +29,7 @@ class GameMatch extends Model
     {
         return [
             'status' => MatchStatus::class,
+            'mode' => MatchMode::class,
             'turns' => 'integer',
             'seed' => 'string',
             'seq' => 'integer',
@@ -50,12 +48,12 @@ class GameMatch extends Model
     public function scopeValid(Builder $query): Builder
     {
         // Las partidas entre amigos no cuentan: no dan monedas, experiencia ni logros (ADR-0008, decisión 7).
-        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response')->where('mode', self::MODE_SINGLE);
+        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response')->where('mode', MatchMode::Single->value);
     }
 
     public function isFriend(): bool
     {
-        return $this->mode === self::MODE_FRIEND;
+        return $this->mode === MatchMode::Friend;
     }
 
     /**
@@ -69,11 +67,6 @@ class GameMatch extends Model
         }
 
         return $this->isFriend() && $user->id === $this->opponent_id ? 1 : null;
-    }
-
-    public function opponent(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'opponent_id');
     }
 
     public function user(): BelongsTo

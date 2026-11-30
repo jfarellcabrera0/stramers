@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\Difficulty;
+use App\Enums\MatchMode;
 use App\Enums\MatchStatus;
 use App\Models\Card;
 use App\Models\Deck;
@@ -77,6 +78,10 @@ class MatchService
      */
     public function startFriend(User $host, Deck $hostDeck, User $guest, Deck $guestDeck): GameMatch
     {
+        // Quien llama (v0.3/05) debe además comprobar la amistad y la invitación aceptada: aquí solo, que sean dos jugadores con su mazo.
+        if ($host->is($guest) || $hostDeck->user_id !== $host->id || $guestDeck->user_id !== $guest->id) {
+            throw new \InvalidArgumentException('Una partida entre amigos necesita dos jugadores distintos, cada uno con un mazo suyo.');
+        }
         $snapshot = $this->snapshot();
 
         for ($attempt = 1; ; $attempt++) {
@@ -88,7 +93,7 @@ class MatchService
             $match->deck_id = $hostDeck->id;
             $match->opponent_id = $guest->id;
             $match->opponent_deck_id = $guestDeck->id;
-            $match->mode = GameMatch::MODE_FRIEND;
+            $match->mode = MatchMode::Friend;
             $match->status = MatchStatus::Started;
             $match->difficulty = Difficulty::Normal->value; // sin IA: el valor no se usa
             $match->seed = $seed;

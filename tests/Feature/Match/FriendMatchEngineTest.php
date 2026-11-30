@@ -3,6 +3,7 @@
 namespace Tests\Feature\Match;
 
 use App\Enums\MatchStatus;
+use App\Exceptions\MatchEngineFailed;
 use App\Models\GameMatch;
 use App\Models\User;
 use App\Services\MatchEngine;
@@ -10,6 +11,7 @@ use App\Services\MatchService;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use InvalidArgumentException;
 use Tests\Feature\Match\Concerns\BuildsMatchTables;
 use Tests\TestCase;
 
@@ -90,7 +92,7 @@ class FriendMatchEngineTest extends TestCase
         $this->assertSame(['error' => 'not_your_turn'], $result);
     }
 
-    public function test_ca_p18_f02_a_c03_quien_no_juega_la_partida_recibe_404_y_el_rival_de_la_ia_no_existe(): void
+    public function test_adr_0008_un_tercero_recibe_404_en_la_partida_y_en_sus_acciones(): void
     {
         [$match] = $this->friendMatch();
         $outsider = $this->player();
@@ -180,7 +182,7 @@ class FriendMatchEngineTest extends TestCase
         $this->assertSame($match->state['cur'], $state['cur'], 'Dos pasos de turno devuelven el turno al primero.');
     }
 
-    public function test_ca_p18_f02_a_c01_el_fin_de_una_partida_entre_amigos_no_da_monedas_ni_experiencia_y_cada_uno_ve_su_resultado(): void
+    public function test_adr_0008_el_fin_de_una_partida_entre_amigos_no_da_monedas_ni_experiencia_y_cada_uno_ve_su_resultado(): void
     {
         [$match, $a, $b] = $this->friendMatch();
         [$active, $waiting] = $this->turnOrder($match, $a, $b);
@@ -216,5 +218,71 @@ class FriendMatchEngineTest extends TestCase
         $this->assertSame(0, GameMatch::valid()->count(), 'No cuenta para el récord ni los logros.');
 
         $this->actingAs($waiting)->get("/partidas/{$match->id}")->assertOk()->assertInertia(fn ($page) => $page->where('view.over', 'lose'));
+    }
+
+    public function test_ca_p18_f02_a_c03_si_la_respuesta_guardada_esta_desfasada_el_rechazo_del_motor_es_409_no_422(): void
+    {
+        [$match, $a, $b] = $this->friendMatch();
+        [, $waiting] = $this->turnOrder($match, $a, $b);
+        $channel = $match->channelOf($waiting);
+        $last = $match->last_response;
+        $last['channels'][$channel]['view']['cur'] = $channel; // el servidor cree que le toca, el estado dice que no
+        $last['channels'][$channel]['legalActions'] = [['type' => 'endTurn']];
+        $match->last_response = $last;
+        $match->save();
+        $stateBefore = $match->fresh()->state;
+
+        $this->act($waiting, $match, 1, ['type' => 'endTurn'])->assertStatus(409)->assertJsonPath('error', 'not_your_turn');
+
+        $this->assertSame($stateBefore, $match->fresh()->state);
+        $this->assertSame(0, $match->fresh()->seq);
+    }
+
+    public function test_ca_p18_f02_a_c03_el_reintento_del_ultimo_seq_solo_lo_contesta_quien_actuo(): void
+    {
+        [$match, $a, $b] = $this->friendMatch();
+        [$active, $waiting] = $this->turnOrder($match, $a, $b);
+        $first = $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk()->json();
+
+        $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk()->assertExactJson($first); // su reintento: la misma respuesta
+        // El otro, que ya tiene el turno, envía el mismo seq: no es su reintento y no recibe la respuesta del que actuó.
+        $other = $this->act($waiting, $match, 1, ['type' => 'endTurn'])->assertStatus(409);
+        $this->assertNotSame($first, $other->json());
+        $this->assertArrayHasKey('hand', $other->json('view.channels.'.$match->channelOf($waiting)));
+        $this->assertSame(1, $match->fresh()->seq);
+    }
+
+    public function test_adr_0008_una_partida_entre_amigos_necesita_dos_jugadores_distintos_con_su_mazo(): void
+    {
+        [$a, $b] = [$this->player(), $this->player()];
+        $service = app(MatchService::class);
+
+        foreach ([
+            fn () => $service->startFriend($a, $a->selectedDeck, $a, $a->selectedDeck),
+            fn () => $service->startFriend($a, $b->selectedDeck, $b, $b->selectedDeck),
+            fn () => $service->startFriend($a, $a->selectedDeck, $b, $a->selectedDeck),
+        ] as $start) {
+            try {
+                $start();
+                $this->fail('Debía rechazar la partida.');
+            } catch (InvalidArgumentException) {
+                // esperado
+            }
+        }
+        $this->assertSame(0, GameMatch::count());
+    }
+
+    public function test_adr_0008_si_el_motor_no_devuelve_lo_del_rival_falla_como_motor_no_disponible(): void
+    {
+        $script = tempnam(sys_get_temp_dir(), 'engine').'.js';
+        file_put_contents($script, 'process.stdout.write(JSON.stringify({state: {}, events: [], view: {}, legalActions: [], over: null}));');
+        config(['stramers.engine.script' => $script]);
+
+        try {
+            $this->expectException(MatchEngineFailed::class);
+            app(MatchEngine::class)->createFriend([], [[], []], str_repeat('a', 32));
+        } finally {
+            unlink($script);
+        }
     }
 }

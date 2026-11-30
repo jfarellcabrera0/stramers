@@ -5,11 +5,12 @@
 //   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, steps, view, legalActions, over, stats? }
 //                                                              | { error: 'illegal_action' | 'match_over' | 'not_your_turn' }
 //   { op: 'view', snapshot, state }                           -> { state, events: [], steps: [], view, legalActions, over, stats? }
-// Partida entre dos personas (ADR-0008, CAP18-F02): `create` con `decks: [mazo0, mazo1]` y `humans: [0, 1]` en lugar de
+// Partida entre dos personas (ADR-0008, CAP18-F02): `create` con `decks: [mazo0, mazo1]` (los dos canales son humanos) en lugar de
 // `playerDeck`; `act` y `view` con `channel` (el canal de quien pregunta: 0 por omisión). La respuesta es la del canal
 // `channel` (events, view, legalActions y over desde su punto de vista; `over` de canal 1 invierte win y lose) más `rival`,
 // con lo mismo para el otro canal (el servidor lo emite a ese jugador). Sin IA (`steps` vacío) ni `stats`.
-// Una acción de quien no tiene el turno devuelve `{ error: 'not_your_turn' }` sin tocar nada.
+// Una acción de quien no tiene el turno devuelve `{ error: 'not_your_turn' }` sin tocar nada. En la partida contra la IA el
+// canal 0 nunca espera con la IA sin jugar, así que ese caso (antes 422 por estado incoherente) casi no se alcanza (GAP-043).
 // `events` son los de la acción del jugador; `steps` lleva un `{ events, view }` por cada acción de la IA (CAP11-F01-AC15),
 // cada `view` (estado visible) filtrado para el jugador como el final. `view` en la raíz es el estado visible tras el último paso.
 // `stats` solo viene cuando la partida ha terminado (`over` no es null).
@@ -17,7 +18,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { chooseAction } from '../ai/index.js';
 import {
-    applyAction, applyActionAs, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, legalActionsFor, mirrorResult, unprogrammedSlugs, viewFor,
+    applyAction, applyActionAs, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, legalActionsFor, mirrorResult, NotYourTurn, unprogrammedSlugs, viewFor,
 } from '../engine/index.js';
 import { newTally, statsOf, track } from '../engine/stats.js';
 
@@ -122,7 +123,7 @@ function act({ snapshot, state: stored, action, difficulty, channel = PLAYER }) 
     try {
         result = applyActionAs(state, channel, action);
     } catch (error) {
-        return { error: error.code ?? 'illegal_action' };
+        return { error: error instanceof NotYourTurn ? 'not_your_turn' : 'illegal_action' };
     }
     if (friend) return respond(result.state, result.events, null, [], channel);
     const ai = playAiTurn(result.state, difficulty, track(before, result.state, result.events));

@@ -35,7 +35,7 @@ class MatchEngine
      */
     public function createFriend(array $snapshot, array $decks, string $seed): array
     {
-        return $this->run(['op' => 'create', 'snapshot' => $snapshot, 'decks' => array_values($decks), 'humans' => [0, 1], 'seed' => $seed]);
+        return $this->withRival($this->run(['op' => 'create', 'snapshot' => $snapshot, 'decks' => array_values($decks), 'seed' => $seed]));
     }
 
     /**
@@ -62,7 +62,23 @@ class MatchEngine
      */
     public function actAs(array $snapshot, array $state, array $action, int $channel): array
     {
-        return $this->run(['op' => 'act', 'snapshot' => $snapshot, 'state' => $state, 'action' => $action, 'difficulty' => 'normal', 'channel' => $channel]);
+        return $this->withRival($this->run(['op' => 'act', 'snapshot' => $snapshot, 'state' => $state, 'action' => $action, 'difficulty' => 'normal', 'channel' => $channel]));
+    }
+
+    /**
+     * En una partida entre dos personas la respuesta lleva `rival` (lo que ve el otro canal); sin él se rechaza aquí, como
+     * cualquier respuesta incompleta, y no más tarde con un error 500.
+     *
+     * @param  array<string, mixed>  $output
+     * @return array<string, mixed>
+     */
+    private function withRival(array $output): array
+    {
+        if (! isset($output['error']) && ! is_array($output['rival'] ?? null)) {
+            throw new MatchEngineFailed('El motor de combate ha devuelto una respuesta incompleta (falta lo del rival).');
+        }
+
+        return $output;
     }
 
     /**
