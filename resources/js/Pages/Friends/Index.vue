@@ -89,7 +89,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
                             <PixelButton data-testid="confirm-no" @click="confirming = null">Cancelar</PixelButton>
                         </div>
                     </div>
-                    <div v-else class="mt-2 grid grid-cols-2 gap-3">
+                    <div v-else class="mt-2 grid grid-cols-3 gap-3">
                         <PixelButton :href="route('players.show', friend.nick)" data-testid="profile">Perfil</PixelButton>
                         <PixelButton :href="route('messages.show', friend.nick)" primary data-testid="message">Mensaje</PixelButton>
                         <PixelButton data-testid="remove" @click="confirming = friend.id">Eliminar</PixelButton>

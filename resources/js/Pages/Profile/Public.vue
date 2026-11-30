@@ -16,7 +16,7 @@ const difficulties = [
     { key: 'hard', label: 'Difícil' },
 ];
 
-const formatDate = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+const formatDate = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 // Avatar pixelado: el mismo generador que los sprites de las cartas, con el nick como semilla.
 const COLORS = { 1: '#8a5cc7', 2: '#5b3a8c', 3: '#c9a8f0', 4: '#100d16' };

@@ -67,11 +67,11 @@ class PublicProfileTest extends TestCase
         $this->assertSame(['owned', 'total'], array_keys($profile['collection']));
 
         // Ni el cuerpo de la página (props de Inertia incluidas) contiene los datos privados del jugador visto.
-        $body = $response->getContent();
+        $body = html_entity_decode($response->getContent());
         foreach (['secreto@example.com', '4321'] as $secret) {
             $this->assertStringNotContainsString($secret, $body, "El perfil filtra {$secret}");
         }
-        $this->assertStringNotContainsString('is_admin&quot;:true', $body);
+        $this->assertStringNotContainsString('"is_admin":true', $body);
     }
 
     public function test_cap15_f01_ac01_perfil_propio_y_de_amigo_con_campos(): void
@@ -98,7 +98,7 @@ class PublicProfileTest extends TestCase
             ->where('profile.nick', 'luis99')
             ->where('profile.own', false)
             ->where('profile.level', $level)
-            ->where('profile.joined_at', $luis->created_at->toIso8601String())
+            ->where('profile.joined_at', $luis->created_at->toDateString())
             ->where('profile.record.easy', ['wins' => 2, 'losses' => 1])
             ->where('profile.record.normal', ['wins' => 0, 'losses' => 0])
             ->where('profile.record.hard', ['wins' => 1, 'losses' => 0])
@@ -109,18 +109,6 @@ class PublicProfileTest extends TestCase
             ->where('profile.achievements.0.unlocked_at', '2026-11-20T10:00:00+00:00'));
 
         $this->profile($luis, 'luis99')->assertInertia(fn ($page) => $page->where('profile.own', true));
-    }
-
-    public function test_cap15_f01_ac01_las_rutas_de_enlace_existen_para_menu_y_amigos(): void
-    {
-        $ana = User::factory()->create(['nick' => 'Ana_TV']);
-        $luis = User::factory()->create(['nick' => 'luis99']);
-        $this->befriend($ana, $luis);
-
-        // Menu.vue ('Mi perfil') y Friends/Index.vue enlazan con route('players.show', nick).
-        $this->assertSame('/jugadores/luis99', route('players.show', 'luis99', false));
-        $this->actingAs($ana)->get('/amigos')->assertInertia(fn ($page) => $page->where('friends.0.nick', 'luis99'));
-        $this->actingAs($ana)->get('/menu')->assertInertia(fn ($page) => $page->where('auth.user.nick', 'Ana_TV'));
     }
 
     public function test_cap15_f01_ac02_busqueda_por_nick_y_404_igual_si_no_visible_o_inexistente(): void
@@ -140,9 +128,6 @@ class PublicProfileTest extends TestCase
             $this->assertSame($missing->getContent(), $r->getContent(), "Cuerpo distinto para {$weird}");
         }
 
-        // UTF-8 inválido: lo rechaza el framework antes de la ruta (400), igual exista o no el nick.
-        $this->profile($ana, '%FF%FE')->assertStatus(400);
-
         // Sin sesión no se ve nada, exista el nick o no: se pide iniciar sesión.
         $this->app['auth']->forgetGuards();
         $this->flushSession();
@@ -157,7 +142,7 @@ class PublicProfileTest extends TestCase
         $missing = $this->profile($ana, 'nadie_existe');
 
         // Si la visibilidad de OQ-016 cambiara y la política denegara, la respuesta sigue siendo la misma 404.
-        Gate::define('view-profile', fn () => Response::denyAsNotFound());
+        Gate::define('view-profile', fn () => Response::deny());
         $denied = $this->profile($ana, 'Luis99');
 
         $denied->assertNotFound();

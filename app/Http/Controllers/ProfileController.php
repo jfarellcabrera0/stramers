@@ -17,7 +17,8 @@ class ProfileController extends Controller
         $player = User::whereRaw('lower(nick) = ?', [mb_strtolower($nick)])->first();
         abort_unless($player, 404);
 
-        Gate::forUser($request->user())->authorize('view-profile', $player);
+        // Cualquier denegación es la misma 404 que un nick inexistente (GAP-030).
+        abort_unless(Gate::forUser($request->user())->allows('view-profile', $player), 404);
 
         return Inertia::render('Profile/Public', ['profile' => $profile->for($request->user(), $player)]);
     }

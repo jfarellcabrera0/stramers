@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * Perfil público de un jugador (CAP15-F01). Lista blanca de campos: se construye a mano y nunca se serializa
  * el modelo `User` (error de la rama `joel`, docs/tech/legado.md). No lleva email, monedas, mazos, rol, ids ni
- * nada de la cuenta (CAP15-F01-AC03); el test de claves exactas falla si se añade un campo.
+ * nada de la cuenta (CAP15-F01-AC03; GAP-030); el test de claves exactas falla si se añade un campo.
  */
 class PublicProfile
 {
@@ -40,7 +40,8 @@ class PublicProfile
             'nick' => $player->nick,
             'own' => $viewer->is($player),
             'level' => $this->progression->levelFor((int) $player->xp),
-            'joined_at' => $player->created_at?->toIso8601String(),
+            // Solo la fecha (GAP-030): la hora de alta no aporta nada.
+            'joined_at' => $player->created_at?->toDateString(),
             // Solo partidas válidas (CAP11-F01-AC12), por dificultad.
             'record' => $this->record->for($player),
             'collection' => [
