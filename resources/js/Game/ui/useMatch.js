@@ -33,6 +33,8 @@ export function useMatch({ initial, send, root, layer }) {
     let seq = initial.seq;
     const reward = ref(initial.reward ?? null); // monedas del fin de partida (CAP11-F02): llegan con la respuesta del fin
 
+    const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
+
     const s = () => state.value;
     const myTurn = () => s().cur === 0 && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
 
@@ -93,6 +95,7 @@ export function useMatch({ initial, send, root, layer }) {
         legal.value = response.legalActions;
         seq = response.seq;
         if (response.reward) reward.value = response.reward;
+        if (response.xp != null) xp.value = response.xp;
         ui.sel = null;
         if (response.view.over) ui.peek = null;
         present(before, s(), response.events, oldRects);
@@ -148,7 +151,7 @@ export function useMatch({ initial, send, root, layer }) {
     });
 
     return {
-        state, ui, reward, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
+        state, ui, reward, xp, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,

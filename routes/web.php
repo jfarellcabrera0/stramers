@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ShopController;
 use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
+use App\Services\Progression;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,8 @@ Route::middleware([
         // Dificultad propuesta y V/D por dificultad (CAP12-F01-AC01, AC04).
         'suggestedDifficulty' => app(DifficultyRecord::class)->suggested($request->user()),
         'recordByDifficulty' => app(DifficultyRecord::class)->for($request->user()),
+        // Nivel y barra de experiencia (CAP13-F01-AC02).
+        'progress' => app(Progression::class)->progressFor((int) $request->user()->xp),
     ]))->name('menu');
 
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
