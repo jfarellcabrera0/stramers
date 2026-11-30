@@ -1,8 +1,8 @@
-# Fuera de v0.1 y v0.2
+# Fuera de v0.1, v0.2 y v0.3
 
-Esto no se construye ni en v0.1 ni en v0.2. Si una unidad lo necesita, para y abre una OQ.
+Esto no se construye ni en v0.1, ni en v0.2, ni en v0.3. Si una unidad lo necesita, para y abre una OQ.
 
-- **Partidas entre jugadores en tiempo real.** V2 tenía un `SocketHandler` vacío con laravel-websockets. Desde v0.2 el servidor ya dirige la partida (ADR-0006); falta el canal de avisos (websocket con Laravel Reverb), el emparejamiento y un motor con dos canales humanos.
+- **Partidas contra desconocidos:** emparejamiento público, ranking y espectadores. Las partidas entre amigos llegan en v0.3 (CAP18).
 - **Ranking, temporadas y emparejamiento.**
 - **Notificaciones en tiempo real por websockets** (Laravel Reverb). En v0.1 se consulta periódicamente (ver OT-002).
 - **Intercambio o venta de cartas entre jugadores.**
@@ -18,3 +18,6 @@ Esto no se construye ni en v0.1 ni en v0.2. Si una unidad lo necesita, para y ab
 - **Ruleta, escaparate rotativo y fondos de perfil** de la rama `joel` (ver `docs/tech/legado.md`). Cambian la economía; se valoran después de jugar con la progresión de v0.2.
 - **Estado en línea** de los jugadores.
 - **Baneos y moderación.**
+- **Despliegue automático** (Argo CD o similar) y **un VPS**: v0.3 despliega a mano en el k3s de casa (ADR-0007).
+- **Notificaciones generales en tiempo real:** en v0.3 solo las invitaciones van por websocket; el resto sigue consultando cada 20 s.
+- **Rendirse** en mitad de una partida.
