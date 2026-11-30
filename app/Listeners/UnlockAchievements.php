@@ -34,41 +34,52 @@ class UnlockAchievements
 
     public function handle(PackOpened|DeckCreated|FriendshipCreated $event): void
     {
-        $types = self::TRIGGERS[$event::class];
+        // Todo el cuerpo va en el try (también leer logros.json): nada sube hasta la operación original (GAP-028).
+        try {
+            $types = self::TRIGGERS[$event::class];
+            $unlocked = $this->achievements->unlockedAt($event->user);
+            $share = null;
 
-        foreach ($this->achievements->all() as $achievement) {
-            $trigger = $achievement['trigger'];
-            if (! in_array($trigger['type'], $types, true)) {
-                continue;
-            }
-
-            try {
-                if ($this->met($event->user, $trigger)) {
-                    $this->achievements->unlock($event->user, $achievement['slug']);
+            foreach ($this->achievements->all() as $achievement) {
+                $trigger = $achievement['trigger'];
+                if (! in_array($trigger['type'], $types, true) || $unlocked->has($achievement['slug'])) {
+                    continue;
                 }
-            } catch (Throwable $e) {
-                report($e);
+
+                try {
+                    // El reparto del catálogo se calcula una sola vez por evento.
+                    if ($trigger['type'] === 'catalog_share') {
+                        $share ??= $this->catalogShare($event->user);
+                    }
+
+                    if ($this->met($event->user, $trigger, $share)) {
+                        $this->achievements->unlock($event->user, $achievement['slug']);
+                    }
+                } catch (Throwable $e) {
+                    report($e);
+                }
             }
+        } catch (Throwable $e) {
+            report($e);
         }
     }
 
     /** @param  array<string, mixed>  $trigger */
-    private function met(User $user, array $trigger): bool
+    private function met(User $user, array $trigger, ?float $share): bool
     {
         return match ($trigger['type']) {
             'create_deck' => true,
             'open_pack' => CoinTransaction::where('user_id', $user->id)
                 ->where('reason', CoinReason::PackPurchase->value)->count() >= $trigger['count'],
             'make_friend' => Friendship::where('user_id', $user->id)->count() >= $trigger['count'],
-            'catalog_share' => $this->catalogShare($user) >= $trigger['share'],
+            'catalog_share' => $share >= $trigger['share'],
         };
     }
 
     /** Fracción de las cartas obtenibles (sin invocaciones) que el jugador tiene en su colección. */
     private function catalogShare(User $user): float
     {
-        $obtainable = Card::where('obtainable', true)->where('is_token', false);
-        $total = (clone $obtainable)->count();
+        $total = Card::where('obtainable', true)->where('is_token', false)->count();
 
         if ($total === 0) {
             return 0.0;
