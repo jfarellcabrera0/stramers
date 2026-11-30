@@ -26,6 +26,22 @@ class MatchLifecycle
             ->first();
     }
 
+    /**
+     * Si la partida es `started` y lleva 24 horas o más, la marca `abandoned` sin esperar a la tarea programada.
+     * Devuelve true si está (o queda) abandonada por caducidad. No retoma ni termina una caducada (A1).
+     */
+    public function abandonIfStale(GameMatch $match): bool
+    {
+        if ($match->status !== MatchStatus::Started || $match->created_at->gt(now()->subHours(self::MAX_AGE_HOURS))) {
+            return false;
+        }
+
+        GameMatch::whereKey($match->id)->where('status', MatchStatus::Started->value)->update(['status' => MatchStatus::Abandoned->value]);
+        $match->status = MatchStatus::Abandoned;
+
+        return true;
+    }
+
     /** Pasa a `abandoned` las `started` de más de 24 horas (de un jugador, o de todos). Devuelve cuántas. */
     public function abandonStale(?User $user = null): int
     {
