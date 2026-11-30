@@ -33,7 +33,7 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
             <p v-if="levelUp" class="reward">
                 <span class="float banner level-up" data-testid="level-up">¡Nivel {{ levelUp.level }}!</span>
             </p>
-            <p v-if="levelUp?.levels.length > 1" class="reward"><span class="chip" data-testid="level-up-count">Has subido {{ levelUp.levels.length }} niveles</span></p>
+            <p v-if="levelUp?.levels?.length > 1" class="reward"><span class="chip" data-testid="level-up-count">Has subido {{ levelUp.levels.length }} niveles</span></p>
             <p v-if="levelUp?.coins > 0" class="reward"><span class="chip coin" data-testid="level-up-coins">+{{ levelUp.coins }} {{ levelUp.coins === 1 ? 'moneda' : 'monedas' }} por subir de nivel</span></p>
             <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
             <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins">+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>

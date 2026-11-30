@@ -8,7 +8,7 @@ use App\Models\User;
 
 /**
  * Progresión del jugador (PRG). Reparte las monedas de una victoria válida (CAP11-F02) y la experiencia y el nivel de cada
- * partida válida (CAP13-F01); la recompensa por nivel y los logros llegan en unidades posteriores. Las monedas pasan siempre por `Wallet` (ADR-0004).
+ * partida válida (CAP13-F01); la recompensa de cada nivel nuevo (CAP13-F01-AC03); los logros llegan en una unidad posterior. Las monedas pasan siempre por `Wallet` (ADR-0004).
  */
 class Progression
 {

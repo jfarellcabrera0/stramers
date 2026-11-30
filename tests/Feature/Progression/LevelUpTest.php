@@ -120,7 +120,9 @@ class LevelUpTest extends TestCase
         $this->finish->assertJsonPath('levelUp', ['from' => 49, 'level' => 50, 'levels' => [50], 'coins' => 200]);
         $this->assertSame(1, $this->levelUps($user)->count());
 
-        $this->win($user, 'easy'); // ya en el nivel máximo: la XP sigue, pero no hay más niveles
+        // Ya en el máximo, esta XP supera el umbral del nivel 51 (127 500): sin el tope pagaría. La XP sigue, no hay más niveles.
+        config(['stramers.xp.base.win' => 10000]);
+        $this->win($user, 'easy');
         $this->finish->assertJsonPath('levelUp', null);
         $this->assertSame(1, $this->levelUps($user)->count());
         $this->assertSame(50, $user->fresh()->level);
@@ -181,19 +183,23 @@ class LevelUpTest extends TestCase
         $this->assertSame(95, $user->fresh()->xp);
     }
 
-    /** Doble de test: `Wallet` falla al abonar el nivel; el fin, la XP y los pagos son una sola transacción. */
+    /** Doble de test: `Wallet` falla al abonar el SEGUNDO nivel, con el primero ya escrito; todo el fin se deshace. */
     public function test_ca_p13_f01_a_c03_si_el_pago_del_nivel_falla_el_fin_se_deshace(): void
     {
+        config(['stramers.xp.base.win' => 250]); // normal: 375 XP; 95 + 375 = 470: niveles 2 y 3
         $user = $this->playerWithXp(95);
+        $coins = $user->coins;
         $match = $this->setUpTable($this->start($user), [], 3, [$this->unit(901, 'xokas', 4, 4)], [], 3);
-        GameMatch::whereKey($match->id)->update(['difficulty' => 'easy']);
         $this->app->instance(Wallet::class, new class extends Wallet
         {
+            public int $paid = 0;
+
             public function credit(User $user, int $amount, CoinReason $reason, ?array $meta = null): CoinTransaction
             {
-                if ($reason === CoinReason::LevelUp) {
+                if ($reason === CoinReason::LevelUp && ($meta['level'] ?? 0) === 3) {
                     throw new RuntimeException('Fallo del pago');
                 }
+                $this->paid++;
 
                 return parent::credit($user, $amount, $reason, $meta);
             }
@@ -201,16 +207,17 @@ class LevelUpTest extends TestCase
         $this->withoutExceptionHandling();
 
         try {
-            $this->act($user, $match->fresh(), 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face']);
+            $this->act($user, $match, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face']);
             $this->fail('El fallo del pago debe propagarse.');
         } catch (RuntimeException) {
             // esperado
         }
 
+        $this->assertSame(1, app(Wallet::class)->paid, 'El nivel 2 llegó a abonarse antes del fallo.');
         $fresh = $match->fresh();
         $this->assertSame([MatchStatus::Started, 0, null], [$fresh->status, $fresh->seq, $fresh->result]);
-        $this->assertSame([95, 1], [$user->fresh()->xp, $user->fresh()->level]);
-        $this->assertSame(0, CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::MatchReward->value)->count());
+        $this->assertSame([95, 1, $coins], [$user->fresh()->xp, $user->fresh()->level, $user->fresh()->coins]);
+        $this->assertSame(0, $this->levelUps($user)->count(), 'El abono ya escrito se deshace.');
     }
 
     public function test_ca_p13_f01_a_c03_el_nivel_se_calcula_con_la_xp_y_no_con_el_nivel_guardado(): void

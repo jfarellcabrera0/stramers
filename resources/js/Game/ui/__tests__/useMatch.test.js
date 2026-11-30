@@ -31,6 +31,25 @@ function mountMatch(send, prepare = () => {}, extra = {}) {
 }
 
 describe('cliente fino de la partida', () => {
+    it('CAP13_F01_AC03 levelUp sale de la partida recargada y de la respuesta del fin', async () => {
+        const levelUp = { from: 1, level: 2, levels: [2], coins: 200 };
+        const next = newMatch(9);
+        giveTurn(next, 0);
+        const { state: after, events } = applyAction(next, { type: 'endTurn' });
+        const send = vi.fn().mockResolvedValue({ ...respond(after, 1, events), levelUp });
+        const { api, wrapper } = mountMatch(send);
+        expect(api.levelUp.value).toBeNull();
+
+        await api.endTurn();
+        await flushPromises();
+        expect(api.levelUp.value).toEqual(levelUp);
+        wrapper.unmount();
+
+        const reloaded = mountMatch(vi.fn(), () => {}, { levelUp });
+        expect(reloaded.api.levelUp.value).toEqual(levelUp);
+        reloaded.wrapper.unmount();
+    });
+
     it('CAP13_F01_AC01 xp sale de la partida recargada y de la respuesta del fin', async () => {
         const next = newMatch(9);
         giveTurn(next, 0);

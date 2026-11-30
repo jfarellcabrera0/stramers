@@ -12,12 +12,12 @@ globalThis.route =(name) => `/${name}`;
 vi.mock('@inertiajs/vue3', () => ({ Head: { render: () => null }, router: { post: vi.fn(), visit: vi.fn() } }));
 
 /** Monta la pantalla con una partida ya terminada (como al recargar tras el fin). */
-function mountFinished(reward, xp = null) {
+function mountFinished(reward, xp = null, levelUp = null) {
     const state = newMatch(9);
     giveTurn(state, 0);
     state.over = 'win';
     const props = {
-        matchId: 1, seq: 3, view: viewFor(state, 0), legalActions: legalActionsFor(state, 0), events: filterEvents([], 0), reward, xp,
+        matchId: 1, seq: 3, view: viewFor(state, 0), legalActions: legalActionsFor(state, 0), events: filterEvents([], 0), reward, xp, levelUp,
     };
 
     return mount(Play, { props });
@@ -34,6 +34,13 @@ describe('pantalla de la partida', () => {
         const wrapper = mountFinished({ coins: 100, dailyCapReached: false }, 45);
 
         expect(wrapper.get('[data-testid=reward-xp]').text()).toBe('+45 XP');
+    });
+
+    it('CAP13_F01_AC03 la pantalla de fin recibe levelUp y muestra «¡Nivel N!»', () => {
+        const wrapper = mountFinished({ coins: 100, dailyCapReached: false }, 45, { from: 1, level: 2, levels: [2], coins: 200 });
+
+        expect(wrapper.get('[data-testid=level-up]').text()).toBe('¡Nivel 2!');
+        expect(wrapper.get('[data-testid=level-up-coins]').text()).toBe('+200 monedas por subir de nivel');
     });
 
     it('CAP11_F02_AC02 sin monedas por el tope muestra el aviso', () => {
