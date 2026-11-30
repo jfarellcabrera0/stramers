@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, buildRandomDeck, createMatch } from '../../engine/index.js';
+import { applyAction, buildRandomDeck, createMatch, legalActions } from '../../engine/index.js';
 import { cards } from '../../engine/__tests__/helpers.js';
 import { chooseAction, DIFFICULTIES } from '../index.js';
 import games from './fixtures/v01-normal-games.json';
@@ -24,10 +24,11 @@ describe('Dificultad de la IA', () => {
         expect(chooseAction(start(games[0].seed))).toEqual(games[0].actions[0]);
     });
 
-    it('CAP12_F01_AC01 fácil y difícil se comportan como normal hasta v0.2/06', () => {
+    it('CAP12_F01_AC03 las tres dificultades existen y devuelven una acción legal', () => {
         expect(DIFFICULTIES).toEqual(['easy', 'normal', 'hard']);
-        for (const game of games.slice(0, 3)) {
-            for (const difficulty of ['easy', 'hard']) expect(chooseAction(start(game.seed), { difficulty })).toEqual(game.actions[0]);
+        for (const difficulty of DIFFICULTIES) {
+            const state = start(games[0].seed);
+            expect(legalActions(state)).toContainEqual(chooseAction(state, { difficulty }));
         }
     });
 
