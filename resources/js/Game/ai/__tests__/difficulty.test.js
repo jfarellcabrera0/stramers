@@ -4,7 +4,7 @@ import { cards } from '../../engine/__tests__/helpers.js';
 import { chooseAction, DIFFICULTIES } from '../index.js';
 import games from './fixtures/v01-normal-games.json';
 
-// Las partidas se grabaron (60 semillas, con la IA de 63b41eb) con la IA de v0.1 antes de añadir el parámetro (GAP-023).
+// 60 partidas grabadas con la IA de v0.1 (la anterior al parámetro de dificultad) sobre el motor con el generador de 128 bits (GAP-032): las de mulberry32 se regrabaron una vez.
 const start = (seed) => createMatch({ cards, playerDeck: buildRandomDeck(cards, seed * 2), aiDeck: buildRandomDeck(cards, seed * 2 + 1), seed });
 
 describe('Dificultad de la IA', () => {

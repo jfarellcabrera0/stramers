@@ -44,7 +44,7 @@ class DifficultyTest extends TestCase
         $match->result = $result;
         $match->last_response = ['seq' => 1];
         $match->turns = 5;
-        $match->seed = random_int(1, 2 ** 31 - 1);
+        $match->seed = bin2hex(random_bytes(16));
         $match->save();
     }
 
@@ -118,7 +118,7 @@ class DifficultyTest extends TestCase
         {
             public function __construct(private array &$seen) {}
 
-            public function create(array $snapshot, array $playerDeck, string $difficulty, int $seed): array
+            public function create(array $snapshot, array $playerDeck, string $difficulty, string $seed): array
             {
                 $this->seen[] = $difficulty;
 

@@ -43,7 +43,7 @@ class MatchHistoryTest extends TestCase
         $match->result = $result;
         $match->last_response = $status === MatchStatus::Finished ? ['seq' => 1] : null; // lo que deja el servidor al terminar
         $match->turns = $result ? 10 : null;
-        $match->seed = random_int(1, 2 ** 31 - 1);
+        $match->seed = bin2hex(random_bytes(16));
         $match->save();
 
         return $match;

@@ -12,7 +12,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { chooseAction } from '../ai/index.js';
 import {
-    applyAction, buildCardIndex, buildRandomDeck, createMatch, eventSlugs, filterEvents, legalActionsFor, unprogrammedSlugs, viewFor,
+    applyAction, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, legalActionsFor, unprogrammedSlugs, viewFor,
 } from '../engine/index.js';
 import { newTally, statsOf, track } from '../engine/stats.js';
 
@@ -67,8 +67,8 @@ function playAiTurn(state, difficulty, previous) {
 }
 
 function create({ snapshot, playerDeck, difficulty, seed }) {
-    const rng = Number(seed) >>> 0;
-    const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, rng + 2), seed: rng });
+    // `seed` es la cadena hexadecimal de 128 bits del servidor (CAP11-F01-AC14); el mazo de la IA sale de ella.
+    const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2)), seed });
     const events = [...state.initialEvents];
     const ai = playAiTurn(state, difficulty, newTally(state));
 
