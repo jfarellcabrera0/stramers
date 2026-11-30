@@ -9,9 +9,11 @@ use App\Models\Card;
 use App\Models\GameMatch;
 use App\Services\MatchLifecycle;
 use App\Services\MatchService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,6 +27,16 @@ class MatchController extends Controller
     public function store(Request $request, MatchService $matches, MatchLifecycle $lifecycle): RedirectResponse
     {
         // Una sola partida en curso por jugador (OT-007, CAP11-F01-AC10, GAP-019).
+        // El cerrojo evita que dos «Jugar» simultáneos creen dos partidas (GAP-021).
+        try {
+            return Cache::lock("match-start:{$request->user()->id}", 10)->block(5, fn () => $this->startOrResume($request, $matches, $lifecycle));
+        } catch (LockTimeoutException) {
+            return redirect()->route('menu')->with('warning', 'No se ha podido crear la partida. Inténtalo de nuevo.');
+        }
+    }
+
+    private function startOrResume(Request $request, MatchService $matches, MatchLifecycle $lifecycle): RedirectResponse
+    {
         $lifecycle->abandonStale($request->user());
         if ($current = $lifecycle->current($request->user())) {
             return redirect()->route('match.show', $current);
@@ -47,9 +59,10 @@ class MatchController extends Controller
         return redirect()->route('match.show', $match);
     }
 
-    public function show(Request $request, GameMatch $match): Response
+    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle): Response
     {
         Gate::forUser($request->user())->authorize('play', $match);
+        $lifecycle->abandonIfStale($match);
         $last = $match->last_response;
         abort_if($last === null || $match->status === MatchStatus::Abandoned, 404); // v0.1 o abandonada: nada que retomar
 

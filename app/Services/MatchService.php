@@ -24,7 +24,12 @@ class MatchService
 
     private const SEED_ATTEMPTS = 5;
 
-    public function __construct(private readonly MatchEngine $engine, private readonly SeedGenerator $seeds, private readonly Progression $progression) {}
+    public function __construct(
+        private readonly MatchEngine $engine,
+        private readonly SeedGenerator $seeds,
+        private readonly MatchLifecycle $lifecycle,
+        private readonly Progression $progression,
+    ) {}
 
     /**
      * Crea la partida con la semilla del servidor, el mazo y una instantánea del catálogo (CAP11-F01-AC01).
@@ -80,6 +85,9 @@ class MatchService
         $match = GameMatch::findOrFail($match->id);
 
         if ($match->last_response === null) { // partida de v0.1: no tiene estado de servidor
+            return [409, ['error' => 'match_not_active']];
+        }
+        if ($this->lifecycle->abandonIfStale($match)) { // caducada y aún sin marcar: no se juega (CAP11-F01-AC05)
             return [409, ['error' => 'match_not_active']];
         }
         if ($seq === $match->seq) { // reintento de la última acción: misma respuesta, sin aplicar nada (CAP11-F01-AC11)
