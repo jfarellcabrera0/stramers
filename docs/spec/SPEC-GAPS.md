@@ -271,3 +271,17 @@ Formato:
 - Hueco: (1) la spec no dice qué hacer en MySQL/MariaDB; (2) no dice si el índice único antiguo (`users_nick_unique`) se conserva; (3) no dice qué hacer si ya hay nicks que solo difieren en mayúsculas; (4) no dice qué mensaje da la carrera de dos registros.
 - Defecto aplicado: (1) `CREATE UNIQUE INDEX users_nick_lower_unique ON users (lower(nick))` en SQLite y Postgres; en MySQL/MariaDB la migración no hace nada (su colación por defecto ya compara sin distinguir mayúsculas y la sintaxis funcional es otra), sin probar en MySQL, y su garantía depende de DB_COLLATION (por defecto `utf8mb4_unicode_ci`; con una colación `_bin` se pierde). OT-004 deja la base de producción sin decidir (Postgres según arquitectura.md) y la CI solo usa SQLite (no hay job de Postgres todavía). (2) Se conserva el índice antiguo (redundante, pero sin riesgo). (3) La migración falla con un mensaje que lista los nicks en conflicto y no modifica datos; la resolución es manual. (4) La violación de unicidad del nick en el registro y en la edición de perfil se convierte en «Ese nick ya está en uso» (mismo error de validación); otras violaciones se relanzan. Probado en SQLite; Postgres real sin probar.
 - Estado: abierto
+
+## GAP-037: Violaciones de unicidad en Postgres dentro de una transacción (semilla de partida y nick)
+- Ref: CAP11-F01-AC14, CAP01-F02-AC01, GAP-031, GAP-036, CAP17-F01-AC02
+- Detectado en: v0.3/01 / trabajo `tests-postgres` de la CI, `app/Services/MatchService.php`, `app/Actions/Fortify/UpdateUserProfileInformation.php`
+- Hueco: la spec no dice cómo se comporta la app ante un choque de índice único en Postgres. A diferencia de SQLite, Postgres deja abortada la transacción en curso tras un error: toda consulta posterior falla (`25P02`). La suite corre cada test dentro de una transacción, así que tres tests fallaban solo en Postgres (reintento de semilla, carrera del nick y pareja de amistad única).
+- Defecto aplicado: el guardado que puede chocar va en `DB::transaction` (en producción abre la suya; bajo otra transacción usa un punto de guardado y el reintento con otra semilla o la conversión a «Ese nick ya está en uso» siguen funcionando). El test de la pareja de amistad envuelve la inserción duplicada igual. Comportamiento en SQLite sin cambios. Probado contra un Postgres 16 local (la CI usa 17); la CI lo repite.
+- Estado: propuesto (defecto aplicado; pendiente de confirmar)
+
+## GAP-038: Identificador de notificación que no es un UUID da 500 en Postgres
+- Ref: CAP17-F01-AC02, notificaciones (`DELETE /notificaciones/{id}`)
+- Detectado en: v0.3/01 / `routes/web.php`
+- Hueco: `notifications.id` es de tipo `uuid` en Postgres, que rechaza un texto que no lo es (`22P02`, 500) donde SQLite simplemente no encuentra la fila (404). La spec no dice qué responder ante un identificador mal formado.
+- Defecto aplicado: la ruta exige UUID (`whereUuid('id')`), de modo que un identificador mal formado da 404 en cualquier motor, igual que uno inexistente.
+- Estado: propuesto (defecto aplicado; pendiente de confirmar)

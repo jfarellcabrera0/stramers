@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Arranca la imagen y comprueba lo que promete CAP17-F01-AC01: arranca, /up responde 200,
+# lleva la interfaz compilada, PHP 8.5 y Node 22, y no lleva .env ni corre como root.
+# Uso: deploy/scripts/smoke-image.sh <imagen>
+set -euo pipefail
+
+IMAGE="${1:?Uso: smoke-image.sh <imagen>}"
+NAME="stramers-smoke-$$"
+PORT="${SMOKE_PORT:-18080}"
+
+cleanup() {
+    docker logs "$NAME" 2>&1 | tail -n 40 || true
+    docker rm -f "$NAME" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+fail() { echo "FALLO: $*" >&2; exit 1; }
+
+# La clave solo existe en este contenedor desechable; no es un secreto de nadie.
+APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"
+
+docker run -d --name "$NAME" -p "127.0.0.1:${PORT}:8080" \
+    -e APP_KEY="$APP_KEY" \
+    -e APP_URL="http://localhost:${PORT}" \
+    -e DB_CONNECTION=sqlite -e DB_DATABASE=":memory:" \
+    "$IMAGE" >/dev/null
+
+code=000
+for _ in $(seq 1 30); do
+    code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/up" || true)"
+    [ "$code" = "200" ] && break
+    sleep 2
+done
+[ "$code" = "200" ] || fail "/up devolvió $code"
+echo "OK /up responde 200"
+
+run() { docker exec "$NAME" "$@"; }
+
+[ "$(run id -u)" != "0" ] || fail "el contenedor corre como root"
+run php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 ? 0 : 1);' || fail "PHP no es 8.5"
+run node -e 'process.exit(process.versions.node.startsWith("22.") ? 0 : 1)' || fail "Node no es 22"
+run test -f public/build/manifest.json || fail "falta la interfaz compilada (public/build/manifest.json)"
+run test -f resources/js/Game/server/cli.js || fail "falta el motor de combate"
+run test ! -e .env || fail "la imagen lleva un .env"
+[ "$(run printenv APP_ENV)" = production ] || fail "APP_ENV no es production"
+[ "$(run printenv APP_DEBUG)" = false ] || fail "APP_DEBUG no es false"
+echo "OK imagen: no root, PHP 8.5, Node 22, interfaz compilada, sin .env, producción"

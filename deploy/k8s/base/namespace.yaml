@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: stramers
+  labels:
+    app.kubernetes.io/part-of: stramers
+    # Seguridad de pods: sin privilegios (https://kubernetes.io/docs/concepts/security/pod-security-standards/).
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted

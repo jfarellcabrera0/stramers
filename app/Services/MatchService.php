@@ -57,10 +57,14 @@ class MatchService
             $match->last_response = MatchResponse::build(0, $result);
 
             try {
-                $match->save();
-                // La última dificultad usada es la que el menú propone la próxima vez (CAP12-F01-AC01). Si la petición
-                // no la traía, `$difficulty` ya es la última usada, así que no se sobrescribe con otra (GAP-023).
-                $user->forceFill(['last_difficulty' => $difficulty->value])->save();
+                // En transacción (GAP-037): en Postgres una violación de unicidad aborta la transacción en curso;
+                // con la propia (o su punto de guardado dentro de otra) el reintento con otra semilla sigue funcionando.
+                DB::transaction(function () use ($match, $user, $difficulty) {
+                    $match->save();
+                    // La última dificultad usada es la que el menú propone la próxima vez (CAP12-F01-AC01). Si la petición
+                    // no la traía, `$difficulty` ya es la última usada, así que no se sobrescribe con otra (GAP-023).
+                    $user->forceFill(['last_difficulty' => $difficulty->value])->save();
+                });
             } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
                 if ($attempt >= self::SEED_ATTEMPTS) {
                     throw $e;

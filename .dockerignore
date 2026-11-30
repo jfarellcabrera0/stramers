@@ -1,0 +1,34 @@
+# Nada de secretos ni de estado local dentro de la imagen (ADR-0007).
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+auth.json
+
+.git
+.github
+.claude
+.idea
+.vscode
+
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
+storage/app/private/*
+bootstrap/cache/*.php
+.phpunit.cache
+.phpunit.result.cache
+
+# El prototipo, la documentación, los tests y los manifiestos no se ejecutan en la imagen.
+prototipo
+docs
+tests
+deploy/k8s

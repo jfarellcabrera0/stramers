@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // Detrás de Cloudflare Tunnel el navegador usa https pero llega a la web por http (CAP17-F01-AC03).
+        // Sin TRUSTED_PROXIES (desarrollo, tests) no se confía en ningún proxy. El ConfigMap de producción
+        // lo fija a '*': la única entrada a la web es cloudflared (NetworkPolicy), nunca un cliente directo.
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES') ?: null);
+
         $middleware->alias([
             'admin' => EnsureAdmin::class,
         ]);
