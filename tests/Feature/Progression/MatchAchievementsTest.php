@@ -67,6 +67,21 @@ class MatchAchievementsTest extends TestCase
         return $match->fresh();
     }
 
+    /**
+     * Deja a la IA sin mano ni mazo: en su turno no puede jugar nada (solo sufre fatiga), así que el resultado no depende
+     * de la semilla ni de lo que robe. Independiente del generador de semillas.
+     */
+    private function withIdleAi(GameMatch $match): GameMatch
+    {
+        $state = $match->state;
+        $state['channels'][1]['hand'] = [];
+        $state['channels'][1]['deck'] = [];
+        $match->state = $state;
+        $match->save();
+
+        return $match->fresh();
+    }
+
     public function test_ca_p14_f01_a_c05_ganar_en_dificil_desbloquea(): void
     {
         $user = $this->player();
@@ -110,9 +125,9 @@ class MatchAchievementsTest extends TestCase
 
     public function test_ca_p14_f01_a_c05_logros_de_partida_desde_stats_del_servidor(): void
     {
-        // Récord de TheGrefg: al empezar su siguiente turno cumple 3 y gana.
+        // Récord de TheGrefg: al empezar su siguiente turno cumple 3 y gana. La IA, sin mano ni mazo, no puede eliminarlo antes.
         $user = $this->player();
-        $match = $this->setUpTable($this->start($user), [], 1, [['grefg' => 2] + $this->unit(901, 'grefg', 5, 5)], [], 20);
+        $match = $this->withIdleAi($this->setUpTable($this->start($user), [], 1, [['grefg' => 2] + $this->unit(901, 'grefg', 5, 5)], [], 20));
         $this->act($user, $match, 1, ['type' => 'endTurn'])->assertOk()->assertJsonPath('over', 'win');
         $this->assertTrue($match->fresh()->stats['grefgRecord']);
         $this->assertContains('record_grefg', $this->unlocked($user));
@@ -120,7 +135,7 @@ class MatchAchievementsTest extends TestCase
         $this->assertNotContains('combo_illojuan', $this->unlocked($user));
         $this->assertNotContains('remontada', $this->unlocked($user));
 
-        // Remontada: 10 viewers por detrás (5 contra 15) y gana en el mismo turno.
+        // Vuelta épica (slug `remontada`): 10 viewers por detrás (5 contra 15) y gana en el mismo turno.
         $user2 = $this->player();
         $match = $this->withViewers($this->setUpTable($this->start($user2), [], 3, [$this->unit(901, 'xokas', 15, 4)], [], 15), 5);
         $this->act($user2, $match, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertOk()->assertJsonPath('over', 'win');
@@ -134,6 +149,19 @@ class MatchAchievementsTest extends TestCase
         $this->act($user3, $match, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertOk()->assertJsonPath('over', 'win');
         $this->assertSame(9, $match->fresh()->stats['maxDeficitOvercome']);
         $this->assertNotContains('remontada', $this->unlocked($user3));
+    }
+
+    /** GAP-012: el logro de remontar (slug `remontada`, inmutable) se muestra como «Vuelta épica», sin chocar con el término `comeback`. */
+    public function test_logro_remontar_se_muestra_como_vuelta_epica(): void
+    {
+        $this->assertSame('Vuelta épica', app(Achievements::class)->find('remontada')['name']);
+
+        $user = $this->player();
+        $match = $this->withViewers($this->setUpTable($this->start($user), [], 3, [$this->unit(901, 'xokas', 15, 4)], [], 15), 5);
+        $response = $this->act($user, $match, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertOk();
+
+        $this->assertContains('Vuelta épica', collect($response->json('achievements'))->pluck('name')->all());
+        $this->assertContains('Logro desbloqueado: Vuelta épica', $user->notifications()->get()->where('data.kind', 'achievement')->pluck('data.text')->all());
     }
 
     public function test_ca_p14_f01_a_c05_combo_de_illojuan_se_concede_al_terminar_la_partida(): void
