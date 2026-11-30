@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Invitar a un amigo por su nick (ruta). No acepta nada del cuerpo: el remitente es siempre quien tiene la sesión.
+ * Invitar a un amigo por su nick (ruta; errores sin filtración según GAP-040). No acepta nada del cuerpo: el remitente es siempre quien tiene la sesión.
  * Cualquier motivo de rechazo se devuelve como error `invitation`; un nick inexistente da el mismo mensaje que un
  * jugador que no es amigo.
  */

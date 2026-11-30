@@ -3,8 +3,14 @@ import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-vi.mock('@inertiajs/vue3', () => ({ usePage: () => ({ props: { auth: { user: { id: 7 } } } }) }));
-vi.mock('@/echo', () => ({ getEcho: () => null }));
+const navigate = {};
+vi.mock('@inertiajs/vue3', () => ({
+    usePage: () => ({ props: { auth: { user: { id: 7 } } } }),
+    router: { on: (event, fn) => (navigate[event] = fn) },
+}));
+const discardEcho = vi.fn();
+const getEchoSpy = vi.fn(() => null);
+vi.mock('@/echo', () => ({ getEcho: () => getEchoSpy(), discardEcho: () => discardEcho() }));
 
 import InvitationNotice from '../InvitationNotice.vue';
 import { invitations, resetInvitations, subscribe } from '../useInvitations';
@@ -15,6 +21,7 @@ const fakeEcho = () => {
     return {
         listeners,
         leave: vi.fn(),
+        disconnect: vi.fn(),
         private: vi.fn((name) => ({
             listen(event, fn) {
                 listeners[`${name}|${event}`] = fn;
@@ -74,5 +81,42 @@ describe('InvitationNotice', () => {
         await nextTick();
         expect(w.find('[data-testid=invitation]').exists()).toBe(false);
         vi.useRealTimers();
+    });
+
+    it('CAP18_F01_AC01 al cerrar sesión (visita de Inertia sin usuario) se desconecta, se descarta Echo y se borran los avisos', async () => {
+        const echo = fakeEcho();
+        const w = mount(InvitationNotice);
+        subscribe(7, echo);
+        echo.listeners['player.7|.InvitationReceived']({ invitationId: 5, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() });
+        await nextTick();
+        expect(w.find('[data-testid=invitation]').exists()).toBe(true);
+
+        navigate.navigate({ detail: { page: { props: { auth: { user: null } } } } });
+        await nextTick();
+
+        expect(echo.leave).toHaveBeenCalledWith('player.7');
+        expect(echo.disconnect).toHaveBeenCalledTimes(1);
+        expect(discardEcho).toHaveBeenCalled();
+        expect(invitations).toHaveLength(0);
+        expect(w.find('[data-testid=invitation]').exists()).toBe(false);
+    });
+
+    it('CAP18_F01_AC01 si entra otro jugador, deja el canal del anterior y escucha el suyo', () => {
+        const echo = fakeEcho();
+        subscribe(7, echo);
+        navigate.navigate({ detail: { page: { props: { auth: { user: { id: 8 } } } } } });
+        expect(echo.leave).toHaveBeenCalledWith('player.7');
+
+        const echo2 = fakeEcho();
+        subscribe(8, echo2);
+        expect(echo2.private).toHaveBeenCalledWith('player.8');
+    });
+
+    it('CAP18_F01_AC01 sin usuario no se crea ninguna conexión', () => {
+        getEchoSpy.mockClear();
+        subscribe(undefined, undefined);
+        subscribe(null, undefined);
+        expect(getEchoSpy).not.toHaveBeenCalled();
+        expect(invitations).toHaveLength(0);
     });
 });

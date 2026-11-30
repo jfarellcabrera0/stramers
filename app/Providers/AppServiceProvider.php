@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('profiles', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
         // Visibilidad del perfil público (OQ-016): ProfilePolicy, sin registrarla sobre User.
         Gate::define('view-profile', [ProfilePolicy::class, 'view']);
-        // Invitaciones a partidas entre amigos: 10 por minuto y jugador (v0.3/04).
+        // Invitaciones a partidas entre amigos: 10 por minuto y jugador (v0.3/04, GAP-040).
         RateLimiter::for('invitations', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
         Gate::define('invite-friend', [InvitationPolicy::class, 'invite']);
         // Acciones de partida: 120 por minuto y jugador (OT-007).

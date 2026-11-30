@@ -14,7 +14,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\TestCase;
@@ -26,13 +25,6 @@ use Tests\TestCase;
 class InvitationTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        RateLimiter::clear('invitations');
-    }
 
     protected function tearDown(): void
     {
@@ -147,7 +139,7 @@ class InvitationTest extends TestCase
         $this->assertSame(InvitationStatus::Pending, $invitation->status);
     }
 
-    public function test_ca_p18_f01_a_c01_no_se_invita_a_quien_no_es_amigo_ni_se_filtra_si_existe(): void
+    public function test_ga_p_040_no_se_invita_a_quien_no_es_amigo_ni_se_filtra_si_existe(): void
     {
         Event::fake([InvitationReceived::class]);
         $ana = $this->player('Ana_TV');
@@ -191,33 +183,27 @@ class InvitationTest extends TestCase
         Event::assertNotDispatched(InvitationReceived::class);
     }
 
-    public function test_ca_p18_f01_a_c01_no_se_puede_invitar_a_uno_mismo(): void
+    public function test_ga_p_040_no_se_puede_invitar_a_uno_mismo(): void
     {
         Event::fake([InvitationReceived::class]);
         $ana = $this->player('Ana_TV');
 
-        $this->invite($ana, 'Ana_TV')->assertSessionHasErrors('invitation');
+        $this->invite($ana, 'Ana_TV')->assertSessionHasErrors(['invitation' => 'No puedes invitarte a ti mismo']);
 
         $this->assertSame(0, MatchInvitation::count());
     }
 
-    public function test_ca_p18_f01_a_c01_no_se_repite_una_invitacion_pendiente_al_mismo_amigo(): void
+    public function test_ga_p_040_se_puede_invitar_de_nuevo_al_mismo_amigo(): void
     {
         Event::fake([InvitationReceived::class]);
-        Carbon::setTestNow('2026-11-30 12:00:00');
         $ana = $this->player('Ana_TV');
         $luis = $this->player('luis99');
         $this->befriend($ana, $luis);
 
         $this->invite($ana, 'luis99')->assertSessionHasNoErrors();
-        $this->invite($ana, 'luis99')->assertSessionHasErrors('invitation');
-
-        $this->assertSame(1, MatchInvitation::count());
-        Event::assertDispatchedTimes(InvitationReceived::class, 1);
-
-        // Caducada, ya no cuenta como pendiente.
-        Carbon::setTestNow('2026-11-30 12:02:01');
         $this->invite($ana, 'luis99')->assertSessionHasNoErrors();
+
+        // GAP-040: sin regla de una pendiente por amigo; la limita el límite de frecuencia.
         $this->assertSame(2, MatchInvitation::count());
     }
 
@@ -231,7 +217,7 @@ class InvitationTest extends TestCase
         $this->assertSame(0, MatchInvitation::count());
     }
 
-    public function test_ca_p18_f01_a_c01_limite_de_frecuencia_de_invitaciones(): void
+    public function test_ga_p_040_limite_de_frecuencia_de_invitaciones(): void
     {
         Event::fake([InvitationReceived::class]);
         $ana = $this->player('Ana_TV');
@@ -243,7 +229,7 @@ class InvitationTest extends TestCase
         $this->invite($ana, 'nadie')->assertStatus(429);
     }
 
-    public function test_ca_p18_f01_a_c01_la_migracion_se_puede_revertir_y_volver_a_aplicar(): void
+    public function test_ga_p_040_la_migracion_se_puede_revertir_y_volver_a_aplicar(): void
     {
         $migration = require database_path('migrations/2026_11_30_130000_create_match_invitations_table.php');
 
@@ -251,10 +237,10 @@ class InvitationTest extends TestCase
         $this->assertFalse(Schema::hasTable('match_invitations'));
 
         $migration->up();
-        $this->assertTrue(Schema::hasColumns('match_invitations', ['from_id', 'to_id', 'expires_at', 'status', 'match_id']));
+        $this->assertTrue(Schema::hasColumns('match_invitations', ['from_id', 'to_id', 'expires_at', 'status']));
     }
 
-    public function test_canal_privado_solo_para_su_dueno(): void
+    private function useReverb(): void
     {
         config([
             'broadcasting.default' => 'reverb',
@@ -265,6 +251,22 @@ class InvitationTest extends TestCase
         // Los canales se registran en el broadcaster por defecto al arrancar (null en los tests): se repite con reverb.
         app(BroadcastManager::class)->purge();
         require base_path('routes/channels.php');
+    }
+
+    public function test_canal_privado_rechaza_una_sesion_invalidada(): void
+    {
+        $this->useReverb();
+        $ana = $this->player('Ana_TV');
+        $auth = ['socket_id' => '1234.5678', 'channel_name' => 'private-player.'.$ana->id];
+
+        // La contraseña cambió desde otra sesión: el hash guardado en esta sesión ya no coincide.
+        $this->actingAs($ana)->withSession(['password_hash_web' => 'hash-antiguo'])
+            ->postJson('/broadcasting/auth', $auth)->assertUnauthorized();
+    }
+
+    public function test_canal_privado_solo_para_su_dueno(): void
+    {
+        $this->useReverb();
         $ana = $this->player('Ana_TV');
         $luis = $this->player('luis99');
         $auth = ['socket_id' => '1234.5678', 'channel_name' => 'private-player.'.$ana->id];

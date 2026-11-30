@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\InvitationStatus;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -20,19 +19,8 @@ class MatchInvitation extends Model
         ];
     }
 
-    /** Pendientes y sin caducar. */
-    public function scopeOpen(Builder $query): Builder
-    {
-        return $query->where('status', InvitationStatus::Pending->value)->where('expires_at', '>', now());
-    }
-
     public function from(): BelongsTo
     {
         return $this->belongsTo(User::class, 'from_id');
-    }
-
-    public function to(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'to_id');
     }
 }
