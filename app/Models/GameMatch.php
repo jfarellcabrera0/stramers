@@ -29,7 +29,7 @@ class GameMatch extends Model
         return [
             'status' => MatchStatus::class,
             'turns' => 'integer',
-            'seed' => 'integer',
+            'seed' => 'string',
             'seq' => 'integer',
             'catalog_snapshot' => 'array',
             'state' => 'array',

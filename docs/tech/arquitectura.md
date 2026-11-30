@@ -95,7 +95,7 @@ Implementa CAP11 a CAP16. Las decisiones están en ADR-0006 (aceptado, sustituye
 3. **Acción:** `POST /partidas/{match}/acciones { seq, action }`.
    - `MatchService` comprueba `seq` y guarda con un `UPDATE` condicional por `seq` y `status` (concurrencia optimista: `lockForUpdate` no bloquea nada en SQLite). Si el `UPDATE` no afecta a ninguna fila, la petición pierde la carrera y recibe la respuesta ganadora o un 409 (GAP-016, GAP-020).
    - Ejecuta `MatchEngine::act`, que aplica la acción del jugador y, si pasa el turno, el turno completo de la IA.
-   - Guarda `state` y responde `{ seq, events, view, legalActions, over }`.
+   - Guarda `state` y responde `{ seq, events, steps, view, legalActions, over }`: `events` son los de la acción del jugador y `steps` es `[{ events, view }]`, uno por acción de la IA, con `view` filtrado (nunca la mano de la IA); el `view` final sigue en la raíz. Pasado 64 KB se omiten los `view` de los pasos (CAP11-F01-AC15, GAP-034, GAP-035).
 4. **Fin:** si `over`, en una sola transacción que empieza bloqueando la fila del jugador (orden jugador → partida) y solo si el `UPDATE` condicional afectó a una fila:
    - la partida pasa a `finished` con el resultado, los turnos y `stats`;
    - `Progression::rewardMatch` reparte monedas, experiencia y recompensa de nivel, y `MatchAchievements` desbloquea los logros de partida;
@@ -117,8 +117,8 @@ Los logros viven en `database/data/logros.json`, como datos versionados; su slug
 
 ### Motor en el servidor (ADR-0006, OT-008)
 - `resources/js/Game/server/cli.js` lee JSON por la entrada estándar y escribe JSON por la salida estándar. Importa `engine/` y `ai/` sin pasar por Vite.
-  - `create`: `{ op: "create", snapshot, playerDeck, difficulty, seed }` devuelve `{ state, events, view, legalActions }`. El mazo de la IA se construye como hoy, con `buildRandomDeck(snapshot, seed + 2)`.
-  - `act`: `{ op: "act", snapshot, state, action, difficulty }` devuelve `{ state, events, view, legalActions, over, stats? }`, o `{ error: "illegal_action" }`.
+  - `create`: `{ op: "create", snapshot, playerDeck, difficulty, seed }` devuelve `{ state, events, steps: [], view, legalActions }`. El mazo de la IA se construye como hoy, con `buildRandomDeck(snapshot, seed + 2)`.
+  - `act`: `{ op: "act", snapshot, state, action, difficulty }` devuelve `{ state, events, steps, view, legalActions, over, stats? }` (`steps` es `[{ events, view }]`, uno por acción de la IA), o `{ error: "illegal_action" }`.
 - **Funciones nuevas del motor** (puras, con tests en Vitest):
   - `viewFor(state, channel)`: el estado visible;
   - `filterEvents(events, channel)`: oculta lo que el jugador no debe ver, como la carta que roba la IA;
@@ -130,7 +130,7 @@ Los logros viven en `database/data/logros.json`, como datos versionados; su slug
 ### Navegador (cliente fino)
 `resources/js/Game/ui/useMatch.js` deja de llamar a `createMatch`, `applyAction` y `chooseAction`:
 - pinta `view`;
-- anima `events` con el mismo código de hoy (efectos, sonido y chat del directo);
+- anima `events` con el mismo código de hoy (efectos, sonido y chat del directo) y reproduce `steps` en orden, con la pausa y la embestida de v0.1 (`ui/aiSteps.js`);
 - solo deja elegir entre las `legalActions` que manda el servidor.
 
 El botón «Otra partida» llama a `POST /partidas`.

@@ -9,7 +9,7 @@
 - **Depende de:** [v0.2/11](11-logros-catalogo-y-pantalla.md) (start), [v0.2/02](02-acciones-en-el-servidor.md) (start).
 
 ## Qué construir
-Victorias acumuladas, ganar en Difícil, el récord de TheGrefg, el combo de IlloJuan y la remontada se evalúan sobre los `stats` que acumula el servidor y se muestran al terminar.
+Victorias acumuladas, ganar en Difícil, el récord de TheGrefg, el combo de IlloJuan y la «Vuelta épica» (slug `remontada`) se evalúan sobre los `stats` que acumula el servidor y se muestran al terminar.
 
 ## Alcance y camino
 Motor en el servidor (solo para exponer eventos), servicio y pantalla de fin.
@@ -31,7 +31,7 @@ PRG (Progresión), CMB (Combate). Antes de tocar algo compartido, revisa la matr
 Nada de lo que envía el navegador, salvo las acciones, interviene en los logros. Si hace falta un dato, sale del motor como evento.
 
 ## Ajustes y glosario
-Logro, Partida válida, Remontada.
+Logro, Partida válida (el logro de remontar se llama «Vuelta épica» para no chocar con la Remontada del glosario, GAP-012).
 
 ## Diseño
 Lista de logros nuevos en la pantalla de fin.
@@ -43,7 +43,7 @@ OQ-015, ADR-0006.
 Falla primero `test_CAP14_F01_AC05_ganar_en_dificil_desbloquea`.
 
 ## Definition of Done
-- [ ] test_CAP14_F01_AC05_logros_de_partida_desde_stats_del_servidor (Node real, semillas fijas: récord de TheGrefg y remontada)
+- [ ] test_CAP14_F01_AC05_logros_de_partida_desde_stats_del_servidor (Node real, semillas fijas: récord de TheGrefg y vuelta épica)
 - [ ] test_CAP14_F01_AC05_partida_abandonada_no_desbloquea
 - [ ] Vitest: los stats coinciden con los eventos del motor
 - [ ] CI en verde

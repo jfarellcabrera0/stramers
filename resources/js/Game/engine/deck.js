@@ -1,13 +1,13 @@
 // Mazo aleatorio con la composición del prototipo: 1 legendaria, 3 épicas, 9 raras y 7 comunes.
-import { pickOne, shuffled } from './rng.js';
+import { pickOne, shuffled, toSeed } from './rng.js';
 
 /**
  * @param {Array} cards catálogo (formato de cartas.json)
- * @param {number} seed semilla del sorteo
+ * @param {number|string|number[]} seed semilla del sorteo
  * @returns {string[]} 20 slugs
  */
 export function buildRandomDeck(cards, seed) {
-    const rng = { rng: seed >>> 0 };
+    const rng = { rng: toSeed(seed) };
     const obtainable = cards.filter((d) => !d.is_token);
     const isUnit = (d) => d.category !== 'meme';
     const pool = (rarity, unit) => obtainable.filter((d) => d.rarity === rarity && isUnit(d) === unit);

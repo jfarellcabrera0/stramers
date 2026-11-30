@@ -46,14 +46,14 @@ class ServerMatchRobustnessTest extends TestCase
         return GameMatch::where('user_id', $user->id)->latest('id')->firstOrFail();
     }
 
-    /** @param array<int, int> $seeds */
+    /** @param array<int, string> $seeds */
     private function fixedSeeds(array $seeds): void
     {
         $this->app->instance(SeedGenerator::class, new class($seeds) extends SeedGenerator
         {
             public function __construct(private array $seeds) {}
 
-            public function next(): int
+            public function next(): string
             {
                 return array_shift($this->seeds);
             }
@@ -62,7 +62,7 @@ class ServerMatchRobustnessTest extends TestCase
 
     public function test_ca_p11_f01_a_c07_lo_que_gana_la_ia_con_millor_no_llega_al_navegador(): void
     {
-        $this->fixedSeeds([1]);
+        $this->fixedSeeds([str_repeat('1', 32)]);
         $match = $this->start($user = $this->player());
         // La IA tiene solo a Millor en la mano y bits de sobra: lo jugará en su turno.
         $state = $match->state;
@@ -75,7 +75,7 @@ class ServerMatchRobustnessTest extends TestCase
         $response = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk();
         $retry = $this->actingAs($user)->postJson("/partidas/{$match->id}/acciones", ['seq' => 1, ...self::ENDTURN])->assertOk(); // AC11: misma respuesta
 
-        $effect = collect($response->json('events'))->first(fn ($e) => $e['type'] === 'effect' && $e['card'] === 'millor');
+        $effect = collect($response->json('steps'))->flatMap(fn ($step) => $step['events'])->first(fn ($e) => $e['type'] === 'effect' && $e['card'] === 'millor');
         $this->assertNotNull($effect, 'La IA ha jugado Millor.');
         $this->assertNull($effect['gained']);
         foreach ([$response->getContent(), json_encode($match->fresh()->last_response), $retry->getContent()] as $json) {
@@ -227,13 +227,30 @@ class ServerMatchRobustnessTest extends TestCase
     public function test_ca_p11_f01_a_c01_la_semilla_se_puede_fijar_y_una_colision_reintenta_con_otra(): void
     {
         $user = $this->player();
-        $this->fixedSeeds([42, 42, 43]);
+        $this->fixedSeeds([str_repeat('a', 32), str_repeat('a', 32), str_repeat('b', 32)]);
 
         $this->start($user);
         GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
-        $this->start($user); // 42 ya existe para este jugador: usa 43 sin dar error
+        $this->start($user); // la primera ya existe para este jugador: usa la segunda sin dar error
 
-        $this->assertSame([42, 43], GameMatch::orderBy('id')->pluck('seed')->all());
+        $this->assertSame([str_repeat('a', 32), str_repeat('b', 32)], GameMatch::orderBy('id')->pluck('seed')->all());
+    }
+
+    public function test_ca_p11_f01_a_c14_los_128_bits_de_la_semilla_llegan_al_azar_de_la_partida(): void
+    {
+        $base = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+        $lowOnly = substr($base, 0, 24).'3c2d1e0e'; // solo cambian los bits bajos
+        $highOnly = 'f0e1d2c2'.substr($base, 8); // solo cambian los bits altos
+        $this->fixedSeeds([$base, $lowOnly, $highOnly]);
+        $user = $this->player();
+
+        $rng = [];
+        foreach (range(1, 3) as $i) {
+            GameMatch::where('user_id', $user->id)->update(['status' => 'abandoned']); // OT-007: una sola partida en curso por jugador
+            $rng[] = json_encode($this->start($user)->state['rng']);
+        }
+
+        $this->assertCount(3, array_unique($rng), 'Semillas que solo difieren en los bits bajos o en los altos dan el mismo azar.');
     }
 
     public function test_ca_p11_f01_a_c01_el_endpoint_de_jugar_limita_a_30_por_minuto(): void

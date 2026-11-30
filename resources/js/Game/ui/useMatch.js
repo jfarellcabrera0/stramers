@@ -4,7 +4,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { DONATIONS, reactionsFor } from './chat.js';
 import { logLines, makeNameOf } from './describe.js';
-import { captureRects, playVisuals } from './effects.js';
+import { allEvents, hasSteps, playSteps } from './aiSteps.js';
+import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
 import { useStreamChat } from './useStreamChat.js';
 import { useTableInput } from './useTableInput.js';
@@ -31,6 +32,7 @@ export function useMatch({ initial, send, root, layer }) {
     const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS] });
     const sfxOn = ref(sound.on);
     let seq = initial.seq;
+    let unmounted = false;
     const reward = ref(initial.reward ?? null); // monedas del fin de partida (CAP11-F02): llegan con la respuesta del fin
 
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
@@ -90,10 +92,12 @@ export function useMatch({ initial, send, root, layer }) {
         });
     }
 
-    /** Aplica una respuesta del servidor: nuevo estado visible y animación de sus eventos. */
-    function apply(response, oldRects) {
+    /**
+     * Aplica una respuesta del servidor: nuevo estado visible y animación de sus eventos. Con `steps` (CAP11-F01-AC15) los
+     * eventos de la acción del jugador se presentan primero y después cada acción de la IA con su estado visible, a su ritmo.
+     */
+    async function apply(response, oldRects) {
         const before = s();
-        state.value = withCards(response.view);
         legal.value = response.legalActions;
         seq = response.seq;
         if (response.reward) reward.value = response.reward;
@@ -102,7 +106,29 @@ export function useMatch({ initial, send, root, layer }) {
         if (response.achievements?.length) achievements.value = response.achievements;
         ui.sel = null;
         if (response.view.over) ui.peek = null;
-        present(before, s(), response.events, oldRects);
+        if (!hasSteps(response)) {
+            state.value = withCards(response.view);
+            present(before, s(), allEvents(response), oldRects);
+
+            return;
+        }
+        try {
+            present(before, before, response.events, oldRects);
+            await playSteps(response.steps, {
+                alive: () => !unmounted,
+                lunge: (attacker, target) => (root.value ? lunge(root.value, attacker, target) : Promise.resolve()),
+                show: (step) => {
+                    const prev = s();
+                    const rects = root.value ? captureRects(root.value) : {};
+                    state.value = withCards(step.view);
+                    present(prev, s(), step.events, rects);
+                },
+            });
+        } catch {
+            // Un fallo de animación no debe dejar la pantalla en un estado visible intermedio: abajo se pinta el final.
+        } finally {
+            state.value = withCards(response.view);
+        }
     }
 
     /** Envía con seq+1. Si no llega respuesta, reintenta una vez con el mismo seq: el servidor no aplica dos veces (CAP11-F01-AC11). */
@@ -122,11 +148,11 @@ export function useMatch({ initial, send, root, layer }) {
         const oldRects = root.value ? captureRects(root.value) : {};
         ui.busy = true;
         try {
-            apply(await sendOnce(action), oldRects);
+            await apply(await sendOnce(action), oldRects);
         } catch (error) {
             const data = error?.response?.data;
             // 409: la partida ya iba por otro punto (otra pestaña o un reintento): se retoma desde el estado del servidor.
-            if (error?.response?.status === 409 && data?.view) apply({ ...data, events: [] }, {});
+            if (error?.response?.status === 409 && data?.view) await apply({ ...data, events: [], steps: [] }, {});
             else {
                 ui.sel = null;
                 pushChat({ sys: true, text: 'No se ha podido aplicar, inténtalo de nuevo.' });
@@ -149,6 +175,7 @@ export function useMatch({ initial, send, root, layer }) {
         present(s(), s(), initial.events, {});
     });
     onBeforeUnmount(() => {
+        unmounted = true;
         mq.removeEventListener?.('change', onMq);
         document.removeEventListener('keydown', input.onKey);
         input.cancelPress();
