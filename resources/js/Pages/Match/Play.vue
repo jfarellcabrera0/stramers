@@ -68,7 +68,7 @@ const peekHand = computed(() => {
     return { card, ok, label, cost: bits(card.cost), have: bits(mine.value.bits) };
 });
 
-const again = () => router.post(route('match.store'));
+const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
 const back = () => router.visit(route('menu'));
 </script>
 

@@ -85,6 +85,18 @@ class DifficultyTest extends TestCase
         $this->assertSame('normal', GameMatch::where('user_id', $user->id)->sole()->difficulty);
     }
 
+    public function test_ca_p12_f01_a_c01_sin_dificultad_se_usa_la_ultima_y_no_se_sobrescribe(): void
+    {
+        $user = $this->player();
+        $this->actingAs($user)->post('/partidas', ['difficulty' => 'hard'])->assertRedirect();
+        GameMatch::where('user_id', $user->id)->update(['status' => MatchStatus::Abandoned->value]);
+
+        $this->actingAs($user->fresh())->post('/partidas')->assertRedirect();
+
+        $this->assertSame('hard', GameMatch::where('user_id', $user->id)->latest('id')->first()->difficulty);
+        $this->assertSame('hard', $user->fresh()->last_difficulty);
+    }
+
     public function test_ca_p12_f01_a_c01_dificultad_fuera_de_la_lista_devuelve_422_y_no_crea_partida(): void
     {
         $user = $this->player();
@@ -149,6 +161,16 @@ class DifficultyTest extends TestCase
         $abandoned->difficulty = 'hard';
         $abandoned->seed = 99;
         $abandoned->save();
+        // Heredada de v0.1: terminada y con resultado, pero sin estado de servidor (GAP-020). No cuenta.
+        $legacy = new GameMatch;
+        $legacy->user_id = $user->id;
+        $legacy->deck_id = $user->selected_deck_id;
+        $legacy->status = MatchStatus::Finished;
+        $legacy->difficulty = 'hard';
+        $legacy->result = 'win';
+        $legacy->last_response = null;
+        $legacy->seed = 98;
+        $legacy->save();
 
         $this->actingAs($user)->get('/menu')->assertInertia(fn ($page) => $page
             ->where('recordByDifficulty.easy', ['wins' => 2, 'losses' => 1])
