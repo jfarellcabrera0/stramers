@@ -1,0 +1,53 @@
+# Aislamiento dentro del clúster (defensa en profundidad para CAP17-F01-AC03):
+# todo el tráfico de entrada está denegado salvo lo que se permite aquí.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+# La web solo recibe tráfico de cloudflared.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-from-cloudflared
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: web
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudflared
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+# La base de datos solo recibe tráfico de los pods de la aplicación (etiqueta stramers.io/db-client).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-from-app
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              stramers.io/db-client: "true"
+      ports:
+        - port: 5432
+          protocol: TCP

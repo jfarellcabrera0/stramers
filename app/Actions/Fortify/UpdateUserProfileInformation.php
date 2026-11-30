@@ -7,6 +7,7 @@ use App\Rules\NickConflict;
 use App\Rules\ValidNick;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
@@ -32,17 +33,20 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         }
 
         // GAP-031: la carrera por un nick se convierte en el mismo error de validación.
+        // En transacción (GAP-037): en Postgres una violación de unicidad aborta la transacción en curso.
         try {
-            if ($input['email'] !== $user->email &&
-                $user instanceof MustVerifyEmail) {
-                $this->updateVerifiedUser($user, $input);
-            } else {
-                $user->forceFill([
-                    'name' => $input['name'],
-                    'nick' => $input['nick'],
-                    'email' => $input['email'],
-                ])->save();
-            }
+            DB::transaction(function () use ($user, $input) {
+                if ($input['email'] !== $user->email &&
+                    $user instanceof MustVerifyEmail) {
+                    $this->updateVerifiedUser($user, $input);
+                } else {
+                    $user->forceFill([
+                        'name' => $input['name'],
+                        'nick' => $input['nick'],
+                        'email' => $input['email'],
+                    ])->save();
+                }
+            });
         } catch (UniqueConstraintViolationException $e) {
             NickConflict::convert($e, 'updateProfileInformation');
         }
