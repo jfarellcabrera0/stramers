@@ -9,6 +9,7 @@ use App\Http\Requests\StartMatchRequest;
 use App\Models\Card;
 use App\Models\GameMatch;
 use App\Services\MatchLifecycle;
+use App\Services\MatchResponse;
 use App\Services\MatchService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
@@ -64,7 +65,8 @@ class MatchController extends Controller
     {
         Gate::forUser($request->user())->authorize('play', $match);
         $lifecycle->abandonIfStale($match);
-        $last = $match->last_response;
+        // Cada jugador recibe solo la vista de su canal (CAP18-F02-AC01).
+        $last = $match->last_response === null ? null : MatchResponse::forChannel($match->last_response, $match->channelOf($request->user()));
         abort_if($last === null || $match->status === MatchStatus::Abandoned, 404); // v0.1 o abandonada: nada que retomar
 
         return Inertia::render('Match/Play', [
@@ -90,7 +92,7 @@ class MatchController extends Controller
         Gate::forUser($request->user())->authorize('play', $match);
 
         try {
-            [$status, $body] = $matches->act($match, (int) $request->validated('seq'), $request->validated('action'));
+            [$status, $body] = $matches->act($match, (int) $request->validated('seq'), $request->validated('action'), $match->channelOf($request->user()));
         } catch (MatchEngineFailed $e) {
             report($e);
 

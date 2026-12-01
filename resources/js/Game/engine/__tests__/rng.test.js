@@ -1,19 +1,64 @@
 import { describe, expect, it } from 'vitest';
 import { buildRandomDeck, createMatch } from '../index.js';
-import { deriveSeed, nextFloat, seedWords } from '../rng.js';
+import { createDecipheriv } from 'node:crypto';
+import { chachaBlock, deriveSeed, nextFloat, randInt, seedWords, shuffled, toSeed } from '../rng.js';
 import { cards, PLAIN_DECK } from './helpers.js';
 
 const HEX = '0123456789abcdef0123456789abcdef';
 const draw = (seed, n) => {
-    const holder = { rng: seedWords(seed) };
+    const holder = { rng: toSeed(seed) };
 
     return Array.from({ length: n }, () => nextFloat(holder));
 };
 
 describe('Azar de 128 bits (CAP11-F01-AC14)', () => {
-    it('CAP11_F01_AC14 el estado del generador son 4 enteros sin signo de 32 bits, serializables en JSON', () => {
+    // GAP-041: generador criptográfico (ChaCha20, RFC 8439), no el sfc32 de v0.2.1/01.
+    it('CAP11_F01_AC14 el bloque de ChaCha20 coincide con el vector de la RFC 8439 y con node:crypto', () => {
+        const key = Array.from({ length: 8 }, (_, i) => ((4 * i) | ((4 * i + 1) << 8) | ((4 * i + 2) << 16) | ((4 * i + 3) << 24)) >>> 0);
+        const rfc = chachaBlock(key, 1, [0x09000000, 0x4a000000, 0]);
+        expect(Array.from(rfc.subarray(0, 4)).map((w) => w.toString(16))).toEqual(['e4e7f110', '15593bd1', '1fdd0f50', 'c47120a3']);
+        const keyBytes = Buffer.alloc(32);
+        key.forEach((w, i) => keyBytes.writeUInt32LE(w, 4 * i));
+        const iv = Buffer.alloc(16); // contador de 32 bits y nonce de 96 bits, little-endian
+        iv.writeUInt32LE(7, 0);
+        const stream = createDecipheriv('chacha20', keyBytes, iv).update(Buffer.alloc(64));
+        expect(Array.from(chachaBlock(key, 7))).toEqual(Array.from({ length: 16 }, (_, i) => stream.readUInt32LE(4 * i)));
+    });
+
+    it('CAP11_F01_AC14 nextFloat consume el flujo de ChaCha20: 32 salidas = bloque 0 y bloque 1 dividido entre 2^32, y el bloque avanza', () => {
+        const key = seedWords(HEX);
+        const full = [...key, ...key];
+        const expected = [...chachaBlock(full, 0), ...chachaBlock(full, 1)].map((w) => w / 2 ** 32);
+        const holder = { rng: toSeed(HEX) };
+        const got = [];
+        for (let i = 0; i < 32; i++) {
+            got.push(nextFloat(holder));
+            if (i === 15) expect(holder.rng.slice(4)).toEqual([1, 0]);
+        }
+        expect(got).toEqual(expected);
+        expect(holder.rng.slice(4)).toEqual([2, 0]);
+    });
+
+    it('CAP11_F01_AC14 un estado del azar que no son 6 enteros válidos lanza un error en lugar de dar NaN (p. ej. el de sfc32)', () => {
+        for (const bad of [[1, 2, 3, 4], [1, 2, 3, 4, 0, 16], [1, 2, 3, 4, 0, -1], 123456, null, [1, 2, 3, 4, 0, 1.5]]) {
+            expect(() => nextFloat({ rng: bad }), JSON.stringify(bad)).toThrow(/Estado del azar/);
+        }
+    });
+
+    it('CAP11_F01_AC14 un estado clonado o restaurado desde JSON continúa la misma secuencia (el ensayo de la IA Difícil)', () => {
+        const holder = { rng: toSeed(HEX) };
+        for (let i = 0; i < 37; i++) nextFloat(holder);
+        const copy = { rng: JSON.parse(JSON.stringify(holder.rng)) };
+        const a = Array.from({ length: 40 }, () => randInt(holder, 1000));
+        const b = Array.from({ length: 40 }, () => randInt(copy, 1000));
+        expect(b).toEqual(a);
+        expect(shuffled({ rng: toSeed(5) }, [1, 2, 3, 4, 5, 6])).toEqual(shuffled({ rng: toSeed(5) }, [1, 2, 3, 4, 5, 6]));
+    });
+
+    it('CAP11_F01_AC14 el estado del generador son 6 enteros sin signo de 32 bits (clave de 128 bits, bloque y posición), serializables en JSON', () => {
         const state = createMatch({ cards, playerDeck: PLAIN_DECK, aiDeck: PLAIN_DECK, seed: HEX });
-        expect(state.rng).toHaveLength(4);
+        expect(state.rng).toHaveLength(6);
+        expect(state.rng.slice(0, 4)).toEqual(seedWords(HEX));
         for (const word of state.rng) {
             expect(Number.isInteger(word) && word >= 0 && word < 2 ** 32).toBe(true);
         }
@@ -56,6 +101,9 @@ describe('Azar de 128 bits (CAP11-F01-AC14)', () => {
         const probe = deriveSeed(real, 3);
         const a = draw(real, 40);
         const b = draw(probe, 40);
+        const moved = { rng: toSeed(real) };
+        nextFloat(moved);
+        expect(deriveSeed(moved.rng, 3)).not.toEqual(deriveSeed(real, 3));
         for (let i = 0; i < 40; i++) expect(b[i], `salida ${i}`).not.toBe(a[i]);
         expect(b.filter((x, i) => x === a[i + 1] || x === a[i + 2])).toEqual([]);
     });

@@ -35,4 +35,34 @@ class MatchResponse
 
         return $response;
     }
+
+    /**
+     * Partida entre amigos: se guarda lo que ve cada canal, `actor` es quien hizo la última acción (su reintento recibe su
+     * respuesta) y nunca se mezclan las vistas: cada jugador solo recibe la de su canal (ADR-0008, CAP18-F02-AC01).
+     *
+     * @param  array<string, mixed>  $result  lo que devuelve el motor: lo del canal `$channel` y, en `rival`, lo del otro
+     * @return array<string, mixed>
+     */
+    public static function friend(int $seq, array $result, int $channel): array
+    {
+        $rival = $result['rival'];
+        unset($result['rival']);
+
+        return [
+            'seq' => $seq,
+            'actor' => $channel,
+            'channels' => [$channel => self::build($seq, $result), 1 - $channel => self::build($seq, $rival)],
+        ];
+    }
+
+    /**
+     * Lo último que ve el canal: en una partida contra la IA, la respuesta guardada; en una de amigos, la de su canal.
+     *
+     * @param  array<string, mixed>  $last
+     * @return array<string, mixed>
+     */
+    public static function forChannel(array $last, int $channel): array
+    {
+        return isset($last['channels']) ? $last['channels'][$channel] : $last;
+    }
 }

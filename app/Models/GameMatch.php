@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MatchMode;
 use App\Enums\MatchStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,7 @@ class GameMatch extends Model
     {
         return [
             'status' => MatchStatus::class,
+            'mode' => MatchMode::class,
             'turns' => 'integer',
             'seed' => 'string',
             'seq' => 'integer',
@@ -45,7 +47,26 @@ class GameMatch extends Model
      */
     public function scopeValid(Builder $query): Builder
     {
-        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response');
+        // Las partidas entre amigos no cuentan: no dan monedas, experiencia ni logros (ADR-0008, decisión 7).
+        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response')->where('mode', MatchMode::Single->value);
+    }
+
+    public function isFriend(): bool
+    {
+        return $this->mode === MatchMode::Friend;
+    }
+
+    /**
+     * El canal del motor que maneja el usuario: 0 el dueño (`user_id`), 1 el rival de una partida entre amigos
+     * (`opponent_id`), null si no juega en ella. En la partida contra la IA solo existe el canal 0.
+     */
+    public function channelOf(User $user): ?int
+    {
+        if ($user->id === $this->user_id) {
+            return 0;
+        }
+
+        return $this->isFriend() && $user->id === $this->opponent_id ? 1 : null;
     }
 
     public function user(): BelongsTo

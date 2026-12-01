@@ -90,7 +90,7 @@ class ServerMatchTest extends TestCase
         $match = $this->start($this->player());
         $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $match->seed, 'La semilla son 32 caracteres hexadecimales (128 bits).');
         $this->assertIsArray($match->state['rng']);
-        $this->assertCount(4, $match->state['rng'], 'El generador del motor tiene 4 enteros de 32 bits de estado.');
+        $this->assertCount(6, $match->state['rng'], 'El generador del motor (ChaCha20) tiene 6 enteros de 32 bits: clave de 128 bits, bloque y posición (GAP-041).');
         foreach ($match->state['rng'] as $word) {
             $this->assertTrue(is_int($word) && $word >= 0 && $word < 2 ** 32);
         }

@@ -1,7 +1,7 @@
 // Interfaz pública del motor de combate (ADR-0002). JavaScript puro: sin DOM, sin temporizadores,
 // sin Math.random ni Date.
 //
-//   createMatch({ cards, playerDeck, aiDeck, seed })  -> state
+//   createMatch({ cards, decks, humans, seed })       -> state (humans: canales de personas; por omisión [0]; también { playerDeck, aiDeck })
 //   legalActions(state)                               -> acciones posibles del canal que tiene el turno
 //   applyAction(state, action)                        -> { state, events }
 //
@@ -25,7 +25,7 @@ export { buildRandomDeck } from './deck.js';
 export { deriveSeed } from './rng.js';
 export { hasEffect, ownerOf, findUnit } from './core.js';
 export { buildCardIndex, unprogrammedSlugs } from './mechanics.js';
-export { cardDefsFor, eventSlugs, filterEvents, legalActionsFor, viewFor } from './view.js';
+export { mirrorResult, cardDefsFor, eventSlugs, filterEvents, legalActionsFor, viewFor } from './view.js';
 
 const targetId = (t) => (t === 'face' ? 'face' : t.uid);
 
@@ -85,10 +85,25 @@ export function applyActionInPlace(state, action) {
     return c.events;
 }
 
+/** Error de una acción de un canal que no tiene el turno (CAP18-F02-AC03). */
+export class NotYourTurn extends Error {
+    code = 'not_your_turn';
+}
+
 /** Aplica una acción y devuelve el estado nuevo y los eventos. No modifica el estado recibido. */
 export function applyAction(state, action) {
     const next = cloneState(state);
     const events = applyActionInPlace(next, action);
 
     return { state: next, events };
+}
+
+/**
+ * Aplica la acción en nombre de `channel`: solo si tiene el turno (CAP18-F02-AC03). Si no, lanza NotYourTurn y el estado
+ * no cambia (ni siquiera se copia).
+ */
+export function applyActionAs(state, channel, action) {
+    if (state.cur !== channel) throw new NotYourTurn(`El canal ${channel} no tiene el turno.`);
+
+    return applyAction(state, action);
 }
