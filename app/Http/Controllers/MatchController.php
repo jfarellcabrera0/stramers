@@ -9,6 +9,7 @@ use App\Http\Requests\StartMatchRequest;
 use App\Models\Card;
 use App\Models\GameMatch;
 use App\Services\MatchLifecycle;
+use App\Services\MatchPresence;
 use App\Services\MatchResponse;
 use App\Services\MatchService;
 use App\Services\TurnDeadline;
@@ -62,12 +63,17 @@ class MatchController extends Controller
         return redirect()->route('match.show', $match);
     }
 
-    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle, TurnDeadline $deadlines): Response
+    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle, TurnDeadline $deadlines, MatchPresence $presence): Response
     {
         Gate::forUser($request->user())->authorize('play', $match);
         $lifecycle->abandonIfStale($match);
         // Cada jugador recibe solo la vista de su canal (CAP18-F02-AC01).
         $channel = $match->channelOf($request->user());
+        if ($match->isFriend()) { // abrir la pantalla es señal de vida: quien vuelve retoma la partida (CAP18-F02-AC06)
+            $presence->seen($match, $channel);
+            $match->refresh();
+        }
+        $away = $match->isFriend() ? $presence->awayOf($match) : null;
         $last = $match->last_response === null ? null : MatchResponse::forChannel($match->last_response, $channel);
         abort_if($last === null || $match->status === MatchStatus::Abandoned, 404); // v0.1 o abandonada: nada que retomar
 
@@ -86,6 +92,8 @@ class MatchController extends Controller
             'channel' => $channel,
             'friend' => $match->isFriend(),
             'rivalNick' => $match->isFriend() ? ($channel === 0 ? $match->opponent : $match->user)->nick : null,
+            // El rival desconectado y los segundos que le quedan para volver (CAP18-F02-AC06): «Esperando a <nick>».
+            'rivalAway' => $away !== null && $away['channel'] !== $channel ? ['secondsLeft' => $away['secondsLeft']] : null,
             // Si la partida ya terminó (recarga de la pantalla de fin), lo que ganó con ella.
             'reward' => $last['reward'] ?? null,
             'xp' => $last['xp'] ?? null,
@@ -96,9 +104,13 @@ class MatchController extends Controller
         ]);
     }
 
-    public function act(MatchActionRequest $request, GameMatch $match, MatchService $matches, TurnDeadline $deadlines): JsonResponse
+    public function act(MatchActionRequest $request, GameMatch $match, MatchService $matches, TurnDeadline $deadlines, MatchPresence $presence): JsonResponse
     {
         Gate::forUser($request->user())->authorize('play', $match);
+
+        if ($match->isFriend()) { // actuar prueba que está conectado (CAP18-F02-AC06)
+            $presence->seen($match, $match->channelOf($request->user()));
+        }
 
         try {
             [$status, $body] = $matches->act($match, (int) $request->validated('seq'), $request->validated('action'), $match->channelOf($request->user()));

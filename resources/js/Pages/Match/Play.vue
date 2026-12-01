@@ -6,6 +6,7 @@ import { getEcho } from '@/echo';
 import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
+import { clock, usePresence } from '@/Game/ui/usePresence.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
@@ -13,6 +14,8 @@ import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
+import InvitationNotice from '@/Components/Invitations/InvitationNotice.vue';
+import { syncFromProps } from '@/Components/Invitations/useInvitations.js';
 
 // Partida dirigida por el servidor (ADR-0006), contra la IA o entre amigos (ADR-0008): la pantalla recibe el estado visible de
 // su canal, nunca la semilla ni la mano del rival.
@@ -27,6 +30,7 @@ const props = defineProps({
     countdownSeconds: { type: Number, default: 15 }, // segundos finales con cuenta atrás
     channel: { type: Number, default: 0 }, // mi canal: 0 contra la IA; 0 o 1 entre amigos
     friend: { type: Boolean, default: false }, // partida entre amigos (dos personas)
+    rivalAway: { type: Object, default: null }, // { secondsLeft } si el rival está desconectado (CAP18-F02-AC06)
     rivalNick: { type: String, default: null }, // nick del rival en una partida entre amigos
     reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
     xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
@@ -41,6 +45,11 @@ const send = async (seq, action) => (await window.axios.post(route('match.act', 
 const m = useMatch({
     initial: props, send, root, layer, channel: props.channel, friend: props.friend, matchId: props.matchId,
     userId: usePage().props.auth?.user?.id ?? null, echo: props.friend ? getEcho() : null, fetchView: () => reloadView(router),
+});
+const userId = usePage().props.auth?.user?.id ?? null;
+const presence = usePresence({
+    beat: async () => (await window.axios.post(route('match.heartbeat', props.matchId))).data, echo: props.friend ? getEcho() : null, userId,
+    matchId: props.matchId, initialAway: props.rivalAway, resync: m.resync, enabled: props.friend,
 });
 const me = props.channel;
 const st = computed(() => m.state.value);
@@ -86,6 +95,18 @@ const peekHand = computed(() => {
 });
 
 const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
+// Revancha (CAP18-F03-AC03, GAP-060): el servidor decide a quién invita; aquí solo se pide y se muestra el motivo si no se pudo.
+const rematch = ref({ busy: false, error: '' });
+const askRematch = () => {
+    rematch.value = { busy: true, error: '' };
+    router.post(route('match.rematch', props.matchId), {}, {
+        preserveState: true, preserveScroll: true, only: ['invitations', 'errors', 'flash'],
+        // El POST redirige a la misma URL: Inertia no lanza `navigate`, así que «Esperando a …» se sincroniza aquí.
+        onSuccess: (page) => syncFromProps(page.props.invitations),
+        onError: (errors) => (rematch.value.error = errors.invitation ?? 'No se ha podido pedir la revancha. Inténtalo de nuevo.'),
+        onFinish: () => (rematch.value.busy = false),
+    });
+};
 const back = () => router.visit(route('menu'));
 </script>
 
@@ -106,6 +127,10 @@ const back = () => router.visit(route('menu'));
                     <button v-if="!friend" class="btn" data-testid="new-game" @click="again">Nueva<span class="lg-only"> partida</span></button>
                 </div>
             </header>
+
+            <p v-if="presence.away.value && !st.over" class="away" role="status" data-testid="away">
+                Esperando a {{ rivalLabel }}… {{ clock(presence.away.value.secondsLeft) }}
+            </p>
 
             <div class="stage">
                 <section
@@ -188,7 +213,8 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" @again="again" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
+        <InvitationNotice v-if="friend && st.over" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>

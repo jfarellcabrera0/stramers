@@ -44,5 +44,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('invitation-responses', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
         // Acciones de partida: 120 por minuto y jugador (OT-007).
         RateLimiter::for('match-actions', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
+        // Latidos de presencia (CAP18-F02-AC06): uno cada 15 s por pestaña; 20 por minuto y jugador deja margen para dos pestañas.
+        RateLimiter::for('match-heartbeat', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
     }
 }

@@ -108,6 +108,15 @@ return [
     'turn_countdown_seconds' => 15,
     'turn_timeouts_to_forfeit' => (int) env('STRAMERS_TURN_TIMEOUTS_TO_FORFEIT', 3),
 
+    /*
+    | Desconexión en partidas entre amigos (CAP18-F02-AC06, OQ-018, GAP-056): el navegador late cada 15 s; sin latido durante
+    | `presence_timeout_seconds` se le da por desconectado y, si no vuelve en `disconnect_grace_seconds`, pierde por abandono.
+    | El umbral (90 s) supera la limitación de temporizadores de las pestañas ocultas (Chrome, hasta uno por minuto tras 5 min): un latido cada 60 s no se marca.
+    */
+
+    'presence_timeout_seconds' => (int) env('STRAMERS_PRESENCE_TIMEOUT', 90),
+    'disconnect_grace_seconds' => (int) env('STRAMERS_DISCONNECT_GRACE', 120),
+
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],
