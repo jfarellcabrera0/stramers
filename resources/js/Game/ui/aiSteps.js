@@ -19,23 +19,26 @@ export const hasSteps = (response) => Array.isArray(response.steps) && response.
 /** Todos los eventos de una respuesta, en orden: la acción del jugador y las de la IA. */
 export const allEvents = (response) => [...response.events, ...(response.steps ?? []).flatMap((step) => step.events)];
 
-/** El ataque de la IA (canal 1) de un paso, si lo hay, como claves de las casillas de la mesa para la embestida. */
-export function aiAttackOf(events) {
-    const attack = events.find((e) => e.type === 'attack' && e.channel === 1);
+/**
+ * El ataque del rival (el canal que no es `me`: la IA o el otro jugador) de un paso, si lo hay, como claves de las casillas
+ * de la mesa para la embestida. Su cara objetivo es la mía, `face{me}`.
+ */
+export function aiAttackOf(events, me = 0) {
+    const attack = events.find((e) => e.type === 'attack' && e.channel !== me);
 
-    return attack ? { attacker: String(attack.attacker), target: attack.target === 'face' ? 'face0' : String(attack.target) } : null;
+    return attack ? { attacker: String(attack.attacker), target: attack.target === 'face' ? `face${me}` : String(attack.target) } : null;
 }
 
 /**
  * Reproduce los pasos en orden. `show(step)` pinta el paso; `lunge(attacker, target)` anima la embestida y se espera antes
  * de pintarlo; `alive()` dice si la pantalla sigue montada. Devuelve false si se interrumpió.
  */
-export async function playSteps(steps, { show, lunge, alive }) {
+export async function playSteps(steps, { show, lunge, alive, me = 0 }) {
     const reduced = reducedMotion();
     if (!reduced) await wait(AI_FIRST_PAUSE_MS);
     for (const [i, step] of steps.entries()) {
         if (!alive()) return false;
-        const attack = aiAttackOf(step.events);
+        const attack = aiAttackOf(step.events, me);
         if (attack) await lunge(attack.attacker, attack.target);
         if (!alive()) return false;
         show(step);

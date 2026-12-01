@@ -18,6 +18,7 @@ const props = defineProps({
     selectedUnit: { type: Number, default: null },
     canAttack: { type: Function, required: true },
     interactive: { type: Boolean, default: false },
+    label: { type: String, default: null }, // nick del rival en una partida entre amigos
 });
 
 const crowd = computed(() =>
@@ -50,9 +51,9 @@ const pips = computed(() => {
                 class="portrait" :class="{ target: faceTarget }" :data-key="`face${channel.index}`"
                 :data-face="faceTarget ? 1 : undefined" :tabindex="faceTarget ? 0 : undefined" :role="faceTarget ? 'button' : undefined"
             >
-                <div class="avatar">{{ mine ? 'TÚ' : 'IA' }}</div>
+                <div class="avatar">{{ mine ? 'TÚ' : label ? label.slice(0, 2).toUpperCase() : 'IA' }}</div>
                 <div>
-                    <div class="who">{{ mine ? 'Tu canal' : 'Canal rival' }}</div>
+                    <div class="who">{{ mine ? 'Tu canal' : label ? `Canal de ${label}` : 'Canal rival' }}</div>
                     <div class="count"><span class="rec"></span><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
                     <div class="crowd" aria-hidden="true">
                         <img v-for="v in crowd" :key="v.i" class="viewer" :class="{ leaving: v.leaving, off: !v.on }" :src="v.src" alt="" />

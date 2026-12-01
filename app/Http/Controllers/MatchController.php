@@ -66,7 +66,8 @@ class MatchController extends Controller
         Gate::forUser($request->user())->authorize('play', $match);
         $lifecycle->abandonIfStale($match);
         // Cada jugador recibe solo la vista de su canal (CAP18-F02-AC01).
-        $last = $match->last_response === null ? null : MatchResponse::forChannel($match->last_response, $match->channelOf($request->user()));
+        $channel = $match->channelOf($request->user());
+        $last = $match->last_response === null ? null : MatchResponse::forChannel($match->last_response, $channel);
         abort_if($last === null || $match->status === MatchStatus::Abandoned, 404); // v0.1 o abandonada: nada que retomar
 
         return Inertia::render('Match/Play', [
@@ -77,6 +78,10 @@ class MatchController extends Controller
             // Los eventos solo se animan al empezar; al recargar se retoma desde el estado visible.
             'events' => $last['seq'] === 0 ? $last['events'] : [],
             'difficulty' => $match->difficulty,
+            // Mi canal (0 o 1) y, en una partida entre amigos, el nick del rival: la pantalla los usa para «Tú» y «Rival» (CAP18-F02-AC02).
+            'channel' => $channel,
+            'friend' => $match->isFriend(),
+            'rivalNick' => $match->isFriend() ? ($channel === 0 ? $match->opponent : $match->user)->nick : null,
             // Si la partida ya terminó (recarga de la pantalla de fin), lo que ganó con ella.
             'reward' => $last['reward'] ?? null,
             'xp' => $last['xp'] ?? null,

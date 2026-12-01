@@ -6,11 +6,12 @@ import { sound } from './sound.js';
 
 /**
  * @param {{state: {value: object}, legal: {value: Array}, ui: object, compact: {value: boolean}, myTurn: () => boolean,
- *   dispatch: (action: object) => Promise<void>, root: {value: HTMLElement|null}}} options
+ *   dispatch: (action: object) => Promise<void>, root: {value: HTMLElement|null}, channel?: number}} options
+ *   `channel` es mi canal (0 contra la IA; 0 o 1 entre amigos).
  */
-export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, root }) {
+export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, root, channel = 0 }) {
     const s = () => state.value;
-    const me = () => s().channels[0];
+    const me = () => s().channels[channel];
 
     const plays = (idx) => legal.value.filter((a) => a.type === 'play' && a.handIndex === idx);
     const attacksBy = (uid) => legal.value.filter((a) => a.type === 'attack' && a.attacker === uid);
@@ -49,7 +50,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     async function doAttack(uid, target) {
         if (ui.anim) return;
         ui.anim = true;
-        await lunge(root.value, String(uid), target === 'face' ? 'face1' : String(target));
+        await lunge(root.value, String(uid), target === 'face' ? `face${1 - channel}` : String(target));
         ui.anim = false;
         dispatch({ type: 'attack', attacker: uid, target });
     }

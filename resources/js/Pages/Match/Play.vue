@@ -1,7 +1,9 @@
 <script setup>
 import '../../../css/match.css';
 import { computed, ref } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
+import { getEcho } from '@/echo';
+import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
@@ -11,7 +13,8 @@ import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
 
-// Partida contra la IA dirigida por el servidor (ADR-0006): la pantalla recibe el estado visible, nunca la semilla.
+// Partida dirigida por el servidor (ADR-0006), contra la IA o entre amigos (ADR-0008): la pantalla recibe el estado visible de
+// su canal, nunca la semilla ni la mano del rival.
 const props = defineProps({
     matchId: { type: Number, required: true },
     seq: { type: Number, required: true },
@@ -19,6 +22,9 @@ const props = defineProps({
     legalActions: { type: Array, required: true },
     events: { type: Array, default: () => [] },
     difficulty: { type: String, default: 'normal' },
+    channel: { type: Number, default: 0 }, // mi canal: 0 contra la IA; 0 o 1 entre amigos
+    friend: { type: Boolean, default: false }, // partida entre amigos (dos personas)
+    rivalNick: { type: String, default: null }, // nick del rival en una partida entre amigos
     reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
     xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
     levelUp: { type: Object, default: null }, // niveles cruzados con la partida si ya terminó (CAP13-F01-AC03)
@@ -29,13 +35,18 @@ const props = defineProps({
 const root = ref(null);
 const layer = ref(null);
 const send = async (seq, action) => (await window.axios.post(route('match.act', props.matchId), { seq, action })).data;
-const m = useMatch({ initial: props, send, root, layer });
+const m = useMatch({
+    initial: props, send, root, layer, channel: props.channel, friend: props.friend, matchId: props.matchId,
+    userId: usePage().props.auth?.user?.id ?? null, echo: props.friend ? getEcho() : null, fetchView: () => reloadView(router),
+});
+const me = props.channel;
 const st = computed(() => m.state.value);
 const arts = props.arts;
 
 const targets = computed(() => (st.value ? m.validTargets() : new Set()));
-const mine = computed(() => st.value.channels[0]);
-const rival = computed(() => st.value.channels[1]);
+const mine = computed(() => st.value.channels[me]);
+const rival = computed(() => st.value.channels[1 - me]);
+const rivalLabel = computed(() => (props.friend ? props.rivalNick ?? 'Rival' : 'IA'));
 const selectedUnit = computed(() => (m.ui.sel?.type === 'unit' ? m.ui.sel.uid : null));
 const interactive = computed(() => m.myTurn());
 const lastChat = computed(() => [...m.chat.value].reverse().find((x) => !x.sys));
@@ -50,7 +61,7 @@ const unitInfo = (u) => {
     if (u.silenced) out.push('Silenciado: no tiene efectos');
     if (u.id === 'grefg' && !u.silenced) out.push(`Récord ${u.grefg}/3`);
 
-    return { side: owner?.ai ? 'Rival' : 'Tuya', chips: out };
+    return { side: owner && owner.index !== me ? 'Rival' : 'Tuya', chips: out };
 };
 
 const inspectUnit = computed(() => (m.ui.inspect != null && st.value ? findUnit(st.value, m.ui.inspect) : null));
@@ -83,13 +94,13 @@ const back = () => router.visit(route('menu'));
             <header class="top">
                 <div>
                     <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
-                    <div class="sub">Tú contra la IA</div>
+                    <div class="sub">{{ friend ? `Tú contra ${rivalLabel}` : 'Tú contra la IA' }}</div>
                 </div>
                 <div class="top-actions">
                     <button class="btn" :aria-pressed="m.sfxOn.value" data-testid="sound" @click="m.toggleSound">
                         Sonido: {{ m.sfxOn.value ? 'sí' : 'no' }}
                     </button>
-                    <button class="btn" data-testid="new-game" @click="again">Nueva<span class="lg-only"> partida</span></button>
+                    <button v-if="!friend" class="btn" data-testid="new-game" @click="again">Nueva<span class="lg-only"> partida</span></button>
                 </div>
             </header>
 
@@ -108,13 +119,13 @@ const back = () => router.visit(route('menu'));
                     </div>
 
                     <ChannelSide
-                        :channel="rival" :cards="st.cards" :arts="arts" :viewers="m.viewers.value[1]" :prev-viewers="m.ui.prevViewers[1]"
+                        :channel="rival" :cards="st.cards" :arts="arts" :viewers="m.viewers.value[1 - me]" :prev-viewers="m.ui.prevViewers[1 - me]" :label="friend ? rivalLabel : null"
                         :face-target="targets.has('face')" :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :can-attack="m.canAttackUnit"
                     />
 
                     <div class="mid">
                         <div class="status">
-                            <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === 0 ? 'Tu turno' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
+                            <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
                             <div><button id="endTurn" class="btn primary" :disabled="!m.myTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
                         </div>
@@ -132,7 +143,7 @@ const back = () => router.visit(route('menu'));
                     </div>
 
                     <ChannelSide
-                        :channel="mine" mine :cards="st.cards" :arts="arts" :viewers="m.viewers.value[0]" :prev-viewers="m.ui.prevViewers[0]"
+                        :channel="mine" mine :cards="st.cards" :arts="arts" :viewers="m.viewers.value[me]" :prev-viewers="m.ui.prevViewers[me]"
                         :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :selected-unit="selectedUnit"
                         :can-attack="m.canAttackUnit" :interactive="interactive"
                     />
@@ -149,7 +160,7 @@ const back = () => router.visit(route('menu'));
                     </div>
                 </section>
 
-                <StreamChat :messages="m.chat.value" :viewers="m.viewers.value[0]" @send="m.sendChat" />
+                <StreamChat :messages="m.chat.value" :viewers="m.viewers.value[me]" @send="m.sendChat" />
             </div>
 
             <div class="foot">
@@ -173,7 +184,7 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" @again="again" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" @again="again" @back="back" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>

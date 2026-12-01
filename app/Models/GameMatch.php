@@ -74,6 +74,11 @@ class GameMatch extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function opponent(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'opponent_id');
+    }
+
     public function deck(): BelongsTo
     {
         return $this->belongsTo(Deck::class);

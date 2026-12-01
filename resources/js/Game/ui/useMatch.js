@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowR
 import { DONATIONS, reactionsFor } from './chat.js';
 import { logLines, makeNameOf } from './describe.js';
 import { allEvents, hasSteps, playSteps } from './aiSteps.js';
+import { createRivalFeed, listenRival } from './rivalFeed.js';
 import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
 import { useStreamChat } from './useStreamChat.js';
@@ -15,10 +16,13 @@ const MAX_VIEWERS = 20;
 
 /**
  * @param {{initial: {seq: number, view: object, legalActions: Array, events: Array}, send: (seq: number, action: object) => Promise<object>,
- *   root: {value: HTMLElement|null}, layer: {value: HTMLElement|null}}} options
+ *   root: {value: HTMLElement|null}, layer: {value: HTMLElement|null}, channel?: number, friend?: boolean, matchId?: number,
+ *   userId?: number, echo?: object|null, fetchView?: () => Promise<object|null>}} options
  *   `send` devuelve la respuesta del servidor `{seq, events, view, legalActions, over}`; en un 409 lanza el error con `response.data`.
+ *   `channel` es mi canal (0 contra la IA; 0 o 1 entre amigos). En una partida entre amigos (`friend`), `echo` escucha la acción
+ *   del rival en `private-player.{userId}` y `fetchView` pide el estado visible (`GET /partidas/{match}`) para resincronizar.
  */
-export function useMatch({ initial, send, root, layer }) {
+export function useMatch({ initial, send, root, layer, channel = 0, friend = false, matchId = null, userId = null, echo = null, fetchView = null }) {
     const mq = window.matchMedia('(max-width: 600px)');
     const compact = ref(mq.matches);
     const onMq = () => (compact.value = mq.matches);
@@ -29,6 +33,7 @@ export function useMatch({ initial, send, root, layer }) {
 
     const state = shallowRef(withCards(initial.view));
     const legal = shallowRef(initial.legalActions);
+    const me = channel;
     const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS] });
     const sfxOn = ref(sound.on);
     let seq = initial.seq;
@@ -40,14 +45,14 @@ export function useMatch({ initial, send, root, layer }) {
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
 
     const s = () => state.value;
-    const myTurn = () => s().cur === 0 && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
+    const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
 
-    const input = useTableInput({ state, legal, ui, compact, myTurn, dispatch, root });
+    const input = useTableInput({ state, legal, ui, compact, myTurn, dispatch, root, channel: me });
     const viewers = computed(() => s().channels.map((ch) => Math.max(0, ch.viewers)));
     const hint = computed(() => {
         const st = s();
         if (st.over) return '';
-        if (st.cur !== 0 || ui.busy) return 'La IA está jugando…';
+        if (st.cur !== me || ui.busy) return friend ? 'El rival está jugando…' : 'La IA está jugando…';
         const cancel = compact.value ? 'Toca la carta otra vez para cancelar.' : 'Esc para cancelar.';
         if (ui.sel?.type === 'hand') {
             const n = input.picksFor(ui.sel.idx);
@@ -70,11 +75,11 @@ export function useMatch({ initial, send, root, layer }) {
 
     function present(before, after, events, oldRects) {
         const nameOf = makeNameOf(before, after, events, after.cards);
-        logLines(events, nameOf, after.cards).forEach((text) => pushChat({ sys: true, text }));
-        reactionsFor(events, nameOf, after.cards).forEach(react);
-        if (events.some((e) => e.type === 'comeback' && e.channel === 0)) later(() => fake(pick(DONATIONS), { don: true }), 300);
+        logLines(events, nameOf, after.cards, me).forEach((text) => pushChat({ sys: true, text }));
+        reactionsFor(events, nameOf, after.cards, me).forEach(react);
+        if (events.some((e) => e.type === 'comeback' && e.channel === me)) later(() => fake(pick(DONATIONS), { don: true }), 300);
 
-        const visuals = visualsFor(events, after.cards);
+        const visuals = visualsFor(events, after.cards, me);
         flash(ui.entered, visuals.entered);
         flash(ui.hit, visuals.hit);
         ui.prevViewers = before.channels.map((ch) => Math.max(0, ch.viewers));
@@ -87,7 +92,7 @@ export function useMatch({ initial, send, root, layer }) {
             if (sound.on && navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 if (visuals.sounds.includes('win')) navigator.vibrate([40, 60, 40, 60, 120]);
                 else if (visuals.sounds.includes('lose')) navigator.vibrate(250);
-                else if (events.some((e) => e.type === 'damage' && e.target === 'face' && e.channel === 0)) navigator.vibrate(visuals.shake ? 90 : 40);
+                else if (events.some((e) => e.type === 'damage' && e.target === 'face' && e.channel === me)) navigator.vibrate(visuals.shake ? 90 : 40);
             }
         });
     }
@@ -115,6 +120,7 @@ export function useMatch({ initial, send, root, layer }) {
         try {
             present(before, before, response.events, oldRects);
             await playSteps(response.steps, {
+                me,
                 alive: () => !unmounted,
                 lunge: (attacker, target) => (root.value ? lunge(root.value, attacker, target) : Promise.resolve()),
                 show: (step) => {
@@ -148,7 +154,9 @@ export function useMatch({ initial, send, root, layer }) {
         const oldRects = root.value ? captureRects(root.value) : {};
         ui.busy = true;
         try {
-            await apply(await sendOnce(action), oldRects);
+            const response = await sendOnce(action);
+            // Si una resincronización ya llevó la pantalla más allá (llegó antes que esta respuesta), el estado no retrocede.
+            if (response.seq > seq) await apply(response, oldRects);
         } catch (error) {
             const data = error?.response?.data;
             // 409: la partida ya iba por otro punto (otra pestaña o un reintento): se retoma desde el estado del servidor.
@@ -162,6 +170,28 @@ export function useMatch({ initial, send, root, layer }) {
         }
     }
 
+    /** La acción del rival llegada por websocket: sus pasos se reproducen como el turno de la IA y se bloquea la mesa mientras (CAP18-F02-AC02). */
+    async function playRival(message) {
+        const oldRects = root.value ? captureRects(root.value) : {};
+        const view = message.steps[message.steps.length - 1].view;
+        ui.busy = true;
+        try {
+            await apply({ seq: message.seq, events: [], steps: message.steps, view, legalActions: message.legalActions ?? [], over: view.over }, oldRects);
+        } finally {
+            ui.busy = false;
+        }
+    }
+
+    /** Recarga el estado visible del servidor y lo deja como único estado (sin animar): hueco de `seq`, reconexión o recarga. */
+    async function resyncFromServer() {
+        const data = await fetchView?.();
+        if (!data || data.seq <= seq) return;
+        await apply({ ...data, events: [], steps: [] }, {});
+    }
+
+    const feed = createRivalFeed({ seq: () => seq, play: playRival, resync: resyncFromServer });
+    let stopListening = () => {};
+
     const endTurn = () => myTurn() && dispatch({ type: 'endTurn' });
 
     const toggleSound = () => (sfxOn.value = sound.toggle());
@@ -170,12 +200,14 @@ export function useMatch({ initial, send, root, layer }) {
         mq.addEventListener?.('change', onMq);
         document.addEventListener('keydown', input.onKey);
         const first = s().firstChannel;
-        pushChat({ sys: true, text: first === 0 ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
+        pushChat({ sys: true, text: first === me ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
         fake(pick(['empieza el directo POG', 'VAMOOOS', 'llego justo', 'a por la W']));
         present(s(), s(), initial.events, {});
+        if (friend) stopListening = listenRival({ echo, userId, matchId, feed });
     });
     onBeforeUnmount(() => {
         unmounted = true;
+        stopListening();
         mq.removeEventListener?.('change', onMq);
         document.removeEventListener('keydown', input.onKey);
         input.cancelPress();
