@@ -152,6 +152,35 @@ describe('InvitationNotice', () => {
         expect(sent.current).toBeNull();
     });
 
+    it.each([
+        [409, { error: 'invitation_blocked', message: 'Ya estás en una partida' }, 'Ya estás en una partida'],
+        [423, { error: 'invitation_busy', message: 'Hay otra partida iniciándose. Inténtalo de nuevo.' }, 'Hay otra partida iniciándose. Inténtalo de nuevo.'],
+        [503, { error: 'engine_unavailable', message: 'No se ha podido crear la partida. Inténtalo de nuevo.' }, 'No se ha podido crear la partida. Inténtalo de nuevo.'],
+    ])('CAP18_F01_AC04 con %i la invitación sigue pendiente: se explica y se puede reintentar', async (status, body, message) => {
+        stubFetch(status, body);
+        sharedProps = { invitations: { received: [{ invitationId: 9, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() }], sent: null } };
+        const w = mount(InvitationNotice);
+
+        await w.get('[data-testid=invitation-accept]').trigger('click');
+        await flush();
+
+        expect(invitations).toHaveLength(1);
+        expect(feedback.message).toBe(message);
+        expect(w.get('[data-testid=invitation-accept]').attributes('disabled')).toBeUndefined();
+    });
+
+    it.each([404, 419, 429, 500])('CAP18_F01_AC02 con %i muestra un texto fijo en español, nunca el del servidor', async (status) => {
+        stubFetch(status, { message: 'No query results for model [App\\Models\\MatchInvitation] 5' });
+        sharedProps = { invitations: { received: [{ invitationId: 9, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() }], sent: null } };
+        const w = mount(InvitationNotice);
+
+        await w.get('[data-testid=invitation-decline]').trigger('click');
+        await flush();
+
+        expect(feedback.message).toMatch(/^La invitación ya no está disponible$|^No se ha podido completar\. Inténtalo de nuevo\.$/);
+        expect(invitations).toHaveLength(status === 404 ? 0 : 1);
+    });
+
     it('CAP18_F01_AC02 si el servidor responde 409 se muestra el motivo y se limpia el aviso', async () => {
         stubFetch(409, { error: 'invitation_unavailable', message: 'La invitación ha caducado' });
         sharedProps = { invitations: { received: [{ invitationId: 9, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() }], sent: null } };

@@ -116,6 +116,8 @@ export function subscribe(userId, echo) {
         });
 }
 
+const GENERIC = 'No se ha podido completar. Inténtalo de nuevo.';
+
 async function post(action, invitationId) {
     const response = await fetch(`/invitaciones/${invitationId}/${action}`, {
         method: 'POST',
@@ -137,15 +139,18 @@ async function respond(action, invitationId) {
         if (status === 200) {
             dismiss(invitationId);
             if (action === 'aceptar') enterMatch(body.matchId);
-        } else if (status === 409 || status === 404) {
-            // Ya estaba resuelta o caducada (o ya no existe): se limpia y se explica el motivo.
+        } else if (status === 404 || (status === 409 && body.error === 'invitation_unavailable')) {
+            // Ya resuelta, caducada o inexistente: sale del aviso. El mensaje del 404 es fijo, en español.
             dismiss(invitationId);
-            feedback.message = body.message ?? 'La invitación ya no está disponible';
+            feedback.message = status === 404 ? 'La invitación ya no está disponible' : body.message;
+        } else if (status === 409 || status === 423 || status === 503) {
+            // Sigue pendiente (ya hay una partida, falta un mazo, cerrojo ocupado...): se explica y se puede reintentar.
+            feedback.message = body.message ?? GENERIC;
         } else {
-            feedback.message = body.message ?? 'No se ha podido completar. Inténtalo de nuevo.';
+            feedback.message = GENERIC; // 419, 429, 500...: nunca se muestra un texto del servidor que no sea el nuestro
         }
     } catch {
-        feedback.message = 'No se ha podido completar. Inténtalo de nuevo.';
+        feedback.message = GENERIC;
     } finally {
         feedback.busy = null;
         if (feedback.message) setTimeout(() => (feedback.message = ''), 6000);

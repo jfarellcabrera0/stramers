@@ -3,13 +3,10 @@
 namespace App\Services;
 
 use App\Enums\Difficulty;
-use App\Enums\InvitationStatus;
-use App\Enums\MatchMode;
 use App\Enums\MatchStatus;
 use App\Models\Card;
 use App\Models\Deck;
 use App\Models\GameMatch;
-use App\Models\MatchInvitation;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +28,6 @@ class MatchService
         private readonly MatchLifecycle $lifecycle,
         private readonly Progression $progression,
         private readonly MatchAchievements $matchAchievements,
-        private readonly Friends $friends,
     ) {}
 
     /**
@@ -79,56 +75,8 @@ class MatchService
         }
     }
 
-    /**
-     * Crea una partida entre dos amigos (ADR-0008): `$host` es el canal 0 y `$guest` el canal 1, sin IA. Cada uno aporta su mazo.
-     * Exige la invitación ya aceptada entre los dos y que sigan siendo amigos (GAP-043); quién empieza lo sortea el motor.
-     * Quien llama (`InvitationAcceptor`) la abre en una transacción con los bloqueos de los dos jugadores.
-     */
-    public function startFriend(User $host, Deck $hostDeck, User $guest, Deck $guestDeck, MatchInvitation $invitation): GameMatch
-    {
-        if (
-            $host->is($guest) || $hostDeck->user_id !== $host->id || $guestDeck->user_id !== $guest->id
-            || $invitation->status !== InvitationStatus::Accepted || $invitation->from_id !== $host->id || $invitation->to_id !== $guest->id
-            || ! $this->friends->areFriends($host, $guest)
-        ) {
-            throw new \InvalidArgumentException('Una partida entre amigos necesita dos amigos distintos con una invitación aceptada, cada uno con un mazo suyo.');
-        }
-        $snapshot = $this->snapshot();
-
-        for ($attempt = 1; ; $attempt++) {
-            $seed = $this->seeds->next();
-            $result = $this->engine->createFriend($snapshot, [$this->slugsOf($hostDeck), $this->slugsOf($guestDeck)], $seed);
-
-            $match = new GameMatch;
-            $match->user_id = $host->id;
-            $match->deck_id = $hostDeck->id;
-            $match->opponent_id = $guest->id;
-            $match->opponent_deck_id = $guestDeck->id;
-            $match->mode = MatchMode::Friend;
-            $match->status = MatchStatus::Started;
-            $match->difficulty = Difficulty::Normal->value; // sin IA: el valor no se usa
-            $match->seed = $seed;
-            $match->catalog_snapshot = $snapshot;
-            $match->state = $result['state'];
-            $match->seq = 0;
-            $match->last_response = MatchResponse::friend(0, $result, 0);
-
-            try {
-                DB::transaction(fn () => $match->save()); // punto de guardado bajo la transacción de aceptar (GAP-037)
-            } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
-                if ($attempt >= self::SEED_ATTEMPTS) {
-                    throw $e;
-                }
-
-                continue;
-            }
-
-            return $match;
-        }
-    }
-
     /** @return array<int, array<string, mixed>> */
-    private function snapshot(): array
+    public function snapshot(): array
     {
         return Card::orderBy('id')->get()
             ->map(fn (Card $card) => collect($card->toCatalogArray())->except(['obtainable', 'image_url'])->all())
@@ -136,7 +84,7 @@ class MatchService
     }
 
     /** @return array<int, string> */
-    private function slugsOf(Deck $deck): array
+    public function slugsOf(Deck $deck): array
     {
         return $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
     }

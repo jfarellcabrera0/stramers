@@ -95,6 +95,8 @@ return [
 
     'invitations' => [
         'ttl_seconds' => (int) env('STRAMERS_INVITATION_TTL', 120),
+        // Segundos que espera aceptar a los cerrojos «iniciar partida» de los dos jugadores antes de pedir que se reintente (GAP-048).
+        'lock_wait_seconds' => (int) env('STRAMERS_INVITATION_LOCK_WAIT', 2),
     ],
 
     'packs' => [

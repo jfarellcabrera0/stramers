@@ -2,19 +2,16 @@
 
 namespace Tests\Feature\Match;
 
-use App\Enums\InvitationStatus;
 use App\Enums\MatchStatus;
 use App\Exceptions\MatchEngineFailed;
-use App\Models\Friendship;
 use App\Models\GameMatch;
-use App\Models\MatchInvitation;
 use App\Models\User;
+use App\Services\FriendMatchStarter;
 use App\Services\MatchEngine;
-use App\Services\MatchService;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
-use InvalidArgumentException;
+use Tests\Feature\Friends\Concerns\BuildsInvitations;
 use Tests\Feature\Match\Concerns\BuildsMatchTables;
 use Tests\TestCase;
 
@@ -25,6 +22,7 @@ use Tests\TestCase;
  */
 class FriendMatchEngineTest extends TestCase
 {
+    use BuildsInvitations;
     use BuildsMatchTables;
     use RefreshDatabase;
 
@@ -42,26 +40,9 @@ class FriendMatchEngineTest extends TestCase
     private function friendMatch(): array
     {
         [$a, $b] = [$this->player(), $this->player()];
-        $match = app(MatchService::class)->startFriend($a, $a->selectedDeck, $b, $b->selectedDeck, $this->acceptedInvitation($a, $b));
+        $match = app(FriendMatchStarter::class)->start($a, $a->selectedDeck, $b, $b->selectedDeck, $this->invitationBetween($a, $b));
 
         return [$match->fresh(), $a, $b];
-    }
-
-    /** Amistad e invitación aceptada entre los dos: lo que `startFriend` exige (v0.3/05). */
-    private function acceptedInvitation(User $from, User $to, bool $befriend = true): MatchInvitation
-    {
-        if ($befriend) {
-            Friendship::create(['user_id' => $from->id, 'friend_id' => $to->id]);
-            Friendship::create(['user_id' => $to->id, 'friend_id' => $from->id]);
-        }
-        $invitation = new MatchInvitation;
-        $invitation->from_id = $from->id;
-        $invitation->to_id = $to->id;
-        $invitation->status = InvitationStatus::Accepted;
-        $invitation->expires_at = now()->addMinutes(2);
-        $invitation->save();
-
-        return $invitation;
     }
 
     /** El jugador que tiene el turno y el que espera. */
@@ -270,35 +251,6 @@ class FriendMatchEngineTest extends TestCase
         $this->assertNotSame($first, $other->json());
         $this->assertArrayHasKey('hand', $other->json('view.channels.'.$match->channelOf($waiting)));
         $this->assertSame(1, $match->fresh()->seq);
-    }
-
-    public function test_adr_0008_una_partida_entre_amigos_necesita_dos_jugadores_distintos_con_su_mazo(): void
-    {
-        [$a, $b, $c] = [$this->player(), $this->player(), $this->player()];
-        $service = app(MatchService::class);
-        $invitation = $this->acceptedInvitation($a, $b);
-        $pending = $this->acceptedInvitation($a, $c, befriend: false);
-        $pending->forceFill(['status' => InvitationStatus::Pending]);
-        $stranger = new MatchInvitation;
-        $stranger->forceFill(['from_id' => $b->id, 'to_id' => $c->id, 'status' => InvitationStatus::Accepted]);
-
-        foreach ([
-            fn () => $service->startFriend($a, $a->selectedDeck, $a, $a->selectedDeck, $invitation),
-            fn () => $service->startFriend($a, $b->selectedDeck, $b, $b->selectedDeck, $invitation),
-            fn () => $service->startFriend($a, $a->selectedDeck, $b, $a->selectedDeck, $invitation),
-            // Invitación sin aceptar, de otros jugadores o sin amistad (GAP-043)
-            fn () => $service->startFriend($a, $a->selectedDeck, $c, $c->selectedDeck, $pending),
-            fn () => $service->startFriend($a, $a->selectedDeck, $b, $b->selectedDeck, $stranger),
-            fn () => $service->startFriend($a, $a->selectedDeck, $c, $c->selectedDeck, $this->acceptedInvitation($a, $c, befriend: false)),
-        ] as $start) {
-            try {
-                $start();
-                $this->fail('Debía rechazar la partida.');
-            } catch (InvalidArgumentException) {
-                // esperado
-            }
-        }
-        $this->assertSame(0, GameMatch::count());
     }
 
     public function test_adr_0008_si_el_motor_no_devuelve_lo_del_rival_falla_como_motor_no_disponible(): void

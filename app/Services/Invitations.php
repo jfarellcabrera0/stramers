@@ -22,9 +22,11 @@ class Invitations
     public const PENDING_MESSAGE = 'Ya tienes una invitación pendiente';
 
     /**
-     * Crea la invitación y avisa al invitado tras el commit. Primer bloqueo, el del remitente (orden jugador -> invitación -> partida),
-     * así dos envíos a la vez se serializan donde hay bloqueo de filas; donde no (SQLite) o no hay índice parcial (MySQL), el resto
-     * lo cubre el índice único parcial `match_invitations_one_pending_per_sender`.
+     * Crea la invitación y avisa al invitado tras el commit. Primer bloqueo, el de las filas de los dos jugadores por id ascendente
+     * (orden jugador -> invitación -> partida, el mismo que `InvitationAcceptor`: el INSERT toma FOR KEY SHARE sobre el invitado y,
+     * sin este orden, A->B frente a B->A, o enviar frente a aceptar, se interbloquean en Postgres). Así dos envíos a la vez se
+     * serializan donde hay bloqueo de filas; donde no (SQLite) o no hay índice parcial (MySQL), el resto lo cubre el índice único
+     * parcial `match_invitations_one_pending_per_sender`.
      *
      * @throws InvitationConflict si el remitente ya tiene una invitación pendiente
      */
@@ -32,7 +34,7 @@ class Invitations
     {
         try {
             return DB::transaction(function () use ($from, $to) {
-                User::query()->whereKey($from->id)->lockForUpdate()->value('id');
+                User::query()->whereIn('id', [$from->id, $to->id])->orderBy('id')->lockForUpdate()->pluck('id');
                 // Una vencida que nadie ha barrido aún no cuenta: se caduca antes de mirar si hay otra pendiente.
                 $this->expireStale($from);
 
@@ -93,12 +95,13 @@ class Invitations
      * Pasa a `expired` las pendientes vencidas (de un jugador como remitente o invitado, o de todos) y avisa a los dos de cada una.
      * Devuelve cuántas. La llama la tarea programada, pero también quien lee o envía: no se depende solo de ella.
      */
-    public function expireStale(?User $user = null): int
+    public function expireStale(?User $user = null, ?int $invitationId = null): int
     {
         $count = 0;
         $stale = MatchInvitation::query()
             ->where('status', InvitationStatus::Pending->value)
             ->where('expires_at', '<=', now())
+            ->when($invitationId, fn ($query) => $query->whereKey($invitationId))
             ->when($user, fn ($query) => $query->where(fn ($q) => $q->where('from_id', $user->id)->orWhere('to_id', $user->id)))
             ->get();
 
@@ -112,6 +115,21 @@ class Invitations
         }
 
         return $count;
+    }
+
+    /**
+     * Cancela la invitación pendiente que el jugador haya enviado (al entrar en una partida ya no puede esperar otra) y avisa a los dos.
+     * Va dentro de la transacción del que llama.
+     */
+    public function cancelSentBy(User $user): void
+    {
+        foreach (MatchInvitation::where('from_id', $user->id)->where('status', InvitationStatus::Pending->value)->get() as $invitation) {
+            $updated = MatchInvitation::whereKey($invitation->id)->where('status', InvitationStatus::Pending->value)
+                ->update(['status' => InvitationStatus::Cancelled->value]);
+            if ($updated === 1) {
+                InvitationResolved::dispatch($invitation, InvitationStatus::Cancelled);
+            }
+        }
     }
 
     /**
@@ -140,7 +158,7 @@ class Invitations
     {
         $invitation = MatchInvitation::find($invitationId);
         if ($invitation?->status === InvitationStatus::Pending) {
-            $this->expireStale();
+            $this->expireStale(invitationId: $invitationId); // solo esa: nada de barridos globales desde una petición de jugador
             $invitation = $invitation->fresh();
         }
 

@@ -81,9 +81,9 @@ Route::middleware([
     Route::delete('/amigos/{nick}', [FriendController::class, 'destroy'])->name('friends.destroy');
     Route::post('/amigos/{nick}/invitar', [InvitationController::class, 'store'])->middleware('throttle:invitations')->name('friends.invite');
     Route::middleware('throttle:invitation-responses')->group(function () {
-        Route::post('/invitaciones/{invitation}/aceptar', [InvitationController::class, 'accept'])->name('invitations.accept');
-        Route::post('/invitaciones/{invitation}/rechazar', [InvitationController::class, 'decline'])->name('invitations.decline');
-        Route::post('/invitaciones/{invitation}/cancelar', [InvitationController::class, 'cancel'])->name('invitations.cancel');
+        Route::post('/invitaciones/{invitation}/aceptar', [InvitationController::class, 'accept'])->whereNumber('invitation')->name('invitations.accept');
+        Route::post('/invitaciones/{invitation}/rechazar', [InvitationController::class, 'decline'])->whereNumber('invitation')->name('invitations.decline');
+        Route::post('/invitaciones/{invitation}/cancelar', [InvitationController::class, 'cancel'])->whereNumber('invitation')->name('invitations.cancel');
     });
     Route::post('/amigos/solicitudes/{friendRequest}/rechazar', [FriendController::class, 'reject'])->name('friends.requests.reject');
     Route::get('/mensajes/{nick}', [MessageController::class, 'show'])->name('messages.show');
