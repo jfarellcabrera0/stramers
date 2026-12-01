@@ -415,8 +415,9 @@ Formato:
 ## GAP-059: Qué es «el historial» de una partida entre amigos y cómo se cuentan sus V/D
 - Ref: CAP18-F03-AC01, CAP18-F03-AC02, CAP08-F02-AC01, GAP-042, GAP-043, GAP-030
 - Detectado en: v0.3/10 / `app/Services/FriendMatchHistory.php`, `app/Models/GameMatch.php`, `app/Http/Resources/PublicProfile.php`
-- Hueco: el AC habla de «el historial de ambos» con «la pantalla que ya existe», pero v0.1/19 solo registró las filas de `matches` y puso el total V/D en el menú: no hay pantalla de historial. Tampoco dice cómo se muestra el resultado a quien fue el invitado ni qué cuenta como V/D contra amigos.
+- Hueco: el AC habla de que la partida «queda en el historial de ambos» (la unidad v0.3/10 lo remite al historial de v0.1/19), pero v0.1/19 solo registró las filas de `matches` y puso el total V/D en el menú: no hay pantalla de historial. Tampoco dice cómo se muestra el resultado a quien fue el invitado ni qué cuenta como V/D contra amigos.
 - Defecto aplicado: el historial es la propia fila `matches` (modo `friend`, `finished`), que queda para los dos; `FriendMatchHistory::for` la devuelve por jugador con `{played_at, rival (nick), result, turns}` (la dificultad no aplica) y `GameMatch::resultFor(User)` invierte el resultado guardado (el del canal 0, GAP-042) para el invitado. No se ha creado una pantalla nueva (lo decide la persona responsable). V/D contra amigos: `FriendMatchHistory::record` cuenta victorias y derrotas de las terminadas, como anfitrión o invitado, sin empates; sale en el perfil público como `friend_record {wins, losses}` (solo dos números, sin rival ni detalle; nueva clave en el test de claves exactas). No entran en `valid()`: ni el menú, ni `DifficultyRecord`, ni el perfil por dificultad, ni `Progression`, ni logros las cuentan. La pantalla de fin muestra el resultado de quien mira y el nick del rival; sin monedas, XP, logros ni nivel (la respuesta no los trae).
+- Limitación: `FriendMatchHistory::for` no tiene tope por jugador más allá de `limit` (50) ni pantalla que lo consuma.
 - Estado: propuesto (defecto aplicado en v0.3/10)
 
 ## GAP-060: Cómo funciona la revancha

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createMatch, filterEvents, legalActionsFor, viewFor } from '../../../Game/engine/index.js';
 import { cards, giveTurn, newMatch, PLAIN_DECK } from '../../../Game/engine/__tests__/helpers.js';
 import { router } from '@inertiajs/vue3';
+import { resetInvitations, syncFromProps } from '../../../Components/Invitations/useInvitations.js';
 import Play from '../Play.vue';
 
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -130,5 +131,29 @@ describe('pantalla de la partida', () => {
 
         expect(wrapper.get('[data-testid=rematch-error]').text()).toBe('Luis ya está en una partida');
         expect(wrapper.get('[data-testid=rematch]').attributes('disabled')).toBeUndefined();
+    });
+
+    it('CAP18_F03_AC03 al enviarse la revancha quien la pide ve «Esperando a …» (el POST no navega: se sincroniza en onSuccess)', async () => {
+        const wrapper = finishedFriend('win');
+        await wrapper.get('[data-testid=rematch]').trigger('click');
+        expect(wrapper.find('[data-testid=invitation-sent-text]').exists()).toBe(false);
+
+        router.post.mock.calls.at(-1)[2].onSuccess({ props: { invitations: { received: [], sent: { invitationId: 5, toNick: 'Luis', expiresAt: new Date(Date.now() + 120000).toISOString() } } } });
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.get('[data-testid=invitation-sent-text]').text()).toBe('Esperando a Luis…');
+    });
+
+    it('CAP18_F03_AC03 el aviso de invitaciones solo se monta al terminar la partida entre amigos, no durante ella', async () => {
+        const state = createMatch({ cards, decks: [PLAIN_DECK, PLAIN_DECK], humans: [0, 1], seed: '0123456789abcdef0123456789abcdef' });
+        const running = mount(Play, { props: { matchId: 1, seq: 2, view: viewFor(state, 0), legalActions: legalActionsFor(state, 0), channel: 0, friend: true, rivalNick: 'Luis' } });
+        syncFromProps({ received: [{ invitationId: 9, fromNick: 'Ana', expiresAt: new Date(Date.now() + 120000).toISOString() }], sent: null });
+        await running.vm.$nextTick();
+        expect(running.find('[data-testid=invitation]').exists()).toBe(false);
+
+        const over = finishedFriend('win');
+        await over.vm.$nextTick();
+        expect(over.find('[data-testid=invitation]').exists()).toBe(true);
+        resetInvitations();
     });
 });

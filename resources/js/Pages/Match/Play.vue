@@ -13,6 +13,7 @@ import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
 import InvitationNotice from '@/Components/Invitations/InvitationNotice.vue';
+import { syncFromProps } from '@/Components/Invitations/useInvitations.js';
 
 // Partida dirigida por el servidor (ADR-0006), contra la IA o entre amigos (ADR-0008): la pantalla recibe el estado visible de
 // su canal, nunca la semilla ni la mano del rival.
@@ -90,6 +91,8 @@ const askRematch = () => {
     rematch.value = { busy: true, error: '' };
     router.post(route('match.rematch', props.matchId), {}, {
         preserveState: true, preserveScroll: true, only: ['invitations', 'errors', 'flash'],
+        // El POST redirige a la misma URL: Inertia no lanza `navigate`, así que «Esperando a …» se sincroniza aquí.
+        onSuccess: (page) => syncFromProps(page.props.invitations),
         onError: (errors) => (rematch.value.error = errors.invitation ?? 'No se ha podido pedir la revancha. Inténtalo de nuevo.'),
         onFinish: () => (rematch.value.busy = false),
     });
@@ -196,7 +199,7 @@ const back = () => router.visit(route('menu'));
         </CardPeek>
 
         <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
-        <InvitationNotice v-if="friend" />
+        <InvitationNotice v-if="friend && st.over" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>
