@@ -14,7 +14,7 @@ function fakeEcho() {
         stopListening: vi.fn((event) => delete listeners[event]),
     };
 
-    return { listeners, channel, private: vi.fn(() => channel), emit: (message) => listeners['.RivalPresenceChanged']?.(message) };
+    return { listeners, channel, private: vi.fn(() => channel), emit: (message) => listeners['.RivalPresenceChanged']?.(message), advance: (message) => listeners['.MatchAdvanced']?.(message) };
 }
 
 function setup({ beat = vi.fn().mockResolvedValue({ active: true, returned: false }), initialAway = null, enabled = true, echo = fakeEcho() } = {}) {
@@ -112,6 +112,27 @@ describe('latido y aviso de rival desconectado (CAP18-F02-AC06)', () => {
 
         expect(beat).toHaveBeenCalledTimes(2);
         expect(resync).not.toHaveBeenCalled();
+    });
+
+    it('CAP18_F02_AC06 cualquier MatchAdvanced de esta partida quita el aviso (el de otra partida no)', () => {
+        const { api, echo } = setup({ initialAway: { secondsLeft: 60 } });
+
+        echo.advance({ matchId: 99, seq: 3 });
+        expect(api.away.value).toEqual({ secondsLeft: 60 });
+        echo.advance({ matchId: 5, seq: 3 });
+        expect(api.away.value).toBeNull();
+    });
+
+    it('CAP18_F02_AC06 al llegar la cuenta a 0 el aviso desaparece y se pide el estado', async () => {
+        vi.useFakeTimers();
+        const { api, resync } = setup({ initialAway: { secondsLeft: 3 } });
+
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(api.away.value).toEqual({ secondsLeft: 1 });
+        const before = resync.mock.calls.length;
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(api.away.value).toBeNull();
+        expect(resync.mock.calls.length).toBe(before + 1);
     });
 
     it('CAP18_F02_AC06 clock da m:ss', () => {

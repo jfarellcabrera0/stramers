@@ -32,8 +32,7 @@ class MatchForfeit
 
     /**
      * Cierra la partida con la derrota de `$loser`. `$where` añade condiciones al UPDATE (p. ej. seguir ausente): si ya no se
-     * cumplen, o la partida cambió o terminó mientras tanto, no hace nada y devuelve false. Pensado también para la
-     * derrota por turnos agotados (v0.3/08, CAP18-F02-AC05).
+     * cumplen, o la partida cambió o terminó mientras tanto, no hace nada y devuelve false.
      *
      * @param  array<string, mixed>  $where
      */

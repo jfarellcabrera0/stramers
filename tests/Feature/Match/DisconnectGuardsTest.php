@@ -14,7 +14,6 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Friends\Concerns\BuildsInvitations;
 use Tests\Feature\Match\Concerns\BuildsMatchTables;
 use Tests\Feature\Match\Concerns\BuildsPresence;
@@ -36,7 +35,6 @@ class DisconnectGuardsTest extends TestCase
         parent::setUp();
 
         $this->seed(CardSeeder::class);
-        RateLimiter::clear('match-heartbeat');
     }
 
     protected function tearDown(): void
@@ -84,11 +82,11 @@ class DisconnectGuardsTest extends TestCase
         Queue::fake();
         [$match, $a, $b] = $this->friendMatch();
         $start = now()->startOfSecond();
-        $this->travelTo($start->copy()->addSeconds(60));
+        $this->travelTo($start->copy()->addSeconds(100));
         $this->sweep();
         $since = $match->fresh()->away_since->getTimestamp();
         $away = $match->fresh()->away_channel;
-        $this->travelTo($start->copy()->addSeconds(60 + 125));
+        $this->travelTo($start->copy()->addSeconds(100 + 125));
 
         // El jugador vuelve en la ventana entre la comprobación del trabajo y el UPDATE: la condición de ausencia ya no se cumple.
         GameMatch::whereKey($match->id)->update(['away_channel' => null, 'away_since' => null]);

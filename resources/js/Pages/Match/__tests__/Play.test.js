@@ -101,6 +101,17 @@ describe('pantalla de la partida', () => {
         expect(mount(Play, { props: friendProps().props }).find('[data-testid=away]').exists()).toBe(false);
     });
 
+    it('CAP18_F02_AC06 con el banner de rival desconectado el turno sigue: las acciones legales y «Pasar turno» siguen activas', () => {
+        const { state, props } = friendProps({ rivalAway: { secondsLeft: 90 } });
+        state.cur = 0;
+        const wrapper = mount(Play, { props: { ...props, view: viewFor(state, 0), legalActions: legalActionsFor(state, 0) } });
+
+        expect(wrapper.find('[data-testid=away]').exists()).toBe(true);
+        expect(wrapper.get('[data-testid=turn]').text()).toContain('Tu turno');
+        expect(wrapper.get('[data-testid=end-turn]').attributes('disabled')).toBeUndefined();
+        wrapper.unmount();
+    });
+
     it('CAP18_F02_AC06 la partida terminada por abandono dice quién se desconectó y no muestra el aviso de espera', () => {
         const { state, props } = friendProps({ rivalAway: { secondsLeft: 5 } });
         state.over = 'win';
