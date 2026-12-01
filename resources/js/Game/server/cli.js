@@ -3,21 +3,30 @@
 //
 //   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, steps: [], view, legalActions, over }
 //   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, steps, view, legalActions, over, stats? }
-//                                                              | { error: 'illegal_action' | 'match_over' }
+//                                                              | { error: 'illegal_action' | 'match_over' | 'not_your_turn' }
 //   { op: 'view', snapshot, state }                           -> { state, events: [], steps: [], view, legalActions, over, stats? }
+// Partida entre dos personas (ADR-0008, CAP18-F02): `create` con `decks: [mazo0, mazo1]` (los dos canales son humanos) en lugar de
+// `playerDeck`; `act` y `view` con `channel` (el canal de quien pregunta: 0 por omisión). La respuesta es la del canal
+// `channel` (events, view, legalActions y over desde su punto de vista; `over` de canal 1 invierte win y lose) más `rival`,
+// con lo mismo para el otro canal (el servidor lo emite a ese jugador). Sin IA (`steps` vacío) ni `stats`.
+// Una acción de quien no tiene el turno devuelve `{ error: 'not_your_turn' }` sin tocar nada. En la partida contra la IA el
+// canal 0 nunca espera con la IA sin jugar, así que ese caso (antes 422 por estado incoherente) casi no se alcanza (GAP-043).
 // `events` son los de la acción del jugador; `steps` lleva un `{ events, view }` por cada acción de la IA (CAP11-F01-AC15),
 // cada `view` (estado visible) filtrado para el jugador como el final. `view` en la raíz es el estado visible tras el último paso.
 // `stats` solo viene cuando la partida ha terminado (`over` no es null).
-// `state` se guarda sin el catálogo; `view` y `events` ya vienen filtrados para el canal 0 (el jugador).
+// `state` se guarda sin el catálogo; `view` y `events` ya vienen filtrados para el canal de quien actúa.
 import { isDeepStrictEqual } from 'node:util';
 import { chooseAction } from '../ai/index.js';
 import {
-    applyAction, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, legalActionsFor, unprogrammedSlugs, viewFor,
+    applyAction, applyActionAs, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, legalActionsFor, mirrorResult, NotYourTurn, unprogrammedSlugs, viewFor,
 } from '../engine/index.js';
 import { newTally, statsOf, track } from '../engine/stats.js';
 
 const PLAYER = 0;
 const MAX_AI_ACTIONS = 200;
+/** Un canal válido y de una persona: nunca se muestra el estado ni se actúa en nombre de la IA. */
+const isHumanChannel = (state, channel) => (channel === 0 || channel === 1) && !state.channels[channel].ai;
+const isFriendMatch = (state) => state.channels.every((channel) => !channel.ai);
 
 /** El estado que se guarda: sin catálogo ni lo que se reconstruye desde él. */
 function dehydrate(state) {
@@ -31,29 +40,42 @@ const hydrate = (stored, snapshot) => ({ ...stored, cards: buildCardIndex(snapsh
 /**
  * `tally` es el acumulador de estadísticas (engine/stats.js): se guarda dentro del estado, en el servidor, y nunca sale
  * en `view`, `events` ni `legalActions`. `stats` solo se devuelve a Laravel, que no lo reenvía al navegador.
+ * `viewer` es el canal para el que se filtra todo (0 en la partida contra la IA).
  */
-function respond(state, events, tally, steps = []) {
-    const visible = filterEvents(events, PLAYER);
+function side(state, events, viewer, steps = []) {
+    const visible = filterEvents(events, viewer);
 
     return {
-        state: { ...dehydrate(state), tally },
         events: visible,
         steps,
         // `cards` cubre también las cartas citadas por los pasos: sin `view` en ellos (más de 64 KB) el navegador las necesita.
-        view: viewFor(state, PLAYER, [...eventSlugs(visible), ...steps.flatMap((step) => eventSlugs(step.events))]),
-        legalActions: state.over ? [] : legalActionsFor(state, PLAYER),
-        over: state.over,
-        ...(state.over ? { stats: statsOf(tally, state) } : {}),
+        view: viewFor(state, viewer, [...eventSlugs(visible), ...steps.flatMap((step) => eventSlugs(step.events))]),
+        legalActions: state.over ? [] : legalActionsFor(state, viewer),
+        over: mirrorResult(state.over, viewer),
     };
 }
 
-/** Juega el turno completo de la IA (canal 1) hasta que pasa el turno o termina la partida. Un paso por acción (CAP11-F01-AC15). */
+function respond(state, events, tally, steps = [], viewer = PLAYER) {
+    const response = {
+        state: { ...dehydrate(state), tally },
+        ...side(state, events, viewer, steps),
+        ...(state.over && !isFriendMatch(state) ? { stats: statsOf(tally, state) } : {}),
+    };
+    if (isFriendMatch(state)) {
+        const { events: rivalEvents, view: rivalView, legalActions, over } = side(state, events, 1 - viewer);
+        response.rival = { events: rivalEvents, view: rivalView, legalActions, over };
+    }
+
+    return response;
+}
+
+/** Juega el turno completo de la IA hasta que pasa el turno o termina la partida. Un paso por acción (CAP11-F01-AC15). Si el canal que tiene el turno no es IA, no hace nada. */
 function playAiTurn(state, difficulty, previous) {
     const events = [];
     const steps = [];
     let current = state;
     let tally = previous;
-    for (let guard = 0; guard < MAX_AI_ACTIONS && !current.over && current.cur !== PLAYER; guard++) {
+    for (let guard = 0; guard < MAX_AI_ACTIONS && !current.over && current.channels[current.cur].ai; guard++) {
         const result = applyAction(current, chooseAction(current, { difficulty }));
         current = result.state;
         events.push(...result.events);
@@ -66,7 +88,15 @@ function playAiTurn(state, difficulty, previous) {
     return { state: current, events, steps, tally };
 }
 
-function create({ snapshot, playerDeck, difficulty, seed }) {
+function createFriend({ snapshot, decks, seed }) {
+    // Dos personas: ningún canal es IA y los dos mazos son los de cada jugador.
+    const state = createMatch({ cards: snapshot, decks, humans: [0, 1], seed });
+
+    return respond(state, state.initialEvents, null, [], PLAYER);
+}
+
+function create({ snapshot, playerDeck, decks, difficulty, seed }) {
+    if (decks) return createFriend({ snapshot, decks, seed });
     // `seed` es la cadena hexadecimal de 128 bits del servidor (CAP11-F01-AC14); el mazo de la IA sale de ella.
     const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2)), seed });
     const events = [...state.initialEvents];
@@ -76,29 +106,38 @@ function create({ snapshot, playerDeck, difficulty, seed }) {
     return respond(ai.state, [...events, ...ai.events], ai.tally);
 }
 
-function act({ snapshot, state: stored, action, difficulty }) {
+function act({ snapshot, state: stored, action, difficulty, channel = PLAYER }) {
     const state = hydrate(stored, snapshot);
+    if (!isHumanChannel(state, channel)) return { error: 'illegal_action' };
     if (state.over) return { error: 'match_over' };
-    if (state.cur !== PLAYER) return { error: 'illegal_action' };
+    // Solo actúa quien tiene el turno (CAP18-F02-AC03): la partida no cambia.
+    if (state.cur !== channel) return { error: 'not_your_turn' };
 
     // Solo se aplica lo que el motor ofrece como legal: nada de objetivos de más ni claves que el motor ignoraría.
-    if (!legalActionsFor(state, PLAYER).some((legal) => isDeepStrictEqual(legal, action))) return { error: 'illegal_action' };
+    if (!legalActionsFor(state, channel).some((legal) => isDeepStrictEqual(legal, action))) return { error: 'illegal_action' };
 
     // Se muestrea también el estado de partida de entrada: así una partida sin acumulador (o con la mesa montada) parte de lo real.
-    const before = track(stored.tally, state, []);
+    const friend = isFriendMatch(state);
+    const before = friend ? null : track(stored.tally, state, []);
     let result;
     try {
-        result = applyAction(state, action);
-    } catch {
-        return { error: 'illegal_action' };
+        result = applyActionAs(state, channel, action);
+    } catch (error) {
+        return { error: error instanceof NotYourTurn ? 'not_your_turn' : 'illegal_action' };
     }
+    if (friend) return respond(result.state, result.events, null, [], channel);
     const ai = playAiTurn(result.state, difficulty, track(before, result.state, result.events));
 
     return respond(ai.state, result.events, ai.tally, ai.steps);
 }
 
 /** Estado visible y acciones legales de un estado guardado, sin aplicar nada (los tests montan mesas con ella). */
-const view = ({ snapshot, state: stored }) => respond(hydrate(stored, snapshot), [], track(stored.tally, hydrate(stored, snapshot), []));
+function view({ snapshot, state: stored, channel = PLAYER }) {
+    const state = hydrate(stored, snapshot);
+    if (!isHumanChannel(state, channel)) return { error: 'illegal_action' };
+
+    return respond(state, [], isFriendMatch(state) ? null : track(stored.tally, state, []), [], channel);
+}
 
 async function main() {
     let input = '';

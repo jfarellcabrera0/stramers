@@ -27,6 +27,20 @@ class MatchEngine
     }
 
     /**
+     * Partida entre dos personas: sin IA. Devuelve lo que ve el canal 0 y, en `rival`, lo que ve el canal 1.
+     *
+     * @param  array<int, array<string, mixed>>  $snapshot
+     * @param  array{0: array<int, string>, 1: array<int, string>}  $decks  mazo del canal 0 y del canal 1
+     * @return array<string, mixed> `{state, events, view, legalActions, over, rival}`
+     */
+    public function createFriend(array $snapshot, array $decks, string $seed): array
+    {
+        return $this->withRival($this->run(['op' => 'create', 'snapshot' => $snapshot, 'decks' => array_values($decks), 'seed' => $seed]));
+    }
+
+    /**
+     * Acción del jugador en la partida contra la IA (canal 0, que juega después la IA).
+     *
      * @param  array<int, array<string, mixed>>  $snapshot
      * @param  array<string, mixed>  $state
      * @param  array<string, mixed>  $action
@@ -38,15 +52,45 @@ class MatchEngine
     }
 
     /**
+     * Acción en una partida entre dos personas: `$channel` es el canal de quien actúa; si no tiene el turno el motor
+     * responde `{error: 'not_your_turn'}`. No juega la IA.
+     *
+     * @param  array<int, array<string, mixed>>  $snapshot
+     * @param  array<string, mixed>  $state
+     * @param  array<string, mixed>  $action
+     * @return array<string, mixed> `{state, events, view, legalActions, over, rival}` o `{error}`
+     */
+    public function actAs(array $snapshot, array $state, array $action, int $channel): array
+    {
+        return $this->withRival($this->run(['op' => 'act', 'snapshot' => $snapshot, 'state' => $state, 'action' => $action, 'difficulty' => 'normal', 'channel' => $channel]));
+    }
+
+    /**
+     * En una partida entre dos personas la respuesta lleva `rival` (lo que ve el otro canal); sin él se rechaza aquí, como
+     * cualquier respuesta incompleta, y no más tarde con un error 500.
+     *
+     * @param  array<string, mixed>  $output
+     * @return array<string, mixed>
+     */
+    private function withRival(array $output): array
+    {
+        if (! isset($output['error']) && ! is_array($output['rival'] ?? null)) {
+            throw new MatchEngineFailed('El motor de combate ha devuelto una respuesta incompleta (falta lo del rival).');
+        }
+
+        return $output;
+    }
+
+    /**
      * Estado visible y acciones legales de un estado guardado, sin aplicar nada.
      *
      * @param  array<int, array<string, mixed>>  $snapshot
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
-    public function view(array $snapshot, array $state): array
+    public function view(array $snapshot, array $state, int $channel = 0): array
     {
-        return $this->run(['op' => 'view', 'snapshot' => $snapshot, 'state' => $state]);
+        return $this->run(['op' => 'view', 'snapshot' => $snapshot, 'state' => $state, 'channel' => $channel]);
     }
 
     /** @param  array<string, mixed>  $request */
@@ -73,7 +117,7 @@ class MatchEngine
             throw new MatchEngineFailed('El motor de combate ha fallado: '.trim($process->getErrorOutput()));
         }
         // `create` no tiene error posible; `act` lo usa para las acciones ilegales.
-        if (($request['op'] === 'create' && isset($output['error'])) || (! isset($output['error']) && array_diff(self::RESPONSE_KEYS, array_keys($output)) !== [])) {
+        if ((in_array($request['op'], ['create', 'view'], true) && isset($output['error'])) || (! isset($output['error']) && array_diff(self::RESPONSE_KEYS, array_keys($output)) !== [])) {
             throw new MatchEngineFailed('El motor de combate ha devuelto una respuesta incompleta.');
         }
 

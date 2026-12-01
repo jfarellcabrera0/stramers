@@ -84,7 +84,7 @@ Route::middleware([
     Route::get('/mensajes/{nick}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/mensajes/{nick}', [MessageController::class, 'store'])->middleware('throttle:messages')->name('messages.store');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::delete('/notificaciones/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+    Route::delete('/notificaciones/{id}', [NotificationController::class, 'destroy'])->whereUuid('id')->name('notifications.destroy');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');

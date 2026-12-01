@@ -6,6 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,6 +23,16 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+
+        // Detrás de Cloudflare Tunnel el navegador usa https pero llega a la web por http (CAP17-F01-AC03).
+        // Sin TRUSTED_PROXIES (desarrollo, tests) no se confía en ningún proxy. El ConfigMap de producción
+        // lo fija a '*': la única entrada a la web es cloudflared (NetworkPolicy), nunca una conexión directa.
+        // Solo se creen la IP y el esquema: Cloudflare no limpia X-Forwarded-Host/Port/Prefix, y fiarse de ellos
+        // permitiría envenenar el host de los enlaces (por ejemplo, el de restablecer la contraseña).
+        $middleware->trustProxies(
+            at: env('TRUSTED_PROXIES') ?: null,
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,

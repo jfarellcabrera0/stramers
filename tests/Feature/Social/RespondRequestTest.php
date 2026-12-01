@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Friends;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 use Tests\TestCase;
@@ -200,7 +201,8 @@ class RespondRequestTest extends TestCase
         Friendship::create(['user_id' => $luis->id, 'friend_id' => $ana->id]);
 
         try {
-            Friendship::create(['user_id' => $ana->id, 'friend_id' => $luis->id]);
+            // En transacción: en Postgres la violación aborta la transacción del test (GAP-037).
+            DB::transaction(fn () => Friendship::create(['user_id' => $ana->id, 'friend_id' => $luis->id]));
             $this->fail('Debía fallar');
         } catch (QueryException) {
             // índice único

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stramers-config
+data:
+  # Dominio público del túnel, con https y sin barra final (por ejemplo, https://juego.midominio.com).
+  APP_URL: https://REEMPLAZAR-DOMINIO

@@ -124,7 +124,7 @@ export function startTurn(c) {
         unit.grefg++;
         emit(c, 'record', { channel: ch.index, uid: unit.uid, turns: unit.grefg });
         if (unit.grefg >= GREFG_TURNS) {
-            s.over = ch.ai ? 'lose' : 'win';
+            s.over = ch.index === 0 ? 'win' : 'lose'; // el resultado es el del canal 0
             s.overReason = 'grefg';
             emit(c, 'over', { result: s.over, reason: s.overReason });
         }

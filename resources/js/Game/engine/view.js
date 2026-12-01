@@ -22,6 +22,9 @@ function channelView(channel, viewer) {
     return view;
 }
 
+/** El resultado de la partida (`state.over`) es el del canal 0; para el canal 1 se invierte. */
+export const mirrorResult = (result, channel) => (channel === 1 && result === 'win' ? 'lose' : channel === 1 && result === 'lose' ? 'win' : result);
+
 /** Definiciones del catálogo (por slug) de las cartas de la lista que existen en el estado. */
 export function cardDefsFor(state, slugs) {
     const out = {};
@@ -44,7 +47,7 @@ export function viewFor(state, channel = 0, extraSlugs = []) {
         turn: state.turn,
         cur: state.cur,
         firstChannel: state.firstChannel,
-        over: state.over,
+        over: mirrorResult(state.over, channel),
         overReason: state.overReason,
         channels: state.channels.map((ch) => channelView(ch, channel)),
         cards: cardDefsFor(state, [...visible, ...extraSlugs]),
@@ -57,6 +60,7 @@ export function viewFor(state, channel = 0, extraSlugs = []) {
  */
 export function filterEvents(events, channel = 0) {
     return events.map((e) => {
+        if (e.type === 'over') return { ...e, result: mirrorResult(e.result, channel) };
         if (e.channel === channel) return e;
         if (e.type === 'draw' || e.type === 'burn') return { ...e, card: null };
         if (e.type === 'effect' && 'gained' in e) return { ...e, gained: null };
