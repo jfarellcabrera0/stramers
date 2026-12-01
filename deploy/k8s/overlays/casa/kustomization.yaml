@@ -2,15 +2,14 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 # Superposición del k3s de casa. Solo dos cosas cambian de una versión a otra y de un entorno a otro:
-#   1. la etiqueta de la imagen (el commit publicado por la CI);
-#   2. el dominio público.
+#   1. la etiqueta de la imagen (el commit publicado por la CI), en ../version;
+#   2. el dominio público, en dominio.yaml.
 # Los valores REEMPLAZAR-... son marcadores: la persona responsable los sustituye (deploy/README.md).
 resources:
   - ../../base
 
-images:
-  - name: ghcr.io/jfarellcabrera0/stramers
-    newTag: REEMPLAZAR-SHA-DEL-COMMIT
+components:
+  - ../version
 
 patches:
   - path: dominio.yaml

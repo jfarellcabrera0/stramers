@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# La versión de la imagen, en un solo sitio: la usan a la vez `casa` (los Deployment) y `casa-migrate` (el Job).
+# Es lo único que se cambia en cada actualización. REEMPLAZAR-SHA-DEL-COMMIT es un marcador (deploy/README.md).
+images:
+  - name: ghcr.io/jfarellcabrera0/stramers
+    newTag: REEMPLAZAR-SHA-DEL-COMMIT

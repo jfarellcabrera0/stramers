@@ -5,7 +5,8 @@ metadata:
   labels:
     app.kubernetes.io/part-of: stramers
 data:
-  # Configuración NO secreta. Los secretos (APP_KEY, DB_PASSWORD) viven en el Secret `stramers-app`.
+  # Configuración NO secreta. Los secretos viven en Secrets que se crean a mano (deploy/README.md):
+  # APP_KEY y DB_PASSWORD en `stramers-app`; REVERB_APP_SECRET en `stramers-reverb`.
   APP_NAME: Stramers
   APP_ENV: production
   APP_DEBUG: "false"
@@ -30,3 +31,18 @@ data:
   DB_DATABASE: stramers
   DB_USERNAME: stramers
   PHP_CLI_SERVER_WORKERS: "4"
+  # Tiempo real (ADR-0008, GAP-040). REVERB_HOST/PORT/SCHEME los usa el servidor (web, worker) para publicar
+  # eventos en el servicio interno `reverb`. El navegador NO los usa: se conecta al mismo dominio público por
+  # HTTPS (443) y el túnel enruta /app/ a Reverb (deploy/README.md); su clave se fija al compilar la imagen.
+  BROADCAST_CONNECTION: reverb
+  REVERB_APP_ID: stramers
+  # Identificador público de la aplicación (no es un secreto). Debe coincidir con VITE_REVERB_APP_KEY de la imagen.
+  REVERB_APP_KEY: stramers
+  REVERB_HOST: reverb
+  REVERB_PORT: "8080"
+  REVERB_SCHEME: http
+  REVERB_SERVER_HOST: 0.0.0.0
+  REVERB_SERVER_PORT: "8080"
+  # Solo el nombre de host público, sin esquema (se fija en la superposición, como APP_URL). Sin sustituir, Reverb
+  # rechaza todo origen (falla cerrado).
+  REVERB_ALLOWED_ORIGINS: REEMPLAZAR-DOMINIO

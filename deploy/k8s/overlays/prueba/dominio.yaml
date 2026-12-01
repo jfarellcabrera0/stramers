@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stramers-config
+data:
+  # El entorno de prueba no tiene dominio público: se prueba con `kubectl port-forward`.
+  APP_URL: http://localhost:8080
+  REVERB_ALLOWED_ORIGINS: localhost
+  SESSION_SECURE_COOKIE: "false"
