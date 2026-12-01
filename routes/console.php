@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Las partidas iniciadas que no se cierran en 24 horas caducan (CAP11-F01-AC05).
 Schedule::command('matches:abandon-stale')->hourly()->withoutOverlapping();
+
+// Las invitaciones sin respuesta caducan a los 2 minutos (CAP18-F01-AC02, OQ-018); quien lee o envía también las caduca.
+Schedule::command('invitations:expire')->everyMinute()->withoutOverlapping();

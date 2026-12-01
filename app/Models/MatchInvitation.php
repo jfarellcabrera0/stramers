@@ -23,4 +23,9 @@ class MatchInvitation extends Model
     {
         return $this->belongsTo(User::class, 'from_id');
     }
+
+    public function to(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'to_id');
+    }
 }

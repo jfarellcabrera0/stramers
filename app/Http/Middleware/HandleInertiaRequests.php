@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Invitations;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +41,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => fn () => ['warning' => $request->session()->get('warning'), 'status' => $request->session()->get('status')],
             // Notificaciones sin leer del jugador, para el icono del menú (CAP10-F01-AC01).
             'notifications' => fn () => $request->user() ? ['unread' => $request->user()->unreadNotifications()->count()] : null,
+            // Invitaciones pendientes recibidas y enviada, para que el aviso salga también al cargar la página (GAP-039).
+            'invitations' => fn () => $request->user() ? app(Invitations::class)->pendingFor($request->user()) : null,
             // Saldo de monedas del jugador, siempre leído de la base (CAP04-F02-AC01).
             'coins' => fn () => $request->user()?->fresh()?->coins,
         ]);

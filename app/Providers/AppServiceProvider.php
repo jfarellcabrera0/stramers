@@ -38,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
         // Invitaciones a partidas entre amigos: 10 por minuto y jugador (v0.3/04, GAP-040).
         RateLimiter::for('invitations', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
         Gate::define('invite-friend', [InvitationPolicy::class, 'invite']);
+        // Responder a una invitación: solo el invitado acepta o rechaza y solo quien invitó cancela; para otro, 404.
+        Gate::define('respond-invitation', [InvitationPolicy::class, 'respond']);
+        Gate::define('cancel-invitation', [InvitationPolicy::class, 'cancel']);
+        RateLimiter::for('invitation-responses', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
         // Acciones de partida: 120 por minuto y jugador (OT-007).
         RateLimiter::for('match-actions', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
     }

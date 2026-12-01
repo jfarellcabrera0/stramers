@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Match;
 
+use App\Enums\InvitationStatus;
 use App\Enums\MatchStatus;
 use App\Exceptions\MatchEngineFailed;
+use App\Models\Friendship;
 use App\Models\GameMatch;
+use App\Models\MatchInvitation;
 use App\Models\User;
 use App\Services\MatchEngine;
 use App\Services\MatchService;
@@ -18,7 +21,7 @@ use Tests\TestCase;
 /**
  * El motor con dos jugadores humanos (v0.3/06, ADR-0008): cada uno recibe solo su estado visible y solo actúa en su turno.
  * Todo corre con el Node real (`resources/js/Game/server/cli.js`). La partida entre amigos se crea aquí con el servicio:
- * la invitación y el emparejamiento son de v0.3/05 y el aviso al rival por websocket, de v0.3/07 (pendientes de integración).
+ * la invitación aceptada se arma a mano (v0.3/05 la prueba de extremo a extremo) y el aviso al rival por websocket, de v0.3/07 (pendientes de integración).
  */
 class FriendMatchEngineTest extends TestCase
 {
@@ -39,9 +42,26 @@ class FriendMatchEngineTest extends TestCase
     private function friendMatch(): array
     {
         [$a, $b] = [$this->player(), $this->player()];
-        $match = app(MatchService::class)->startFriend($a, $a->selectedDeck, $b, $b->selectedDeck);
+        $match = app(MatchService::class)->startFriend($a, $a->selectedDeck, $b, $b->selectedDeck, $this->acceptedInvitation($a, $b));
 
         return [$match->fresh(), $a, $b];
+    }
+
+    /** Amistad e invitación aceptada entre los dos: lo que `startFriend` exige (v0.3/05). */
+    private function acceptedInvitation(User $from, User $to, bool $befriend = true): MatchInvitation
+    {
+        if ($befriend) {
+            Friendship::create(['user_id' => $from->id, 'friend_id' => $to->id]);
+            Friendship::create(['user_id' => $to->id, 'friend_id' => $from->id]);
+        }
+        $invitation = new MatchInvitation;
+        $invitation->from_id = $from->id;
+        $invitation->to_id = $to->id;
+        $invitation->status = InvitationStatus::Accepted;
+        $invitation->expires_at = now()->addMinutes(2);
+        $invitation->save();
+
+        return $invitation;
     }
 
     /** El jugador que tiene el turno y el que espera. */
@@ -254,13 +274,22 @@ class FriendMatchEngineTest extends TestCase
 
     public function test_adr_0008_una_partida_entre_amigos_necesita_dos_jugadores_distintos_con_su_mazo(): void
     {
-        [$a, $b] = [$this->player(), $this->player()];
+        [$a, $b, $c] = [$this->player(), $this->player(), $this->player()];
         $service = app(MatchService::class);
+        $invitation = $this->acceptedInvitation($a, $b);
+        $pending = $this->acceptedInvitation($a, $c, befriend: false);
+        $pending->forceFill(['status' => InvitationStatus::Pending]);
+        $stranger = new MatchInvitation;
+        $stranger->forceFill(['from_id' => $b->id, 'to_id' => $c->id, 'status' => InvitationStatus::Accepted]);
 
         foreach ([
-            fn () => $service->startFriend($a, $a->selectedDeck, $a, $a->selectedDeck),
-            fn () => $service->startFriend($a, $b->selectedDeck, $b, $b->selectedDeck),
-            fn () => $service->startFriend($a, $a->selectedDeck, $b, $a->selectedDeck),
+            fn () => $service->startFriend($a, $a->selectedDeck, $a, $a->selectedDeck, $invitation),
+            fn () => $service->startFriend($a, $b->selectedDeck, $b, $b->selectedDeck, $invitation),
+            fn () => $service->startFriend($a, $a->selectedDeck, $b, $a->selectedDeck, $invitation),
+            // Invitación sin aceptar, de otros jugadores o sin amistad (GAP-043)
+            fn () => $service->startFriend($a, $a->selectedDeck, $c, $c->selectedDeck, $pending),
+            fn () => $service->startFriend($a, $a->selectedDeck, $b, $b->selectedDeck, $stranger),
+            fn () => $service->startFriend($a, $a->selectedDeck, $c, $c->selectedDeck, $this->acceptedInvitation($a, $c, befriend: false)),
         ] as $start) {
             try {
                 $start();

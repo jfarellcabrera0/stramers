@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\MatchStatus;
 use App\Models\GameMatch;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Ciclo de vida de la partida en curso (OT-007, CAP11-F01-AC05 y AC10): una sola `started` por jugador, que se retoma,
@@ -15,10 +16,19 @@ class MatchLifecycle
 {
     public const MAX_AGE_HOURS = 24;
 
+    /**
+     * Las partidas de un jugador: las suyas (canal 0 o contra la IA) y aquellas en las que es el rival de una partida entre
+     * amigos (canal 1). GAP-043: «ya está en una partida» vale igual para el anfitrión y para el invitado.
+     */
+    private function ofPlayer(Builder $query, User $user): Builder
+    {
+        return $query->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('opponent_id', $user->id));
+    }
+
     /** La partida en curso del jugador: `started`, con estado de servidor y con menos de 24 horas. */
     public function current(User $user): ?GameMatch
     {
-        return $user->matches()
+        return $this->ofPlayer(GameMatch::query(), $user)
             ->where('status', MatchStatus::Started->value)
             ->whereNotNull('last_response')
             ->where('created_at', '>', now()->subHours(self::MAX_AGE_HOURS))
@@ -46,7 +56,7 @@ class MatchLifecycle
     public function abandonStale(?User $user = null): int
     {
         return GameMatch::query()
-            ->when($user, fn ($query) => $query->where('user_id', $user->id))
+            ->when($user, fn ($query) => $this->ofPlayer($query, $user))
             ->where('status', MatchStatus::Started->value)
             ->where('created_at', '<=', now()->subHours(self::MAX_AGE_HOURS))
             ->update(['status' => MatchStatus::Abandoned->value]);
