@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Entorno de PRUEBA, aislado en su propio namespace (deploy/README.md, paso 11): sirve para ensayar una
+# actualización y una migración rota sin tocar el juego real. Es la misma base, con dos diferencias:
+#   - namespace `stramers-prueba` (con sus propios Secret, que se crean aparte);
+#   - sin cloudflared: no se conecta al túnel real, así que no recibe tráfico de nadie (se prueba con port-forward).
+# `REEMPLAZAR-SHA-VERSION-ANTERIOR` es la versión que "ya sirve" y se sustituye al ensayar.
+namespace: stramers-prueba
+
+resources:
+  - ../../base
+
+images:
+  - name: ghcr.io/jfarellcabrera0/stramers
+    newTag: REEMPLAZAR-SHA-VERSION-ANTERIOR
+
+patches:
+  - path: dominio.yaml
+  - path: sin-tunel.yaml

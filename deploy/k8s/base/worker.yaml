@@ -1,0 +1,91 @@
+# Trabajador de colas (ADR-0008, CAP17-F01-AC02): turnos con tiempo límite, abandono por desconexión e
+# invitaciones caducadas se ejecutan aquí. La misma imagen con otro comando. Cola en la base de datos (QUEUE_CONNECTION).
+# --max-time recicla el proceso cada hora (k3s lo relanza) y --timeout (60 s) queda por debajo de retry_after (90 s).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    app.kubernetes.io/name: worker
+    app.kubernetes.io/part-of: stramers
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: worker
+        app.kubernetes.io/part-of: stramers
+        # La NetworkPolicy deja entrar a la base de datos y a Reverb solo a los pods con estas etiquetas.
+        stramers.io/db-client: "true"
+        stramers.io/reverb-client: "true"
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: ghcr.io/jfarellcabrera0/stramers
+          args: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=60", "--max-time=3600"]
+          envFrom:
+            - configMapRef:
+                name: stramers-config
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: APP_KEY
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: DB_PASSWORD
+            - name: REVERB_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-reverb
+                  key: REVERB_APP_SECRET
+          # Vida: el proceso principal (PID 1) sigue siendo `queue:work`; si termina, k3s ya reinicia el contenedor.
+          # Disponibilidad: la base de datos responde (sin arrancar Laravel, para que la sonda sea barata).
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "grep -qa 'queue[:]work' /proc/1/cmdline"]
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - php
+                - -r
+                - 'new PDO("pgsql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT").";dbname=".getenv("DB_DATABASE"), getenv("DB_USERNAME"), getenv("DB_PASSWORD"));'
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

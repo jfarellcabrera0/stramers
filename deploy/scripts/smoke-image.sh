@@ -51,3 +51,18 @@ run test ! -e .env || fail "la imagen lleva un .env"
 [ "$(run printenv APP_ENV)" = production ] || fail "APP_ENV no es production"
 [ "$(run printenv APP_DEBUG)" = false ] || fail "APP_DEBUG no es false"
 echo "OK imagen: no root, PHP 8.5, Node 22, interfaz compilada, sin .env, producción"
+
+# Imagen de ejecución adelgazada (GAP-038): conserva lo que usa la app y no lleva git, Composer ni cabeceras -dev.
+for ext in pdo_pgsql pgsql gd intl zip pcntl; do
+    run php -m | grep -qix "$ext" || fail "falta la extensión $ext de PHP"
+done
+run php -r 'exit(function_exists("imagecreatetruecolor") && class_exists("NumberFormatter") && class_exists("ZipArchive") ? 0 : 1);' || fail "gd, intl o zip no funcionan"
+run sh -c 'command -v git composer' >/dev/null 2>&1 && fail "la imagen de ejecución lleva git o Composer"
+run sh -c 'ls /usr/include/libpq-fe.h /usr/include/zip.h' >/dev/null 2>&1 && fail "la imagen de ejecución lleva cabeceras -dev"
+# Los demás componentes son esta misma imagen con otro comando (ADR-0007, ADR-0008).
+for command in reverb:start queue:work schedule:work migrate; do
+    run php artisan list --raw | grep -q "^${command} " || fail "php artisan no conoce $command"
+done
+# El navegador se conecta a Reverb por el dominio público con los valores fijados al compilar (GAP-040).
+run sh -c 'grep -rlq "VITE_REVERB_APP_KEY:\"stramers\"" public/build/assets' || fail "la clave de Reverb del navegador no está fijada en la interfaz"
+echo "OK imagen adelgazada: extensiones de PHP, sin git/Composer/-dev, comandos de cada componente, clave de Reverb"

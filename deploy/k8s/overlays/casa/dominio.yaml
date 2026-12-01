@@ -5,3 +5,6 @@ metadata:
 data:
   # Dominio público del túnel, con https y sin barra final (por ejemplo, https://juego.midominio.com).
   APP_URL: https://REEMPLAZAR-DOMINIO
+  # El mismo dominio, solo el nombre de host y sin https (por ejemplo, juego.midominio.com): los únicos orígenes
+  # a los que Reverb deja abrir un websocket (GAP-040).
+  REVERB_ALLOWED_ORIGINS: REEMPLAZAR-DOMINIO

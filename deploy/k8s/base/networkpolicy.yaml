@@ -1,5 +1,6 @@
-# Aislamiento dentro del clúster (defensa en profundidad para CAP17-F01-AC03):
-# todo el tráfico de entrada está denegado salvo lo que se permite aquí.
+# Aislamiento dentro del clúster (defensa en profundidad para CAP17-F01-AC03 y GAP-038):
+# todo el tráfico de entrada Y de salida está denegado salvo lo que se permite aquí.
+# Las políticas de red son aditivas: un pod puede hacer lo que permita cualquiera de ellas.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -50,4 +51,142 @@ spec:
               stramers.io/db-client: "true"
       ports:
         - port: 5432
+          protocol: TCP
+---
+# Reverb recibe tráfico de cloudflared (los navegadores, por /app/) y de los pods que publican eventos
+# (etiqueta stramers.io/reverb-client: web, worker y scheduler).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: reverb-from-cloudflared-and-app
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: reverb
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudflared
+        - podSelector:
+            matchLabels:
+              stramers.io/reverb-client: "true"
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+# Salida (GAP-038): ningún pod sale a ninguna parte salvo lo que permiten las políticas siguientes.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+---
+# Todos los pods resuelven nombres con el DNS del clúster (CoreDNS en kube-system), y nada más.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-dns
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+---
+# Los pods de la aplicación (web, worker, scheduler y el Job de migraciones) salen solo a postgres:5432.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-app-to-postgres
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector:
+    matchLabels:
+      stramers.io/db-client: "true"
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgres
+      ports:
+        - port: 5432
+          protocol: TCP
+---
+# Los que publican eventos salen además a reverb:8080 (el servidor de websocket).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-app-to-reverb
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector:
+    matchLabels:
+      stramers.io/reverb-client: "true"
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: reverb
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+# cloudflared sale a web y reverb (dentro del clúster) y a Internet (el borde de Cloudflare, puerto 7844 y 443),
+# pero no al resto de la red local: las rutas privadas quedan excluidas.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-cloudflared
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflared
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: web
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: reverb
+      ports:
+        - port: 8080
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16"]
+      ports:
+        - port: 7844
+          protocol: TCP
+        - port: 7844
+          protocol: UDP
+        - port: 443
           protocol: TCP

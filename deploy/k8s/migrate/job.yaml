@@ -1,0 +1,63 @@
+# Migraciones de una versión (CAP17-F01-AC05). Se crea ANTES de cambiar la imagen de los Deployment y no forma
+# parte de la base: un Job no se puede actualizar con `kubectl apply` (su plantilla es inmutable), así que se
+# borra y se crea con la etiqueta nueva (deploy/README.md, paso 7). Si falla, los Deployment no se han tocado y
+# la versión anterior sigue sirviendo. backoffLimit 0: una migración rota no se reintenta sola.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels:
+    app.kubernetes.io/name: migrate
+    app.kubernetes.io/part-of: stramers
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  # Se conserva un día para poder leer sus registros.
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: migrate
+        app.kubernetes.io/part-of: stramers
+        stramers.io/db-client: "true"
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          # La etiqueta (el commit) se fija en la superposición con `images:`.
+          image: ghcr.io/jfarellcabrera0/stramers
+          args: ["php", "artisan", "migrate", "--force"]
+          envFrom:
+            - configMapRef:
+                name: stramers-config
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: APP_KEY
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

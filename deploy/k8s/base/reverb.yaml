@@ -1,0 +1,99 @@
+# Reverb: el websocket del juego (ADR-0008, CAP17-F01-AC02). La misma imagen con otro comando.
+# Solo lo alcanzan cloudflared (los navegadores, por /app/) y los pods que publican eventos (web, worker, scheduler):
+# ver networkpolicy.yaml. Secret `stramers-reverb` (clave REVERB_APP_SECRET): se crea a mano, no está en el repositorio.
+apiVersion: v1
+kind: Service
+metadata:
+  name: reverb
+  labels:
+    app.kubernetes.io/name: reverb
+    app.kubernetes.io/part-of: stramers
+spec:
+  # ClusterIP: ni NodePort ni LoadBalancer.
+  selector:
+    app.kubernetes.io/name: reverb
+  ports:
+    - name: ws
+      port: 8080
+      targetPort: ws
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reverb
+  labels:
+    app.kubernetes.io/name: reverb
+    app.kubernetes.io/part-of: stramers
+spec:
+  # Una sola réplica: sin Redis (REVERB_SCALING_ENABLED=false) dos servidores no compartirían los canales.
+  # Recreate para que nunca haya dos a la vez: los clientes se reconectan solos en unos segundos.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: reverb
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: reverb
+        app.kubernetes.io/part-of: stramers
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: reverb
+          image: ghcr.io/jfarellcabrera0/stramers
+          # Escucha en REVERB_SERVER_HOST:REVERB_SERVER_PORT (ConfigMap).
+          args: ["php", "artisan", "reverb:start"]
+          ports:
+            - name: ws
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: stramers-config
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: APP_KEY
+            - name: REVERB_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-reverb
+                  key: REVERB_APP_SECRET
+          # Reverb responde 200 en /up mientras su bucle de eventos funciona; si se cuelga, k3s lo reinicia.
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: ws
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /up
+              port: ws
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
