@@ -54,7 +54,7 @@ spec:
           protocol: TCP
 ---
 # Reverb recibe tráfico de cloudflared (los navegadores, por /app/) y de los pods que publican eventos
-# (etiqueta stramers.io/reverb-client: web, worker y scheduler).
+# (etiqueta stramers.io/reverb-client: web y worker).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

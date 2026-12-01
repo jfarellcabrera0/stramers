@@ -16,13 +16,18 @@ chmod +x "$tmp/kubectl"
 export KUBECTL="$tmp/kubectl"
 
 fail=0
-check() { # nombre estado-simulado salida-esperada [segundos]
-    FAKE_STATE="$2" ./esperar-migracion.sh "${4:-4}" >/dev/null 2>&1
+check() { # nombre estado-simulado salida-esperada segundos-límite texto-esperado-en-stderr
+    salida="$(FAKE_STATE="$2" ./esperar-migracion.sh "$4" 2>&1 >/dev/null)"
     rc=$?
-    if [ "$rc" -ne "$3" ]; then echo "FALLO: $1 (salida $rc, esperada $3)" >&2; fail=1; else echo "ok: $1"; fi
+    if [ "$rc" -ne "$3" ]; then echo "FALLO: $1 (salida $rc, esperada $3)" >&2; fail=1; return; fi
+    if [ -n "${5:-}" ] && ! grep -q "$5" <<<"$salida"; then echo "FALLO: $1 (falta el mensaje «$5»)" >&2; fail=1; return; fi
+    echo "ok: $1"
 }
-check "Job terminado bien" "1/" 0
-check "Job fallido" "/1" 1
-check "Job que no termina a tiempo" "/" 1 2
+check "Job terminado bien" "1/" 0 4
+# Con límite largo: si la rama de fallo no existiera, tardaría 30 s y no diría «ha fallado».
+inicio="$(date +%s)"
+check "Job fallido: sale enseguida y lo dice" "/1" 1 30 "ha fallado"
+[ $(($(date +%s) - inicio)) -lt 15 ] || { echo "FALLO: el Job fallido no salió enseguida" >&2; fail=1; }
+check "Job que no termina a tiempo" "/" 1 2 "no terminó"
 
 exit "$fail"

@@ -21,9 +21,9 @@ spec:
       labels:
         app.kubernetes.io/name: scheduler
         app.kubernetes.io/part-of: stramers
-        # La NetworkPolicy deja entrar a la base de datos y a Reverb solo a los pods con estas etiquetas.
+        # La NetworkPolicy deja entrar a la base de datos solo a los pods con esta etiqueta. No lleva
+        # stramers.io/reverb-client: hoy no publica eventos (añadirla si una unidad lo necesita).
         stramers.io/db-client: "true"
-        stramers.io/reverb-client: "true"
     spec:
       automountServiceAccountToken: false
       imagePullSecrets:
@@ -52,11 +52,6 @@ spec:
                 secretKeyRef:
                   name: stramers-app
                   key: DB_PASSWORD
-            - name: REVERB_APP_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: stramers-reverb
-                  key: REVERB_APP_SECRET
           # Vida: el proceso principal (PID 1) sigue siendo `schedule:work`; si termina, k3s ya reinicia el contenedor.
           # Disponibilidad: la base de datos responde (sin arrancar Laravel, para que la sonda sea barata).
           livenessProbe:

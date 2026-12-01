@@ -52,13 +52,13 @@ class CheckPodsTest(unittest.TestCase):
         for name in DEPLOYMENTS:
             with self.subTest(name):
                 errors = self.mutated("Deployment", name, lambda s: s["containers"][0].pop("livenessProbe"))
-                self.assertTrue(any("livenessProbe" in e and name in e for e in errors), errors)
+                self.assertEqual([f"Deployment/{name}/{name}: falta livenessProbe"], [e.split(" (")[0] for e in errors])
 
     def test_CAP17_F01_AC06_sin_readiness_falla_en_cada_deployment(self):
         for name in DEPLOYMENTS:
             with self.subTest(name):
                 errors = self.mutated("Deployment", name, lambda s: s["containers"][0].pop("readinessProbe"))
-                self.assertTrue(any("readinessProbe" in e and name in e for e in errors), errors)
+                self.assertEqual([f"Deployment/{name}/{name}: falta readinessProbe"], [e.split(" (")[0] for e in errors])
 
     def test_CAP17_F01_AC06_un_statefulset_sin_sondas_falla(self):
         errors = self.mutated("StatefulSet", "postgres", lambda s: s["containers"][0].pop("livenessProbe"))
@@ -75,20 +75,28 @@ class CheckPodsTest(unittest.TestCase):
         self.assertEqual(2, len([e for e in errors if "nuevo" in e]), errors)
 
     def test_CAP17_F01_AC02_los_ajustes_de_seguridad_son_obligatorios_en_todos_los_pods(self):
+        # Cada mutación rompe UNA regla y se afirma el error concreto de esa regla: si la regla desapareciera de
+        # check_pods.py, la prueba se pondría en rojo aunque otras reglas siguieran avisando.
+        def sin_run_as_non_root(spec):
+            spec["securityContext"].pop("runAsNonRoot")
+            spec["containers"][0].get("securityContext", {}).pop("runAsNonRoot", None)
+
         mutations = {
-            "runAsNonRoot": lambda s: (s["securityContext"].pop("runAsNonRoot"), s["containers"][0].pop("securityContext", None)),
-            "allowPrivilegeEscalation": lambda s: s["containers"][0]["securityContext"].update(allowPrivilegeEscalation=True),
-            "capabilities": lambda s: s["containers"][0]["securityContext"].pop("capabilities"),
-            "limits.memory": lambda s: s["containers"][0]["resources"]["limits"].pop("memory"),
-            "limits.cpu": lambda s: s["containers"][0]["resources"]["limits"].pop("cpu"),
-            "seccompProfile": lambda s: s["securityContext"].pop("seccompProfile"),
-            "hostNetwork": lambda s: s.update(hostNetwork=True),
+            "runAsNonRoot: true": sin_run_as_non_root,
+            "allowPrivilegeEscalation: false": lambda s: s["containers"][0]["securityContext"].update(allowPrivilegeEscalation=True),
+            "capabilities.drop: [ALL]": lambda s: s["containers"][0]["securityContext"].pop("capabilities"),
+            "resources.limits.memory": lambda s: s["containers"][0]["resources"]["limits"].pop("memory"),
+            "resources.limits.cpu": lambda s: s["containers"][0]["resources"]["limits"].pop("cpu"),
+            "seccompProfile RuntimeDefault": lambda s: s["securityContext"].pop("seccompProfile"),
+            "usa hostNetwork": lambda s: s.update(hostNetwork=True),
         }
         for name in DEPLOYMENTS:
-            for rule, mutate in mutations.items():
-                with self.subTest(f"{name} sin {rule}"):
+            for expected, mutate in mutations.items():
+                with self.subTest(f"{name} sin {expected}"):
                     errors = self.mutated("Deployment", name, mutate)
-                    self.assertTrue(any(name in e for e in errors), errors)
+                    self.assertEqual(1, len(errors), errors)
+                    self.assertIn(name, errors[0])
+                    self.assertIn(expected, errors[0])
 
     def test_CAP17_F01_AC05_el_job_de_migraciones_tambien_cumple_las_reglas_de_seguridad(self):
         errors = self.mutated("Job", "migrate", lambda s: s["containers"][0]["securityContext"].update(allowPrivilegeEscalation=True), self.migrate)

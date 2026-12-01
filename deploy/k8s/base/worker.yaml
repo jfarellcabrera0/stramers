@@ -1,5 +1,6 @@
-# Trabajador de colas (ADR-0008, CAP17-F01-AC02): turnos con tiempo límite, abandono por desconexión e
-# invitaciones caducadas se ejecutan aquí. La misma imagen con otro comando. Cola en la base de datos (QUEUE_CONNECTION).
+# Trabajador de colas (ADR-0008, CAP17-F01-AC02): hoy publica por la cola las invitaciones (InvitationReceived,
+# InvitationResolved) y el inicio de partida (MatchStarted); los trabajos de turno y desconexión de v0.3/07 y 08 también
+# correrán aquí. La misma imagen con otro comando. Cola en la base de datos (QUEUE_CONNECTION).
 # --max-time recicla el proceso cada hora (k3s lo relanza) y --timeout (60 s) queda por debajo de retry_after (90 s).
 apiVersion: apps/v1
 kind: Deployment
@@ -28,6 +29,8 @@ spec:
         stramers.io/reverb-client: "true"
     spec:
       automountServiceAccountToken: false
+      # Más que --timeout (60 s): un trabajo en curso termina antes de que k3s mate el pod.
+      terminationGracePeriodSeconds: 70
       imagePullSecrets:
         - name: ghcr-pull
       securityContext:

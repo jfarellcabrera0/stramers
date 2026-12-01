@@ -53,15 +53,22 @@ run test ! -e .env || fail "la imagen lleva un .env"
 echo "OK imagen: no root, PHP 8.5, Node 22, interfaz compilada, sin .env, producción"
 
 # Imagen de ejecución adelgazada (GAP-038): conserva lo que usa la app y no lleva git, Composer ni cabeceras -dev.
+modules="$(run php -m)"
 for ext in pdo_pgsql pgsql gd intl zip pcntl; do
-    run php -m | grep -qix "$ext" || fail "falta la extensión $ext de PHP"
+    grep -qix "$ext" <<<"$modules" || fail "falta la extensión $ext de PHP"
 done
 run php -r 'exit(function_exists("imagecreatetruecolor") && class_exists("NumberFormatter") && class_exists("ZipArchive") ? 0 : 1);' || fail "gd, intl o zip no funcionan"
-run sh -c 'command -v git composer' >/dev/null 2>&1 && fail "la imagen de ejecución lleva git o Composer"
-run sh -c 'ls /usr/include/libpq-fe.h /usr/include/zip.h' >/dev/null 2>&1 && fail "la imagen de ejecución lleva cabeceras -dev"
+for tool in git composer; do
+    run sh -c "command -v $tool" >/dev/null 2>&1 && fail "la imagen de ejecución lleva $tool"
+done
+for header in /usr/include/libpq-fe.h /usr/include/zip.h; do
+    run test -e "$header" && fail "la imagen de ejecución lleva cabeceras -dev ($header)"
+done
 # Los demás componentes son esta misma imagen con otro comando (ADR-0007, ADR-0008).
+# Se captura la lista entera: `grep -q` cerraría la tubería a mitad y `docker exec` recibiría SIGPIPE (pipefail).
+commands="$(run php artisan list --raw)"
 for command in reverb:start queue:work schedule:work migrate; do
-    run php artisan list --raw | grep -q "^${command} " || fail "php artisan no conoce $command"
+    grep -q "^${command} " <<<"$commands" || fail "php artisan no conoce $command"
 done
 # El navegador se conecta a Reverb por el dominio público con los valores fijados al compilar (GAP-040).
 run sh -c 'grep -rlq "VITE_REVERB_APP_KEY:\"stramers\"" public/build/assets' || fail "la clave de Reverb del navegador no está fijada en la interfaz"

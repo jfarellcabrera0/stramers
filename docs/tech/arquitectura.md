@@ -160,9 +160,11 @@ Implementa CAP17 y CAP18. Las decisiones están en ADR-0007 y ADR-0008, y en OT-
 ```
 deploy/
   Dockerfile                 imagen única: PHP 8.5 + Node 22 + build de Vite
+  k8s/migrate/               Job migrate (se crea, no se aplica)
   k8s/base/                  Deployments web, reverb, worker, scheduler, cloudflared;
-                             StatefulSet postgres; Job migrate; CronJob backup; Services; ConfigMap
-  k8s/overlays/casa/         etiqueta de imagen, dominio, recursos
+                             StatefulSet postgres; CronJob backup; Services; ConfigMap
+  k8s/overlays/version/      etiqueta de imagen (única, compartida por casa y casa-migrate)
+  k8s/overlays/casa/         dominio, recursos
   README.md                  instalación, secretos, actualizar, restaurar copia
 .github/workflows/image.yml  construir y publicar en GHCR al fusionar en main
 ```

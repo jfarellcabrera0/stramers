@@ -13,7 +13,7 @@ Seis componentes, todos con la **misma imagen** salvo Postgres y el túnel (coma
 |---|---|---|
 | `web` | la aplicación (`php -S`, puerto 8080) | HTTP `/up` (arranque, vida y disponibilidad) |
 | `reverb` | el websocket del juego (`php artisan reverb:start`, puerto 8080, ADR-0008) | HTTP `/up` de Reverb |
-| `worker` | el trabajador de colas (`queue:work`): turnos con tiempo límite, abandono por desconexión | vida: el proceso principal es `queue:work`; disponibilidad: la base responde |
+| `worker` | el trabajador de colas (`queue:work`): hoy, invitaciones e inicio de partida por la cola (los turnos con tiempo límite llegan en v0.3/07 y 08) | vida: el proceso principal es `queue:work`; disponibilidad: la base responde |
 | `scheduler` | las tareas programadas (`schedule:work`, cada minuto), entre ellas el abandono de partidas de 24 h | vida: el proceso principal es `schedule:work`; disponibilidad: la base responde |
 | `postgres` | la base de datos (con volumen) | `pg_isready` |
 | `cloudflared` | el túnel (2 réplicas) | HTTP `/ready` |
@@ -23,11 +23,11 @@ Y un **`Job` de migraciones** (`migrate`) que se crea en cada actualización **a
 ```
 navegador ──https──▶ Cloudflare (Access: lista de emails) ──túnel──▶ cloudflared ──/──────▶ web:80 ──▶ postgres:5432
                           (misma URL: /app/ es el websocket)          (2 pods)      └─/app/─▶ reverb:8080
-                                                                                  web, worker y scheduler publican en reverb:8080
+                                                                                  web y worker publican en reverb:8080
 (pods del namespace `stramers`, sin puertos abiertos; salida de red denegada salvo lo imprescindible)
 ```
 
-Red (GAP-038): tanto la entrada como la **salida** de todos los pods están denegadas salvo `web`/`worker`/`scheduler`/`migrate` → `postgres:5432`, `web`/`worker`/`scheduler` → `reverb:8080`, `cloudflared` → `web`, `reverb` e Internet (puerto 7844 y 443, sin redes privadas) y el DNS del clúster para todos. El namespace aplica Pod Security `restricted`: ningún pod puede correr como root ni escalar privilegios.
+Red (GAP-038): tanto la entrada como la **salida** de todos los pods están denegadas salvo `web`/`worker`/`scheduler`/`migrate` → `postgres:5432`, `web`/`worker` → `reverb:8080`, `cloudflared` → `web`, `reverb` e Internet (puerto 7844 y 443, sin redes privadas) y el DNS del clúster para todos. El namespace aplica Pod Security `restricted`: ningún pod puede correr como root ni escalar privilegios.
 
 ## 0. Requisitos
 - k3s con `kubectl` apuntando a él, y una clase de almacenamiento por defecto (k3s trae `local-path`).
@@ -190,12 +190,14 @@ kubectl -n stramers exec statefulset/postgres -- sh -c 'pg_dump -U "$POSTGRES_US
 # 2. Migraciones primero, con el código nuevo. Si el Job anterior sigue ahí, bórralo (su plantilla no se puede cambiar).
 kubectl -n stramers delete job migrate --ignore-not-found
 kubectl kustomize deploy/k8s/overlays/casa-migrate | kubectl create -f -
-deploy/scripts/esperar-migracion.sh      # sale con 1 si falla: NO sigas, la versión anterior sigue sirviendo
-
-# 3. Solo si salió bien: cambia la imagen de los Deployment.
-kubectl apply -k deploy/k8s/overlays/casa
-for d in web reverb worker scheduler; do kubectl -n stramers rollout status deployment/$d; done
+# 3. Solo si salió bien (`&&`): cambia la imagen de los Deployment. Si la migración falla, NO se ejecuta nada más
+#    y la versión anterior sigue sirviendo. Pegado en una terminal, `&&` es lo que impide seguir tras un fallo.
+deploy/scripts/esperar-migracion.sh \
+  && kubectl apply -k deploy/k8s/overlays/casa \
+  && for d in web reverb worker scheduler; do kubectl -n stramers rollout status deployment/$d || break; done
 ```
+
+**Si el `Job` falla,** vuelve a poner la etiqueta anterior en `overlays/version/kustomization.yaml` (para que un `kubectl apply -k` posterior no despliegue la versión que no migró).
 
 `esperar-migracion.sh` sale con 1 si el `Job` falla o no termina en 10 minutos y enseña sus últimos registros (`kubectl wait` no distingue un `Job` fallido de uno lento). Si falla: Postgres deshace la migración en curso (cada una va en una transacción), pero **las anteriores del mismo lote ya están aplicadas**; el código anterior sigue sirviendo y funciona mientras las migraciones ya aplicadas solo añadan cosas. Mira `kubectl -n stramers logs job/migrate`, corrige en una versión nueva y repite desde el paso 1, o restaura la copia (paso 8).
 
@@ -209,12 +211,11 @@ kubectl -n stramers exec deploy/web -- php artisan down
 
 kubectl -n stramers delete job migrate --ignore-not-found
 kubectl kustomize deploy/k8s/overlays/casa-migrate | kubectl create -f -
-deploy/scripts/esperar-migracion.sh          # si falla: sigue en `down`; NO abras (ver abajo)
-
-kubectl apply -k deploy/k8s/overlays/casa
-for d in web reverb worker scheduler; do kubectl -n stramers rollout status deployment/$d; done
-
-kubectl -n stramers exec deploy/web -- php artisan up
+# Todo encadenado con `&&`: si la migración falla, ni se cambia la imagen ni se abre (sigue en `down`).
+deploy/scripts/esperar-migracion.sh \
+  && kubectl apply -k deploy/k8s/overlays/casa \
+  && for d in web reverb worker scheduler; do kubectl -n stramers rollout status deployment/$d || break; done \
+  && kubectl -n stramers exec deploy/web -- php artisan up
 ```
 
 Si la migración falla dentro de la ventana, el código viejo sigue en `down` y no puede dañar nada: arregla (versión nueva) o restaura la copia, y solo entonces `php artisan up` con una versión coherente con la base. Esto difiere en una cosa de lo escrito en GAP-033 (que suponía `migrate` por `exec` tras cambiar la imagen): aquí las migraciones corren en el `Job` con el código **nuevo** y antes de cambiar la imagen, pero con la web cerrada; el efecto buscado es el mismo (nunca sirve el código viejo sobre un esquema migrado).

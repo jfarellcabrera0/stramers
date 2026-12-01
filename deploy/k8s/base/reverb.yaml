@@ -60,6 +60,11 @@ spec:
             - configMapRef:
                 name: stramers-config
           env:
+            # `reverb:start` consulta la caché (laravel:reverb:restart) cada 5 s. Con la caché `database` del
+            # ConfigMap necesitaría Postgres, y este pod no tiene credenciales ni salida a la base (mínimo
+            # privilegio): usa la caché en memoria. `reverb:restart` no llega a un pod aparte; se reinicia el pod.
+            - name: CACHE_STORE
+              value: array
             - name: APP_KEY
               valueFrom:
                 secretKeyRef:
