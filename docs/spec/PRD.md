@@ -28,6 +28,8 @@ Las capacidades de v0.3 son CAP17 y CAP18. Las decisiones técnicas están en AD
 
 **Fuera de v0.3:** emparejamiento público, ranking, espectadores y todo lo que sigue en `LATER.md`.
 
+v0.3.1 (cierre de v0.3) añade CAP11-F01-AC16, CAP18-F02-AC08 y CAP18-F03-AC04.
+
 ## Reglas de este documento
 - **Jerarquía:** `## CAPnn` (capacidad), luego `### CAPnn-Fnn` (feature), luego `CAPnn-Fnn-ACnn` (criterio de aceptación).
 - **IDs estables:** nunca se renumeran ni se reutilizan. Un AC retirado se marca como `(retirado)`.
@@ -236,6 +238,7 @@ Dominios: CMB, PRG, COL. Origen: OQ-006 (opción C, aplazada en v0.1) y ADR-0006
 - **CAP11-F01-AC13:** Dada una partida en curso, cuando un administrador edita una de sus cartas, entonces la partida sigue usando los valores que tenían las cartas al empezar.
 - **CAP11-F01-AC14:** Dada una partida nueva, entonces su semilla tiene al menos 128 bits elegidos al azar por el servidor y el generador de azar del motor tiene al menos 128 bits de estado, de modo que el estado visible del jugador no permite deducir la semilla por fuerza bruta.
 - **CAP11-F01-AC15:** Dado el turno de la IA, entonces el navegador lo reproduce acción a acción, con las pausas, embestidas y efectos de v0.1, mostrando tras cada acción lo que el jugador puede ver en ese momento.
+- **CAP11-F01-AC16:** Dada una partida nueva en la que empieza la IA, cuando se abre la pantalla, entonces el primer turno de la IA también se reproduce acción a acción, partiendo de lo que el jugador veía antes de ese turno.
 
 ### CAP11-F02: Recompensa por victoria
 - **CAP11-F02-AC01:** Dada una victoria válida, entonces el jugador recibe la recompensa en monedas configurada para la dificultad de la partida, con un movimiento de monedas de motivo «recompensa de partida». La pantalla de fin muestra «+N monedas».
@@ -334,9 +337,11 @@ Dominios: CMB, SOC, MSG, PLT. Origen: idea original del proyecto (V2 y las ramas
 - **CAP18-F02-AC05:** Dado un jugador que agota seguidos el número de turnos de OQ-019, entonces pierde la partida por abandono.
 - **CAP18-F02-AC06:** Dado un jugador que pierde la conexión, entonces el rival ve «Esperando a <nick>», el turno sigue corriendo y, si no vuelve en 2 minutos, pierde por abandono. Si vuelve antes, retoma la partida en el mismo punto.
 - **CAP18-F02-AC07:** Dada una partida entre amigos, entonces el chat del directo simulado sigue reaccionando para cada jugador desde su punto de vista.
+- **CAP18-F02-AC08:** Dado un aviso del rival que no llega por el websocket, entonces el navegador lo detecta en 10 segundos como máximo, consultando al servidor, y se pone al día sin recargar.
 
 ### CAP18-F03: Resultado
 - **CAP18-F03-AC01:** Dada una partida entre amigos terminada, entonces los dos ven el resultado y queda en el historial de ambos con el nick del rival. No da monedas, experiencia ni logros, y no cuenta en las victorias y derrotas contra la IA.
 - **CAP18-F03-AC02:** Dado el perfil público de un jugador, entonces muestra aparte sus victorias y derrotas contra amigos.
 - **CAP18-F03-AC03:** Dada una partida entre amigos terminada, cuando uno de los dos pulsa «Revancha», entonces el otro recibe una invitación nueva con las mismas reglas de CAP18-F01.
+- **CAP18-F03-AC04:** Dado un jugador que borra su cuenta, entonces las partidas entre amigos en las que participó siguen en el historial del otro jugador, con el rival como «Jugador eliminado», y siguen contando en sus victorias y derrotas contra amigos.
 

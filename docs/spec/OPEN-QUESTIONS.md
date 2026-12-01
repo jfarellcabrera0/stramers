@@ -272,7 +272,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Contexto / ref:** CAP18-F01-AC02, que fija 2 minutos como propuesta.
 - **Defecto propuesto:** 2 minutos. La caducidad está en `config/stramers.php`.
 - **Bloquea:** nada (el valor es configurable).
-- **Estado:** abierta.
+- **Decisión:** 2 minutos, como ya está implementado (valor en `config/stramers.php`).
+- **Estado:** resuelta (2026-12-01, por la persona responsable del proyecto, en sesión).
 
 ## OQ-019: Turnos agotados seguidos antes de perder por abandono
 - **Contexto / ref:** CAP18-F02-AC05.
@@ -291,7 +292,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Sin correo: un administrador cambia la contraseña con un comando de consola.
 - **Defecto propuesto:** B al principio (menos piezas), y A cuando haya más de un puñado de jugadores.
 - **Bloquea:** nada.
-- **Estado:** abierta.
+- **Decisión:** opción B por ahora: sin correo; un administrador cambia la contraseña con un comando de consola. El correo (opción A) se añade cuando haya más jugadores.
+- **Estado:** resuelta (2026-12-01, por la persona responsable del proyecto, en sesión).
 
 ## OT-009: Base de datos y copias de seguridad en k3s
 - **Contexto / ref:** CAP17-F01-AC04, ADR-0007.
