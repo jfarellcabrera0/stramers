@@ -15,7 +15,7 @@ defineEmits(['again', 'back']);
 
 const title = computed(() => ({ win: '¡Has ganado!', lose: 'Has perdido', draw: 'Empate' })[props.result]);
 const message = computed(() => {
-    if (props.reason === 'forfeit') return props.result === 'win' ? 'Tu rival ha perdido por abandono: agotó sus turnos seguidos.' : 'Has perdido por abandono: agotaste tus turnos seguidos.';
+    if (props.reason === 'forfeit') return props.result === 'win' ? 'Tu rival ha perdido por abandono.' : 'Has perdido por abandono.';
     if (props.reason === 'grefg') return props.result === 'win' ? 'Tu TheGrefg ha batido el récord.' : 'El TheGrefg del rival ha batido el récord.';
 
     return {

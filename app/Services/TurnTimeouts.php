@@ -23,7 +23,7 @@ class TurnTimeouts
 
     public function __construct(
         private readonly MatchEngine $engine,
-        private readonly TurnClock $clock,
+        private readonly TurnDeadline $deadlines,
         private readonly RivalNotifier $notifier,
         private readonly MatchForfeit $forfeits,
     ) {}
@@ -96,7 +96,12 @@ class TurnTimeouts
         }
 
         $result = $this->engine->actAs($match->catalog_snapshot, $match->state, ['type' => 'endTurn'], $channel);
-        if (isset($result['error'])) { // el estado ya no admite pasar turno (p. ej. terminada): nada que hacer
+        if (isset($result['error'])) {
+            // El estado no admite pasar turno (no debería ocurrir): se informa y se quita el plazo para que la barrida no llame
+            // a Node cada minuto sin fin. La partida sigue; el siguiente cambio de turno por una acción fija un plazo nuevo (GAP-053).
+            report(new \RuntimeException("El motor rechaza pasar el turno agotado de la partida {$match->id}: {$result['error']}"));
+            GameMatch::whereKey($match->id)->where('seq', $match->seq)->update(['turn_ends_at' => null]);
+
             return true;
         }
 
@@ -119,7 +124,7 @@ class TurnTimeouts
                 'turn_ends_at' => null,
             ];
         } else {
-            $deadline = $this->clock->newDeadline();
+            $deadline = $this->deadlines->newDeadline();
             $values['turn_ends_at'] = $deadline;
         }
 
@@ -132,7 +137,7 @@ class TurnTimeouts
         $this->notifier->channel($match, $seq, $response, 1 - $channel, $deadline);
         $this->notifier->channel($match, $seq, $response, $channel, $deadline);
         if ($deadline !== null) {
-            $this->clock->schedule($match->id, $result['state']['turn'], $deadline);
+            $this->deadlines->schedule($match->id, $result['state']['turn'], $deadline);
         }
 
         return true;

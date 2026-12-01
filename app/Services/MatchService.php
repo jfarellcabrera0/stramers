@@ -28,7 +28,8 @@ class MatchService
         private readonly MatchLifecycle $lifecycle,
         private readonly Progression $progression,
         private readonly MatchAchievements $matchAchievements,
-        private readonly TurnClock $clock,
+        private readonly TurnDeadline $deadlines,
+        private readonly TurnTimeouts $timeouts,
         private readonly RivalNotifier $notifier,
     ) {}
 
@@ -118,6 +119,14 @@ class MatchService
         if ($seq === $match->seq && (! $match->isFriend() || $match->last_response['actor'] === $channel)) {
             return [200, $last];
         }
+        // Con el plazo del turno vencido (y el trabajo aún sin ejecutar) la acción no se acepta: se pasa el turno ahora, en esta
+        // misma petición, y se responde con el estado nuevo. Así actuar tarde no esquiva el contador de turnos agotados (GAP-053).
+        if ($match->isFriend() && $match->status === MatchStatus::Started && $match->turn_ends_at !== null && $match->turn_ends_at->lte(now())) {
+            $this->timeouts->expire($match->id);
+            $match = GameMatch::findOrFail($match->id);
+
+            return [409, ['error' => 'turn_expired'] + MatchResponse::forChannel($match->last_response, $channel)];
+        }
         if ($match->isFriend() && $match->status === MatchStatus::Started && ($last['view']['cur'] ?? null) !== $channel) {
             return [409, ['error' => 'not_your_turn'] + $last];
         }
@@ -155,7 +164,7 @@ class MatchService
             if ($result['over'] !== null) {
                 $deadline = null;
             } elseif ($result['state']['turn'] !== $match->state['turn'] || $deadline === null) { // empieza un turno: plazo nuevo
-                $deadline = $this->clock->newDeadline();
+                $deadline = $this->deadlines->newDeadline();
                 $newTurn = true;
             }
             $values['turn_ends_at'] = $deadline;
@@ -210,7 +219,7 @@ class MatchService
             // Difunde al rival lo que ve de la acción (CAP18-F02-AC02, GAP-050) y, si empieza un turno, programa su vencimiento.
             $this->notifier->rival($match, $seq, $response, $channel, $deadline);
             if ($newTurn) {
-                $this->clock->schedule($match->id, $result['state']['turn'], $deadline);
+                $this->deadlines->schedule($match->id, $result['state']['turn'], $deadline);
             }
         }
 

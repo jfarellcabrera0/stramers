@@ -5,64 +5,37 @@ namespace Tests\Feature\Match;
 use App\Enums\MatchStatus;
 use App\Events\MatchAdvanced;
 use App\Jobs\TurnTimeout;
-use App\Models\GameMatch;
-use App\Models\User;
-use App\Services\FriendMatchStarter;
 use App\Services\MatchEngine;
 use App\Services\TurnTimeouts;
-use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\RateLimiter;
-use Tests\Feature\Friends\Concerns\BuildsInvitations;
-use Tests\Feature\Match\Concerns\BuildsMatchTables;
+use Tests\Feature\Match\Concerns\BuildsTurnTimeouts;
 use Tests\TestCase;
 
 /**
- * Tiempo de turno (v0.3/08, CAP18-F02-AC04 y AC05, OT-010, GAP-053): relojes simulados con Carbon y Node real. La cola y el
+ * Tiempo de turno (v0.3/08, CAP18-F02-AC04 y AC05, OT-010, GAP-053): hora simulada con Carbon y Node real. La cola y el
  * programador reales quedan pendientes de integración: aquí el trabajo y la barrida se invocan a mano.
  */
 class TurnTimeoutTest extends TestCase
 {
-    use BuildsInvitations;
-    use BuildsMatchTables;
+    use BuildsTurnTimeouts;
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(CardSeeder::class);
-        RateLimiter::clear('match-actions');
-        Carbon::setTestNow('2026-12-01 12:00:00');
+        $this->setUpTurnTime();
     }
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        $this->tearDownTurnTime();
         parent::tearDown();
-    }
-
-    /** @return array{0: GameMatch, 1: User, 2: User} la partida, quien tiene el turno y quien espera */
-    private function friendMatch(): array
-    {
-        [$a, $b] = [$this->player(), $this->player()];
-        $match = app(FriendMatchStarter::class)->start($a, $a->selectedDeck, $b, $b->selectedDeck, $this->invitationBetween($a, $b))->fresh();
-
-        return $match->state['cur'] === 0 ? [$match, $a, $b] : [$match, $b, $a];
-    }
-
-    /** Vence el turno actual (o `$turn`) dos segundos después de su plazo. */
-    private function expire(GameMatch $match, ?int $turn = null, bool $afterDeadline = true): void
-    {
-        $fresh = $match->fresh();
-        if ($afterDeadline && $fresh->turn_ends_at !== null) {
-            Carbon::setTestNow($fresh->turn_ends_at->copy()->addSeconds(2));
-        }
-        app(TurnTimeouts::class)->expire($match->id, $turn ?? $fresh->state['turn']);
     }
 
     public function test_ca_p18_f02_a_c04_turno_agotado_pasa_solo(): void
@@ -104,6 +77,50 @@ class TurnTimeoutTest extends TestCase
         $this->assertSame(3, $match->fresh()->seq);
     }
 
+    public function test_ca_p18_f02_a_c04_accion_tras_el_plazo_se_rechaza_y_el_turno_pasa(): void
+    {
+        // Con el plazo vencido y el trabajo sin ejecutar (cola caída), actuar no esquiva el contador de turnos agotados.
+        [$match, $active] = $this->friendMatch();
+        $first = $match->channelOf($active);
+        Carbon::setTestNow($match->turn_ends_at->copy()->addSeconds(30));
+
+        $response = $this->act($active, $match, 1, ['type' => 'endTurn'])->assertStatus(409)->assertJsonPath('error', 'turn_expired');
+
+        $fresh = $match->fresh();
+        $this->assertSame(1, $fresh->seq); // el `seq` 1 es el del vencimiento, no el de la acción
+        $this->assertSame(1, $fresh->{"timeouts_{$first}"}); // no se reinicia
+        $this->assertSame(1 - $first, $fresh->state['cur']);
+        $response->assertJsonPath('seq', 1)->assertJsonPath('view.cur', 1 - $first);
+        $this->assertSame(75000, $response->json('turnEndsIn'));
+    }
+
+    public function test_ca_p18_f02_a_c04_si_el_motor_rechaza_pasar_el_turno_se_informa_y_se_quita_el_plazo(): void
+    {
+        Exceptions::fake();
+        [$match] = $this->friendMatch();
+        $calls = 0;
+        $this->app->instance(MatchEngine::class, new class($calls) extends MatchEngine
+        {
+            public function __construct(private int &$calls) {}
+
+            public function actAs(array $snapshot, array $state, array $action, int $channel): array
+            {
+                $this->calls++;
+
+                return ['error' => 'illegal_action'];
+            }
+        });
+
+        $this->expire($match);
+        $this->assertNull($match->fresh()->turn_ends_at);
+        $this->assertSame(0, $match->fresh()->seq);
+        Exceptions::assertReported(fn (\RuntimeException $e) => str_contains($e->getMessage(), 'rechaza pasar el turno'));
+
+        Carbon::setTestNow('2026-12-02 00:00:00');
+        Artisan::call('matches:expire-turns'); // la barrida ya no la recoge: Node no se llama cada minuto
+        $this->assertSame(1, $calls);
+    }
+
     public function test_ca_p18_f02_a_c04_antes_del_plazo_no_pasa(): void
     {
         [$match] = $this->friendMatch();
@@ -136,12 +153,12 @@ class TurnTimeoutTest extends TestCase
         // La acción justo en el plazo gana y el vencimiento (turno viejo) no pasa un segundo turno.
         [$match, $active] = $this->friendMatch();
         $turn = $match->state['turn'];
-        Carbon::setTestNow($match->turn_ends_at);
+        Carbon::setTestNow($match->turn_ends_at->copy()->subSecond());
         $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk();
         $this->expire($match, $turn, false);
         $this->assertSame(1, $match->fresh()->seq);
         $this->assertSame(0, $match->fresh()->timeouts_0 + $match->fresh()->timeouts_1);
-        Carbon::setTestNow('2026-12-01 12:00:00');
+        $this->setUpTurnTime();
 
         // Y al revés: vence primero y la acción tardía recibe 409 sin cambiar nada (ni se confunde con un reintento).
         [$match2, $active2] = $this->friendMatch();
@@ -179,7 +196,7 @@ class TurnTimeoutTest extends TestCase
         Queue::assertPushed(TurnTimeout::class, 2);
     }
 
-    public function test_ca_p18_f02_a_c04_el_cliente_recibe_los_ms_restantes_del_reloj_del_servidor(): void
+    public function test_ca_p18_f02_a_c04_el_cliente_recibe_los_ms_restantes_de_la_hora_del_servidor(): void
     {
         [$match, $active, $waiting] = $this->friendMatch();
         Carbon::setTestNow('2026-12-01 12:01:00');
@@ -250,95 +267,5 @@ class TurnTimeoutTest extends TestCase
 
             return true;
         });
-    }
-
-    /** Pasa un turno de quien lo tenga por agotar el plazo, y el otro jugador pasa el suyo. */
-    private function timeoutThenRivalPasses(GameMatch $match, User $timedOut, User $rival): void
-    {
-        $this->expire($match);
-        $this->act($rival, $match, $match->fresh()->seq + 1, ['type' => 'endTurn'])->assertOk();
-    }
-
-    public function test_ca_p18_f02_a_c05_n_turnos_agotados_seguidos_pierde(): void
-    {
-        Event::fake([MatchAdvanced::class]);
-        [$match, $active, $waiting] = $this->friendMatch();
-        $loser = $match->channelOf($active);
-        $coins = [$active->fresh()->coins, $waiting->fresh()->coins];
-
-        $this->timeoutThenRivalPasses($match, $active, $waiting);
-        $this->timeoutThenRivalPasses($match, $active, $waiting);
-        $this->assertSame(MatchStatus::Started, $match->fresh()->status);
-        $this->assertSame(2, $match->fresh()->{"timeouts_{$loser}"});
-        Event::fake([MatchAdvanced::class]);
-
-        $this->expire($match); // el tercero seguido
-
-        $fresh = $match->fresh();
-        $this->assertSame(MatchStatus::Finished, $fresh->status);
-        $this->assertSame($loser === 0 ? 'lose' : 'win', $fresh->result); // el resultado guardado es el del canal 0
-        $this->assertSame('forfeit', $fresh->state['overReason']);
-        $this->assertNull($fresh->turn_ends_at);
-        $this->assertNotNull($fresh->finished_at);
-        Event::assertDispatchedTimes(MatchAdvanced::class, 2);
-        Event::assertDispatched(MatchAdvanced::class, fn ($e) => $e->toId === $active->id && $e->broadcastWith()['steps'][0]['view']['over'] === 'lose'
-            && $e->broadcastWith()['steps'][0]['view']['overReason'] === 'forfeit' && $e->broadcastWith()['legalActions'] === [] && $e->broadcastWith()['turnEndsIn'] === null);
-        Event::assertDispatched(MatchAdvanced::class, fn ($e) => $e->toId === $waiting->id && $e->broadcastWith()['steps'][0]['view']['over'] === 'win');
-        // Como cualquier partida entre amigos: sin monedas ni XP ni logros, y fuera de las válidas.
-        $this->assertSame($coins, [$active->fresh()->coins, $waiting->fresh()->coins]);
-        $this->assertSame(0, GameMatch::valid()->count());
-        // Terminada: ni el vencimiento ni las acciones la cambian, y cada jugador ve su resultado al recargar.
-        $this->expire($match);
-        $this->act($waiting, $match, $fresh->seq + 1, ['type' => 'endTurn'])->assertStatus(409);
-        $this->assertSame($fresh->seq, $match->fresh()->seq);
-        $this->actingAs($waiting)->get("/partidas/{$match->id}")->assertInertia(fn ($page) => $page->where('view.over', 'win'));
-    }
-
-    public function test_ca_p18_f02_a_c05_la_accion_del_jugador_reinicia_el_contador(): void
-    {
-        [$match, $active, $waiting] = $this->friendMatch();
-        $first = $match->channelOf($active);
-
-        $this->timeoutThenRivalPasses($match, $active, $waiting);
-        $this->timeoutThenRivalPasses($match, $active, $waiting);
-        $this->assertSame(2, $match->fresh()->{"timeouts_{$first}"});
-
-        $this->act($active, $match, $match->fresh()->seq + 1, ['type' => 'endTurn'])->assertOk(); // actúa: vuelve a cero
-        $this->assertSame(0, $match->fresh()->{"timeouts_{$first}"});
-        $this->act($waiting, $match, $match->fresh()->seq + 1, ['type' => 'endTurn'])->assertOk();
-
-        $this->expire($match); // un agotado más NO es el tercero seguido
-        $this->assertSame(MatchStatus::Started, $match->fresh()->status);
-        $this->assertSame(1, $match->fresh()->{"timeouts_{$first}"});
-    }
-
-    public function test_ca_p18_f02_a_c05_el_numero_de_turnos_es_configurable(): void
-    {
-        config(['stramers.turn_timeouts_to_forfeit' => 1]);
-        [$match] = $this->friendMatch();
-
-        $this->expire($match);
-
-        $this->assertSame(MatchStatus::Finished, $match->fresh()->status);
-    }
-
-    /** Deja a `$channel` con el turno, 10 bits y esa mano, y la respuesta guardada de cada canal coherente con el estado. */
-    private function tableFor(GameMatch $match, int $channel, array $hand): GameMatch
-    {
-        $state = $match->state;
-        $state['nextUid'] = 1000;
-        $state['cur'] = $channel;
-        $state['channels'][$channel]['bits'] = 10;
-        $state['channels'][$channel]['maxBits'] = 10;
-        $state['channels'][$channel]['hand'] = array_map(fn ($slug, $i) => ['cid' => 800 + $i, 'id' => $slug], $hand, array_keys($hand));
-        $match->state = $state;
-        $engine = app(MatchEngine::class);
-        $match->last_response = ['seq' => $match->seq, 'actor' => 1 - $channel, 'channels' => array_map(
-            fn ($c) => ['seq' => $match->seq] + $engine->view($match->catalog_snapshot, $state, $c) + ['events' => []],
-            [0, 1]
-        )];
-        $match->save();
-
-        return $match->fresh();
     }
 }

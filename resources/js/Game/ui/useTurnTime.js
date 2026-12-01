@@ -1,6 +1,6 @@
 // Cuenta atrás del tiempo de turno (CAP18-F02-AC04, GAP-053). El navegador NO decide nada: el plazo y el pasar turno son del
 // servidor. Aquí solo se muestra lo que queda, a partir de los milisegundos restantes que el servidor manda con cada respuesta
-// (según SU reloj, no el del navegador) anclados al reloj monotónico `performance.now()`: sin deriva por cambios de hora.
+// (según SU hora, no la del navegador) anclados al temporizador monotónico `performance.now()`: sin deriva por cambios de hora.
 // Si vence y no llega nada (un `MatchAdvanced` perdido, GAP-052), pide el estado visible al servidor un poco después del plazo.
 import { computed, onBeforeUnmount, ref } from 'vue';
 
@@ -13,7 +13,7 @@ const STALE_CHECKS = [3, 10, 30, 65];
  *   `countdown`: segundos finales en los que se ve; `onTick`: cada segundo entero de esa cuenta; `onStale`: el plazo venció y
  *   no ha llegado nada nuevo.
  */
-export function useTurnClock({ countdown = 15, onTick = () => {}, onStale = () => {}, now = () => performance.now() } = {}) {
+export function useTurnTime({ countdown = 15, onTick = () => {}, onStale = () => {}, now = () => performance.now() } = {}) {
     const left = ref(null); // ms que quedan, o null si no hay plazo
     let deadline = null;
     let interval = null;

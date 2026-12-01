@@ -53,8 +53,8 @@ class MatchAdvanced implements ShouldBroadcast, ShouldDispatchAfterCommit
     }
 
     /**
-     * `turnEndsIn` son los milisegundos que quedan del turno según el reloj del SERVIDOR al publicar (null si no hay plazo): el
-     * navegador no usa su propio reloj para el plazo (GAP-053).
+     * `turnEndsIn` son los milisegundos que quedan del turno según la hora del SERVIDOR al publicar (null si no hay plazo): el
+     * navegador no usa su propia hora para el plazo (GAP-053).
      *
      * @return array{matchId: int, seq: int, steps: array<int, mixed>, legalActions: array<int, mixed>, turnEndsIn: int|null}
      */

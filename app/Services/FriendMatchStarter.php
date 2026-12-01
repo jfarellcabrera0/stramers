@@ -28,7 +28,7 @@ class FriendMatchStarter
         private readonly SeedGenerator $seeds,
         private readonly MatchService $matches,
         private readonly Friends $friends,
-        private readonly TurnClock $clock,
+        private readonly TurnDeadline $deadlines,
     ) {}
 
     /** Paso 1, sin transacción: valida jugadores, mazos y amistad y ejecuta el motor. No guarda nada. */
@@ -70,9 +70,9 @@ class FriendMatchStarter
             throw new \InvalidArgumentException('Una partida entre amigos necesita una invitación aceptada entre los dos y sin partida.');
         }
         // El primer turno empieza al guardar la partida: plazo del servidor y vencimiento en la cola tras el commit (GAP-053).
-        $match->turn_ends_at = $this->clock->newDeadline();
+        $match->turn_ends_at = $this->deadlines->newDeadline();
         DB::transaction(fn () => $match->save()); // punto de guardado bajo la transacción de aceptar (GAP-037)
-        $this->clock->schedule($match->id, $match->state['turn'], $match->turn_ends_at);
+        $this->deadlines->schedule($match->id, $match->state['turn'], $match->turn_ends_at);
 
         return $match;
     }

@@ -8,11 +8,11 @@ use App\Models\GameMatch;
 use Carbon\CarbonInterface;
 
 /**
- * Reloj de turno de las partidas entre amigos (CAP18-F02-AC04, OT-010, GAP-053): el plazo lo fija el servidor al empezar cada
+ * Plazo de turno de las partidas entre amigos (CAP18-F02-AC04, OT-010, GAP-053): el plazo lo fija el servidor al empezar cada
  * turno y vence con un trabajo retrasado en la cola (`TurnTimeout`) respaldado por la barrida del programador. El navegador
- * solo recibe los milisegundos que quedan según el reloj del servidor.
+ * solo recibe los milisegundos que quedan según la hora del servidor.
  */
-class TurnClock
+class TurnDeadline
 {
     public function seconds(): int
     {

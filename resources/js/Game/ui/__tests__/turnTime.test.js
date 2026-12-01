@@ -5,7 +5,7 @@ import { defineComponent, h, ref } from 'vue';
 import { applyActionAs, createMatch, eventSlugs, filterEvents, legalActionsFor, viewFor } from '../../engine/index.js';
 import { cards, PLAIN_DECK } from '../../engine/__tests__/helpers.js';
 import { useMatch } from '../useMatch.js';
-import { useTurnClock } from '../useTurnClock.js';
+import { useTurnTime } from '../useTurnTime.js';
 
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 
@@ -16,9 +16,9 @@ const MATCH_ID = 5;
 afterEach(() => vi.useRealTimers());
 
 /** Monta el composable en un componente y devuelve su API. */
-function mountClock(options) {
+function mountTurnTime(options) {
     let api;
-    const wrapper = mount(defineComponent({ setup() { api = useTurnClock(options); return () => h('div'); } }));
+    const wrapper = mount(defineComponent({ setup() { api = useTurnTime(options); return () => h('div'); } }));
 
     return { api, wrapper };
 }
@@ -26,7 +26,7 @@ function mountClock(options) {
 describe('la cuenta atrás del tiempo de turno (CAP18-F02-AC04)', () => {
     it('CAP18_F02_AC04 solo se ve en los últimos 15 s, con los segundos que quedan según el servidor', async () => {
         vi.useFakeTimers();
-        const { api, wrapper } = mountClock({});
+        const { api, wrapper } = mountTurnTime({});
 
         api.set(20000);
         expect(api.visible.value).toBe(false);
@@ -44,7 +44,7 @@ describe('la cuenta atrás del tiempo de turno (CAP18-F02-AC04)', () => {
 
     it('CAP18_F02_AC04 un plazo nuevo del servidor reinicia la cuenta y sin plazo no hay cuenta atrás', async () => {
         vi.useFakeTimers();
-        const { api, wrapper } = mountClock({});
+        const { api, wrapper } = mountTurnTime({});
         api.set(10000);
         expect(api.visible.value).toBe(true);
 
@@ -59,7 +59,7 @@ describe('la cuenta atrás del tiempo de turno (CAP18-F02-AC04)', () => {
     it('CAP18_F02_AC04 suena un tic por segundo en la cuenta atrás (el sonido lo filtra quien lo reproduce)', async () => {
         vi.useFakeTimers();
         const onTick = vi.fn();
-        const { api, wrapper } = mountClock({ onTick });
+        const { api, wrapper } = mountTurnTime({ onTick });
 
         api.set(3000);
         await vi.advanceTimersByTimeAsync(3000);
@@ -68,10 +68,30 @@ describe('la cuenta atrás del tiempo de turno (CAP18-F02-AC04)', () => {
         wrapper.unmount();
     });
 
+    it('GAP-052 si no llega nada vuelve a pedir el estado a los 3, 10, 30 y 65 s del plazo, y ni uno más', async () => {
+        vi.useFakeTimers();
+        const onStale = vi.fn();
+        const { api, wrapper } = mountTurnTime({ onStale });
+        api.set(1000);
+        await vi.advanceTimersByTimeAsync(1000); // vence el plazo
+
+        const calls = [];
+        for (const second of [3, 10, 30, 65]) {
+            await vi.advanceTimersByTimeAsync((second - (calls.at(-1) ?? 0)) * 1000 - 1);
+            expect(onStale).toHaveBeenCalledTimes(calls.length);
+            await vi.advanceTimersByTimeAsync(1);
+            calls.push(second);
+            expect(onStale).toHaveBeenCalledTimes(calls.length);
+        }
+        await vi.advanceTimersByTimeAsync(600000);
+        expect(onStale).toHaveBeenCalledTimes(4);
+        wrapper.unmount();
+    });
+
     it('GAP-052 si vence y no llega nada, pide el estado al servidor un poco después; un plazo nuevo lo cancela', async () => {
         vi.useFakeTimers();
         const onStale = vi.fn();
-        const { api, wrapper } = mountClock({ onStale });
+        const { api, wrapper } = mountTurnTime({ onStale });
         api.set(2000);
 
         await vi.advanceTimersByTimeAsync(2000 + 2999);
@@ -113,26 +133,26 @@ describe('la cuenta atrás en la pantalla de la partida (CAP18-F02-AC04)', () =>
     it('CAP18_F02_AC04 la cuenta atrás aparece en los últimos 15 s, se renueva con el plazo del mensaje del rival y se apaga al terminar', async () => {
         vi.useFakeTimers();
         const { api, wrapper, state, echo } = await setup();
-        expect(api.turnClock.visible.value).toBe(true);
-        expect(api.turnClock.seconds.value).toBe(12);
+        expect(api.turnTime.visible.value).toBe(true);
+        expect(api.turnTime.seconds.value).toBe(12);
 
-        // El rival pasa turno: el mensaje trae el plazo del turno siguiente (75 s) según el reloj del servidor.
+        // El rival pasa turno: el mensaje trae el plazo del turno siguiente (75 s) según la hora del servidor.
         const result = applyActionAs(state, 0, { type: 'endTurn' });
         const events = filterEvents(result.events, 1);
         echo.listeners['.MatchAdvanced']({
             matchId: MATCH_ID, seq: 1, steps: [{ events, view: viewFor(result.state, 1, eventSlugs(events)) }], legalActions: legalActionsFor(result.state, 1), turnEndsIn: 75000,
         });
         await vi.advanceTimersByTimeAsync(10000);
-        expect(api.turnClock.visible.value).toBe(false);
+        expect(api.turnTime.visible.value).toBe(false);
 
         await vi.advanceTimersByTimeAsync(50000); // quedan 15 s: otra vez a la vista
-        expect(api.turnClock.visible.value).toBe(true);
+        expect(api.turnTime.visible.value).toBe(true);
 
         // Fin de partida por abandono: sin plazo.
         const over = { ...viewFor(result.state, 1), over: 'win', overReason: 'forfeit' };
         echo.listeners['.MatchAdvanced']({ matchId: MATCH_ID, seq: 2, steps: [{ events: [], view: over }], legalActions: [], turnEndsIn: null });
         await vi.advanceTimersByTimeAsync(5000);
-        expect(api.turnClock.visible.value).toBe(false);
+        expect(api.turnTime.visible.value).toBe(false);
         expect(api.state.value.over).toBe('win');
         wrapper.unmount();
     });
@@ -141,7 +161,7 @@ describe('la cuenta atrás en la pantalla de la partida (CAP18-F02-AC04)', () =>
         vi.useFakeTimers();
         const { api, wrapper } = await setup(null);
         await vi.advanceTimersByTimeAsync(120000);
-        expect(api.turnClock.visible.value).toBe(false);
+        expect(api.turnTime.visible.value).toBe(false);
         wrapper.unmount();
     });
 });
