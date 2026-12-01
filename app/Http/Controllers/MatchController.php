@@ -11,6 +11,7 @@ use App\Models\GameMatch;
 use App\Services\MatchLifecycle;
 use App\Services\MatchResponse;
 use App\Services\MatchService;
+use App\Services\TurnClock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +62,7 @@ class MatchController extends Controller
         return redirect()->route('match.show', $match);
     }
 
-    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle): Response
+    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle, TurnClock $clock): Response
     {
         Gate::forUser($request->user())->authorize('play', $match);
         $lifecycle->abandonIfStale($match);
@@ -78,6 +79,9 @@ class MatchController extends Controller
             // Los eventos solo se animan al empezar; al recargar se retoma desde el estado visible.
             'events' => $last['seq'] === 0 ? $last['events'] : [],
             'difficulty' => $match->difficulty,
+            // Tiempo de turno (CAP18-F02-AC04): ms que quedan según el reloj del servidor, y los segundos finales con cuenta atrás.
+            'turnEndsIn' => $clock->remainingMs($match),
+            'countdownSeconds' => (int) config('stramers.turn_countdown_seconds'),
             // Mi canal (0 o 1) y, en una partida entre amigos, el nick del rival: la pantalla los usa para «Tú» y «Rival» (CAP18-F02-AC02).
             'channel' => $channel,
             'friend' => $match->isFriend(),
@@ -92,7 +96,7 @@ class MatchController extends Controller
         ]);
     }
 
-    public function act(MatchActionRequest $request, GameMatch $match, MatchService $matches): JsonResponse
+    public function act(MatchActionRequest $request, GameMatch $match, MatchService $matches, TurnClock $clock): JsonResponse
     {
         Gate::forUser($request->user())->authorize('play', $match);
 
@@ -102,6 +106,11 @@ class MatchController extends Controller
             report($e);
 
             return response()->json(['error' => 'engine_unavailable'], 503);
+        }
+
+        // Milisegundos que quedan del turno según el reloj del servidor (CAP18-F02-AC04, GAP-053); también en los 409, para reanclar.
+        if ($match->isFriend()) {
+            $body['turnEndsIn'] = $clock->remainingMs(GameMatch::findOrFail($match->id));
         }
 
         return response()->json($body, $status);

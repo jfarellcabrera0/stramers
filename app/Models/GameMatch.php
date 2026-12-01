@@ -38,6 +38,7 @@ class GameMatch extends Model
             'last_response' => 'array',
             'stats' => 'array',
             'finished_at' => 'datetime',
+            'turn_ends_at' => 'datetime',
         ];
     }
 

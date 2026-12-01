@@ -99,6 +99,15 @@ return [
         'lock_wait_seconds' => (int) env('STRAMERS_INVITATION_LOCK_WAIT', 2),
     ],
 
+    /*
+    | Tiempo de turno en las partidas entre amigos (CAP18-F02-AC04 y AC05, OT-010, OQ-019): segundos que dura un turno, segundos
+    | finales en los que los dos ven la cuenta atrás y turnos agotados SEGUIDOS tras los que se pierde por abandono.
+    */
+
+    'turn_seconds' => (int) env('STRAMERS_TURN_SECONDS', 75),
+    'turn_countdown_seconds' => 15,
+    'turn_timeouts_to_forfeit' => (int) env('STRAMERS_TURN_TIMEOUTS_TO_FORFEIT', 3),
+
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],

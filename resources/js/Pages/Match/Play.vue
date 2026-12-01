@@ -11,6 +11,7 @@ import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
+import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
 
 // Partida dirigida por el servidor (ADR-0006), contra la IA o entre amigos (ADR-0008): la pantalla recibe el estado visible de
@@ -22,6 +23,8 @@ const props = defineProps({
     legalActions: { type: Array, required: true },
     events: { type: Array, default: () => [] },
     difficulty: { type: String, default: 'normal' },
+    turnEndsIn: { type: Number, default: null }, // ms que quedan del turno según el reloj del servidor (entre amigos; CAP18-F02-AC04)
+    countdownSeconds: { type: Number, default: 15 }, // segundos finales con cuenta atrás
     channel: { type: Number, default: 0 }, // mi canal: 0 contra la IA; 0 o 1 entre amigos
     friend: { type: Boolean, default: false }, // partida entre amigos (dos personas)
     rivalNick: { type: String, default: null }, // nick del rival en una partida entre amigos
@@ -127,6 +130,7 @@ const back = () => router.visit(route('menu'));
                         <div class="status">
                             <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
+                            <TurnCountdown v-if="m.turnClock.visible.value" :seconds="m.turnClock.seconds.value" :mine="st.cur === me" />
                             <div><button id="endTurn" class="btn primary" :disabled="!m.myTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
                         </div>
                         <div class="inspect" aria-live="polite">

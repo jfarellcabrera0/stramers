@@ -81,8 +81,8 @@ class FriendMatchRealtimeTest extends TestCase
             foreach ($match->state['seed'] as $word) {
                 $this->assertStringNotContainsString((string) $word, $json);
             }
-            // Carga mínima: solo seq, pasos y acciones legales del rival (las que el servidor guardó para su canal).
-            $this->assertSame(['matchId', 'seq', 'steps', 'legalActions'], array_keys($payload));
+            // Carga mínima: seq, pasos, acciones legales del rival y plazo del turno (las que el servidor guardó para su canal).
+            $this->assertSame(['matchId', 'seq', 'steps', 'legalActions', 'turnEndsIn'], array_keys($payload));
             $this->assertSame(['events', 'view'], array_keys($payload['steps'][0]));
             $this->assertSame('MatchAdvanced', $event->broadcastAs());
             $this->assertLessThan(MatchAdvanced::MAX_BYTES, MatchAdvanced::encodedSize($event->toId, $payload));
@@ -201,18 +201,18 @@ class FriendMatchRealtimeTest extends TestCase
     public function test_ca_p18_f02_a_c02_el_limite_se_mide_sobre_el_cuerpo_enviado_a_reverb_no_sobre_el_json_simple(): void
     {
         $make = fn (string $filler) => new MatchAdvanced(7, 3, 9, [['events' => [], 'view' => ['filler' => $filler]]], [['type' => 'endTurn']]);
-        $size = fn (string $filler) => MatchAdvanced::encodedSize(7, ['matchId' => 3, 'seq' => 9, 'steps' => [['events' => [], 'view' => ['filler' => $filler]]], 'legalActions' => [['type' => 'endTurn']]]);
+        $size = fn (string $filler) => MatchAdvanced::encodedSize(7, ['matchId' => 3, 'seq' => 9, 'steps' => [['events' => [], 'view' => ['filler' => $filler]]], 'legalActions' => [['type' => 'endTurn']], 'turnEndsIn' => null]);
 
         // Frontera exacta con texto llano: en el límite viaja entero, un byte más y se recorta.
         $fits = str_repeat('x', MatchAdvanced::MAX_BYTES - $size(''));
         $this->assertSame(MatchAdvanced::MAX_BYTES, $size($fits));
         $this->assertCount(1, $make($fits)->broadcastWith()['steps']);
-        $this->assertSame(['matchId' => 3, 'seq' => 9, 'steps' => [], 'legalActions' => []], $make($fits.'x')->broadcastWith());
+        $this->assertSame(['matchId' => 3, 'seq' => 9, 'steps' => [], 'legalActions' => [], 'turnEndsIn' => null], $make($fits.'x')->broadcastWith());
 
         // Con comillas el cuerpo crece el doble que el JSON simple: la carga real (steps de partidas) las lleva a miles. Con el
         // JSON a secas por debajo del límite antiguo (8 500), el cuerpo enviado ya pasa de 10 000 y debe recortarse.
         $quotes = str_repeat('"', 2400);
-        $simple = strlen(json_encode(['matchId' => 3, 'seq' => 9, 'steps' => [['events' => [], 'view' => ['filler' => $quotes]]], 'legalActions' => [['type' => 'endTurn']]]));
+        $simple = strlen(json_encode(['matchId' => 3, 'seq' => 9, 'steps' => [['events' => [], 'view' => ['filler' => $quotes]]], 'legalActions' => [['type' => 'endTurn']], 'turnEndsIn' => null]));
         $this->assertLessThan(8500, $simple);
         $this->assertGreaterThan(MatchAdvanced::MAX_BYTES, $size($quotes));
         $this->assertSame([], $make($quotes)->broadcastWith()['steps']);

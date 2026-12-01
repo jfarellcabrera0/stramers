@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\Difficulty;
 use App\Enums\MatchStatus;
-use App\Events\MatchAdvanced;
 use App\Models\Card;
 use App\Models\Deck;
 use App\Models\GameMatch;
@@ -29,6 +28,8 @@ class MatchService
         private readonly MatchLifecycle $lifecycle,
         private readonly Progression $progression,
         private readonly MatchAchievements $matchAchievements,
+        private readonly TurnClock $clock,
+        private readonly RivalNotifier $notifier,
     ) {}
 
     /**
@@ -146,6 +147,19 @@ class MatchService
             'state' => json_encode($result['state']),
             'last_response' => json_encode($response),
         ];
+        $newTurn = false;
+        $deadline = $match->turn_ends_at; // el plazo del turno en curso no cambia por jugar dentro de él
+        if ($match->isFriend()) {
+            // Quien actúa tiene el contador de turnos agotados a cero (CAP18-F02-AC05, GAP-053).
+            $values["timeouts_{$channel}"] = 0;
+            if ($result['over'] !== null) {
+                $deadline = null;
+            } elseif ($result['state']['turn'] !== $match->state['turn'] || $deadline === null) { // empieza un turno: plazo nuevo
+                $deadline = $this->clock->newDeadline();
+                $newTurn = true;
+            }
+            $values['turn_ends_at'] = $deadline;
+        }
         if ($result['over'] !== null) {
             $values += [
                 'status' => MatchStatus::Finished->value,
@@ -193,29 +207,14 @@ class MatchService
         }
 
         if ($match->isFriend()) {
-            $this->notifyRival($match, $seq, $response, $channel);
+            // Difunde al rival lo que ve de la acción (CAP18-F02-AC02, GAP-050) y, si empieza un turno, programa su vencimiento.
+            $this->notifier->rival($match, $seq, $response, $channel, $deadline);
+            if ($newTurn) {
+                $this->clock->schedule($match->id, $result['state']['turn'], $deadline);
+            }
         }
 
         return [200, MatchResponse::forChannel($response, $channel)];
-    }
-
-    /**
-     * Difunde al rival lo que ve de la acción (CAP18-F02-AC02): su `MatchResponse` ya filtrado, en un solo paso. El canal lo
-     * decide el servidor. La acción no depende del websocket: si publicar falla, la partida sigue por HTTP y el rival se
-     * resincroniza al recargar o al ver un hueco de `seq` (GAP-050).
-     *
-     * @param  array<string, mixed>  $response  `MatchResponse::friend`
-     */
-    private function notifyRival(GameMatch $match, int $seq, array $response, int $channel): void
-    {
-        $rival = $response['channels'][1 - $channel];
-        $toId = $channel === 0 ? $match->opponent_id : $match->user_id;
-
-        try {
-            MatchAdvanced::dispatch($toId, $match->id, $seq, [['events' => $rival['events'], 'view' => $rival['view']]], $rival['legalActions']);
-        } catch (\Throwable $e) {
-            report($e);
-        }
     }
 
     /**

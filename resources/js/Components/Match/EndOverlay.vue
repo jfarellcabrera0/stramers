@@ -4,7 +4,7 @@ import { computed } from 'vue';
 // Fin de la partida: resultado (victoria, derrota o empate) y los botones «Otra partida» y «Volver al menú».
 const props = defineProps({
     result: { type: String, required: true }, // win | lose | draw
-    reason: { type: String, default: null }, // grefg si ha ganado por el récord
+    reason: { type: String, default: null }, // grefg si ha ganado por el récord; forfeit si perdió por abandono (CAP18-F02-AC05)
     xp: { type: Number, default: null }, // XP ganada: la dan todas las partidas válidas (CAP13-F01-AC01)
     reward: { type: Object, default: null }, // { coins, dailyCapReached }: solo la victoria da monedas (CAP11-F02)
     levelUp: { type: Object, default: null }, // { from, level, levels[], coins }: niveles cruzados con la partida (CAP13-F01-AC03)
@@ -15,6 +15,7 @@ defineEmits(['again', 'back']);
 
 const title = computed(() => ({ win: '¡Has ganado!', lose: 'Has perdido', draw: 'Empate' })[props.result]);
 const message = computed(() => {
+    if (props.reason === 'forfeit') return props.result === 'win' ? 'Tu rival ha perdido por abandono: agotó sus turnos seguidos.' : 'Has perdido por abandono: agotaste tus turnos seguidos.';
     if (props.reason === 'grefg') return props.result === 'win' ? 'Tu TheGrefg ha batido el récord.' : 'El TheGrefg del rival ha batido el récord.';
 
     return {
