@@ -1,0 +1,75 @@
+# Pod MANUAL para restaurar una copia (deploy/README.md, «Restaurar una copia»). NO está en la base ni en la
+# superposición: no se aplica solo, lo lanzas tú cuando haga falta y lo borras al terminar.
+# Monta el volumen de copias en solo lectura y los scripts (ConfigMap `backup-scripts`). Restaura SIEMPRE
+# en una base nueva; no toca la viva.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: postgres-restore
+  namespace: stramers
+  labels:
+    # Mismas etiquetas que el pod de copia: entra en postgres (db-client) y solo sale hacia postgres:5432.
+    app.kubernetes.io/name: backup
+    app.kubernetes.io/part-of: stramers
+    stramers.io/db-client: "true"
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  activeDeadlineSeconds: 14400
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 70
+    runAsGroup: 70
+    fsGroup: 70
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: restore
+      image: postgres:17.12-alpine
+      command: ["sleep", "14400"]
+      env:
+        - name: PGHOST
+          value: postgres
+        - name: PGPORT
+          value: "5432"
+        - name: PGDATABASE
+          value: stramers
+        - name: PGUSER
+          value: stramers
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: stramers-app
+              key: DB_PASSWORD
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: backups
+          mountPath: /backups
+          readOnly: true
+        - name: scripts
+          mountPath: /scripts
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: backups
+      persistentVolumeClaim:
+        claimName: backups
+        readOnly: true
+    - name: scripts
+      configMap:
+        name: backup-scripts
+    - name: tmp
+      emptyDir:
+        sizeLimit: 64Mi

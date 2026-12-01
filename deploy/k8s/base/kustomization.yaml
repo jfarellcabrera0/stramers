@@ -11,4 +11,15 @@ resources:
   - postgres.yaml
   - web.yaml
   - cloudflared.yaml
+  - backup-cronjob.yaml
   - networkpolicy.yaml
+
+# Los scripts de copia y restauración viajan en un ConfigMap (el CronJob monta backup.sh; la restauración
+# usa restore.sh desde un pod manual, deploy/README.md). Un ConfigMap generado se actualiza con `kubectl apply -k`.
+configMapGenerator:
+  - name: backup-scripts
+    options:
+      disableNameSuffixHash: true   # nombre estable: lo monta también el pod de restauración (deploy/k8s/restore)
+    files:
+      - backup/backup.sh
+      - backup/restore.sh

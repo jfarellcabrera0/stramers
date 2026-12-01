@@ -33,6 +33,19 @@ for dir in deploy/k8s/base deploy/k8s/overlays/casa; do
     pods="$(grep -Ec '^kind: (Deployment|StatefulSet|DaemonSet|Job|CronJob)$' <<<"$out")"
     [ "$(grep -Ec 'runAsNonRoot: true' <<<"$out")" -ge "$pods" ] || bad "$dir: alguna plantilla de pod no lleva runAsNonRoot"
 
+    # La copia diaria (CAP17-F01-AC04): nunca dos a la vez, con plazo de arranque, limpieza de Jobs, un
+    # volumen aparte y una política de red que limita su salida (los CronJob no llevan sondas).
+    if grep -Eq '^kind: CronJob$' <<<"$out"; then
+        grep -Eq 'concurrencyPolicy: Forbid' <<<"$out" || bad "$dir: el CronJob debe tener concurrencyPolicy: Forbid"
+        grep -Eq 'startingDeadlineSeconds: [0-9]+' <<<"$out" || bad "$dir: el CronJob debe tener startingDeadlineSeconds"
+        grep -Eq 'ttlSecondsAfterFinished: [0-9]+' <<<"$out" || bad "$dir: el CronJob debe tener ttlSecondsAfterFinished"
+        grep -Eq 'successfulJobsHistoryLimit: [0-9]+' <<<"$out" && grep -Eq 'failedJobsHistoryLimit: [0-9]+' <<<"$out" \
+            || bad "$dir: el CronJob debe limitar el historial de Jobs"
+        grep -Eq 'name: backup-egress-postgres-only' <<<"$out" || bad "$dir: falta la NetworkPolicy de salida de la copia"
+    else
+        bad "$dir: falta el CronJob de la copia diaria"
+    fi
+
     # La web se comprueba con /up (sondas de salud).
     [ "$(grep -Ec 'path: /up$' <<<"$out")" -ge 3 ] || bad "$dir: la web debe tener las sondas de arranque, disponibilidad y vida en /up"
 done

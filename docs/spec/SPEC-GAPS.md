@@ -330,3 +330,10 @@ Formato:
 - Contra la IA, una acción cuando el turno no es del canal 0 devuelve ahora 409 `not_your_turn` en lugar de 422 `illegal_action`; con el turno siempre devuelto al jugador, el caso casi no se alcanza.
 - Estado: propuesto (defecto aplicado en v0.3/06; pendiente de confirmar por la persona responsable)
 
+## GAP-046: Detalles de la copia diaria que el AC y OT-009 no fijan (hora, volumen, formato, retención, alcance)
+- Ref: CAP17-F01-AC04, OT-009, ADR-0007
+- Detectado en: v0.3/03 / `deploy/k8s/base/backup-cronjob.yaml`, `deploy/k8s/base/backup/backup.sh`, `deploy/README.md`
+- Hueco: OT-009 fija «`pg_dump` diario a las 04:00 con 14 copias» pero no la zona horaria, el tamaño del volumen, el comportamiento ante un reloj o un montaje dudosos, ni qué pasa con la base viva al restaurar.
+- Defecto aplicado: 04:00 en `Europe/Madrid` (`timeZone` del CronJob, Kubernetes 1.27 o superior); volumen `backups` de 5 GiB (`local-path` no impone el tamaño); `pg_dump` en SQL con gzip, `stramers-AAAAMMDD.sql.gz` con la fecha en UTC (una segunda copia el mismo día sustituye a la primera); retención por fecha de modificación, más de 14 días, solo sobre ficheros con ese nombre exacto, que nunca borra la copia nueva ni todas (no hace nada con reloj anterior a 2025, copias con fecha futura o ninguna reciente); la restauración siempre es en una base nueva y el reemplazo de la viva es un cambio de nombre con la web a 0 réplicas (`php artisan down` no basta porque el estado de mantenimiento está en la base). El disco local no protege del fallo del propio disco: la copia externa es una recomendación manual de la guía, no se implementa.
+- Pendiente: la restauración REAL en el k3s de casa y su anotación en el PR la hace la persona responsable; la CI solo prueba los scripts contra un Postgres de pruebas.
+- Estado: propuesto (defecto aplicado en v0.3/03; pendiente de confirmar por la persona responsable)

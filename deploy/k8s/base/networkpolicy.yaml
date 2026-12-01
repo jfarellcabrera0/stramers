@@ -51,3 +51,38 @@ spec:
       ports:
         - port: 5432
           protocol: TCP
+---
+# El pod de copia solo sale hacia postgres:5432 (y a DNS). Para entrar en postgres usa la etiqueta
+# stramers.io/db-client, que ya permite `postgres-from-app`. Como el resto, parte del aislamiento por omisión.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backup-egress-postgres-only
+  labels:
+    app.kubernetes.io/part-of: stramers
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: backup
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgres
+      ports:
+        - port: 5432
+          protocol: TCP
+    # Resolución de nombres (el servicio `postgres`).
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
