@@ -11,6 +11,7 @@ vi.mock('@inertiajs/vue3', async () => {
     const { reactive } = await import('vue');
     return {
         router: { reload: (...a) => reload(...a) },
+        usePage: () => ({ props: {} }),
         useForm: (data) => {
             formState = reactive({ ...data, errors: {}, processing: false, post: (...a) => post(...a), reset: (k) => (formState[k] = '') });
             return formState;

@@ -32,6 +32,9 @@ const remove = (friend) => {
     });
 };
 
+// Invitar a una partida entre amigos (CAP18-F01-AC01): el servidor decide el remitente y devuelve el motivo si no procede.
+const invite = (friend) => router.post(route('friends.invite', friend.nick), {}, { preserveScroll: true });
+
 const send = () => form.post(route('friends.requests.store'), { preserveScroll: true, onSuccess: () => form.reset('nick') });
 
 const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font-body text-[19px] text-text';
@@ -62,6 +65,10 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
             </form>
         </Panel>
 
+        <Panel v-if="page.props.errors?.invitation" class="mb-4">
+            <p class="text-live" data-error="invitation">{{ page.props.errors.invitation }}</p>
+        </Panel>
+
         <Panel class="mb-4" data-testid="pending">
             <h2 class="font-display text-[10px]">Solicitudes recibidas</h2>
             <p v-if="pending.length === 0" class="mt-2 text-muted" data-testid="pending-empty">No tienes solicitudes pendientes</p>
@@ -89,7 +96,8 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
                             <PixelButton data-testid="confirm-no" @click="confirming = null">Cancelar</PixelButton>
                         </div>
                     </div>
-                    <div v-else class="mt-2 grid grid-cols-3 gap-3">
+                    <div v-else class="mt-2 grid grid-cols-2 gap-3">
+                        <PixelButton primary data-testid="invite" @click="invite(friend)">Invitar</PixelButton>
                         <PixelButton :href="route('players.show', friend.nick)" data-testid="profile">Perfil</PixelButton>
                         <PixelButton :href="route('messages.show', friend.nick)" primary data-testid="message">Mensaje</PixelButton>
                         <PixelButton data-testid="remove" @click="confirming = friend.id">Eliminar</PixelButton>

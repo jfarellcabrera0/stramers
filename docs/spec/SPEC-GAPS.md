@@ -287,6 +287,23 @@ Formato:
 - Estado: propuesto (defecto aplicado; pendiente de confirmar)
 - Obligaciones para v0.3/02 (no se pudieron probar en k3s desde la sesión, así que no se aplicaron): política de salida (egress) de `web` solo hacia `postgres:5432` y DNS, y de `cloudflared` solo hacia Internet; Pod Security `enforce: restricted` en el namespace (hoy `baseline` y aviso de `restricted`); adelgazar la imagen de runtime (hoy lleva Composer eliminado pero también las cabeceras `-dev` y `git`).
 
+## GAP-039: Qué hacen «Aceptar» y «Rechazar» antes de v0.3/05 y qué ve quien no estaba conectado
+- Ref: CAP18-F01-AC01, CAP18-F01-AC02
+- Detectado en: v0.3/04 / `resources/js/Components/Invitations/`
+- Hueco: el AC01 pide que el aviso lleve «Aceptar» y «Rechazar», pero aceptar crea la partida (v0.3/05) y rechazar/caducar es el AC02 (v0.3/05). Tampoco dice qué ve quien abre la web con una invitación pendiente que se emitió cuando no estaba conectado.
+- Defecto aplicado: «Aceptar» se muestra deshabilitado; «Rechazar» solo oculta el aviso en ese navegador (la invitación sigue `pending` en el servidor hasta caducar). El aviso desaparece solo a la hora `expiresAt`. No hay lectura de invitaciones pendientes: quien recarga o se conecta después no ve el aviso. El componente solo está en las pantallas con `GameLayout` (no en la pantalla de partida ni en las de autenticación). v0.3/05 conecta las rutas y las invitaciones pendientes.
+- Estado: propuesto (defecto aplicado en v0.3/04)
+
+## GAP-040: Autorización de «Invitar», errores sin filtración y límite de frecuencia
+- Ref: CAP18-F01-AC01, CAP18-F01-AC03, OQ-018
+- Detectado en: v0.3/04 / `app/Policies/InvitationPolicy.php`, `app/Http/Requests/InviteFriendRequest.php`, `routes/channels.php`
+- Hueco: la spec no dice qué pasa con un nick que no existe o que no es amigo (AC03 pide mostrar el motivo), ni cuántas invitaciones se pueden enviar, ni cómo se autentica el canal.
+- Defecto aplicado: un nick inexistente y un jugador que no es amigo dan el mismo error `invitation` («Solo puedes invitar a tus amigos»), para no revelar si el nick existe. Otros motivos: a uno mismo y sin mazo seleccionado («Elige un mazo»). No hay regla de «una pendiente por amigo»: la spec no la pide y AC02 (v0.3/05) dice una enviada pendiente por jugador; con «Rechazar» solo local, bloquearía al que invita 2 minutos. El límite de 10 invitaciones por minuto y jugador frena el spam. Que el invitado esté en una partida y la regla de una enviada pendiente quedan para v0.3/05 (AC02, AC03). Caducidad en `config/stramers.php` (`invitations.ttl_seconds`, 120 s, OQ-018 abierta).
+- Canal: `POST /broadcasting/auth` usa `web`, `auth:web`, `AuthenticateSession` (jetstream.auth_session) y `verified` como el resto de rutas autenticadas (con `auth:sanctum` AuthenticateSession falla con 500). Un visitante recibe 401 con JSON (el cliente lo envía con `Accept: application/json`) o 302 a /login sin él; otro jugador, 403. El cliente envía `X-XSRF-TOKEN` desde la cookie en cada autorización, porque el token del meta caduca al iniciar sesión sin recargar.
+- Reverb: `config/reverb.php` pone `accept_client_events_from` en `none` (no se usan whispers), activa el rate limiting y lee `allowed_origins` de `REVERB_ALLOWED_ORIGINS` (por defecto `*`). Para v0.3/02: la guía de despliegue debe restringir los orígenes al host de APP_URL, y `REVERB_HOST/PORT/SCHEME` sirven al worker (servicio interno, 8080, HTTP) mientras que el navegador usa otro host (público, 443, HTTPS tras Cloudflare Tunnel): usar `VITE_REVERB_*` propios. `REVERB_APP_SECRET` va vacío en `.env.example`.
+- Integración: Reverb se instala aquí aunque v0.3/02 es «dueña» de PLT/despliegue; al integrar v0.3/02, en los puntos calientes (`package.json`, `composer.json`, `config/reverb.php`, `bootstrap/app.php`) quedarse con su versión y conservar solo lo de esta unidad que falte.
+- Estado: propuesto (defecto aplicado en v0.3/04)
+
 ## GAP-041: El generador pasa a ChaCha20 antes de las partidas entre dos personas
 - Ref: CAP18-F02-AC01, CAP11-F01-AC14, CAP12-F01-AC02, CAP12-F02-AC02, GAP-015, GAP-032
 - Detectado en: v0.3/06 / `resources/js/Game/engine/rng.js`
@@ -312,3 +329,4 @@ Formato:
 - Pendiente para la unidad de interfaz (v0.3/07): los restos de «canal 1 = rival» en `resources/js/Game/ui/` (`visuals.js`, `describe.js`, `chat.js`, `aiSteps.js`) no se tocan aquí.
 - Contra la IA, una acción cuando el turno no es del canal 0 devuelve ahora 409 `not_your_turn` en lugar de 422 `illegal_action`; con el turno siempre devuelto al jugador, el caso casi no se alcanza.
 - Estado: propuesto (defecto aplicado en v0.3/06; pendiente de confirmar por la persona responsable)
+

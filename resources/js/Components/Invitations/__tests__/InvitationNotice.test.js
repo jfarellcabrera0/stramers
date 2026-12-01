@@ -1,0 +1,122 @@
+// @vitest-environment happy-dom
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+
+const navigate = {};
+vi.mock('@inertiajs/vue3', () => ({
+    usePage: () => ({ props: { auth: { user: { id: 7 } } } }),
+    router: { on: (event, fn) => (navigate[event] = fn) },
+}));
+const discardEcho = vi.fn();
+const getEchoSpy = vi.fn(() => null);
+vi.mock('@/echo', () => ({ getEcho: () => getEchoSpy(), discardEcho: () => discardEcho() }));
+
+import InvitationNotice from '../InvitationNotice.vue';
+import { invitations, resetInvitations, subscribe } from '../useInvitations';
+
+/** Echo falso: guarda los oyentes por canal y evento (Reverb real queda para la prueba manual con dos navegadores). */
+const fakeEcho = () => {
+    const listeners = {};
+    return {
+        listeners,
+        leave: vi.fn(),
+        disconnect: vi.fn(),
+        private: vi.fn((name) => ({
+            listen(event, fn) {
+                listeners[`${name}|${event}`] = fn;
+                return this;
+            },
+        })),
+    };
+};
+
+describe('InvitationNotice', () => {
+    beforeEach(() => resetInvitations());
+
+    it('CAP18_F01_AC01 la invitación recibida por el canal privado aparece sin recargar, con Aceptar y Rechazar', async () => {
+        const echo = fakeEcho();
+        const w = mount(InvitationNotice);
+        subscribe(7, echo);
+        expect(echo.private).toHaveBeenCalledWith('player.7');
+        expect(w.find('[data-testid=invitations]').exists()).toBe(false);
+
+        echo.listeners['player.7|.InvitationReceived']({ invitationId: 3, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() });
+        await nextTick();
+
+        expect(w.get('[data-testid=invitation-text]').text()).toBe('Ana_TV te invita a una partida');
+        expect(w.get('[data-testid=invitation-accept]').text()).toBe('Aceptar');
+        expect(w.get('[data-testid=invitation-decline]').text()).toBe('Rechazar');
+        expect(w.get('[data-testid=invitation-accept]').classes()).toContain('min-h-[44px]');
+        expect(w.get('[data-testid=invitation-decline]').classes()).toContain('min-h-[44px]');
+    });
+
+    it('CAP18_F01_AC01 no duplica la suscripción ni la invitación y Rechazar la oculta', async () => {
+        const echo = fakeEcho();
+        const w = mount(InvitationNotice);
+        subscribe(7, echo);
+        subscribe(7, echo);
+        expect(echo.private).toHaveBeenCalledTimes(1);
+
+        const payload = { invitationId: 3, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() };
+        echo.listeners['player.7|.InvitationReceived'](payload);
+        echo.listeners['player.7|.InvitationReceived'](payload);
+        await nextTick();
+        expect(invitations).toHaveLength(1);
+
+        await w.get('[data-testid=invitation-decline]').trigger('click');
+        expect(w.find('[data-testid=invitation]').exists()).toBe(false);
+    });
+
+    it('CAP18_F01_AC01 el aviso desaparece al caducar', async () => {
+        vi.useFakeTimers();
+        const echo = fakeEcho();
+        const w = mount(InvitationNotice);
+        subscribe(7, echo);
+        echo.listeners['player.7|.InvitationReceived']({ invitationId: 4, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() });
+        await nextTick();
+        expect(w.find('[data-testid=invitation]').exists()).toBe(true);
+
+        vi.advanceTimersByTime(120001);
+        await nextTick();
+        expect(w.find('[data-testid=invitation]').exists()).toBe(false);
+        vi.useRealTimers();
+    });
+
+    it('CAP18_F01_AC01 al cerrar sesión (visita de Inertia sin usuario) se desconecta, se descarta Echo y se borran los avisos', async () => {
+        const echo = fakeEcho();
+        const w = mount(InvitationNotice);
+        subscribe(7, echo);
+        echo.listeners['player.7|.InvitationReceived']({ invitationId: 5, fromNick: 'Ana_TV', expiresAt: new Date(Date.now() + 120000).toISOString() });
+        await nextTick();
+        expect(w.find('[data-testid=invitation]').exists()).toBe(true);
+
+        navigate.navigate({ detail: { page: { props: { auth: { user: null } } } } });
+        await nextTick();
+
+        expect(echo.leave).toHaveBeenCalledWith('player.7');
+        expect(echo.disconnect).toHaveBeenCalledTimes(1);
+        expect(discardEcho).toHaveBeenCalled();
+        expect(invitations).toHaveLength(0);
+        expect(w.find('[data-testid=invitation]').exists()).toBe(false);
+    });
+
+    it('CAP18_F01_AC01 si entra otro jugador, deja el canal del anterior y escucha el suyo', () => {
+        const echo = fakeEcho();
+        subscribe(7, echo);
+        navigate.navigate({ detail: { page: { props: { auth: { user: { id: 8 } } } } } });
+        expect(echo.leave).toHaveBeenCalledWith('player.7');
+
+        const echo2 = fakeEcho();
+        subscribe(8, echo2);
+        expect(echo2.private).toHaveBeenCalledWith('player.8');
+    });
+
+    it('CAP18_F01_AC01 sin usuario no se crea ninguna conexión', () => {
+        getEchoSpy.mockClear();
+        subscribe(undefined, undefined);
+        subscribe(null, undefined);
+        expect(getEchoSpy).not.toHaveBeenCalled();
+        expect(invitations).toHaveLength(0);
+    });
+});

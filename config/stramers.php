@@ -89,6 +89,14 @@ return [
         'script' => null,
     ],
 
+    /*
+    | Invitaciones a partidas entre amigos (OQ-018, abierta con defecto propuesto): segundos hasta que caducan.
+    */
+
+    'invitations' => [
+        'ttl_seconds' => (int) env('STRAMERS_INVITATION_TTL', 120),
+    ],
+
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],

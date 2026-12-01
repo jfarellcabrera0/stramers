@@ -1,5 +1,6 @@
 <script setup>
 import { Head } from '@inertiajs/vue3';
+import InvitationNotice from '@/Components/Invitations/InvitationNotice.vue';
 
 defineProps({
     title: { type: String, default: '' },
@@ -9,6 +10,7 @@ defineProps({
 <template>
     <div class="game-root">
         <Head :title="title" />
+        <InvitationNotice />
 
         <div class="mx-auto w-full max-w-xl px-3 py-4 sm:px-4">
             <header class="mb-4 flex items-center justify-between">
