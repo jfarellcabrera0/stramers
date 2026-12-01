@@ -127,15 +127,29 @@ describe('primer turno de la IA animado', () => {
         reloaded.wrapper.unmount();
     });
 
-    it('CAP11_F01_AC16 sin view en los steps (más de 64 KB) o sin vista inicial se abre en el final de golpe', async () => {
+    it('CAP11_F01_AC16 una partida guardada antes de v0.3.1 (steps con view pero sin vista inicial) se abre en el final de golpe', async () => {
         vi.useFakeTimers();
         const initial = createResponse(1);
-        const trimmed = { ...initial, steps: initial.steps.map((s) => ({ events: s.events })), initialView: undefined };
-        const { api, wrapper } = mountOpening(trimmed);
+        const { api, wrapper } = mountOpening({ ...initial, initialView: undefined });
         await flushPromises();
 
         expect(api.ui.busy).toBe(false);
         expect(api.state.value.channels).toEqual(initial.view.channels);
+        expect(api.myTurn()).toBe(true);
+        wrapper.unmount();
+    });
+
+    it('CAP11_F01_AC16 con steps sin view (más de 64 KB) y vista inicial se abre en el final de golpe', async () => {
+        vi.useFakeTimers();
+        const initial = createResponse(1);
+        const { api, wrapper } = mountOpening({ ...initial, steps: initial.steps.map((s) => ({ events: s.events })) });
+        expect(api.ui.busy).toBe(false); // sin reproducción: ni siquiera arranca
+        expect(sessionStorage.getItem('stramers:opening:77')).toBeNull();
+        await flushPromises();
+
+        expect(api.ui.busy).toBe(false);
+        expect(api.state.value.channels).toEqual(initial.view.channels);
+        expect(api.myTurn()).toBe(true);
         wrapper.unmount();
     });
 });
