@@ -1,0 +1,128 @@
+# Copia diaria de la base de datos (CAP17-F01-AC04, OT-009, ADR-0007). El script y la guía de restauración:
+# deploy/k8s/base/backup/ y deploy/README.md. El Secret `stramers-app` (DB_PASSWORD) no está en el repositorio.
+#
+# AVISO: el volumen de copias vive en el MISMO disco del servidor (local-path) que el de Postgres. Protege
+# de un borrado o una migración mala, NO del fallo del propio disco: copia las `.sql.gz` fuera de casa
+# a mano de vez en cuando (deploy/README.md, «Sacar las copias de casa»).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backups
+  labels:
+    app.kubernetes.io/name: backup
+    app.kubernetes.io/part-of: stramers
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # Sin storageClassName: clase por defecto de k3s (local-path). Cada copia comprimida pesa una fracción de
+  # la base (10 Gi de volumen de datos): 14 copias caben de sobra en 5 Gi mientras la base sea pequeña.
+  # local-path NO hace respetar este tamaño: vigila el disco del servidor (deploy/README.md).
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+  labels:
+    app.kubernetes.io/name: backup
+    app.kubernetes.io/part-of: stramers
+spec:
+  # 04:00 hora de Madrid (OT-009). `timeZone` exige Kubernetes 1.27 o superior (k3s reciente).
+  schedule: "0 4 * * *"
+  timeZone: Europe/Madrid
+  # Nunca dos copias a la vez; si el clúster estuvo apagado a las 04:00, se lanza si han pasado menos de 2 h.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 7200
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      # Se limpian solos a los 2 días (el historial de arriba ya conserva los últimos).
+      ttlSecondsAfterFinished: 172800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: backup
+            app.kubernetes.io/part-of: stramers
+            # La NetworkPolicy deja entrar a la base de datos solo a los pods con esta etiqueta.
+            stramers.io/db-client: "true"
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            fsGroup: 70
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              # Misma versión mayor (17) y de parche que el StatefulSet: pg_dump no puede ser más viejo que el servidor.
+              image: postgres:17.12-alpine
+              command: ["sh", "/scripts/backup.sh"]
+              env:
+                - name: PGHOST
+                  value: postgres
+                - name: PGPORT
+                  valueFrom:
+                    configMapKeyRef:
+                      name: stramers-config
+                      key: DB_PORT
+                - name: PGDATABASE
+                  valueFrom:
+                    configMapKeyRef:
+                      name: stramers-config
+                      key: DB_DATABASE
+                - name: PGUSER
+                  valueFrom:
+                    configMapKeyRef:
+                      name: stramers-config
+                      key: DB_USERNAME
+                # Por entorno (libpq la lee): no aparece en los argumentos ni en `ps`.
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: stramers-app
+                      key: DB_PASSWORD
+                - name: BACKUP_DIR
+                  value: /backups
+                - name: BACKUP_RETENTION_DAYS
+                  value: "14"
+                # Si el volumen no se montó, falla en lugar de escribir en el disco del contenedor.
+                - name: BACKUP_REQUIRE_MOUNT
+                  value: "1"
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups
+            - name: scripts
+              configMap:
+                # Generado por kustomize a partir de backup/*.sh (kustomization.yaml).
+                name: backup-scripts
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi

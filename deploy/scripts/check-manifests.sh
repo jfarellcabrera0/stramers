@@ -47,6 +47,24 @@ for dir in deploy/k8s/base deploy/k8s/overlays/casa deploy/k8s/overlays/casa-mig
     # shellcheck disable=SC2086
     render "$dir" | python3 deploy/scripts/check_pods.py --require ${required[$dir]:-} || fail=1
 
+    # La copia diaria (CAP17-F01-AC04): nunca dos a la vez, con plazo de arranque, limpieza de Jobs, un
+    # volumen aparte y la etiqueta db-client (con ella entra en postgres y la política `egress-app-to-postgres`
+    # limita su salida: los CronJob no llevan sondas). Solo en los conjuntos con la pila completa.
+    if [ -n "${required[$dir]:-}" ] && [[ "${required[$dir]}" == *Deployment/web* ]]; then
+        if grep -Eq '^kind: CronJob$' <<<"$out"; then
+            grep -Eq 'concurrencyPolicy: Forbid' <<<"$out" || bad "$dir: el CronJob debe tener concurrencyPolicy: Forbid"
+            grep -Eq 'startingDeadlineSeconds: [0-9]+' <<<"$out" || bad "$dir: el CronJob debe tener startingDeadlineSeconds"
+            grep -Eq 'ttlSecondsAfterFinished: [0-9]+' <<<"$out" || bad "$dir: el CronJob debe tener ttlSecondsAfterFinished"
+            grep -Eq 'successfulJobsHistoryLimit: [0-9]+' <<<"$out" || bad "$dir: el CronJob debe limitar los Jobs correctos"
+            grep -Eq 'failedJobsHistoryLimit: [0-9]+' <<<"$out" || bad "$dir: el CronJob debe limitar los Jobs fallidos"
+            # La etiqueta tiene que estar en el propio CronJob: web, worker y scheduler también la llevan.
+            cronjob_doc="$(awk 'BEGIN { RS = "\n---\n" } /\nkind: CronJob\n/ || /^kind: CronJob\n/' <<<"$out")"
+            grep -Eq 'stramers.io/db-client: "true"' <<<"$cronjob_doc" || bad "$dir: el pod de copia necesita la etiqueta stramers.io/db-client"
+        else
+            bad "$dir: falta el CronJob de la copia diaria"
+        fi
+    fi
+
     # La web se comprueba con /up; Reverb también tiene /up (sondas HTTP).
     if [ -n "${required[$dir]:-}" ] && [[ "${required[$dir]}" == *Deployment/web* ]]; then
         [ "$(grep -Ec 'path: /up$' <<<"$out")" -ge 5 ] || bad "$dir: web (arranque, disponibilidad, vida) y reverb (disponibilidad, vida) deben tener sondas en /up"

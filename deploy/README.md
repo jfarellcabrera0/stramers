@@ -16,9 +16,10 @@ Seis componentes, todos con la **misma imagen** salvo Postgres y el túnel (coma
 | `worker` | el trabajador de colas (`queue:work`): hoy, invitaciones e inicio de partida por la cola (los turnos con tiempo límite llegan en v0.3/07 y 08) | vida: el proceso principal es `queue:work`; disponibilidad: la base responde |
 | `scheduler` | las tareas programadas (`schedule:work`, cada minuto), entre ellas el abandono de partidas de 24 h | vida: el proceso principal es `schedule:work`; disponibilidad: la base responde |
 | `postgres` | la base de datos (con volumen) | `pg_isready` |
+| `backup` | la copia diaria de la base de datos (`CronJob`, 04:00 Europe/Madrid, v0.3/03; paso 12) | no aplica: es un trabajo que termina, no un servicio |
 | `cloudflared` | el túnel (2 réplicas) | HTTP `/ready` |
 
-Y un **`Job` de migraciones** (`migrate`) que se crea en cada actualización **antes** de cambiar la imagen de los demás (paso 7). **Todavía no hay** copias de seguridad automáticas (v0.3/03): **haz una copia a mano antes de cada migración**.
+Y un **`Job` de migraciones** (`migrate`) que se crea en cada actualización **antes** de cambiar la imagen de los demás (paso 7). Desde v0.3/03 hay **copia diaria de la base de datos** (paso 12); **fuerza una antes de cada migración** (paso 7).
 
 ```
 navegador ──https──▶ Cloudflare (Access: lista de emails) ──túnel──▶ cloudflared ──/──────▶ web:80 ──▶ postgres:5432
@@ -30,8 +31,8 @@ navegador ──https──▶ Cloudflare (Access: lista de emails) ──túnel
 Red (GAP-038): tanto la entrada como la **salida** de todos los pods están denegadas salvo `web`/`worker`/`scheduler`/`migrate` → `postgres:5432`, `web`/`worker` → `reverb:8080`, `cloudflared` → `web`, `reverb` e Internet (puerto 7844 y 443, sin redes privadas) y el DNS del clúster para todos. El namespace aplica Pod Security `restricted`: ningún pod puede correr como root ni escalar privilegios.
 
 ## 0. Requisitos
-- k3s con `kubectl` apuntando a él, y una clase de almacenamiento por defecto (k3s trae `local-path`).
-- Espacio en disco del servidor: 10 GiB para Postgres y 1 GiB para las imágenes de carta (editables en `deploy/k8s/base/postgres.yaml` y `web.yaml`); las copias de v0.3/03 necesitarán más.
+- k3s **1.27 o superior** (el `CronJob` usa `timeZone`, que versiones anteriores ignoran sin avisar y lanzarían la copia a las 04:00 UTC) con `kubectl` apuntando a él, y una clase de almacenamiento por defecto (k3s trae `local-path`).
+- Espacio en disco del servidor: 10 GiB para Postgres y 1 GiB para las imágenes de carta (editables en `deploy/k8s/base/postgres.yaml` y `web.yaml`); 5 GiB más para las copias diarias (`deploy/k8s/base/backup-cronjob.yaml`; ver paso 12).
 - Un dominio gestionado en Cloudflare y una cuenta de Cloudflare Zero Trust (el plan gratuito basta para un grupo de amigos).
 - Arquitectura del servidor: la CI construye **linux/amd64**. Si tu servidor es ARM (por ejemplo, una Raspberry Pi), avísalo: hay que añadir `platforms: linux/arm64` al flujo de la imagen.
 
@@ -182,8 +183,12 @@ Si las sondas fallan con las políticas de red activas, `kubectl -n stramers des
 Guarda esto como un script (`set -e`) o ejecútalo paso a paso **parando si algo falla**:
 
 ```bash
-# 0. Copia de seguridad (todavía no hay copias automáticas).
-kubectl -n stramers exec statefulset/postgres -- sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > stramers-$(date +%F).sql
+# 0. Copia de seguridad ahora mismo (la misma del CronJob diario; espera a que termine y mira el registro).
+kubectl -n stramers create job --from=cronjob/postgres-backup pre-migracion
+until kubectl -n stramers get job pre-migracion -o jsonpath='{.status.conditions[*].type}' | grep -Eq 'Complete|Failed'; do sleep 5; done
+kubectl -n stramers get job pre-migracion -o jsonpath='{.status.conditions[*].type}'; echo   # debe decir «Complete»; si dice «Failed», NO sigas: mira el registro
+kubectl -n stramers logs job/pre-migracion      # debe contener «copia hecha: stramers-AAAAMMDD.sql.gz» (después vienen las líneas de la retención)
+kubectl -n stramers delete job pre-migracion
 
 # 1. Pon la etiqueta nueva en deploy/k8s/overlays/version/kustomization.yaml (un solo sitio).
 
@@ -222,11 +227,10 @@ Si la migración falla dentro de la ventana, el código viejo sigue en `down` y 
 
 ## 8. Marcha atrás (rollback)
 - **Solo código** (la versión nueva falla y no hubo migraciones nuevas): pon la etiqueta anterior en `overlays/version/kustomization.yaml` y `kubectl apply -k deploy/k8s/overlays/casa`, o `kubectl -n stramers rollout undo deployment/web` (y lo mismo con `reverb`, `worker` y `scheduler`).
-- **Con migraciones aplicadas:** no ejecutes `migrate:rollback` por costumbre: el `down()` de la semilla de 128 bits no puede devolver los valores originales. Restaura la copia del paso 7.0:
-  `kubectl -n stramers exec -i statefulset/postgres -- sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < stramers-AAAA-MM-DD.sql` sobre una base vacía (borra antes el esquema `public` o recrea la base), con la web en `down`.
+- **Con migraciones aplicadas:** no ejecutes `migrate:rollback` por costumbre: el `down()` de la semilla de 128 bits no puede devolver los valores originales. Restaura la copia del paso 7.0 siguiendo el paso 12.4 (restauración en una base nueva y cambio de nombre), con la web parada.
 
 ## 9. Lo que NO hace esta versión
-Copias de seguridad diarias y restauración probada (v0.3/03). Reiniciar el pod de Postgres conserva los datos (están en el volumen), pero **sin copia aparte un fallo del disco los pierde**. Tampoco hay más de una réplica de `reverb` ni de `scheduler` (sin Redis no pueden repartirse): si el pod de Reverb se reinicia, los navegadores se reconectan solos en unos segundos.
+Copias de seguridad automáticas fuera de casa. Reiniciar el pod de Postgres conserva los datos (están en el volumen); las copias diarias (paso 12) protegen de un borrado o una migración mala, pero **viven en el mismo disco**: un fallo del disco se las lleva también. Saca copias fuera de casa (paso 12.6). Tampoco hay más de una réplica de `reverb` ni de `scheduler` (sin Redis no pueden repartirse): si el pod de Reverb se reinicia, los navegadores se reconectan solos en unos segundos.
 
 ## 10. Resumen: qué tienes que aportar tú
 | Qué | Dónde |
@@ -238,6 +242,8 @@ Copias de seguridad diarias y restauración probada (v0.3/03). Reiniciar el pod 
 | Visibilidad del paquete en GHCR (o token `read:packages`) | paso 1 |
 | Disco libre en el servidor (10 GiB + 1 GiB de partida) y arquitectura (amd64 o ARM) | paso 0 |
 | Aplicar los manifiestos y anotar en el PR lo comprobado | pasos 5 y 6 |
+| Restaurar una copia real una vez (prueba de v0.3/03) y anotarlo en el PR | paso 12.5 |
+| (Recomendado) sacar copias fuera de casa y vigilar el disco | paso 12.6 |
 | Ensayar una migración rota y un componente que deja de responder en el entorno de prueba, y anotarlo en el PR | paso 11 |
 
 ## 11. Ensayo en un namespace de prueba (migración rota y sondas)
@@ -283,3 +289,70 @@ kubectl -n stramers-prueba get pods -l app.kubernetes.io/name=reverb -w     # RE
 Esperado: `RESTARTS` aumenta solo (k3s mata y relanza el contenedor cuando la sonda de vida falla 3 veces seguidas). Repite con `web` si quieres; en `worker` y `scheduler` cambia el `command` de `livenessProbe` a `["sh","-c","exit 1"]`.
 
 Limpieza (borra solo el entorno de prueba, con su base de datos): `kubectl delete namespace stramers-prueba`.
+
+## 12. Copias de seguridad y restauración (v0.3/03, CAP17-F01-AC04)
+Qué hay: el `CronJob` `postgres-backup` (`deploy/k8s/base/backup-cronjob.yaml`) hace cada día a las **04:00 (hora de Madrid)** un `pg_dump` de la base en un volumen aparte (`backups`, 5 GiB) con el nombre `stramers-AAAAMMDD.sql.gz` (fecha UTC). Escribe en un temporal y lo renombra (nunca queda una copia a medias), comprueba que el gzip está íntegro y completo, deja el fichero con permisos 600 y **borra las de más de 14 días**. La retención nunca borra la copia recién hecha ni todas: no hace nada si la hora del sistema marca una fecha imposible, si alguna copia tiene fecha futura o si no queda ninguna reciente. Los scripts son `deploy/k8s/base/backup/backup.sh` y `restore.sh` (viajan en el ConfigMap `backup-scripts`). La contraseña llega por entorno desde el Secret `stramers-app` y el pod solo puede salir hacia `postgres:5432` y DNS (NetworkPolicy `backup-egress-postgres-only`). El `CronJob` se crea con `kubectl apply -k` (paso 5): no hay nada más que instalar.
+
+### 12.1 Comprobar que se hacen
+```bash
+kubectl -n stramers get cronjob postgres-backup            # SUSPEND False; LAST SCHEDULE reciente
+kubectl -n stramers get jobs -l app.kubernetes.io/name=backup   # los últimos 3 correctos y 3 fallidos
+kubectl -n stramers logs job/<nombre-del-job>              # contiene «copia hecha: stramers-AAAAMMDD.sql.gz (N bytes)», seguida de las líneas de la retención
+```
+Para ver los ficheros, lanza el pod de restauración (paso 12.3) y `kubectl -n stramers exec postgres-restore -- ls -l /backups`: debe haber una por día, hasta 14, con tamaño razonable (no 0). Primera vez, sin esperar a las 04:00: `kubectl -n stramers create job --from=cronjob/postgres-backup prueba-1` y borra el Job después. Si un Job falla (`Error`), `logs` dice por qué; con la web sirviendo nada se rompe, pero **ese día no hay copia**: revísalo cada semana.
+
+### 12.2 Espacio
+El volumen `backups` pide 5 GiB, pero `local-path` **no impone el tamaño**: vigila el disco del servidor (`df -h /var/lib/rancher/k3s/storage`). Cada copia pesa una fracción de la base; si crece, súbelo en `backup-cronjob.yaml`.
+
+### 12.3 Restaurar una copia (en una base NUEVA, sin tocar la viva)
+Esto es seguro hacerlo con el juego en marcha: crea otra base, `stramers_restore`, al lado.
+```bash
+# 1. Pod auxiliar con el volumen de copias (solo lectura) y los scripts. Si quedó uno de antes (termina solo a las 4 h
+#    pero NO se borra), bórralo primero: un `apply` sobre un pod terminado no lo vuelve a arrancar.
+kubectl -n stramers delete pod postgres-restore --ignore-not-found
+kubectl apply -f deploy/k8s/restore/restore-pod.yaml
+kubectl -n stramers wait --for=condition=Ready pod/postgres-restore --timeout=2m
+kubectl -n stramers exec postgres-restore -- ls -l /backups
+
+# 2. Restaura la copia elegida en la base nueva (falla si ya existe o si se llama como la viva).
+kubectl -n stramers exec postgres-restore -- sh /scripts/restore.sh /backups/stramers-AAAAMMDD.sql.gz stramers_restore
+```
+La salida acaba con el número de filas de cada tabla de la base restaurada.
+
+### 12.4 Verificar y, solo si hace falta, sustituir la base viva
+Verifica antes de nada:
+```bash
+# Filas de la copia restaurada y de la viva (la de la copia debe ser igual o menor, según lo que ocurrió después).
+kubectl -n stramers exec postgres-restore -- psql -X -At -d stramers_restore -c "select count(*) from users; select max(migration) from migrations;"
+kubectl -n stramers exec postgres-restore -- psql -X -At -d stramers         -c "select count(*) from users; select max(migration) from migrations;"
+```
+Si solo querías **comprobar** la copia, termina aquí (paso 12.7). Si hay que **sustituir** la base viva (borrado, migración mala), **para primero la web**: `php artisan down` no basta, porque el estado de mantenimiento se guarda en la base (`APP_MAINTENANCE_STORE=database`) y la restaurada traería el estado de la fecha de la copia.
+```bash
+kubectl -n stramers scale deployment/web --replicas=0       # la web (y las sondas de Cloudflare) devuelven error: es la ventana
+kubectl -n stramers exec postgres-restore -- psql -X -v ON_ERROR_STOP=1 -d postgres -c "ALTER DATABASE stramers RENAME TO stramers_anterior" -c "ALTER DATABASE stramers_restore RENAME TO stramers"
+kubectl -n stramers scale deployment/web --replicas=1
+kubectl -n stramers rollout status deployment/web
+```
+`stramers_anterior` conserva lo que había (no hace falta otra copia). **Si la segunda orden falla, la viva se queda sin nombre** (`stramers_anterior`): deshaz con `kubectl -n stramers exec postgres-restore -- psql -X -d postgres -c "ALTER DATABASE stramers_anterior RENAME TO stramers"` antes de subir la web. Si `RENAME` se queja de conexiones abiertas, la web no está a 0 o hay una sesión viva (`select pid, usename, application_name from pg_stat_activity where datname = 'stramers'`). Comprueba el juego (entra, mira «Mis cartas») y, si la copia es de **antes** de una migración, vuelve a la imagen anterior (paso 8) o migra (paso 7). Cuando estés seguro, borra la base apartada: `psql -d postgres -c "DROP DATABASE stramers_anterior"`.
+
+### 12.5 Prueba REAL de restauración (la hace la persona responsable)
+La CI prueba los scripts con un Postgres de pruebas; **lo que falta lo pruebas tú, una vez, en tu k3s**, y lo anotas en el PR de v0.3/03:
+1. Lanza una copia (12.1) y comprueba el registro.
+2. Restaura esa copia en `stramers_restore` (12.3) y compara las filas con la viva (12.4).
+3. Basta con las filas y la última migración; probar el juego contra la base restaurada es opcional.
+4. Limpia: `psql -d postgres -c "DROP DATABASE stramers_restore"` y `kubectl -n stramers delete pod postgres-restore`.
+5. Comprueba expresamente que el Job de copia **sale bien por la NetworkPolicy de salida** (`backup-egress-postgres-only`, aplicada por primera vez sin probar): en el paso 1 el registro debe llegar a «copia hecha»; si se queda esperando o falla con `could not translate host name` o `timeout`, la política de salida (DNS o puerto) no encaja con tu k3s: anótalo en el PR (se puede quitar con `kubectl -n stramers delete networkpolicy backup-egress-postgres-only` mientras se corrige).
+6. Anota en el PR: la fecha, el nombre del fichero, las filas de `users` en cada base y cuánto tardó.
+
+### 12.6 Sacar las copias de casa (recomendado, no automático)
+El volumen de copias está en el mismo disco que la base: **protege de un borrado, no del fallo del propio disco**. Copia de vez en cuando las `.sql.gz` fuera de casa, a mano:
+```bash
+kubectl -n stramers delete pod postgres-restore --ignore-not-found   # por si quedó uno terminado
+kubectl apply -f deploy/k8s/restore/restore-pod.yaml
+kubectl -n stramers wait --for=condition=Ready pod/postgres-restore --timeout=2m
+kubectl -n stramers cp postgres-restore:/backups/stramers-AAAAMMDD.sql.gz ./stramers-AAAAMMDD.sql.gz
+```
+y súbela a donde prefieras (un disco externo, o con `rclone` a un almacenamiento en la nube). Recuerda que contiene los datos de los jugadores: guárdala cifrada o en un sitio privado. Automatizarlo queda fuera de esta versión (el «Fuera de alcance» de la unidad v0.3/03: copias fuera de casa automatizadas).
+
+### 12.7 Limpieza
+`kubectl -n stramers delete pod postgres-restore` cuando termines. El pod termina solo a las 4 h, pero **no se borra**: bórralo tú (`kubectl -n stramers delete pod postgres-restore --ignore-not-found`).
