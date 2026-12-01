@@ -4,7 +4,8 @@
 //   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, steps: [], view, legalActions, over }
 //   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, steps, view, legalActions, over, stats? }
 //                                                              | { error: 'illegal_action' | 'match_over' | 'not_your_turn' }
-//   { op: 'view', snapshot, state }                           -> { state, events: [], steps: [], view, legalActions, over, stats? }
+//   { op: 'forfeit', snapshot, state, channel }               -> como `act` de una partida entre dos personas, con la derrota por abandono de `channel` (v0.3/09)
+//   { op: 'view', snapshot, state }                         -> { state, events: [], steps: [], view, legalActions, over, stats? }
 // Partida entre dos personas (ADR-0008, CAP18-F02): `create` con `decks: [mazo0, mazo1]` (los dos canales son humanos) en lugar de
 // `playerDeck`; `act` y `view` con `channel` (el canal de quien pregunta: 0 por omisión). La respuesta es la del canal
 // `channel` (events, view, legalActions y over desde su punto de vista; `over` de canal 1 invierte win y lose) más `rival`,
@@ -18,7 +19,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { chooseAction } from '../ai/index.js';
 import {
-    applyAction, applyActionAs, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, legalActionsFor, mirrorResult, NotYourTurn, unprogrammedSlugs, viewFor,
+    applyAction, applyActionAs, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, forfeitMatch, legalActionsFor, mirrorResult, NotYourTurn, unprogrammedSlugs, viewFor,
 } from '../engine/index.js';
 import { newTally, statsOf, track } from '../engine/stats.js';
 
@@ -139,11 +140,24 @@ function view({ snapshot, state: stored, channel = PLAYER }) {
     return respond(state, [], isFriendMatch(state) ? null : track(stored.tally, state, []), [], channel);
 }
 
+/**
+ * Abandono de una partida entre dos personas (CAP18-F02-AC06): `channel` es quien pierde. La respuesta es la del OTRO canal
+ * (el que gana, a quien se avisa) más `rival` con la de quien abandona, que la recupera al volver.
+ */
+function forfeit({ snapshot, state: stored, channel }) {
+    const state = hydrate(stored, snapshot);
+    if (!isFriendMatch(state) || !isHumanChannel(state, channel)) return { error: 'illegal_action' };
+    if (state.over) return { error: 'match_over' };
+    const result = forfeitMatch(state, channel);
+
+    return respond(result.state, result.events, null, [], 1 - channel);
+}
+
 async function main() {
     let input = '';
     for await (const chunk of process.stdin) input += chunk;
     const request = JSON.parse(input);
-    const handlers = { create, act, view };
+    const handlers = { create, act, view, forfeit };
     if (!handlers[request.op]) throw new Error(`Operación desconocida: ${request.op}`);
     process.stdout.write(JSON.stringify(handlers[request.op](request)));
 }

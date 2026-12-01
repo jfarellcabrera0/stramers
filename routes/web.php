@@ -8,6 +8,7 @@ use App\Http\Controllers\DeckController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\MatchHeartbeatController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -74,6 +75,7 @@ Route::middleware([
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
     Route::get('/partidas/{match}', [MatchController::class, 'show'])->name('match.show');
     Route::post('/partidas/{match}/acciones', [MatchController::class, 'act'])->middleware('throttle:match-actions')->name('match.act');
+    Route::post('/partidas/{match}/latido', MatchHeartbeatController::class)->middleware('throttle:match-heartbeat')->name('match.heartbeat');
 
     Route::get('/amigos', [FriendController::class, 'index'])->name('friends.index');
     Route::post('/amigos/solicitudes', [FriendController::class, 'storeRequest'])->middleware('throttle:friend-requests')->name('friends.requests.store');

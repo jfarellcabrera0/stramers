@@ -81,4 +81,36 @@ describe('pantalla de la partida', () => {
         const single = mount(Play, { props: { ...props, friend: false } });
         expect(single.find('[data-testid=again]').exists()).toBe(true);
     });
+    const friendProps = (extra = {}) => {
+        const state = createMatch({ cards, decks: [PLAIN_DECK, PLAIN_DECK], humans: [0, 1], seed: '0123456789abcdef0123456789abcdef' });
+
+        return { state, props: { matchId: 1, seq: 2, view: viewFor(state, 0), legalActions: legalActionsFor(state, 0), channel: 0, friend: true, rivalNick: 'Luis', ...extra } };
+    };
+
+    it('CAP18_F02_AC06 con el rival desconectado muestra «Esperando a <nick>» con la cuenta atrás y el turno sigue (sin v-html)', () => {
+        const { props } = friendProps({ rivalAway: { secondsLeft: 105 } });
+        const wrapper = mount(Play, { props });
+
+        expect(wrapper.get('[data-testid=away]').text()).toBe('Esperando a Luis… 1:45');
+        expect(wrapper.get('[data-testid=turn]').exists()).toBe(true);
+        wrapper.unmount();
+
+        const nick = mount(Play, { props: { ...props, rivalNick: '<b>x</b>' } });
+        expect(nick.get('[data-testid=away]').element.innerHTML).not.toContain('<b>');
+        nick.unmount();
+        expect(mount(Play, { props: friendProps().props }).find('[data-testid=away]').exists()).toBe(false);
+    });
+
+    it('CAP18_F02_AC06 la partida terminada por abandono dice quién se desconectó y no muestra el aviso de espera', () => {
+        const { state, props } = friendProps({ rivalAway: { secondsLeft: 5 } });
+        state.over = 'win';
+        state.overReason = 'forfeit';
+        const wrapper = mount(Play, { props: { ...props, view: viewFor(state, 0) } });
+
+        expect(wrapper.get('[data-testid=end-message]').text()).toBe('Tu rival se ha desconectado y pierde por abandono.');
+        expect(wrapper.find('[data-testid=away]').exists()).toBe(false);
+        state.over = 'lose';
+        const lost = mount(Play, { props: { ...props, view: viewFor(state, 0) } });
+        expect(lost.get('[data-testid=end-message]').text()).toContain('Has perdido por abandono');
+    });
 });

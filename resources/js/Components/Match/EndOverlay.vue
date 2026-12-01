@@ -17,6 +17,8 @@ const title = computed(() => ({ win: '¡Has ganado!', lose: 'Has perdido', draw:
 const message = computed(() => {
     if (props.reason === 'grefg') return props.result === 'win' ? 'Tu TheGrefg ha batido el récord.' : 'El TheGrefg del rival ha batido el récord.';
 
+    if (props.reason === 'forfeit') return props.result === 'win' ? 'Tu rival se ha desconectado y pierde por abandono.' : 'Has perdido por abandono: te desconectaste más de 2 minutos.';
+
     return {
         win: 'El canal rival se ha quedado sin viewers.',
         lose: 'Tu canal se ha quedado sin viewers.',
