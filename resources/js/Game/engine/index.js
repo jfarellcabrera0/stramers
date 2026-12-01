@@ -25,6 +25,7 @@ export { buildRandomDeck } from './deck.js';
 export { deriveSeed } from './rng.js';
 export { hasEffect, ownerOf, findUnit } from './core.js';
 export { buildCardIndex, unprogrammedSlugs } from './mechanics.js';
+export { forfeitMatch } from './forfeit.js';
 export { mirrorResult, cardDefsFor, eventSlugs, filterEvents, legalActionsFor, viewFor } from './view.js';
 
 const targetId = (t) => (t === 'face' ? 'face' : t.uid);

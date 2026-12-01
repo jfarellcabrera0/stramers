@@ -66,6 +66,19 @@ class MatchEngine
     }
 
     /**
+     * Abandono (CAP18-F02-AC06): `$loser` pierde. Devuelve lo del canal que se queda (el que gana) y, en `rival`, lo de quien abandona.
+     * Si la partida ya había terminado responde `{error: 'match_over'}`.
+     *
+     * @param  array<int, array<string, mixed>>  $snapshot
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public function forfeit(array $snapshot, array $state, int $loser): array
+    {
+        return $this->withRival($this->run(['op' => 'forfeit', 'snapshot' => $snapshot, 'state' => $state, 'channel' => $loser]));
+    }
+
+    /**
      * En una partida entre dos personas la respuesta lleva `rival` (lo que ve el otro canal); sin él se rechaza aquí, como
      * cualquier respuesta incompleta, y no más tarde con un error 500.
      *

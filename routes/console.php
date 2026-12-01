@@ -13,3 +13,6 @@ Schedule::command('matches:abandon-stale')->hourly()->withoutOverlapping();
 
 // Las invitaciones sin respuesta caducan a los 2 minutos (CAP18-F01-AC02, OQ-018); quien lee o envía también las caduca.
 Schedule::command('invitations:expire')->everyMinute()->withoutOverlapping();
+
+// Presencia en las partidas entre amigos: marca desconectados y cierra los abandonos vencidos (CAP18-F02-AC06, GAP-056).
+Schedule::command('matches:check-presence')->everyMinute()->withoutOverlapping();

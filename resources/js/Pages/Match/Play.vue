@@ -6,6 +6,7 @@ import { getEcho } from '@/echo';
 import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
+import { clock, usePresence } from '@/Game/ui/usePresence.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
@@ -26,6 +27,7 @@ const props = defineProps({
     difficulty: { type: String, default: 'normal' },
     channel: { type: Number, default: 0 }, // mi canal: 0 contra la IA; 0 o 1 entre amigos
     friend: { type: Boolean, default: false }, // partida entre amigos (dos personas)
+    rivalAway: { type: Object, default: null }, // { secondsLeft } si el rival está desconectado (CAP18-F02-AC06)
     rivalNick: { type: String, default: null }, // nick del rival en una partida entre amigos
     reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
     xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
@@ -40,6 +42,11 @@ const send = async (seq, action) => (await window.axios.post(route('match.act', 
 const m = useMatch({
     initial: props, send, root, layer, channel: props.channel, friend: props.friend, matchId: props.matchId,
     userId: usePage().props.auth?.user?.id ?? null, echo: props.friend ? getEcho() : null, fetchView: () => reloadView(router),
+});
+const userId = usePage().props.auth?.user?.id ?? null;
+const presence = usePresence({
+    beat: async () => (await window.axios.post(route('match.heartbeat', props.matchId))).data, echo: props.friend ? getEcho() : null, userId,
+    matchId: props.matchId, initialAway: props.rivalAway, resync: m.resync, enabled: props.friend,
 });
 const me = props.channel;
 const st = computed(() => m.state.value);
@@ -117,6 +124,10 @@ const back = () => router.visit(route('menu'));
                     <button v-if="!friend" class="btn" data-testid="new-game" @click="again">Nueva<span class="lg-only"> partida</span></button>
                 </div>
             </header>
+
+            <p v-if="presence.away.value && !st.over" class="away" role="status" data-testid="away">
+                Esperando a {{ rivalLabel }}… {{ clock(presence.away.value.secondsLeft) }}
+            </p>
 
             <div class="stage">
                 <section
