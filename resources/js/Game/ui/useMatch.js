@@ -10,6 +10,7 @@ import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
 import { useStreamChat } from './useStreamChat.js';
 import { useTableInput } from './useTableInput.js';
+import { useTurnTime } from './useTurnTime.js';
 import { visualsFor } from './visuals.js';
 
 const MAX_VIEWERS = 20;
@@ -43,6 +44,11 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
+
+    // Cuenta atrás del tiempo de turno (CAP18-F02-AC04): solo muestra el plazo del servidor; si vence sin noticias, pide el estado (GAP-052).
+    const turnTime = useTurnTime({
+        countdown: initial.countdownSeconds ?? 15, onTick: () => sound.play('tick'), onStale: () => resyncFromServer(),
+    });
 
     const s = () => state.value;
     const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
@@ -105,6 +111,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         const before = s();
         legal.value = response.legalActions;
         seq = response.seq;
+        if (response.view.over) turnTime.set(null);
+        else if (response.turnEndsIn !== undefined) turnTime.set(response.turnEndsIn);
         if (response.reward) reward.value = response.reward;
         if (response.xp != null) xp.value = response.xp;
         if (response.levelUp) levelUp.value = response.levelUp;
@@ -176,7 +184,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         const view = message.steps[message.steps.length - 1].view;
         ui.busy = true;
         try {
-            await apply({ seq: message.seq, events: [], steps: message.steps, view, legalActions: message.legalActions ?? [], over: view.over }, oldRects);
+            await apply({ seq: message.seq, events: [], steps: message.steps, view, legalActions: message.legalActions ?? [], over: view.over, turnEndsIn: message.turnEndsIn }, oldRects);
         } finally {
             ui.busy = false;
         }
@@ -203,6 +211,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         pushChat({ sys: true, text: first === me ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
         fake(pick(['empieza el directo POG', 'VAMOOOS', 'llego justo', 'a por la W']));
         present(s(), s(), initial.events, {});
+        if (!s().over) turnTime.set(initial.turnEndsIn ?? null);
         if (friend) stopListening = listenRival({ echo, userId, matchId, feed });
     });
     onBeforeUnmount(() => {
@@ -214,7 +223,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
+        state, ui, turnTime, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,

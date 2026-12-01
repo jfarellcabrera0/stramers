@@ -100,6 +100,15 @@ return [
     ],
 
     /*
+    | Tiempo de turno en las partidas entre amigos (CAP18-F02-AC04 y AC05, OT-010, OQ-019): segundos que dura un turno, segundos
+    | finales en los que los dos ven la cuenta atrás y turnos agotados SEGUIDOS tras los que se pierde por abandono.
+    */
+
+    'turn_seconds' => (int) env('STRAMERS_TURN_SECONDS', 75),
+    'turn_countdown_seconds' => 15,
+    'turn_timeouts_to_forfeit' => (int) env('STRAMERS_TURN_TIMEOUTS_TO_FORFEIT', 3),
+
+    /*
     | Desconexión en partidas entre amigos (CAP18-F02-AC06, OQ-018, GAP-056): el navegador late cada 15 s; sin latido durante
     | `presence_timeout_seconds` se le da por desconectado y, si no vuelve en `disconnect_grace_seconds`, pierde por abandono.
     | El umbral (90 s) supera la limitación de temporizadores de las pestañas ocultas (Chrome, hasta uno por minuto tras 5 min): un latido cada 60 s no se marca.

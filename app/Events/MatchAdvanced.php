@@ -39,6 +39,7 @@ class MatchAdvanced implements ShouldBroadcast, ShouldDispatchAfterCommit
         public readonly int $seq,
         public readonly array $steps,
         public readonly array $legalActions,
+        public readonly ?int $turnEndsAt = null,
     ) {}
 
     public function broadcastOn(): PrivateChannel
@@ -51,10 +52,18 @@ class MatchAdvanced implements ShouldBroadcast, ShouldDispatchAfterCommit
         return 'MatchAdvanced';
     }
 
-    /** @return array{matchId: int, seq: int, steps: array<int, mixed>, legalActions: array<int, mixed>} */
+    /**
+     * `turnEndsIn` son los milisegundos que quedan del turno según la hora del SERVIDOR al publicar (null si no hay plazo): el
+     * navegador no usa su propia hora para el plazo (GAP-053).
+     *
+     * @return array{matchId: int, seq: int, steps: array<int, mixed>, legalActions: array<int, mixed>, turnEndsIn: int|null}
+     */
     public function broadcastWith(): array
     {
-        $payload = ['matchId' => $this->matchId, 'seq' => $this->seq, 'steps' => $this->steps, 'legalActions' => $this->legalActions];
+        $payload = [
+            'matchId' => $this->matchId, 'seq' => $this->seq, 'steps' => $this->steps, 'legalActions' => $this->legalActions,
+            'turnEndsIn' => $this->turnEndsAt === null ? null : max(0, $this->turnEndsAt - now()->getTimestampMs()),
+        ];
 
         if (self::encodedSize($this->toId, $payload) > self::MAX_BYTES) {
             $payload['steps'] = [];

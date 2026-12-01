@@ -334,6 +334,11 @@
 
 .match .status .hint { font-size: 18px; }
 
+/* Cuenta atrás del tiempo de turno (últimos segundos): contador pixelado rojo, colores planos y borde duro. */
+.match .countdown { display: flex; align-items: center; gap: 8px; color: var(--live); }
+.match .countdown-num { font-family: var(--font-display); font-size: 22px; line-height: 1; min-width: 2ch; text-align: center; border: 3px solid var(--live); background: var(--panel); box-shadow: 3px 3px 0 var(--shadow); padding: 4px 6px; image-rendering: pixelated; }
+.match .countdown-text { font-size: 16px; line-height: 1; }
+
 .match .card { border-width: 3px; box-shadow: 3px 3px 0 var(--shadow); transition: transform .1s steps(2); }
 
 .match .card .art { background: color-mix(in srgb, var(--c) 28%, var(--ink)); border-bottom: 3px solid var(--shadow); }
@@ -595,6 +600,7 @@
   .match .status { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; align-items: center; }
   .match .status .turn { font-size: 8px; grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .match .status .hint { font-size: 15px; line-height: 1; grid-column: 1; }
+  .match .status .countdown { grid-column: 1; }
   .match .status > div:last-child { grid-column: 2; grid-row: 1 / span 2; }
   .match #endTurn { min-height: 44px; font-size: 9px; padding: 8px 10px; }
   .match .inspect { display: none; }

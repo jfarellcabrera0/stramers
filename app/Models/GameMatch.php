@@ -38,6 +38,7 @@ class GameMatch extends Model
             'last_response' => 'array',
             'stats' => 'array',
             'finished_at' => 'datetime',
+            'turn_ends_at' => 'datetime',
             'seen_at_0' => 'datetime',
             'seen_at_1' => 'datetime',
             'away_channel' => 'integer',

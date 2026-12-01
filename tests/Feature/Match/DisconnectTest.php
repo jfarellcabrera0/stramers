@@ -197,7 +197,7 @@ class DisconnectTest extends TestCase
         }
         $this->assertNull($match->fresh()->away_channel);
         Event::assertNotDispatched(RivalPresenceChanged::class);
-        Queue::assertNothingPushed();
+        Queue::assertNotPushed(ForfeitIfAway::class);
     }
 
     public function test_ca_p18_f02_a_c06_el_turno_sigue_corriendo_con_el_rival_desconectado(): void
@@ -211,7 +211,8 @@ class DisconnectTest extends TestCase
         $this->sweep(); // el que espera lleva demasiado sin latido
         $this->assertSame($match->channelOf($waiting), $match->fresh()->away_channel);
 
-        // Quien tiene el turno sigue jugando: la acción se aplica y la ausencia del otro no se toca.
+        // Quien tiene el turno sigue jugando (su plazo de turno sigue vigente): la acción se aplica y la ausencia del otro no se toca.
+        $match->forceFill(['turn_ends_at' => now()->addSeconds(60)])->save();
         $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk();
         $this->assertSame(1, $match->fresh()->seq);
         $this->assertSame($match->channelOf($waiting), $match->fresh()->away_channel);
@@ -230,6 +231,7 @@ class DisconnectTest extends TestCase
         $this->assertSame($match->channelOf($active), $match->fresh()->away_channel);
 
         // Su acción por POST (sin latido ni recarga) lo da por vuelto y avisa al rival.
+        $match->forceFill(['turn_ends_at' => now()->addSeconds(60)])->save();
         $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk();
         $this->assertNull($match->fresh()->away_channel);
         Event::assertDispatched(RivalPresenceChanged::class, fn ($e) => ! $e->away && $e->toId === $waiting->id);
@@ -247,7 +249,7 @@ class DisconnectTest extends TestCase
 
         $this->assertNull($solo->fresh()->away_channel);
         $this->assertNull($friend->fresh()->away_channel);
-        Queue::assertNothingPushed();
+        Queue::assertNotPushed(ForfeitIfAway::class);
     }
 
     public function test_ca_p18_f02_a_c06_el_plazo_de_gracia_sale_de_la_configuracion(): void

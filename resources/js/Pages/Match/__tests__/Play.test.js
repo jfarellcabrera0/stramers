@@ -114,13 +114,13 @@ describe('pantalla de la partida', () => {
         wrapper.unmount();
     });
 
-    it('CAP18_F02_AC06 la partida terminada por abandono dice quién se desconectó y no muestra el aviso de espera', () => {
+    it('CAP18_F02_AC06 la partida terminada por abandono dice que se perdió por abandono y no muestra el aviso de espera', () => {
         const { state, props } = friendProps({ rivalAway: { secondsLeft: 5 } });
         state.over = 'win';
         state.overReason = 'forfeit';
         const wrapper = mount(Play, { props: { ...props, view: viewFor(state, 0) } });
 
-        expect(wrapper.get('[data-testid=end-message]').text()).toBe('Tu rival se ha desconectado y pierde por abandono.');
+        expect(wrapper.get('[data-testid=end-message]').text()).toBe('Tu rival ha perdido por abandono.');
         expect(wrapper.find('[data-testid=away]').exists()).toBe(false);
         state.over = 'lose';
         const lost = mount(Play, { props: { ...props, view: viewFor(state, 0) } });

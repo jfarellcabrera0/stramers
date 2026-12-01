@@ -241,6 +241,7 @@ class FriendMatchEngineTest extends TestCase
 
     public function test_ca_p18_f02_a_c03_el_reintento_del_ultimo_seq_solo_lo_contesta_quien_actuo(): void
     {
+        $this->freezeTime(); // el plazo restante (turnEndsIn) depende de la hora del servidor
         [$match, $a, $b] = $this->friendMatch();
         [$active, $waiting] = $this->turnOrder($match, $a, $b);
         $first = $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk()->json();

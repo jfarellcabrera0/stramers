@@ -3,7 +3,7 @@
 // Contrato de Inertia: con un error de red o una respuesta HTTP de error NO rechaza ni llama a `onSuccess`: solo llama a
 // `onNetworkError`/`onHttpException` y a `onFinish`. Por eso se resuelve con `null` en `onFinish`: la cola del rival no se queda colgada.
 
-const ONLY = ['seq', 'view', 'legalActions', 'reward', 'xp', 'levelUp', 'achievements'];
+const ONLY = ['seq', 'view', 'legalActions', 'reward', 'xp', 'levelUp', 'achievements', 'turnEndsIn'];
 
 /** @returns {Promise<object|null>} las props nuevas, o `null` si no se pudo (red, error HTTP o visita cancelada) */
 export function reloadView(router) {

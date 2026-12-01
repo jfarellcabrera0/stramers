@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\Difficulty;
 use App\Enums\MatchStatus;
-use App\Events\MatchAdvanced;
 use App\Models\Card;
 use App\Models\Deck;
 use App\Models\GameMatch;
@@ -29,6 +28,9 @@ class MatchService
         private readonly MatchLifecycle $lifecycle,
         private readonly Progression $progression,
         private readonly MatchAchievements $matchAchievements,
+        private readonly TurnDeadline $deadlines,
+        private readonly TurnTimeouts $timeouts,
+        private readonly RivalNotifier $notifier,
     ) {}
 
     /**
@@ -117,6 +119,14 @@ class MatchService
         if ($seq === $match->seq && (! $match->isFriend() || $match->last_response['actor'] === $channel)) {
             return [200, $last];
         }
+        // Con el plazo del turno vencido (y el trabajo aún sin ejecutar) la acción no se acepta: se pasa el turno ahora, en esta
+        // misma petición, y se responde con el estado nuevo. Así actuar tarde no esquiva el contador de turnos agotados (GAP-053).
+        if ($match->isFriend() && $match->status === MatchStatus::Started && $match->turn_ends_at !== null && $match->turn_ends_at->lte(now())) {
+            $this->timeouts->expire($match->id);
+            $match = GameMatch::findOrFail($match->id);
+
+            return [409, ['error' => 'turn_expired'] + MatchResponse::forChannel($match->last_response, $channel)];
+        }
         if ($match->isFriend() && $match->status === MatchStatus::Started && ($last['view']['cur'] ?? null) !== $channel) {
             return [409, ['error' => 'not_your_turn'] + $last];
         }
@@ -146,6 +156,19 @@ class MatchService
             'state' => json_encode($result['state']),
             'last_response' => json_encode($response),
         ];
+        $newTurn = false;
+        $deadline = $match->turn_ends_at; // el plazo del turno en curso no cambia por jugar dentro de él
+        if ($match->isFriend()) {
+            // Quien actúa tiene el contador de turnos agotados a cero (CAP18-F02-AC05, GAP-053).
+            $values["timeouts_{$channel}"] = 0;
+            if ($result['over'] !== null) {
+                $deadline = null;
+            } elseif ($result['state']['turn'] !== $match->state['turn'] || $deadline === null) { // empieza un turno: plazo nuevo
+                $deadline = $this->deadlines->newDeadline();
+                $newTurn = true;
+            }
+            $values['turn_ends_at'] = $deadline;
+        }
         if ($result['over'] !== null) {
             $values += [
                 'status' => MatchStatus::Finished->value,
@@ -193,29 +216,14 @@ class MatchService
         }
 
         if ($match->isFriend()) {
-            $this->notifyRival($match, $seq, $response, $channel);
+            // Difunde al rival lo que ve de la acción (CAP18-F02-AC02, GAP-050) y, si empieza un turno, programa su vencimiento.
+            $this->notifier->rival($match, $seq, $response, $channel, $deadline);
+            if ($newTurn) {
+                $this->deadlines->schedule($match->id, $result['state']['turn'], $deadline);
+            }
         }
 
         return [200, MatchResponse::forChannel($response, $channel)];
-    }
-
-    /**
-     * Difunde al rival lo que ve de la acción (CAP18-F02-AC02): su `MatchResponse` ya filtrado, en un solo paso. El canal lo
-     * decide el servidor. La acción no depende del websocket: si publicar falla, la partida sigue por HTTP y el rival se
-     * resincroniza al recargar o al ver un hueco de `seq` (GAP-050).
-     *
-     * @param  array<string, mixed>  $response  `MatchResponse::friend`
-     */
-    private function notifyRival(GameMatch $match, int $seq, array $response, int $channel): void
-    {
-        $rival = $response['channels'][1 - $channel];
-        $toId = $channel === 0 ? $match->opponent_id : $match->user_id;
-
-        try {
-            MatchAdvanced::dispatch($toId, $match->id, $seq, [['events' => $rival['events'], 'view' => $rival['view']]], $rival['legalActions']);
-        } catch (\Throwable $e) {
-            report($e);
-        }
     }
 
     /**
