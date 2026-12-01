@@ -39,27 +39,27 @@ export const fillTemplate = (template, ctx) => template.replace('{card}', ctx.ca
 
 /**
  * Reacciones del chat a los eventos de una acción: [{ type, ctx }]. `nameOf(uid)` da el nombre de un creador.
- * `mine` indica de qué lado ocurre algo (true = tu canal, false = el rival).
+ * `mine` indica de qué lado ocurre algo (true = tu canal, false = el rival). `me` es el canal de quien mira (CAP18-F02-AC07).
  */
-export function reactionsFor(events, nameOf, cards) {
+export function reactionsFor(events, nameOf, cards, me = 0) {
     const out = [];
     const attacked = events.some((e) => e.type === 'attack');
 
     for (const e of events) {
         switch (e.type) {
             case 'play':
-                out.push({ type: e.category, ctx: { card: cards[e.card]?.name, mine: e.channel === 0 } });
+                out.push({ type: e.category, ctx: { card: cards[e.card]?.name, mine: e.channel === me } });
                 break;
             case 'death':
-                out.push({ type: 'kill', ctx: { card: nameOf(e.uid), mine: e.channel === 0 } });
+                out.push({ type: 'kill', ctx: { card: nameOf(e.uid), mine: e.channel === me } });
                 break;
             case 'damage':
                 if (e.target !== 'face') break;
-                if (e.channel === 1) out.push({ type: attacked && e.amount >= 5 ? 'bigHit' : 'hit', ctx: { n: e.amount } });
+                if (e.channel !== me) out.push({ type: attacked && e.amount >= 5 ? 'bigHit' : 'hit', ctx: { n: e.amount } });
                 else out.push({ type: 'gotHit', ctx: { n: e.amount } });
                 break;
             case 'lowViewers':
-                out.push({ type: e.channel === 1 ? 'rivalLow' : 'meLow', ctx: {} });
+                out.push({ type: e.channel !== me ? 'rivalLow' : 'meLow', ctx: {} });
                 break;
             case 'combo':
                 out.push({ type: 'combo', ctx: {} });

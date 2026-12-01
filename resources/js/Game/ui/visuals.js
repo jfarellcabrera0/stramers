@@ -6,9 +6,10 @@ const faceKey = (channel) => `face${channel}`;
 /**
  * @param {Array} events eventos de una acción
  * @param {Record<string, {name: string}>} cards cartas del motor (por slug)
+ * @param {number} me canal de quien mira (0 contra la IA; 0 o 1 entre amigos)
  * @returns {{floats: Array, dying: number[], entered: number[], hit: number[], shake: boolean, sounds: string[]}}
  */
-export function visualsFor(events, cards) {
+export function visualsFor(events, cards, me = 0) {
     const v = { floats: [], dying: [], entered: [], hit: [], shake: false, sounds: [] };
     const float = (key, text, kind) => v.floats.push({ key: String(key), text, kind });
 
@@ -32,7 +33,7 @@ export function visualsFor(events, cards) {
             case 'bits': float(faceKey(e.channel), `+${e.amount} bits`, 'bit'); break;
             case 'comeback': float(faceKey(e.channel), '+1 bit', 'bit'); break;
             case 'cast': float('center', cards[e.card]?.name ?? e.card, 'cast'); break;
-            case 'turnStart': float('center', e.channel === 1 ? 'TURNO RIVAL' : 'TU TURNO', 'banner'); break;
+            case 'turnStart': float('center', e.channel === me ? 'TU TURNO' : 'TURNO RIVAL', 'banner'); break;
             case 'combo': float('center', '¡COMBO! ILLOJUAN', 'banner'); v.shake = true; v.sounds.push('combo'); break;
             case 'death': v.dying.push(e.uid); break;
             case 'enter': v.entered.push(e.uid); break;
