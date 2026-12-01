@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowR
 import { DONATIONS, reactionsFor } from './chat.js';
 import { logLines, makeNameOf } from './describe.js';
 import { allEvents, hasSteps, playSteps } from './aiSteps.js';
+import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
 import { createRivalFeed, listenRival } from './rivalFeed.js';
 import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
@@ -32,8 +33,10 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const cards = {};
     const withCards = (view) => Object.assign(cards, view.cards) && { ...view, cards: { ...cards } };
 
-    const state = shallowRef(withCards(initial.view));
-    const legal = shallowRef(initial.legalActions);
+    // Si empieza la IA (CAP11-F01-AC16) se abre en lo que el jugador veía antes de su turno y sin acciones hasta acabar de reproducirlo.
+    const opening = hasOpening(initial, matchId);
+    const state = shallowRef(withCards(opening ? initial.initialView : initial.view));
+    const legal = shallowRef(opening ? [] : initial.legalActions);
     const me = channel;
     const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS] });
     const sfxOn = ref(sound.on);
@@ -190,6 +193,17 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         }
     }
 
+    /** Reproduce el primer turno de la IA sobre la vista previa; al acabar queda el estado visible real (CAP11-F01-AC16). */
+    async function playOpening() {
+        markOpeningPlayed(matchId);
+        ui.busy = true;
+        try {
+            await apply({ seq: initial.seq, events: [], steps: initial.steps, view: initial.view, legalActions: initial.legalActions, over: initial.over, turnEndsIn: initial.turnEndsIn }, {});
+        } finally {
+            ui.busy = false;
+        }
+    }
+
     /** Recarga el estado visible del servidor y lo deja como único estado (sin animar): hueco de `seq`, reconexión o recarga. */
     async function resyncFromServer() {
         const data = await fetchView?.();
@@ -210,8 +224,9 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         const first = s().firstChannel;
         pushChat({ sys: true, text: first === me ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
         fake(pick(['empieza el directo POG', 'VAMOOOS', 'llego justo', 'a por la W']));
-        present(s(), s(), initial.events, {});
-        if (!s().over) turnTime.set(initial.turnEndsIn ?? null);
+        present(s(), s(), opening ? initial.events : allEvents(initial), {});
+        if (opening) playOpening();
+        else if (!s().over) turnTime.set(initial.turnEndsIn ?? null);
         if (friend) stopListening = listenRival({ echo, userId, matchId, feed });
     });
     onBeforeUnmount(() => {
