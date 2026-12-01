@@ -69,6 +69,20 @@ class GameMatch extends Model
         return $this->isFriend() && $user->id === $this->opponent_id ? 1 : null;
     }
 
+    /**
+     * El resultado desde el punto de vista del usuario (GAP-042): `result` guarda el del canal 0, así que para el invitado
+     * (canal 1) la victoria es derrota y al revés; el empate no cambia. null si no juega en ella o no hay resultado.
+     */
+    public function resultFor(User $user): ?string
+    {
+        $channel = $this->channelOf($user);
+        if ($channel === null || $this->result === null) {
+            return null;
+        }
+
+        return $channel === 1 ? (['win' => 'lose', 'lose' => 'win'][$this->result] ?? $this->result) : $this->result;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

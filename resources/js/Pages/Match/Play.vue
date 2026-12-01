@@ -12,6 +12,7 @@ import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
+import InvitationNotice from '@/Components/Invitations/InvitationNotice.vue';
 
 // Partida dirigida por el servidor (ADR-0006), contra la IA o entre amigos (ADR-0008): la pantalla recibe el estado visible de
 // su canal, nunca la semilla ni la mano del rival.
@@ -83,6 +84,16 @@ const peekHand = computed(() => {
 });
 
 const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
+// Revancha (CAP18-F03-AC03, GAP-060): el servidor decide a quién invita; aquí solo se pide y se muestra el motivo si no se pudo.
+const rematch = ref({ busy: false, error: '' });
+const askRematch = () => {
+    rematch.value = { busy: true, error: '' };
+    router.post(route('match.rematch', props.matchId), {}, {
+        preserveState: true, preserveScroll: true, only: ['invitations', 'errors', 'flash'],
+        onError: (errors) => (rematch.value.error = errors.invitation ?? 'No se ha podido pedir la revancha. Inténtalo de nuevo.'),
+        onFinish: () => (rematch.value.busy = false),
+    });
+};
 const back = () => router.visit(route('menu'));
 </script>
 
@@ -184,7 +195,8 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" @again="again" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
+        <InvitationNotice v-if="friend" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>

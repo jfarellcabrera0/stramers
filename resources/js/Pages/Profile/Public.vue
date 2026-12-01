@@ -47,6 +47,7 @@ const cells = computed(() =>
             <p class="mt-2 flex flex-wrap gap-2">
                 <Chip v-for="d in difficulties" :key="d.key">{{ d.label }} V {{ profile.record[d.key]?.wins ?? 0 }} · D {{ profile.record[d.key]?.losses ?? 0 }}</Chip>
             </p>
+            <p class="mt-2" data-testid="friend-record">Contra amigos V {{ profile.friend_record?.wins ?? 0 }} · D {{ profile.friend_record?.losses ?? 0 }}</p>
         </Panel>
 
         <Panel class="mb-4">
