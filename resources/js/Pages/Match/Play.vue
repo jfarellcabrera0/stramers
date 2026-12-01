@@ -3,6 +3,7 @@ import '../../../css/match.css';
 import { computed, ref } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { getEcho } from '@/echo';
+import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
@@ -34,18 +35,9 @@ const props = defineProps({
 const root = ref(null);
 const layer = ref(null);
 const send = async (seq, action) => (await window.axios.post(route('match.act', props.matchId), { seq, action })).data;
-// Resincronización (CAP18-F02-AC02): el estado visible actual de la partida, con una recarga parcial de esta misma página.
-const fetchState = () => new Promise((resolve, reject) => router.reload({
-    only: ['seq', 'view', 'legalActions', 'reward', 'xp', 'levelUp', 'achievements'],
-    preserveScroll: true,
-    preserveState: true,
-    onSuccess: (page) => resolve(page.props),
-    onError: reject,
-    onCancel: () => resolve(null),
-}));
 const m = useMatch({
     initial: props, send, root, layer, channel: props.channel, friend: props.friend, matchId: props.matchId,
-    userId: usePage().props.auth?.user?.id ?? null, echo: props.friend ? getEcho() : null, fetchState,
+    userId: usePage().props.auth?.user?.id ?? null, echo: props.friend ? getEcho() : null, fetchView: () => reloadView(router),
 });
 const me = props.channel;
 const st = computed(() => m.state.value);
@@ -192,7 +184,7 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" @again="again" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" @again="again" @back="back" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
 </template>

@@ -15,15 +15,19 @@ use Illuminate\Foundation\Events\Dispatchable;
  * Seguridad: el servidor decide el canal (`$toId` es el id del rival, nunca un dato del navegador) y los `steps` son los del
  * `MatchResponse` del canal del rival, ya filtrados por el motor (`viewFor`/`filterEvents`): su mano, nunca la de quien
  * actuó, ni la semilla, ni el orden de los mazos, ni el estado del azar. Sin eventos de cliente (`whisper`).
- * Carga mínima `{ matchId, seq, steps, legalActions }` (GAP-050); si pasa de `MAX_BYTES` viaja sin pasos y el navegador
- * se resincroniza con `GET /partidas/{match}` (Reverb rechaza cuerpos de más de 10 000 bytes).
+ * Carga mínima `{ matchId, seq, steps, legalActions }` (GAP-050); si el cuerpo que se envía a Reverb pasa de `MAX_BYTES` viaja
+ * sin pasos y el navegador se resincroniza con `GET /partidas/{match}` (Reverb rechaza peticiones de más de 10 000 bytes).
  */
 class MatchAdvanced implements ShouldBroadcast, ShouldDispatchAfterCommit
 {
     use Dispatchable, InteractsWithSockets;
 
-    /** Por debajo del `max_request_size` de Reverb (10 000 bytes) con margen para el sobre del mensaje. */
-    public const MAX_BYTES = 8500;
+    /**
+     * Tamaño máximo del CUERPO ya codificado que recibe Reverb (`{name, data, channels}` con `data` como cadena JSON: las comillas
+     * se escapan dos veces). Su `max_request_size` (10 000, `config/reverb.php`) cuenta además las cabeceras HTTP y la firma
+     * (~450 bytes): 10 000 - 450 = 9 550, y se deja margen hasta 9 000.
+     */
+    public const MAX_BYTES = 9000;
 
     /**
      * @param  array<int, array{events: array<int, array<string, mixed>>, view: array<string, mixed>}>  $steps
@@ -52,11 +56,22 @@ class MatchAdvanced implements ShouldBroadcast, ShouldDispatchAfterCommit
     {
         $payload = ['matchId' => $this->matchId, 'seq' => $this->seq, 'steps' => $this->steps, 'legalActions' => $this->legalActions];
 
-        if (strlen((string) json_encode($payload)) > self::MAX_BYTES) {
+        if (self::encodedSize($this->toId, $payload) > self::MAX_BYTES) {
             $payload['steps'] = [];
             $payload['legalActions'] = [];
         }
 
         return $payload;
+    }
+
+    /**
+     * Bytes del cuerpo que el difusor envía a Reverb para esta carga (no el JSON de la carga a secas: `data` va como cadena
+     * dentro del sobre y se escapa otra vez).
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public static function encodedSize(int $toId, array $payload): int
+    {
+        return strlen((string) json_encode(['name' => 'MatchAdvanced', 'data' => json_encode($payload), 'channels' => ['private-player.'.$toId]]));
     }
 }

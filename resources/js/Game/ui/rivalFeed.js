@@ -1,4 +1,4 @@
-// La jugada del rival por websocket (CAP18-F02-AC02, ADR-0008): el servidor difunde por el canal privado del jugador
+// La acción del rival por websocket (CAP18-F02-AC02, ADR-0008): el servidor difunde por el canal privado del jugador
 // `MatchAdvanced { matchId, seq, steps, legalActions }` (ya filtrado para él). Aquí se ordena la entrega: se aplica por `seq`,
 // uno a uno, se descartan los repetidos y, si falta alguno (o el mensaje viene sin pasos), se pide el estado visible al servidor
 // (`GET /partidas/{match}`) en lugar de adivinar. La acción nunca depende del websocket: sin él la partida sigue por HTTP.
@@ -51,8 +51,11 @@ export function listenRival({ echo, userId, matchId, feed }) {
     };
     channel.listen('.MatchAdvanced', onMessage);
 
-    // Al quedar suscrito (también al reconectar, Pusher se vuelve a suscribir) se pueden haber perdido mensajes, y entre que la
-    // página se sirvió y la suscripción se confirmó pasa un rato: se pide el estado visible. Echo no permite retirar este oyente.
+    // Entre que la página se sirvió y este oyente existe se pueden haber perdido mensajes, y Pusher no repite
+    // `subscription_succeeded` en un canal ya suscrito (el aviso de invitaciones suscribió `player.{id}` antes de llegar aquí):
+    // se pide el estado visible una vez al montar, sin esperar al `subscribed`. Además, al quedar suscrito (y en cada reconexión,
+    // que sí lo repite) se vuelve a pedir. Echo no permite retirar este último oyente: `stopped` lo anula al salir.
+    feed.resync();
     let stopped = false;
     channel.subscribed?.(() => {
         if (!stopped) feed.resync();

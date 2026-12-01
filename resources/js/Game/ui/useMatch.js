@@ -17,12 +17,12 @@ const MAX_VIEWERS = 20;
 /**
  * @param {{initial: {seq: number, view: object, legalActions: Array, events: Array}, send: (seq: number, action: object) => Promise<object>,
  *   root: {value: HTMLElement|null}, layer: {value: HTMLElement|null}, channel?: number, friend?: boolean, matchId?: number,
- *   userId?: number, echo?: object|null, fetchState?: () => Promise<object>}} options
+ *   userId?: number, echo?: object|null, fetchView?: () => Promise<object|null>}} options
  *   `send` devuelve la respuesta del servidor `{seq, events, view, legalActions, over}`; en un 409 lanza el error con `response.data`.
- *   `channel` es mi canal (0 contra la IA; 0 o 1 entre amigos). En una partida entre amigos (`friend`), `echo` escucha la jugada
- *   del rival en `private-player.{userId}` y `fetchState` pide el estado visible (`GET /partidas/{match}`) para resincronizar.
+ *   `channel` es mi canal (0 contra la IA; 0 o 1 entre amigos). En una partida entre amigos (`friend`), `echo` escucha la acción
+ *   del rival en `private-player.{userId}` y `fetchView` pide el estado visible (`GET /partidas/{match}`) para resincronizar.
  */
-export function useMatch({ initial, send, root, layer, channel = 0, friend = false, matchId = null, userId = null, echo = null, fetchState = null }) {
+export function useMatch({ initial, send, root, layer, channel = 0, friend = false, matchId = null, userId = null, echo = null, fetchView = null }) {
     const mq = window.matchMedia('(max-width: 600px)');
     const compact = ref(mq.matches);
     const onMq = () => (compact.value = mq.matches);
@@ -154,7 +154,9 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         const oldRects = root.value ? captureRects(root.value) : {};
         ui.busy = true;
         try {
-            await apply(await sendOnce(action), oldRects);
+            const response = await sendOnce(action);
+            // Si una resincronización ya llevó la pantalla más allá (llegó antes que esta respuesta), el estado no retrocede.
+            if (response.seq > seq) await apply(response, oldRects);
         } catch (error) {
             const data = error?.response?.data;
             // 409: la partida ya iba por otro punto (otra pestaña o un reintento): se retoma desde el estado del servidor.
@@ -168,7 +170,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         }
     }
 
-    /** La jugada del rival llegada por websocket: sus pasos se reproducen como el turno de la IA y se bloquea la mesa mientras (CAP18-F02-AC02). */
+    /** La acción del rival llegada por websocket: sus pasos se reproducen como el turno de la IA y se bloquea la mesa mientras (CAP18-F02-AC02). */
     async function playRival(message) {
         const oldRects = root.value ? captureRects(root.value) : {};
         const view = message.steps[message.steps.length - 1].view;
@@ -182,7 +184,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
     /** Recarga el estado visible del servidor y lo deja como único estado (sin animar): hueco de `seq`, reconexión o recarga. */
     async function resyncFromServer() {
-        const data = await fetchState?.();
+        const data = await fetchView?.();
         if (!data || data.seq <= seq) return;
         await apply({ ...data, events: [], steps: [] }, {});
     }

@@ -68,4 +68,17 @@ describe('pantalla de la partida', () => {
             wrapper.unmount();
         }
     });
+
+    it('CAP18_F02_AC02 al terminar una partida entre amigos no hay «Otra partida» (crearía una contra la IA) y sí «Volver al menú»', () => {
+        const state = createMatch({ cards, decks: [PLAIN_DECK, PLAIN_DECK], humans: [0, 1], seed: '0123456789abcdef0123456789abcdef' });
+        state.over = 'win';
+        const props = { matchId: 1, seq: 3, view: viewFor(state, 0), legalActions: [], channel: 0, friend: true, rivalNick: 'Luis' };
+
+        const wrapper = mount(Play, { props });
+        expect(wrapper.find('[data-testid=again]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid=back]').exists()).toBe(true);
+
+        const single = mount(Play, { props: { ...props, friend: false } });
+        expect(single.find('[data-testid=again]').exists()).toBe(true);
+    });
 });

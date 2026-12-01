@@ -9,6 +9,7 @@ const props = defineProps({
     reward: { type: Object, default: null }, // { coins, dailyCapReached }: solo la victoria da monedas (CAP11-F02)
     levelUp: { type: Object, default: null }, // { from, level, levels[], coins }: niveles cruzados con la partida (CAP13-F01-AC03)
     achievements: { type: Array, default: () => [] }, // [{ slug, name, icon, reward }]: logros desbloqueados con la partida (CAP14-F01-AC05)
+    friend: { type: Boolean, default: false }, // partida entre amigos: sin «Otra partida» (crearía una contra la IA; la revancha es de v0.3/10)
 });
 defineEmits(['again', 'back']);
 
@@ -40,7 +41,7 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
             <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
             <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins">+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
             <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>
-            <button class="btn primary" data-testid="again" @click="$emit('again')">Otra partida</button>
+            <button v-if="!friend" class="btn primary" data-testid="again" @click="$emit('again')">Otra partida</button>
             <button class="btn" data-testid="back" @click="$emit('back')">Volver al menú</button>
         </div>
     </div>

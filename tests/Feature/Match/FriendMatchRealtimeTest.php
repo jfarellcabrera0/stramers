@@ -21,7 +21,7 @@ use Tests\Feature\Match\Concerns\BuildsMatchTables;
 use Tests\TestCase;
 
 /**
- * La jugada del rival en tiempo real (v0.3/07, ADR-0008): cuando un jugador actúa, el servidor difunde al canal privado
+ * La acción del rival en tiempo real (v0.3/07, ADR-0008): cuando un jugador actúa, el servidor difunde al canal privado
  * del OTRO los pasos de esa acción ya filtrados para él. Corre con el Node real; el websocket (Reverb) queda simulado con
  * `Event::fake` / `Event::listen` (pendiente de integración: Reverb real y dos navegadores).
  */
@@ -81,49 +81,66 @@ class FriendMatchRealtimeTest extends TestCase
             foreach ($match->state['seed'] as $word) {
                 $this->assertStringNotContainsString((string) $word, $json);
             }
-            // Lo que roba quien actuó (al empezar su turno el rival, lo suyo) viaja filtrado: el rival ve su propia carta.
+            // Carga mínima: solo seq, pasos y acciones legales del rival (las que el servidor guardó para su canal).
+            $this->assertSame(['matchId', 'seq', 'steps', 'legalActions'], array_keys($payload));
+            $this->assertSame(['events', 'view'], array_keys($payload['steps'][0]));
+            $this->assertSame('MatchAdvanced', $event->broadcastAs());
+            $this->assertLessThan(MatchAdvanced::MAX_BYTES, MatchAdvanced::encodedSize($event->toId, $payload));
             $this->assertSame($payload['legalActions'], $match->fresh()->last_response['channels'][1 - $channel]['legalActions']);
 
             return true;
         });
     }
 
-    public function test_ca_p18_f02_a_c02_la_carga_es_minima_y_no_lleva_nada_mas_que_seq_pasos_y_acciones(): void
+    /** Deja a `$channel` con el turno, 10 bits y esa mano, y la respuesta guardada de cada canal coherente con el estado. */
+    private function tableFor(GameMatch $match, int $channel, array $hand): GameMatch
     {
-        Event::fake([MatchAdvanced::class]);
-        [$match, $active] = $this->friendMatch();
+        $state = $match->state;
+        $state['nextUid'] = 1000;
+        $state['cur'] = $channel;
+        $state['channels'][$channel]['bits'] = 10;
+        $state['channels'][$channel]['maxBits'] = 10;
+        $state['channels'][$channel]['hand'] = array_map(fn ($slug, $i) => ['cid' => 800 + $i, 'id' => $slug], $hand, array_keys($hand));
+        $match->state = $state;
+        $engine = app(MatchEngine::class);
+        $match->last_response = ['seq' => $match->seq, 'actor' => 1 - $channel, 'channels' => array_map(
+            fn ($c) => ['seq' => $match->seq] + ($v = $engine->view($match->catalog_snapshot, $state, $c)) + ['events' => []],
+            [0, 1]
+        )];
+        $match->save();
 
-        $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk();
-
-        Event::assertDispatched(MatchAdvanced::class, function (MatchAdvanced $event) {
-            $payload = $event->broadcastWith();
-            $this->assertSame(['matchId', 'seq', 'steps', 'legalActions'], array_keys($payload));
-            $this->assertSame(['events', 'view'], array_keys($payload['steps'][0]));
-            $this->assertSame('MatchAdvanced', $event->broadcastAs());
-            $this->assertLessThan(MatchAdvanced::MAX_BYTES, strlen(json_encode($payload)));
-
-            return true;
-        });
+        return $match->fresh();
     }
 
-    public function test_ca_p18_f02_a_c02_los_eventos_de_cartas_robadas_no_dicen_cual_es_para_el_rival(): void
+    public function test_ca_p18_f02_a_c02_las_cartas_que_roba_o_quema_quien_actua_no_se_dicen_al_rival(): void
     {
-        Event::fake([MatchAdvanced::class]);
-        [$match, $active, $waiting] = $this->friendMatch();
-        $channel = $match->channelOf($active);
+        // ElMillor (Slots) da una carta a quien lo juega: la roba, o la quema con la mano llena. El rival no ve cuál.
+        foreach (['draw' => ['millor'], 'burn' => ['millor', ...array_fill(0, 8, 'streamer')]] as $type => $hand) {
+            Event::fake([MatchAdvanced::class]);
+            [$match, $active] = $this->friendMatch();
+            $channel = $match->channelOf($active);
+            $match = $this->tableFor($match, $channel, $hand);
+            $own = $match->last_response['channels'][$channel]['view']['channels'][$channel]['hand'];
+            $this->assertSame('millor', $own[0]['id']);
 
-        // Pasa el turno: el rival roba al empezar el suyo (lo ve él), y quien actuó no roba nada.
-        $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk();
+            $this->act($active, $match, 1, ['type' => 'play', 'handIndex' => 0, 'targets' => []])->assertOk();
 
-        Event::assertDispatched(MatchAdvanced::class, function (MatchAdvanced $event) use ($channel) {
-            foreach ($event->broadcastWith()['steps'][0]['events'] as $e) {
-                if (in_array($e['type'], ['draw', 'burn'], true) && $e['channel'] === $channel) {
+            Event::assertDispatched(MatchAdvanced::class, function (MatchAdvanced $event) use ($channel, $type) {
+                $events = $event->broadcastWith()['steps'][0]['events'];
+                $hidden = array_values(array_filter($events, fn ($e) => $e['type'] === $type && $e['channel'] === $channel));
+                $this->assertNotEmpty($hidden, "La acción debe generar un evento {$type} de quien actúa.");
+                foreach ($hidden as $e) {
                     $this->assertNull($e['card'], 'La carta que roba o quema quien actuó no sale.');
                 }
-            }
+                foreach ($events as $e) {
+                    if ($e['type'] === 'effect' && array_key_exists('gained', $e)) {
+                        $this->assertNull($e['gained'], 'Ni la que gana con Slots.');
+                    }
+                }
 
-            return true;
-        });
+                return true;
+            });
+        }
     }
 
     public function test_ca_p18_f02_a_c02_el_canal_lo_decide_el_servidor_y_no_hay_difusion_si_la_accion_falla(): void
@@ -181,11 +198,35 @@ class FriendMatchRealtimeTest extends TestCase
         });
     }
 
-    public function test_ca_p18_f02_a_c02_si_la_carga_pasa_del_limite_viaja_sin_pasos_y_el_rival_se_resincroniza(): void
+    public function test_ca_p18_f02_a_c02_el_limite_se_mide_sobre_el_cuerpo_enviado_a_reverb_no_sobre_el_json_simple(): void
     {
-        $event = new MatchAdvanced(7, 3, 9, [['events' => [], 'view' => ['filler' => str_repeat('x', MatchAdvanced::MAX_BYTES)]]], [['type' => 'endTurn']]);
+        $make = fn (string $filler) => new MatchAdvanced(7, 3, 9, [['events' => [], 'view' => ['filler' => $filler]]], [['type' => 'endTurn']]);
+        $size = fn (string $filler) => MatchAdvanced::encodedSize(7, ['matchId' => 3, 'seq' => 9, 'steps' => [['events' => [], 'view' => ['filler' => $filler]]], 'legalActions' => [['type' => 'endTurn']]]);
 
-        $this->assertSame(['matchId' => 3, 'seq' => 9, 'steps' => [], 'legalActions' => []], $event->broadcastWith());
+        // Frontera exacta con texto llano: en el límite viaja entero, un byte más y se recorta.
+        $fits = str_repeat('x', MatchAdvanced::MAX_BYTES - $size(''));
+        $this->assertSame(MatchAdvanced::MAX_BYTES, $size($fits));
+        $this->assertCount(1, $make($fits)->broadcastWith()['steps']);
+        $this->assertSame(['matchId' => 3, 'seq' => 9, 'steps' => [], 'legalActions' => []], $make($fits.'x')->broadcastWith());
+
+        // Con comillas el cuerpo crece el doble que el JSON simple: la carga real (steps de partidas) las lleva a miles. Con el
+        // JSON a secas por debajo del límite antiguo (8 500), el cuerpo enviado ya pasa de 10 000 y debe recortarse.
+        $quotes = str_repeat('"', 2400);
+        $simple = strlen(json_encode(['matchId' => 3, 'seq' => 9, 'steps' => [['events' => [], 'view' => ['filler' => $quotes]]], 'legalActions' => [['type' => 'endTurn']]]));
+        $this->assertLessThan(8500, $simple);
+        $this->assertGreaterThan(MatchAdvanced::MAX_BYTES, $size($quotes));
+        $this->assertSame([], $make($quotes)->broadcastWith()['steps']);
+    }
+
+    public function test_ca_p18_f02_a_c02_si_falla_la_difusion_quien_actua_recibe_su_respuesta_y_la_partida_avanza(): void
+    {
+        // La acción no depende del websocket (ni de la cola): un fallo al despachar no tumba la respuesta HTTP.
+        Event::listen(MatchAdvanced::class, fn () => throw new \RuntimeException('Reverb caído'));
+        [$match, $active] = $this->friendMatch();
+
+        $this->act($active, $match, 1, ['type' => 'endTurn'])->assertOk()->assertJsonPath('seq', 1);
+
+        $this->assertSame(1, $match->fresh()->seq);
     }
 
     public function test_ca_p18_f02_a_c02_match_advanced_se_difunde_despues_del_commit(): void
@@ -218,8 +259,7 @@ class FriendMatchRealtimeTest extends TestCase
         Event::fake([MatchAdvanced::class]);
         $solo = $this->player();
         $ai = $this->start($solo);
-        $first = $this->act($solo, $ai, 1, ['type' => 'endTurn']);
-        $this->assertContains($first->status(), [200, 409]);
+        $this->act($solo, $ai, 1, ['type' => 'endTurn'])->assertOk();
         Event::assertNotDispatched(MatchAdvanced::class);
     }
 
