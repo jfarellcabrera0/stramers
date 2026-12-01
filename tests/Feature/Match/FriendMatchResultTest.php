@@ -18,7 +18,7 @@ use Tests\Feature\Match\Concerns\BuildsMatchTables;
 use Tests\TestCase;
 
 /**
- * El fin de una partida entre amigos (v0.3/10, CAP18-F03, ADR-0008, GAP-042, GAP-059, GAP-060, GAP-061): cada uno ve su resultado, queda en el
+ * El fin de una partida entre amigos (v0.3/10, CAP18-F03, ADR-0008, GAP-042, GAP-059, GAP-060): cada uno ve su resultado, queda en el
  * historial de los dos con el nick del rival, no da recompensas ni cuenta contra la IA, el perfil lo cuenta aparte y la revancha
  * es una invitación nueva con las reglas de CAP18-F01. Todo corre con el Node real. Pendiente de integración: Reverb y dos navegadores.
  */
@@ -90,7 +90,7 @@ class FriendMatchResultTest extends TestCase
         $this->assertSame([['rival' => $a->nick, 'result' => $theirs]], array_map(fn ($e) => ['rival' => $e['rival'], 'result' => $e['result']], $history->for($b)));
         $this->assertSame($finished->turns, $history->for($a)[0]['turns']);
         // Información oculta: solo fecha, rival, resultado y turnos; nada del estado, la semilla ni las manos.
-        $this->assertSame(['played_at', 'result', 'rival', 'turns'], $this->sorted(array_keys($history->for($b)[0])));
+        $this->assertSame(['played_at', 'result', 'rival', 'rival_deleted', 'turns'], $this->sorted(array_keys($history->for($b)[0])));
         $this->assertSame($finished->result, $winner === 0 ? 'win' : 'lose', 'En la fila se guarda el resultado del canal 0 (GAP-042).');
     }
 
@@ -139,17 +139,5 @@ class FriendMatchResultTest extends TestCase
         // Nada más: ni el rival ni el detalle de las partidas salen en el perfil de otro.
         $body = html_entity_decode($this->actingAs($spy)->get("/jugadores/{$a->nick}")->getContent());
         $this->assertStringNotContainsString($b->nick, $body);
-    }
-
-    public function test_gap_061_borrar_la_cuenta_del_invitado_borra_la_partida_del_anfitrion_decision_documentada(): void
-    {
-        [$match, $a, $b] = $this->finishedMatch();
-
-        $b->delete();
-
-        // `cascadeOnDelete` de `opponent_id` (GAP-043) se mantiene: ver GAP-061. Quien se queda no conserva la partida.
-        $this->assertNull(GameMatch::find($match->id));
-        $this->assertSame([], app(FriendMatchHistory::class)->for($a));
-        $this->assertSame(['wins' => 0, 'losses' => 0], app(FriendMatchHistory::class)->record($a));
     }
 }

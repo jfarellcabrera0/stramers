@@ -91,7 +91,8 @@ class MatchController extends Controller
             // Mi canal (0 o 1) y, en una partida entre amigos, el nick del rival: la pantalla los usa para «Tú» y «Rival» (CAP18-F02-AC02).
             'channel' => $channel,
             'friend' => $match->isFriend(),
-            'rivalNick' => $match->isFriend() ? ($channel === 0 ? $match->opponent : $match->user)->nick : null,
+            'rivalNick' => $match->isFriend() ? ($match->rivalOf($request->user())?->nick ?? GameMatch::DELETED_RIVAL) : null,
+            'rivalDeleted' => $match->rivalDeleted($request->user()), // su cuenta se borró (CAP18-F03-AC04): sin enlace y en gris
             // El rival desconectado y los segundos que le quedan para volver (CAP18-F02-AC06): «Esperando a <nick>».
             'rivalAway' => $away !== null && $away['channel'] !== $channel ? ['secondsLeft' => $away['secondsLeft']] : null,
             // Si la partida ya terminó (recarga de la pantalla de fin), lo que ganó con ella.

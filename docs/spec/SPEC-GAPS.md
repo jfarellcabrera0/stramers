@@ -485,3 +485,17 @@ Formato:
 - Hueco: `opponent_id` (y `user_id`) se borran en cascada con el usuario: si el invitado borra su cuenta desaparece la partida del anfitrión y su historial, y viceversa. GAP-043 dejó la decisión para esta unidad.
 - Defecto aplicado: se mantiene el `cascadeOnDelete` (documentado y fijado con un test). Cambiar solo `opponent_id` a `nullOnDelete` sería asimétrico (borrar al anfitrión seguiría borrando el historial del invitado), exigiría una migración en un punto caliente y un «rival eliminado» en el historial y en el perfil; borrar la cuenta implica borrar sus datos personales y la partida es de los dos. Reversible: una migración posterior puede pasar ambas columnas a `nullOnDelete` si se prefiere conservar el historial del otro.
 - Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se cambia el defecto: borrar una cuenta conserva la partida en el historial del otro jugador, con el rival como «Jugador eliminado» (CAP18-F03-AC04, v0.3.1/01)
+
+## GAP-062: Dónde se ve «Jugador eliminado» si no hay pantalla de historial ni de V/D con rival
+- Ref: CAP18-F03-AC04, CAP18-F03-AC01, GAP-059, GAP-061
+- Detectado en: v0.3.1/01 / `app/Services/FriendMatchHistory.php`, `resources/js/Components/Match/EndOverlay.vue`
+- Hueco: la unidad pide «Jugador eliminado» en gris y sin enlace «en el historial y en el perfil», pero el historial no tiene pantalla (GAP-059) y el perfil público solo muestra dos números contra amigos, sin rival.
+- Defecto aplicado: `FriendMatchHistory::for` devuelve `rival: 'Jugador eliminado'` y `rival_deleted: true` (sin el nick ni el id del borrado) para que cualquier pantalla futura lo pinte en gris y sin enlace; hoy la única superficie visible es la pantalla de fin al reabrir la partida (`rivalNick`/`rivalDeleted` en `Play.vue`; `EndOverlay` en `--muted`, como texto y con «Revancha» desactivada). En el perfil no hay nada que cambiar: las V/D contra amigos siguen contando. No se ha creado pantalla de historial.
+- Estado: abierto (aplicado el defecto, a la espera de la persona responsable)
+
+## GAP-063: Alcance del borrado a mano y partidas huérfanas si se borra un usuario sin pasar por `DeleteUser`
+- Ref: CAP18-F03-AC04, GAP-061, ADR-0006
+- Detectado en: v0.3.1/01 / `app/Actions/Jetstream/DeleteUser.php`
+- Hueco: con `nullOnDelete` ya no cae en cascada nada de las partidas. La unidad pide que el abandono y el borrado vayan «en la misma transacción», pero el abandono corre el motor (Node) y ADR-0006 lo prohíbe dentro de transacciones.
+- Defecto aplicado: `DeleteUser` cierra por abandono (`MatchForfeit`) las `started` entre amigos FUERA de la transacción y, dentro de ella, borra las partidas contra la IA, marca `abandoned` las `started` que quedaran (motor caído o nacidas entre medias), borra la cuenta y borra las partidas entre amigos con los dos lados nulos. Un `User::delete()` directo (consola, tinker, un futuro panel) NO pasa por ahí: dejaría partidas contra la IA con `user_id` nulo (no cuentan: `valid()` exige `user_id`) y partidas `started` sin retomar; el borrado de cuentas debe ir siempre por `DeleteUser`. No hay barrido de huérfanas.
+- Estado: abierto (aplicado el defecto, a la espera de la persona responsable)

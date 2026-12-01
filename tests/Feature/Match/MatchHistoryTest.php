@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Match;
 
+use App\Actions\Jetstream\DeleteUser;
 use App\Enums\MatchStatus;
 use App\Models\GameMatch;
 use App\Models\User;
@@ -100,7 +101,7 @@ class MatchHistoryTest extends TestCase
         $this->actingAs($user)->delete('/mazos/'.$user->decks()->sole()->id);
         $this->assertNull(GameMatch::sole()->deck_id);
 
-        $user->delete();
+        app(DeleteUser::class)->delete($user); // borra a mano sus partidas contra la IA (v0.3.1/01)
         $this->assertSame(0, GameMatch::count());
     }
 

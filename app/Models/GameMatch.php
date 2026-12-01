@@ -18,6 +18,9 @@ class GameMatch extends Model
 
     public const RESULTS = ['win', 'lose', 'draw'];
 
+    /** Cómo se muestra al rival de una partida entre amigos cuya cuenta se borró (CAP18-F03-AC04, GAP-061). */
+    public const DELETED_RIVAL = 'Jugador eliminado';
+
     protected $table = 'matches';
 
     // Todo se asigna desde el servicio, nunca desde la petición.
@@ -53,7 +56,7 @@ class GameMatch extends Model
     public function scopeValid(Builder $query): Builder
     {
         // Las partidas entre amigos no cuentan: no dan monedas, experiencia ni logros (ADR-0008, decisión 7).
-        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response')->where('mode', MatchMode::Single->value);
+        return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response')->whereNotNull('user_id')->where('mode', MatchMode::Single->value);
     }
 
     public function isFriend(): bool
@@ -63,7 +66,8 @@ class GameMatch extends Model
 
     /**
      * El canal del motor que maneja el usuario: 0 el dueño (`user_id`), 1 el rival de una partida entre amigos
-     * (`opponent_id`), null si no juega en ella. En la partida contra la IA solo existe el canal 0.
+     * (`opponent_id`), null si no juega en ella. En la partida contra la IA solo existe el canal 0. Con un lado nulo
+     * (cuenta borrada, GAP-061) nadie lo ocupa: el id de un usuario nunca es null.
      */
     public function channelOf(User $user): ?int
     {
@@ -86,6 +90,22 @@ class GameMatch extends Model
         }
 
         return $channel === 1 ? (['win' => 'lose', 'lose' => 'win'][$this->result] ?? $this->result) : $this->result;
+    }
+
+    /** El otro jugador de la partida entre amigos visto por `$user`; null si su cuenta se borró (o si no es una de amigos). */
+    public function rivalOf(User $user): ?User
+    {
+        return match ($this->channelOf($user)) {
+            0 => $this->isFriend() ? $this->opponent : null,
+            1 => $this->user,
+            default => null,
+        };
+    }
+
+    /** Una partida entre amigos a la que le falta uno de los dos jugadores porque borró su cuenta. */
+    public function rivalDeleted(User $user): bool
+    {
+        return $this->isFriend() && $this->channelOf($user) !== null && $this->rivalOf($user) === null;
     }
 
     public function user(): BelongsTo
