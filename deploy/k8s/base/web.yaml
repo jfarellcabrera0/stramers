@@ -1,5 +1,5 @@
 # Web de Stramers: la imagen única con el servidor HTTP (puerto 8080, solo dentro del clúster).
-# Secret `stramers-app` (claves APP_KEY y DB_PASSWORD): se crea a mano, no está en el repositorio.
+# Secrets `stramers-app` (APP_KEY, DB_PASSWORD) y `stramers-reverb` (REVERB_APP_SECRET): se crean a mano, no están en el repositorio.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -54,6 +54,8 @@ spec:
         app.kubernetes.io/part-of: stramers
         # La NetworkPolicy deja entrar a la base de datos solo a los pods con esta etiqueta.
         stramers.io/db-client: "true"
+        # ...y a Reverb solo a los que publican eventos (el servidor firma las peticiones con REVERB_APP_SECRET).
+        stramers.io/reverb-client: "true"
     spec:
       automountServiceAccountToken: false
       imagePullSecrets:
@@ -87,6 +89,11 @@ spec:
                 secretKeyRef:
                   name: stramers-app
                   key: DB_PASSWORD
+            - name: REVERB_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-reverb
+                  key: REVERB_APP_SECRET
           # Las cachés de Laravel se calculan al arrancar: damos margen antes de la comprobación de vida.
           startupProbe:
             httpGet:

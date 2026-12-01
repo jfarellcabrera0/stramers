@@ -1,0 +1,84 @@
+# Programador de tareas (CAP17-F01-AC02, routes/console.php): `schedule:work` ejecuta `schedule:run` cada minuto en
+# un único pod y mantiene vivo el proceso. Incluye `matches:abandon-stale` (v0.2/03, CAP11-F01-AC05).
+# Se eligió sobre un CronJob por minuto porque es un solo pod fijo con sondas, sin un pod nuevo cada minuto.
+# Recreate: nunca dos programadores a la vez (las tareas llevan withoutOverlapping, pero así no se pisan al actualizar).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scheduler
+  labels:
+    app.kubernetes.io/name: scheduler
+    app.kubernetes.io/part-of: stramers
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: scheduler
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: scheduler
+        app.kubernetes.io/part-of: stramers
+        # La NetworkPolicy deja entrar a la base de datos solo a los pods con esta etiqueta. No lleva
+        # stramers.io/reverb-client: hoy no publica eventos (añadirla si una unidad lo necesita).
+        stramers.io/db-client: "true"
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: scheduler
+          image: ghcr.io/jfarellcabrera0/stramers
+          args: ["php", "artisan", "schedule:work"]
+          envFrom:
+            - configMapRef:
+                name: stramers-config
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: APP_KEY
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-app
+                  key: DB_PASSWORD
+          # Vida: el proceso principal (PID 1) sigue siendo `schedule:work`; si termina, k3s ya reinicia el contenedor.
+          # Disponibilidad: la base de datos responde (sin arrancar Laravel, para que la sonda sea barata).
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "grep -qa 'schedule[:]work' /proc/1/cmdline"]
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - php
+                - -r
+                - 'new PDO("pgsql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT").";dbname=".getenv("DB_DATABASE"), getenv("DB_USERNAME"), getenv("DB_PASSWORD"));'
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
