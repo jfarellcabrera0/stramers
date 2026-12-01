@@ -89,4 +89,13 @@ describe('fin de la partida', () => {
         expect(show({ result: 'win', achievements }).findAll('[data-testid=achievement]').map((a) => a.text())).toEqual(['Logro: Duro de roer (+250)', 'Logro: Primera victoria (+100)']);
         expect(show({ result: 'win' }).find('[data-testid=achievement]').exists()).toBe(false);
     });
+
+    it('CAP18_F03_AC03 entre amigos: «Revancha» y «Volver al menú», sin «Otra partida», y «Revancha» avisa al pulsarla', async () => {
+        const wrapper = show({ result: 'draw', friend: true, rivalNick: 'Luis' });
+
+        expect(wrapper.findAll('button').map((b) => b.text())).toEqual(['Revancha', 'Volver al menú']);
+        expect(wrapper.get('[data-testid=end-title]').text()).toBe('Empate');
+        await wrapper.get('[data-testid=rematch]').trigger('click');
+        expect(wrapper.emitted('rematch')).toHaveLength(1);
+    });
 });
