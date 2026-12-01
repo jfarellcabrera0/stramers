@@ -6,6 +6,7 @@ use App\Models\Card;
 use App\Models\User;
 use App\Services\Achievements;
 use App\Services\DifficultyRecord;
+use App\Services\FriendMatchHistory;
 use App\Services\Progression;
 use Illuminate\Support\Carbon;
 
@@ -18,6 +19,7 @@ class PublicProfile
 {
     public function __construct(
         private readonly DifficultyRecord $record,
+        private readonly FriendMatchHistory $friendMatches,
         private readonly Achievements $achievements,
         private readonly Progression $progression,
     ) {}
@@ -44,6 +46,8 @@ class PublicProfile
             'joined_at' => $player->created_at?->toDateString(),
             // Solo partidas válidas (CAP11-F01-AC12), por dificultad.
             'record' => $this->record->for($player),
+            // Aparte (CAP18-F03-AC02, GAP-059): solo dos recuentos; ni el rival ni el detalle de las partidas.
+            'friend_record' => $this->friendMatches->record($player),
             'collection' => [
                 'owned' => $player->cards()->where('cards.is_token', false)->count(),
                 'total' => Card::where('is_token', false)->count(),

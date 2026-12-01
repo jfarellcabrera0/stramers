@@ -12,6 +12,7 @@ use App\Http\Controllers\MatchHeartbeatController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RematchController;
 use App\Http\Controllers\ShopController;
 use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
@@ -74,6 +75,7 @@ Route::middleware([
 
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
     Route::get('/partidas/{match}', [MatchController::class, 'show'])->name('match.show');
+    Route::post('/partidas/{match}/revancha', [RematchController::class, 'store'])->middleware('throttle:invitations')->name('match.rematch');
     Route::post('/partidas/{match}/acciones', [MatchController::class, 'act'])->middleware('throttle:match-actions')->name('match.act');
     Route::post('/partidas/{match}/latido', MatchHeartbeatController::class)->middleware('throttle:match-heartbeat')->name('match.heartbeat');
 

@@ -17,6 +17,7 @@ const profile = {
     level: 3,
     joined_at: '2026-11-05',
     record: { easy: { wins: 2, losses: 1 }, normal: { wins: 0, losses: 0 }, hard: { wins: 1, losses: 4 } },
+    friend_record: { wins: 3, losses: 2 },
     collection: { owned: 12, total: 40 },
     achievements: [{ slug: 'primera_victoria', name: 'Primera <b>victoria</b>', description: 'Gana', icon: 'X', unlocked_at: '2026-11-20T10:00:00+00:00' }],
     unlocked_count: 1,
@@ -34,6 +35,7 @@ describe('Profile/Public', () => {
         expect(w.get('[data-testid=record]').text()).toContain('Fácil V 2 · D 1');
         expect(w.get('[data-testid=record]').text()).toContain('Normal V 0 · D 0');
         expect(w.get('[data-testid=record]').text()).toContain('Difícil V 1 · D 4');
+        expect(w.get('[data-testid=friend-record]').text()).toBe('Contra amigos V 3 · D 2'); // CAP18_F03_AC02: aparte
         expect(w.get('[data-testid=joined]').text()).toContain('2026');
         expect(w.get('[data-testid=achievement-primera_victoria]').text()).toContain('Desbloqueado el');
     });
