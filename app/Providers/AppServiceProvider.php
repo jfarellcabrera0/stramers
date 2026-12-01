@@ -46,5 +46,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('match-actions', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
         // Latidos de presencia (CAP18-F02-AC06): uno cada 15 s por pestaña; 20 por minuto y jugador deja margen para dos pestañas.
         RateLimiter::for('match-heartbeat', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
+        // Consulta de respaldo del seq (CAP18-F02-AC08): una cada 10 s son 6 por minuto; 12 dejan margen al volver de segundo plano.
+        // Contador propio (no suma al del latido, 15 s). Solo limita las peticiones `?seq=`: abrir la pantalla no pasa por aquí.
+        RateLimiter::for('match-poll', fn (Request $request) => $request->query->has('seq')
+            ? Limit::perMinute(12)->by($request->user()?->id ?: $request->ip())
+            : Limit::none());
     }
 }

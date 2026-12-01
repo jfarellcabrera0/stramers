@@ -5,7 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowR
 import { DONATIONS, reactionsFor } from './chat.js';
 import { logLines, makeNameOf } from './describe.js';
 import { allEvents, hasSteps, playSteps } from './aiSteps.js';
-import { createRivalFeed, listenRival } from './rivalFeed.js';
+import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
 import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
 import { useStreamChat } from './useStreamChat.js';
@@ -21,9 +21,10 @@ const MAX_VIEWERS = 20;
  *   userId?: number, echo?: object|null, fetchView?: () => Promise<object|null>}} options
  *   `send` devuelve la respuesta del servidor `{seq, events, view, legalActions, over}`; en un 409 lanza el error con `response.data`.
  *   `channel` es mi canal (0 contra la IA; 0 o 1 entre amigos). En una partida entre amigos (`friend`), `echo` escucha la acción
- *   del rival en `private-player.{userId}` y `fetchView` pide el estado visible (`GET /partidas/{match}`) para resincronizar.
+ *   del rival en `private-player.{userId}` y `fetchView` pide el estado visible (`GET /partidas/{match}`) para resincronizar y `fetchSeq` solo el `seq` actual del
+ *   servidor (`GET /partidas/{match}?seq=1`) para la consulta de respaldo cada 10 s (CAP18-F02-AC08).
  */
-export function useMatch({ initial, send, root, layer, channel = 0, friend = false, matchId = null, userId = null, echo = null, fetchView = null }) {
+export function useMatch({ initial, send, root, layer, channel = 0, friend = false, matchId = null, userId = null, echo = null, fetchView = null, fetchSeq = null }) {
     const mq = window.matchMedia('(max-width: 600px)');
     const compact = ref(mq.matches);
     const onMq = () => (compact.value = mq.matches);
@@ -45,10 +46,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
 
-    // Cuenta atrás del tiempo de turno (CAP18-F02-AC04): solo muestra el plazo del servidor; si vence sin noticias, pide el estado (GAP-052).
-    const turnTime = useTurnTime({
-        countdown: initial.countdownSeconds ?? 15, onTick: () => sound.play('tick'), onStale: () => resyncFromServer(),
-    });
+    // Cuenta atrás del tiempo de turno (CAP18-F02-AC04): solo muestra el plazo del servidor; un aviso perdido lo recoge la consulta de respaldo.
+    const turnTime = useTurnTime({ countdown: initial.countdownSeconds ?? 15, onTick: () => sound.play('tick') });
 
     const s = () => state.value;
     const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
@@ -199,6 +198,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
     const feed = createRivalFeed({ seq: () => seq, play: playRival, resync: resyncFromServer });
     let stopListening = () => {};
+    const poll = createSeqPoll({ fetchSeq: () => fetchSeq(), seq: () => seq, resync: () => feed.resync(), active: () => !s().over });
 
     const endTurn = () => myTurn() && dispatch({ type: 'endTurn' });
 
@@ -213,10 +213,12 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         present(s(), s(), initial.events, {});
         if (!s().over) turnTime.set(initial.turnEndsIn ?? null);
         if (friend) stopListening = listenRival({ echo, userId, matchId, feed });
+        if (friend && fetchSeq) poll.start();
     });
     onBeforeUnmount(() => {
         unmounted = true;
         stopListening();
+        poll.stop();
         mq.removeEventListener?.('change', onMq);
         document.removeEventListener('keydown', input.onKey);
         input.cancelPress();
