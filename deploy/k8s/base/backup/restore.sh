@@ -3,10 +3,9 @@
 #
 # Uso:  restore.sh <copia.sql.gz> <base-nueva>
 #
-# Nunca toca la base viva: la base de destino no puede existir (se crea aquí) y no puede llamarse como
-# $PGDATABASE salvo con RESTORE_ALLOW_LIVE=yes (para el reemplazo manual de deploy/README.md; aun así
-# falla si esa base ya existe). Conexión por las variables estándar de libpq (PGHOST, PGPORT, PGUSER,
-# PGPASSWORD); se conecta a la base `postgres` para crear la nueva.
+# Nunca toca la base viva: la base de destino no puede existir (se crea aquí) ni llamarse como $PGDATABASE.
+# Conexión por las variables estándar de libpq (PGHOST, PGPORT, PGUSER, PGPASSWORD); se conecta a la base
+# `postgres` para crear la nueva.
 set -eu
 
 file="${1:-}"; target="${2:-}"
@@ -16,7 +15,7 @@ die() { echo "restore: ERROR: $*" >&2; exit 1; }
 case "$target" in
     *[!a-zA-Z0-9_]*) die "el nombre de la base solo admite letras, números y _" ;;
 esac
-if [ "$target" = "${PGDATABASE:-}" ] && [ "${RESTORE_ALLOW_LIVE:-no}" != "yes" ]; then
+if [ "$target" = "${PGDATABASE:-}" ]; then
     die "'$target' es la base viva; restaura en otra y sigue deploy/README.md"
 fi
 gzip -t "$file" || die "$file no es un gzip válido"

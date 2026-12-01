@@ -53,7 +53,8 @@ spec:
           protocol: TCP
 ---
 # El pod de copia solo sale hacia postgres:5432 (y a DNS). Para entrar en postgres usa la etiqueta
-# stramers.io/db-client, que ya permite `postgres-from-app`. Como el resto, parte del aislamiento por omisión.
+# stramers.io/db-client, que ya permite `postgres-from-app`. La salida del resto de pods no está restringida: esta política solo
+# estrecha la del pod de copia. Primera vez aplicada sin probar en un clúster: deploy/README.md 11.5 pide comprobarla.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

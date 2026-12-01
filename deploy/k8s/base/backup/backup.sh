@@ -10,7 +10,6 @@
 #   BACKUP_DIR              directorio de las copias (por omisión /backups)
 #   BACKUP_RETENTION_DAYS   días que se conservan (por omisión 14)
 #   BACKUP_REQUIRE_MOUNT    "1": falla si BACKUP_DIR no es un volumen montado (evita escribir en el disco efímero)
-#   BACKUP_NOW              solo para pruebas: fecha AAAAMMDD de la copia
 #
 # Fichero: stramers-AAAAMMDD.sql.gz (fecha UTC). Se escribe en un temporal y se renombra: nunca queda
 # una copia a medias con el nombre definitivo. Código de salida distinto de 0 si algo falla.
@@ -35,12 +34,12 @@ if [ "${BACKUP_REQUIRE_MOUNT:-0}" = "1" ]; then
 fi
 
 # Retención. Borra solo ficheros con el nombre exacto de una copia y más de N días; nunca la copia nueva
-# ($1, si se da); y no hace nada si algo huele mal (reloj, ninguna copia reciente...).
+# ($1, si se da); y no hace nada si algo huele mal (hora del sistema, ninguna copia reciente...).
 prune() {
     keep="${1:-}"
     now="$(date +%s)"
-    # Reloj roto (anterior a 2025-01-01): no se borra nada.
-    [ "$now" -ge 1735689600 ] || { log "AVISO: el reloj marca una fecha imposible; no se borra ninguna copia"; return 0; }
+    # Hora del sistema rota (anterior a 2025-01-01): no se borra nada.
+    [ "$now" -ge 1735689600 ] || { log "AVISO: la hora del sistema marca una fecha imposible; no se borra ninguna copia"; return 0; }
 
     total=0; old=0; recent=0; future=0
     old_list=""
@@ -58,7 +57,7 @@ prune() {
     done
 
     log "copias: $total en total, $recent a conservar, $old de más de $RETENTION_DAYS días"
-    [ "$future" -eq 0 ] || { log "AVISO: $future copia(s) con fecha futura (reloj mal puesto); no se borra ninguna"; return 0; }
+    [ "$future" -eq 0 ] || { log "AVISO: $future copia(s) con fecha futura (hora del sistema mal puesta); no se borra ninguna"; return 0; }
     [ "$old" -gt 0 ] || return 0
     # Nunca se borran todas: debe quedar al menos una copia reciente.
     [ "$recent" -ge 1 ] || { log "AVISO: no hay ninguna copia reciente; no se borra ninguna"; return 0; }
@@ -78,7 +77,7 @@ fi
 [ -n "${PGPASSWORD:-}" ] || [ -n "${PGPASSFILE:-}" ] || die "falta PGPASSWORD (o PGPASSFILE)"
 export PGHOST PGUSER PGDATABASE   # pg_dump los lee del entorno: nada en la línea de órdenes
 
-day="${BACKUP_NOW:-$(date -u +%Y%m%d)}"
+day="$(date -u +%Y%m%d)"
 final="$BACKUP_DIR/stramers-$day.sql.gz"
 tmp="$BACKUP_DIR/.stramers-$day.sql.gz.tmp.$$"
 trap 'rm -f -- "$tmp"' EXIT INT TERM

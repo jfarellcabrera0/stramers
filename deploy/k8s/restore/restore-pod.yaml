@@ -31,11 +31,20 @@ spec:
         - name: PGHOST
           value: postgres
         - name: PGPORT
-          value: "5432"
+          valueFrom:
+            configMapKeyRef:
+              name: stramers-config
+              key: DB_PORT
         - name: PGDATABASE
-          value: stramers
+          valueFrom:
+            configMapKeyRef:
+              name: stramers-config
+              key: DB_DATABASE
         - name: PGUSER
-          value: stramers
+          valueFrom:
+            configMapKeyRef:
+              name: stramers-config
+              key: DB_USERNAME
         - name: PGPASSWORD
           valueFrom:
             secretKeyRef:

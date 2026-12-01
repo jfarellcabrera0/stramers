@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016  # las órdenes del pg_dump falso se expanden dentro de él, no aquí
 # Prueba de ida y vuelta de la copia (CAP17-F01-AC04): crea datos en una base de pruebas, ejecuta
 # backup.sh, restaura con restore.sh en OTRA base y compara el número de filas por tabla.
 # Necesita un Postgres desechable y las variables PGHOST, PGPORT, PGUSER y PGPASSWORD (superusuario del
@@ -61,9 +62,33 @@ done
 if env PGDATABASE="$src" "$restore" "${files[0]}" "$dst" >/dev/null 2>&1; then echo "FALLO: restauró sobre una base existente" >&2; exit 1; fi
 if env PGDATABASE="$src" "$restore" "${files[0]}" "$src" >/dev/null 2>&1; then echo "FALLO: restauró sobre la base viva" >&2; exit 1; fi
 
-# Si pg_dump falla (base inexistente) el script falla y no deja ninguna copia nueva.
+# Un volcado defectuoso debe hacer fallar a backup.sh y no dejar NI copia NI temporal (ocultos incluidos).
+# Se simula con un pg_dump falso delante en el PATH.
 rm -f "${files[0]}"
+fakebin="$(mktemp -d)"
+trap 'cleanup; rm -rf "$fakebin"' EXIT
+write_fake() { # write_fake <órdenes que escriben en "$file" y fijan el código de salida>
+    cat > "$fakebin/pg_dump" <<FAKE
+#!/bin/sh
+for a in "\$@"; do case "\$a" in --file=*) file="\${a#--file=}" ;; esac; done
+$1
+FAKE
+    chmod +x "$fakebin/pg_dump"
+}
+expect_failure() { # expect_failure <descripción>
+    if PATH="$fakebin:$PATH" PGDATABASE="$src" BACKUP_DIR="$dir" "$backup" >/dev/null 2>&1; then
+        echo "FALLO: backup.sh no falló con $1" >&2; exit 1
+    fi
+    if compgen -G "$dir/stramers-*" >/dev/null || compgen -G "$dir/.stramers-*" >/dev/null; then
+        echo "FALLO: $1 dejó ficheros en $dir" >&2; ls -la "$dir" >&2; exit 1
+    fi
+}
+write_fake 'echo trozo > "$file"; exit 1';                                   expect_failure "pg_dump saliendo con error y salida parcial"
+write_fake ': > "$file"; exit 0';                                            expect_failure "una copia vacía"
+write_fake 'echo no-es-gzip > "$file"; exit 0';                              expect_failure "una copia que no es gzip"
+write_fake 'echo "-- PostgreSQL database dump" | gzip -c > "$file"; exit 0'; expect_failure "una copia sin la marca final"
+# Con una base inexistente (pg_dump real) también falla limpio.
 if env PGDATABASE="no_existe_$suffix" BACKUP_DIR="$dir" "$backup" >/dev/null 2>&1; then echo "FALLO: backup.sh no falló con una base inexistente" >&2; exit 1; fi
-if compgen -G "$dir/*stramers-*" >/dev/null; then echo "FALLO: un volcado fallido dejó ficheros" >&2; exit 1; fi
+if compgen -G "$dir/stramers-*" >/dev/null || compgen -G "$dir/.stramers-*" >/dev/null; then echo "FALLO: un volcado fallido dejó ficheros" >&2; exit 1; fi
 
 echo "OK: copia y restauración coinciden"
