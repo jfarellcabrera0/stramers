@@ -238,14 +238,14 @@ Formato:
 - Defecto aplicado: (1) se regrabaron una vez las 60 partidas con el generador nuevo, sin dejar mulberry32 en el motor (un camino legado habría mantenido un segundo generador de 32 bits en el código del servidor). Para que la fixture siga probando «Normal es la IA de v0.1», se grabó con el módulo de la IA anterior al parámetro de dificultad (`resources/js/Game/ai/index.js` en 0ef774e^, sin cambios de lógica) sobre el motor nuevo, y el test exige que la IA actual repita cada acción. Las acciones concretas cambian porque el azar es otro; la lógica de decisión es la misma. (2) sfc32: estado `[a, b, c, d]` de 4 enteros sin signo de 32 bits en `state.rng` (JSON), con 12 salidas descartadas al sembrar. La semilla acepta 32 caracteres hexadecimales (la del servidor), 4 enteros o un entero pequeño; este último se expande con splitmix32 y es solo para simulación y tests. Cualquier otra cosa lanza un error. El mazo de la IA y el del sorteo salen de `deriveSeed(semilla, etiqueta)`, no de `semilla + 2`, para que dependan de los 128 bits. (3) Se regeneró `docs/tech/equilibrio.md` (semilla 1, 4000 partidas) y `balance.test.js` (semillas 1, 10000 y 20000) sigue dentro de rangos sin tocar cartas: no hay hallazgo de equilibrio.
 - Fuerza bruta (GAP-015): con 31 bits bastaban unos 2^31 intentos para probar todas las semillas contra la mano inicial. Con 128 bits probarlas todas (2^128, unos 3,4·10^38) es inviable en la práctica. Al inicio de la partida lo visible del jugador (su mano y su mazo barajado, unos log2(20!) ≈ 61,1 bits) deja al menos unos 2^67 semillas candidatas indistinguibles. Ese argumento solo vale al principio: a medida que avanza la partida el jugador ve robos, jugadas de la IA y efectos de azar y lo visible puede acercarse a los 128 bits o superarlos. Con salidas completas de 32 bits, el estado de sfc32 se podría recuperar con unos 2^64 de trabajo, pero el juego solo revela unos 2 a 5 bits por salida. La semilla se elige con `random_bytes` y no sale del servidor (`seed`, `state` y `last_response` están ocultos, `view` y `events` se filtran).
 - Límite conocido y obligación para v0.3: sfc32 no es un generador criptográfico y es una variante del canónico (el contador se suma a la salida tras incrementarse). La defensa de esta unidad es el tamaño y el secreto de la semilla. Antes de v0.3/06 y v0.3/07 (partidas entre dos personas, donde el rival observa más salidas y tiene incentivo) hay que cambiar el generador a uno criptográfico (ChaCha20 o AES-CTR con `node:crypto`, con su estado en `state.rng`). Esta unidad no lo hace.
-- Estado: propuesto (defecto aplicado en v0.2.1/01; pendiente de confirmar por la persona responsable)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-033: Qué pasa con las semillas y las partidas `started` antiguas, y cómo viaja la semilla
 - Ref: CAP11-F01-AC14, CAP11-F01-AC05
 - Detectado en: v0.2.1/01 / `database/migrations/2026_11_30_120000_widen_matches_seed.php`, `app/Services/SeedGenerator.php`
 - Hueco: la spec no dice qué hacer con las semillas de 31 bits ya guardadas, ni con las partidas `started` cuyo `state.rng` es un entero de mulberry32, ni cómo se representa un valor de 128 bits.
 - Defecto aplicado: la columna `matches.seed` pasa a `string(32)` y el índice único `(user_id, seed)` se conserva. Las semillas antiguas se reescriben como hexadecimal con ceros a la izquierda (siguen siendo únicas por jugador). Las partidas `started` pasan a `abandoned` en la migración (sin recompensa, sin cambios en monedas ni XP: nunca se habían cobrado) y su `state` no se modifica, ya que ninguna ruta juega ni retoma una abandonada. La semilla viaja como cadena hexadecimal (Laravel -> Node en JSON, nunca como número, para no perder bits en JS ni en PHP) y `state.rng` como 4 enteros de 32 bits, que caben en un entero de JSON y de PHP de 64 bits. `down()` no puede devolver la semilla de 128 bits: conserva los 48 bits bajos y un choque en el índice único haría fallar la reversión. Despliegue: hay que migrar en ventana de mantenimiento (`php artisan down`, `migrate`, cambio de versión, `php artisan up`): si el código viejo sirviera tras migrar, crearía partidas `started` con `state.rng` entero y, con el motor nuevo, cada acción daría 503 y el jugador quedaría bloqueado hasta 24 h. La migración actualiza fila a fila (`each`), aceptable con SQLite en esa ventana. Orden de la ventana, el de `deploy/README.md` (v0.3/01): `php artisan down` con el código viejo, aplicar la imagen nueva, `migrate` con el código nuevo y `php artisan up` (el cambio de versión va entre `down` y `migrate`, nunca `migrate` con el código viejo sirviendo).
-- Estado: propuesto (defecto aplicado en v0.2.1/01; pendiente de confirmar por la persona responsable)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-034: La partida nueva no reproduce el primer turno de la IA paso a paso
 - Ref: CAP11-F01-AC15
@@ -253,7 +253,7 @@ Formato:
 - Hueco: el AC15 habla del turno de la IA tras «Pasar turno», pero si la IA empieza la partida su primer turno ocurre al crearla. La pantalla se abre ya con el `view` final y no hay estado previo desde el que reproducir pasos.
 - Defecto aplicado: `create` devuelve `steps: []` y los eventos de ese primer turno juntos en `events`, que se presentan de una vez al abrir la partida (como hasta ahora). Solo las respuestas a una acción del jugador llevan pasos.
 - Pregunta: el AC15 queda recortado cuando empieza la IA (v0.1 sí animaba ese turno). Lo decide la persona responsable.
-- Estado: abierto
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): el primer turno de la IA también se anima paso a paso (CAP11-F01-AC16, v0.3.1/03)
 
 ## GAP-035: Respuestas de más de 64 KB y recarga a mitad de reproducción
 - Ref: CAP11-F01-AC15
@@ -263,28 +263,28 @@ Formato:
 - Pausas: manda el AC15, así que se usan las de v0.1 (`runAi`): 700 ms antes de la primera acción, 800 ms tras jugar y 650 ms tras atacar, con la embestida antes de cada ataque; el resaltado de 600 ms no pisa al del paso siguiente. Con `prefers-reduced-motion`, sin pausas.
 - Eventos de la acción del jugador: se animan sobre el estado visible anterior (arreglarlo exigiría enviar el `view` posterior a esa acción). Solo afecta a «Pasar turno», cuyos eventos son turno y robos.
 - Si la animación de un paso falla, la pantalla se pinta con el `view` final de la raíz.
-- Estado: abierto
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se acepta que recargar abra el estado final sin repetir la animación y el resto del defecto aplicado; el primer turno de la IA lo cubre GAP-034
 
 ## GAP-036: Cómo se aplica el índice único de `lower(nick)` (motores, índice antiguo y duplicados previos)
 - Ref: GAP-031, CAP01-F01-AC02, OT-004
 - Detectado en: v0.2.1/03 / `database/migrations/2026_11_30_120000_unique_lower_nick.php`, `app/Rules/NickConflict.php`
 - Hueco: (1) la spec no dice qué hacer en MySQL/MariaDB; (2) no dice si el índice único antiguo (`users_nick_unique`) se conserva; (3) no dice qué hacer si ya hay nicks que solo difieren en mayúsculas; (4) no dice qué mensaje da la carrera de dos registros.
 - Defecto aplicado: (1) `CREATE UNIQUE INDEX users_nick_lower_unique ON users (lower(nick))` en SQLite y Postgres; en MySQL/MariaDB la migración no hace nada (su colación por defecto ya compara sin distinguir mayúsculas y la sintaxis funcional es otra), sin probar en MySQL, y su garantía depende de DB_COLLATION (por defecto `utf8mb4_unicode_ci`; con una colación `_bin` se pierde). OT-004 deja la base de producción sin decidir (Postgres según arquitectura.md) y la CI solo usa SQLite (no hay job de Postgres todavía; desde v0.3/01 existe el trabajo `tests-postgres` en `ci.yml`, que ejecuta las migraciones y la suite contra Postgres). (2) Se conserva el índice antiguo (redundante, pero sin riesgo). (3) La migración falla con un mensaje que lista los nicks en conflicto y no modifica datos; la resolución es manual. (4) La violación de unicidad del nick en el registro y en la edición de perfil se convierte en «Ese nick ya está en uso» (mismo error de validación); otras violaciones se relanzan. Probado en SQLite; Postgres real sin probar.
-- Estado: abierto
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-037: Violaciones de unicidad en Postgres dentro de una transacción (semilla de partida y nick)
 - Ref: CAP11-F01-AC14, CAP01-F02-AC01, GAP-031, GAP-036, OT-004
 - Detectado en: v0.3/01 / trabajo `tests-postgres` de la CI, `app/Services/MatchService.php`, `app/Actions/Fortify/UpdateUserProfileInformation.php`
 - Hueco: la spec no dice cómo se comporta la app ante un choque de índice único en Postgres. A diferencia de SQLite, Postgres deja abortada la transacción en curso tras un error: toda consulta posterior falla (`25P02`). La suite corre cada test dentro de una transacción, así que tres tests fallaban solo en Postgres (reintento de semilla, carrera del nick y pareja de amistad única).
 - Defecto aplicado: el guardado que puede chocar va en `DB::transaction` (en producción abre la suya; bajo otra transacción usa un punto de guardado y el reintento con otra semilla o la conversión a «Ese nick ya está en uso» siguen funcionando). El test de la pareja de amistad envuelve la inserción duplicada igual. Comportamiento en SQLite sin cambios. Probado contra un Postgres 16 local (la CI usa 17); la CI lo repite. Riesgo aceptado de la imagen: el servidor es `php -S` con 4 workers y escribe en stderr las URI de cada petición, incluidos los tokens de `/reset-password/<token>`; se acepta para un grupo de amigos hasta v0.3/02, que debe revisarlo (servidor de verdad o registro sin la ruta completa).
-- Estado: propuesto (defecto aplicado; pendiente de confirmar)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-038: Identificador de notificación que no es un UUID da 500 en Postgres
 - Ref: OT-004, notificaciones (`DELETE /notificaciones/{id}`)
 - Detectado en: v0.3/01 / `routes/web.php`
 - Hueco: `notifications.id` es de tipo `uuid` en Postgres, que rechaza un texto que no lo es (`22P02`, 500) donde SQLite simplemente no encuentra la fila (404). La spec no dice qué responder ante un identificador mal formado.
 - Defecto aplicado: la ruta exige UUID (`whereUuid('id')`), de modo que un identificador mal formado da 404 en cualquier motor, igual que uno inexistente.
-- Estado: propuesto (defecto aplicado; pendiente de confirmar)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 - Obligaciones para v0.3/02 (no se pudieron probar en k3s desde la sesión, así que no se aplicaron): política de salida (egress) de `web` solo hacia `postgres:5432` y DNS, y de `cloudflared` solo hacia Internet; Pod Security `enforce: restricted` en el namespace (hoy `baseline` y aviso de `restricted`); adelgazar la imagen de runtime (hoy lleva Composer eliminado pero también las cabeceras `-dev` y `git`).
 
 ## GAP-039: Qué hacen «Aceptar» y «Rechazar» antes de v0.3/05 y qué ve quien no estaba conectado
@@ -292,7 +292,7 @@ Formato:
 - Detectado en: v0.3/04 / `resources/js/Components/Invitations/`
 - Hueco: el AC01 pide que el aviso lleve «Aceptar» y «Rechazar», pero aceptar crea la partida (v0.3/05) y rechazar/caducar es el AC02 (v0.3/05). Tampoco dice qué ve quien abre la web con una invitación pendiente que se emitió cuando no estaba conectado.
 - Defecto aplicado: «Aceptar» se muestra deshabilitado; «Rechazar» solo oculta el aviso en ese navegador (la invitación sigue `pending` en el servidor hasta caducar). El aviso desaparece solo a la hora `expiresAt`. No hay lectura de invitaciones pendientes: quien recarga o se conecta después no ve el aviso. El componente solo está en las pantallas con `GameLayout` (no en la pantalla de partida ni en las de autenticación). v0.3/05 conecta las rutas y las invitaciones pendientes.
-- Estado: resuelto en v0.3/05 (GAP-047: Aceptar, Rechazar y Cancelar llaman al servidor; las pendientes llegan en la prop compartida `invitations`; el aviso sale también en quien recarga)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-040: Autorización de «Invitar», errores sin filtración y límite de frecuencia
 - Ref: CAP18-F01-AC01, CAP18-F01-AC03, OQ-018
@@ -302,7 +302,7 @@ Formato:
 - Canal: `POST /broadcasting/auth` usa `web`, `auth:web`, `AuthenticateSession` (jetstream.auth_session) y `verified` como el resto de rutas autenticadas (con `auth:sanctum` AuthenticateSession falla con 500). Un visitante recibe 401 con JSON (el cliente lo envía con `Accept: application/json`) o 302 a /login sin él; otro jugador, 403. El cliente envía `X-XSRF-TOKEN` desde la cookie en cada autorización, porque el token del meta caduca al iniciar sesión sin recargar.
 - Reverb: `config/reverb.php` pone `accept_client_events_from` en `none` (no se usan whispers), activa el rate limiting y lee `allowed_origins` de `REVERB_ALLOWED_ORIGINS` (por defecto `*`). Para v0.3/02: la guía de despliegue debe restringir los orígenes al host de APP_URL, y `REVERB_HOST/PORT/SCHEME` sirven al worker (servicio interno, 8080, HTTP) mientras que el navegador usa otro host (público, 443, HTTPS tras Cloudflare Tunnel): usar `VITE_REVERB_*` propios. `REVERB_APP_SECRET` va vacío en `.env.example`.
 - Integración: Reverb se instala aquí aunque v0.3/02 es «dueña» de PLT/despliegue; al integrar v0.3/02, en los puntos calientes (`package.json`, `composer.json`, `config/reverb.php`, `bootstrap/app.php`) quedarse con su versión y conservar solo lo de esta unidad que falte.
-- Estado: propuesto (defecto aplicado en v0.3/04)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-041: El generador pasa a ChaCha20 antes de las partidas entre dos personas
 - Ref: CAP18-F02-AC01, CAP11-F01-AC14, CAP12-F01-AC02, CAP12-F02-AC02, GAP-015, GAP-032
@@ -311,14 +311,14 @@ Formato:
 - Defecto aplicado (decisión pendiente de confirmar por la persona responsable; se aplica porque lo exige la obligación documentada; va en un commit aparte y se puede revertir): ChaCha20 (RFC 8439, 20 rondas) en JavaScript puro, con la semilla de 128 bits repetida como clave de 256 bits, nonce cero y contador de bloque. `state.rng` son 6 enteros sin signo de 32 bits en JSON: `[k0, k1, k2, k3, bloque, posición]`; clonar el estado o guardarlo y leerlo continúa la misma secuencia. Mismas firmas (`nextFloat`, `randInt`, `pickOne`, `shuffled`, `toSeed`, `seedWords`) y mismas semillas aceptadas (hex de 32, 4 enteros o entero pequeño; `deriveSeed` acepta también el estado de 6 enteros). `deriveSeed` es ahora una derivación con ChaCha20 (contador 2^31 + etiqueta; con un estado de 6 enteros, bloque y posición entran como nonce, así el ensayo de la IA Difícil sigue dependiendo del punto del azar). No se usa `node:crypto` porque el motor también corre en el navegador y crear un cifrador por salida es mucho más lento; `rng.test.js` comprueba el bloque contra el vector de la RFC 8439 y contra `node:crypto`. Rendimiento: 4000 partidas de balance siguen tardando ~1 s; el test de fuerza pasa de ~15 s a ~19 s por los ensayos de la IA Difícil.
 - Fixtures e informe: se regrabaron otra vez las 60 partidas de la IA Normal (IA de `0ef774e^` sobre el motor nuevo; el test exige que la IA actual repita cada acción) y se regeneró `docs/tech/equilibrio.md` (semilla 1, 4000 partidas). Sin tocar cartas, las semillas 1 y 10000 de `balance.test.js` siguen dentro de rango; la 20000 deja a Dross en el 56,08 % (límite 56 %). Medido en 6 semillas (1, 10000, 20000, 30000, 40000, 50000): Dross 53,9, 53,4, 56,1, 54,1, 52,9 y 54,5 %. Es ruido de muestreo (error estándar ~1,25 puntos), no un hallazgo de equilibrio. Con ChaCha20 también quedan cerca de un límite ElMillor (máx. 55,76 %), Andorra (mín. 44,36 %), TheGrefg (44,49 %) y Shylily (44,69 %), además de Dross. Se sustituyó la semilla 20000 por 30000 en el test (rangos y cartas sin cambios): ese cambio de semilla queda explícitamente pendiente de confirmar por la persona responsable, igual que cualquier ajuste de equilibrio, que es suyo.
 - Partidas `started` antiguas: las guardadas con el `state.rng` de 4 enteros (v0.2.1/01) no son compatibles con el motor nuevo. La migración `2026_11_30_190000_abandon_matches_with_old_rng.php` las pasa a `abandoned` (como en GAP-033; migrar en ventana de mantenimiento) y `nextFloat` lanza un error si recibe un estado que no son 6 enteros válidos, en lugar de devolver NaN.
-- Estado: propuesto (defecto aplicado en v0.3/06; pendiente de confirmar por la persona responsable)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma ChaCha20 como generador de azar
 
 ## GAP-042: El resultado de una partida entre amigos es relativo a cada canal
 - Ref: CAP18-F02-AC01, CAP18-F03-AC01, ADR-0008
 - Detectado en: v0.3/06 / `resources/js/Game/engine/view.js`, `resources/js/Game/engine/rules.js`, `app/Services/MatchService.php`
 - Hueco: el motor guarda el resultado (`state.over`: `win`, `lose` o `draw`) desde el punto de vista del canal 0 y el récord de TheGrefg decidía el ganador con `ch.ai`, que con dos humanos no distingue a nadie. La spec no dice qué ve cada jugador ni qué resultado se guarda.
 - Defecto aplicado: `state.over` sigue siendo el del canal 0 (la partida contra la IA no cambia). `viewFor`, `filterEvents` (evento `over`) y la respuesta de `cli.js` lo invierten (`win` por `lose`) para el canal 1, así cada jugador ve su propio resultado. `matches.result` de una partida entre amigos guarda el del canal 0 (`user_id`); quien lo consuma (v0.3/10) debe invertirlo para `opponent_id`. El récord de TheGrefg lo gana el dueño de la carta por índice de canal, no por `ai`.
-- Estado: propuesto (defecto aplicado en v0.3/06; pendiente de confirmar por la persona responsable)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-043: Modelo de la partida entre amigos, canal de cada jugador y ciclo de vida
 - Ref: CAP18-F02-AC01, CAP18-F02-AC03, CAP11-F01-AC05, ADR-0008 (decisión 7)
@@ -328,7 +328,7 @@ Formato:
 - Obligaciones para v0.3/05, resueltas en esa unidad (GAP-048): `startFriend` valida amistad e invitación aceptada, `MatchLifecycle` cuenta las partidas del anfitrión y del invitado, e índice `matches(opponent_id)`. Texto original: (1) `startFriend` solo comprueba que sean dos jugadores distintos y que cada mazo sea de su jugador; la amistad y la invitación aceptada las valida quien lo llama. (2) La partida entre amigos `started` del anfitrión cuenta como «la en curso» de `MatchLifecycle::current`: su «Continuar partida» y `POST /partidas` (jugar contra la IA) le llevan a ella; al invitado no le pasa. (3) `opponent_id` no tiene índice propio y se borra en cascada con el usuario, igual que `user_id` (borrar a un jugador borra la partida del otro: v0.3/10 debe decidirlo para el historial); el índice lo añade v0.3/05 si lo necesita.
 - Resuelto en v0.3/07 (GAP-050): los restos de «canal 1 = rival» en `resources/js/Game/ui/` (`visuals.js`, `describe.js`, `chat.js`, `aiSteps.js`, `useTableInput.js`) reciben el canal de quien mira. Texto original: no se tocan en v0.3/06.
 - Contra la IA, una acción cuando el turno no es del canal 0 devuelve ahora 409 `not_your_turn` en lugar de 422 `illegal_action`; con el turno siempre devuelto al jugador, el caso casi no se alcanza.
-- Estado: propuesto (defecto aplicado en v0.3/06; pendiente de confirmar por la persona responsable)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-044: Cómo se aplican las migraciones por versión, qué sondas llevan los componentes de fondo y la política de red
 - Ref: CAP17-F01-AC02, CAP17-F01-AC05, CAP17-F01-AC06, GAP-033, GAP-038
@@ -337,7 +337,7 @@ Formato:
 - Defecto aplicado: (1) el `Job` `migrate` está en `deploy/k8s/migrate/`, fuera de la base, y se crea con `kubectl create` (borrando el anterior); la etiqueta de la imagen vive en un único componente (`overlays/version`) que usan `casa` y `casa-migrate`. Orden: `Job` con la etiqueta nueva → `deploy/scripts/esperar-migracion.sh` (0 solo si terminó bien) → `kubectl apply` de los `Deployment`; si el `Job` falla, nada más cambia. No se usa un `initContainer` porque con una réplica nueva y `maxUnavailable: 0` también mantendría la anterior, pero repetiría las migraciones en cada pod y en cada reinicio. (2) Para versiones con ventana (GAP-033) el orden pasa a `down` → `Job` → imagen → `up`: el `Job` migra con el código nuevo con la web cerrada, que da el mismo efecto que lo escrito en GAP-033 (nunca sirve el código viejo sobre un esquema migrado). (3) `worker` y `scheduler` (`schedule:work`, elegido sobre un `CronJob` por minuto: un pod fijo con sondas en lugar de un pod por minuto) tienen como sonda de vida que su proceso principal siga siendo `queue:work` / `schedule:work` (si termina, k3s ya reinicia el contenedor) y de disponibilidad que Postgres responda. No detectan un proceso colgado sin terminar: se acotan con `--timeout=60` y `--max-time=3600` (el trabajador se recicla cada hora). Reverb usa `/up` de su propio servidor. `reverb` y `scheduler` van con `Recreate` y una réplica (sin Redis no pueden repartirse). (4) Red (GAP-038): salida denegada por defecto; `db-client` → `postgres:5432`, `reverb-client` → `reverb:8080`, `cloudflared` → `web`, `reverb` e Internet (7844 y 443, sin redes privadas) y DNS de CoreDNS para todos; Pod Security `enforce: restricted`. A diferencia de lo que decía el encargo, el worker también llega a Reverb (hoy publica por la cola `InvitationReceived`, `InvitationResolved` y `MatchStarted`); el scheduler no (no publica nada; `TurnTimeout` y `MatchAdvanced` son de v0.3/07 y 08). Reverb usa `CACHE_STORE=array` en su pod: `reverb:start` consulta la caché cada 5 s y el pod no tiene acceso a Postgres (mínimo privilegio); el trabajador espera 70 s al terminar (> `--timeout=60`). (5) Entorno de ensayo `overlays/prueba` (sin `cloudflared`, otro namespace) para probar una migración rota sin tocar producción.
 - Pendiente: el servidor `php -S` escribe en stderr las URI de las peticiones, incluidos los tokens de `/reset-password/<token>` (lo encargaba GAP-037); queda para una unidad que cambie el servidor o filtre el registro.
 - Pregunta: ninguna política de salida ni sonda se ha podido probar en un k3s desde la sesión (CoreDNS con `k8s-app=kube-dns`, puertos de Cloudflare); lo comprueba la persona responsable con `deploy/README.md` (pasos 6 y 11).
-- Estado: propuesto (defecto aplicado en v0.3/02; pendiente de probar en el k3s de casa)
+- Estado: pendiente de probar en el primer despliegue en casa (lista en `docs/plan/v0.3.1/PRIMER-DESPLIEGUE.md`); el diseño se confirma (2026-12-01, por la persona responsable del proyecto, en sesión)
 
 ## GAP-045: Cómo llega el navegador a Reverb detrás de Cloudflare Tunnel y cómo se fija su clave
 - Ref: CAP17-F01-AC02, CAP18-F01-AC01, ADR-0008, GAP-040
@@ -345,7 +345,7 @@ Formato:
 - Hueco: el navegador debe abrir el websocket por el túnel y Vite fija `VITE_REVERB_*` al compilar, pero la imagen es una sola para todos los entornos y la spec no dice qué dominio ni qué clave.
 - Defecto aplicado: el navegador usa el mismo dominio público (sin `VITE_REVERB_HOST`, `echo.js` usa `window.location.hostname`), `https` y 443; el túnel enruta la ruta `^/app/` a `reverb:8080` y el resto a `web:80`, así `/apps/...` (la API con la que el servidor publica) nunca sale al exterior. La clave pública `VITE_REVERB_APP_KEY=stramers` se fija al compilar (`ARG` del `Dockerfile`, no es un secreto) y debe coincidir con `REVERB_APP_KEY` del ConfigMap (lo comprueba `tests/Feature/Platform/BackgroundServicesTest.php`); si se quisiera otra, hay que pasar el `--build-arg` en la CI y cambiar el ConfigMap a la vez. `REVERB_ALLOWED_ORIGINS` se fija en la superposición al nombre de host de `APP_URL` (sin sustituir, rechaza todo origen). El secreto va en el `Secret` `stramers-reverb`, que no existe en el repositorio. La imagen de ejecución se adelgaza: sin `git`, Composer ni cabeceras `-dev` (se compila en una etapa y se copian las extensiones ya construidas).
 - Pregunta: la ruta por *Path* del túnel (expresión regular `^/app/`), que Cloudflare Access deje pasar el websocket con la misma sesión, y la construcción de la imagen adelgazada no se han podido probar desde la sesión (sin Docker ni acceso al panel de Cloudflare). La CI construye la imagen y la guía lo comprueba (pasos 2 y 6.3).
-- Estado: propuesto (defecto aplicado en v0.3/02; pendiente de probar)
+- Estado: pendiente de probar en el primer despliegue en casa (lista en `docs/plan/v0.3.1/PRIMER-DESPLIEGUE.md`); el diseño se confirma (2026-12-01, por la persona responsable del proyecto, en sesión)
 
 ## GAP-046: Detalles de la copia diaria que el AC y OT-009 no fijan (hora, volumen, formato, retención, alcance)
 - Ref: CAP17-F01-AC04, OT-009, ADR-0007
@@ -354,7 +354,7 @@ Formato:
 - Defecto aplicado: 04:00 en `Europe/Madrid` (`timeZone` del CronJob, Kubernetes 1.27 o superior); volumen `backups` de 5 GiB (`local-path` no impone el tamaño); `pg_dump` en SQL con gzip, `stramers-AAAAMMDD.sql.gz` con la fecha en UTC (una segunda copia el mismo día sustituye a la primera); retención por fecha de modificación, más de 14 días, solo sobre ficheros con ese nombre exacto, que nunca borra la copia nueva ni todas (no hace nada con la hora del sistema anterior a 2025, copias con fecha futura o ninguna reciente); la restauración siempre es en una base nueva y el reemplazo de la viva es un cambio de nombre con la web a 0 réplicas (`php artisan down` no basta porque el estado de mantenimiento está en la base). El disco local no protege del fallo del propio disco: la copia externa es una recomendación manual de la guía, no se implementa.
 - Aviso de fallo: OT-009 no dice nada de avisar si una copia falla. Defecto aplicado: ningún aviso automático; la persona responsable revisa cada semana los Jobs fallidos (`kubectl get jobs`, README 12.1).
 - Pendiente: la restauración REAL en el k3s de casa y su anotación en el PR la hace la persona responsable; la CI solo prueba los scripts contra un Postgres de pruebas.
-- Estado: propuesto (defecto aplicado en v0.3/03; pendiente de confirmar por la persona responsable)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-047: Cómo se resuelven, caducan y se muestran las invitaciones (rechazar, cancelar, caducar)
 - Ref: CAP18-F01-AC02, OQ-018, GAP-039
@@ -367,7 +367,7 @@ Formato:
 - Pendiente de integración: `invitations:expire` y los eventos difundidos (`ShouldBroadcast`) necesitan el programador de tareas y el trabajador de colas, que trae v0.3/02. Hasta entonces la caducidad solo ocurre por lectura y los avisos no llegan si la cola no corre.
 - Estado transitorio hasta v0.3/08-09 (la interfaz de dos jugadores y la jugada del rival llegaron en v0.3/07, GAP-050; faltan el tiempo de turno y la desconexión): una partida aceptada sigue sin límite de tiempo y, como cuenta como «en curso», «Jugar» lleva a los dos a ella hasta que se abandona a las 24 h.
 - `down()` de la migración borra las invitaciones que no son `pending` (se acepta: es una vuelta atrás de desarrollo). Quitar una amistad no bloquea filas: a lo sumo queda una partida entre ex amigos.
-- Estado: propuesto (defecto aplicado en v0.3/05)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-048: Aceptar crea la partida en una transacción con el motor dentro; orden de bloqueos y cerrojo de «Jugar»
 - Ref: CAP18-F01-AC04, GAP-043, GAP-021, OT-007
@@ -376,7 +376,7 @@ Formato:
 - Defecto aplicado: orden fijo en aceptar y en enviar: cerrojos «iniciar partida» (`match-start:{id}` de ambos, por id; son los de `POST /partidas`; si no se obtienen en `stramers.invitations.lock_wait_seconds`, 2 s por defecto, responde 423 y se reintenta) -> filas de los dos jugadores (`lockForUpdate`, por id) -> invitación (UPDATE condicional a `pending` y sin caducar) -> partida. `Invitations::send` bloquea las dos filas (antes solo la del remitente): en Postgres el INSERT toma FOR KEY SHARE sobre el invitado y A->B frente a B->A, o enviar frente a aceptar, daban 40P01; reproducido con dos procesos contra Postgres 16 (300 envíos cruzados cada uno: 42 interbloqueos con solo el remitente, 0 con las dos filas).
 - Node corre FUERA de la transacción (ADR-0006), con los cerrojos de caché ya tomados (`FriendMatchStarter::prepare`); dentro de la transacción solo hay bloqueo de filas, la reclamación, la re-comprobación (si cambió un mazo o apareció otra partida no se guarda nada: 423 o 409) y el INSERT (`persist`). Si algo falla se deshace todo y la invitación sigue `pending`. `startFriend` pasó de `MatchService` a `FriendMatchStarter` (exige invitación aceptada de esos dos, sin `match_id`, y amistad). Los eventos (`MatchStarted {matchId}` a los dos canales) van con `ShouldDispatchAfterCommit`. Los dos navegadores entran por el aviso y quien aceptó, además, por la respuesta; el cliente no navega si ya está en esa partida.
 - Sin probar con procesos reales a la vez: solo la carrera simulada (otra petición cancela entre la comprobación previa y el UPDATE) y el orden de bloqueo; Reverb y dos navegadores, tampoco. En SQLite (que no bloquea filas) `send` y la transacción de aceptar pueden dar SQLITE_BUSY (500) bajo carga; producción es Postgres (OT-004).
-- Estado: propuesto (defecto aplicado en v0.3/05)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-049: Quién puede ser invitado y una pendiente por jugador (MySQL sin índice parcial)
 - Ref: CAP18-F01-AC02, CAP18-F01-AC03, GAP-040, GAP-043
@@ -384,7 +384,7 @@ Formato:
 - Hueco: el AC03 habla de «un jugador que ... ya está en una partida» sin decir si cuenta quien invita, y el AC02 pide una enviada pendiente por jugador sin decir cómo garantizarlo con peticiones simultáneas.
 - Defecto aplicado: motivos, en este orden y mostrados a quien invita (los posteriores a la amistad solo los ve un amigo, así no se filtra si existe un nick): a uno mismo; no es amigo o no existe (mismo mensaje); «Elige un mazo»; «Ya tienes una invitación pendiente»; «Ya estás en una partida»; «<nick> no tiene mazo seleccionado»; «<nick> ya está en una partida». «En una partida» es la `started` contra la IA o contra un amigo, como anfitrión o invitado, de menos de 24 h (`MatchLifecycle::current`, ahora con `opponent_id`; mismo criterio en `abandonStale`). Una pendiente por jugador: bloqueo del remitente + comprobación en `Invitations::send` y, en SQLite y Postgres, índice único parcial `match_invitations_one_pending_per_sender` (`WHERE status = 'pending'`) como red; en MySQL/MariaDB solo el bloqueo (sin probar). Se mantiene el límite de 10 invitaciones por minuto.
 - Efecto en GAP-043: «Continuar partida» y `POST /partidas` llevan tanto al anfitrión como al invitado a su partida entre amigos en curso (no se crea otra contra la IA).
-- Estado: propuesto (defecto aplicado en v0.3/05)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-050: Cómo se difunde la acción del rival, qué lleva y cómo se ordena y resincroniza
 - Ref: CAP18-F02-AC02, CAP18-F02-AC07, CAP11-F01-AC15, GAP-034, GAP-035, GAP-043, GAP-049, GAP-040, GAP-044, GAP-045
@@ -395,14 +395,14 @@ Formato:
 - Interfaz: `Play.vue` recibe `channel` (mi canal), `friend` y `rivalNick`; «Tú»/«Rival», el turno, los viewers, el aviso de turno, el registro y las reacciones del chat salen del canal de quien mira. En una partida entre amigos se oculta «Nueva partida» (la revancha es de v0.3/10) y mientras se reproduce la acción del rival la mesa queda bloqueada (como con el turno de la IA). Tras `endTurn` del rival su `view` ya trae `cur` = mi canal y mis acciones legales.
 - Limitaciones conocidas: (a) cada montaje deja un callback de `subscription_succeeded` en Echo que no se puede retirar (inocuo: `stopped` lo anula, pero es una fuga pequeña por partida abierta); (b) `report()` en el despacho síncrono incluye los argumentos del evento (la carga con la vista del rival) si falla el INSERT en `jobs`; (c) el filtrado de eventos de `draw`/`burn` y `gained` está probado con Node real en `FriendMatchRealtimeTest`. En Postgres 16 `MessagesTest` (línea 182, orden de mensajes) falla también en `2577b2c` (main): `Failed asserting that two arrays are identical` con la salida `[a, ññ…, con espacios]` frente a `[a, con espacios]`; es preexistente y ajeno a esta unidad (la CI de main corre Postgres 17).
 - Pendiente de integración: no probado con Reverb ni con dos navegadores reales (Echo falso y `Event::fake`/`Event::listen` en los tests); la prueba manual con dos navegadores la hace la persona responsable.
-- Estado: propuesto (defecto aplicado en v0.3/07)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-051: Las acciones y el estado visible llegan al rival sin su mano de quien actuó, pero sí el tamaño de la suya
 - Ref: CAP18-F02-AC01, CAP18-F02-AC02, ADR-0006
 - Detectado en: v0.3/07 / `app/Events/MatchAdvanced.php`
 - Hueco: la información pública de una acción (jugar, atacar, el número de cartas en mano y en mazo, los bits) permite al rival deducir cosas (p. ej. que quien actúa roba o quema una carta por el contador `handCount`/`deckCount` y el evento `draw` con `card: null`), pero la spec no dice qué es secreto en ese punto.
 - Defecto aplicado: se difunde exactamente lo que ya veía cualquier jugador en la pantalla (`view` con `handCount`/`deckCount` del rival, eventos `draw`/`burn` con `card: null`): el contador es público, la carta no. No se añade ningún dato nuevo al difundir.
-- Estado: propuesto (defecto aplicado en v0.3/07)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-052: Un jugador sin websocket ve la acción del rival al recargar, y la recarga no repite la animación
 - Ref: CAP18-F02-AC02, GAP-035, GAP-040
@@ -411,7 +411,7 @@ Formato:
 - Defecto aplicado: sin websocket no hay reproducción paso a paso; el jugador ve el estado actual al recargar o cuando llega el siguiente mensaje (que detecta el hueco y se resincroniza). Riesgo abierto: cualquier `MatchAdvanced` perdido por Reverb o por la cola deja al rival sin saber que le toca (si era el `endTurn` de quien actuó, sigue en «Turno del rival» hasta recargar o hasta el siguiente mensaje): no hay sondeo de respaldo. La recarga abre el estado visible final sin repetir los pasos (igual que GAP-035). Es el comportamiento de la invitación (GAP-040): el tiempo real mejora la experiencia pero nunca decide la partida.
 - Pregunta: ¿conviene un sondeo periódico de `GET /partidas/{match}` mientras no es mi turno como red de seguridad? No se ha añadido (lo decide la persona responsable; v0.3/08 con el tiempo de turno tendrá que revisarlo).
 - Actualización v0.3/08: sin sondeo permanente. Con partida entre amigos, si vence el plazo del turno y no llega nada, el navegador vuelve a pedir su estado visible a los 3, 10, 30 y 65 s del plazo (GAP-053). Cubre el `MatchAdvanced` perdido del vencimiento y el del `endTurn` del rival a partir de su plazo; no cubre uno perdido en mitad del turno (se recoge con el siguiente mensaje o al recargar).
-- Estado: abierto
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): consulta de respaldo cada 10 s durante una partida entre amigos (CAP18-F02-AC08, v0.3.1/02)
 
 ## GAP-053: Tiempo de turno: plazo, vencimiento, contador de turnos agotados y cuenta atrás con la hora del servidor
 - Ref: CAP18-F02-AC04, CAP18-F02-AC05, OT-010, OQ-019, ADR-0006, ADR-0008, GAP-050, GAP-052
@@ -421,21 +421,21 @@ Formato:
 - Obligaciones: el despliegue necesita el worker y el scheduler en marcha (GAP-044); sin worker no hay difusión ni trabajo, y sin scheduler no hay respaldo.
 - Cierre y orden de operaciones: una acción con el plazo ya vencido (hasta ~60 s si el trabajo se perdió) no se aplica: `MatchService::act` pasa el turno en esa misma petición (`TurnTimeouts::expire`) y responde 409 `turn_expired` con el estado nuevo, sin reiniciar el contador, para que actuar tarde no esquive el abandono. Si el motor rechaza pasar el turno, se informa (`report`) y se quita `turn_ends_at` para que la barrida no llame a Node cada minuto; el siguiente cambio de turno por una acción fija un plazo nuevo. Solape con v0.3/09: el cierre por turnos agotados llama a `MatchForfeit::forfeit` (GAP-057) con la condición `timeouts_N = count - 1`; `forfeit.js`, el `op: forfeit` de `cli.js`, `MatchEngine::forfeit` y `MatchForfeit` se tomaron literalmente de la rama de 09 para no duplicarlos (misma firma), y el texto de `EndOverlay.vue` es común (GAP-054).
 - Pendiente de integración: no probado con cola real (`queue:work`), scheduler real ni dos navegadores; la carrera UPDATE contra acción simultánea se probó por orden secuencial (no con dos procesos); la hora se simuló con Carbon y `vi.useFakeTimers`. Sin Postgres propio de CI: la suite pasó en un Postgres 16 desechable.
-- Estado: propuesto (defecto aplicado en v0.3/08)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-054: Lo que ve quien se agotó y mensajes del abandono por turnos
 - Ref: CAP18-F02-AC05, GAP-053, GAP-057
 - Detectado en: v0.3/08 / `resources/js/Components/Match/EndOverlay.vue`, `app/Services/TurnTimeouts.php`
 - Hueco: el AC dice que pierde «por abandono» pero no cómo se le explica a cada uno ni si hay aviso previo antes del tercer turno agotado.
 - Defecto aplicado: sin aviso previo (la cuenta atrás de 15 s ya avisa de cada turno). El que pierde ve «Has perdido por abandono.» y el ganador «Tu rival ha perdido por abandono.»: texto común sin causa, porque comparte `overReason: 'forfeit'` con la desconexión de v0.3/09 (GAP-057) y la pantalla final es la misma. En la integración con 09 el texto de `EndOverlay.vue` debe quedar idéntico a este (la rama de 09 añade el suyo: «te desconectaste y no volviste a tiempo»; se deja el común o se distingue por otro `overReason`, decisión de quien integre).
-- Estado: propuesto (defecto aplicado en v0.3/08)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-055: El tiempo de turno solo corre mientras la partida está en curso y no se pausa
 - Ref: CAP18-F02-AC04, CAP18-F02-AC06, GAP-053
 - Detectado en: v0.3/08 / `app/Services/TurnTimeouts.php`
 - Hueco: la spec no dice si el plazo se detiene mientras un jugador está desconectado o mientras se reproducen animaciones.
 - Defecto aplicado: no se pausa nunca (AC06 dice que «el turno sigue corriendo» con el rival desconectado). Las partidas entre amigos creadas antes de esta unidad no tienen plazo hasta que empieza su siguiente turno. Si el turno acaba con fin de partida (p. ej. fatiga) no se programa nada más.
-- Estado: propuesto (defecto aplicado en v0.3/08)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-056: La desconexión la detecta el servidor con un latido del navegador, no con el canal de presencia de Reverb
 - Ref: CAP18-F02-AC06, OQ-018, ADR-0008 (decisión 2 y 6), GAP-040, GAP-044, GAP-045, GAP-050, GAP-052
@@ -447,7 +447,7 @@ Formato:
 - Petición a la persona responsable: enmendar ADR-0008 (decisiones 2 y 6, que piden `presence-match.{id}` y `ForfeitIfAway` al salir del canal) para recoger el latido como mecanismo de presencia, o decidir lo contrario; esta unidad no toca el ADR.
 - Diferencia con el plan de la unidad: no hay `app/Listeners/PresenceChanged.php` (no hay evento de presencia que escuchar); lo sustituyen `MatchPresence` y el barrido.
 - Pendiente de integración: sin dos navegadores, Reverb ni `schedule:work` reales (Echo falso, `Event::fake`, `Queue::fake` y tiempo simulado con `travelTo`). La prueba manual (cerrar un navegador) la hace la persona responsable.
-- Estado: propuesto (defecto aplicado en v0.3/09)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-057: Cómo se cierra la partida por abandono y cómo convive con el tiempo de turno
 - Ref: CAP18-F02-AC06, ADR-0008 (decisión 7), GAP-043
@@ -455,13 +455,13 @@ Formato:
 - Hueco: la spec dice «pierde por abandono» sin fijar cómo queda guardada, qué ven los dos, si da recompensas, y qué pasa si el plazo de turno de v0.3/08 o una acción del jugador coinciden con el cierre.
 - Defecto aplicado: operación `forfeit` del motor (`forfeitMatch`, `over` del canal 0 como siempre, `overReason: 'forfeit'`, evento `over`). `MatchForfeit::forfeit` aplica un UPDATE condicional a `seq` (se incrementa en 1, como una acción), a `status = started` y, para el abandono por desconexión, a que SIGA la misma ausencia (`away_channel` y `away_since`): quien llegue segundo (acción del jugador, vuelta, tiempo de turno de v0.3/08, otro barrido, el trabajo y el barrido a la vez) no guarda nada y devuelve false, así que la partida se cierra una sola vez. Estado `finished` con resultado del canal 0, sin `Progression`: ni monedas, ni XP, ni logros, ni récord (`valid()` ya excluye `friend`). El que se queda recibe `MatchAdvanced` con la vista final; quien abandonó la ve al volver (`GET`, `view.over = 'lose'`, `overReason = 'forfeit'`) y «Continuar partida» ya no le lleva a ella. `away_channel` se conserva al cerrar: dice quién abandonó.
 - Al integrar con v0.3/08: el cierre por turno agotado y este deben tomar el mismo UPDATE condicional por `seq`; no hay otra coordinación.
-- Estado: propuesto (defecto aplicado en v0.3/09)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-058: Casos límite de la presencia
 - Ref: CAP18-F02-AC06, GAP-043, GAP-056
 - Detectado en: v0.3/09 / `app/Services/MatchPresence.php`
 - Defecto aplicado: (1) quien nunca abre la partida cuenta desde `created_at` (sin latido): si el invitado no llega, a los ~45-105 s el anfitrión ve «Esperando a <nick>» y a los 2 minutos más gana por abandono. (2) Si los dos están sin latido a la vez se marca solo al que lleva más tiempo (el otro no puede ganar una partida que ya perdió el primero); si vuelve el marcado, el barrido marca después al otro. (3) Salir al menú o cerrar la pestaña equivale a desconectarse (la partida sigue y se puede retomar con «Continuar partida» dentro del plazo). (4) El barrido va cada minuto, así que el cierre por abandono llega, como mucho, un minuto después de los 2 minutos si se pierde el trabajo retrasado (que es el camino normal, a los 120 s exactos). (5) Reconectar a otra partida queda fuera (la unidad lo excluye). (6) El aviso de presencia (`RivalPresenceChanged`) puede perderse o llegar desordenado (cola, Reverb, reconexión): el navegador no puede quedarse con un «Esperando a <nick>» falso, así que limpia el aviso al recibir cualquier `MatchAdvanced` de la partida (el rival está activo) y cuando la cuenta atrás llega a 0 (entonces además pide el estado visible, por si ya se cerró por abandono). Un «ha vuelto» perdido sin ninguna otra señal deja el aviso hasta ese momento; un «ausente» perdido hace que el rival no lo vea hasta recargar (`rivalAway`). (7) GAP-052 sigue abierto: un `MatchAdvanced` perdido no se recupera hasta recargar, el siguiente mensaje o la vuelta tras una ausencia; el latido que devuelve `returned` sí resincroniza al jugador que volvió.
-- Estado: propuesto (defecto aplicado en v0.3/09)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-059: Qué es «el historial» de una partida entre amigos y cómo se cuentan sus V/D
 - Ref: CAP18-F03-AC01, CAP18-F03-AC02, CAP08-F02-AC01, GAP-042, GAP-043, GAP-030
@@ -469,7 +469,7 @@ Formato:
 - Hueco: el AC habla de que la partida «queda en el historial de ambos» (la unidad v0.3/10 lo remite al historial de v0.1/19), pero v0.1/19 solo registró las filas de `matches` y puso el total V/D en el menú: no hay pantalla de historial. Tampoco dice cómo se muestra el resultado a quien fue el invitado ni qué cuenta como V/D contra amigos.
 - Defecto aplicado: el historial es la propia fila `matches` (modo `friend`, `finished`), que queda para los dos; `FriendMatchHistory::for` la devuelve por jugador con `{played_at, rival (nick), result, turns}` (la dificultad no aplica) y `GameMatch::resultFor(User)` invierte el resultado guardado (el del canal 0, GAP-042) para el invitado. No se ha creado una pantalla nueva (lo decide la persona responsable). V/D contra amigos: `FriendMatchHistory::record` cuenta victorias y derrotas de las terminadas, como anfitrión o invitado, sin empates; sale en el perfil público como `friend_record {wins, losses}` (solo dos números, sin rival ni detalle; nueva clave en el test de claves exactas). No entran en `valid()`: ni el menú, ni `DifficultyRecord`, ni el perfil por dificultad, ni `Progression`, ni logros las cuentan. La pantalla de fin muestra el resultado de quien mira y el nick del rival; sin monedas, XP, logros ni nivel (la respuesta no los trae).
 - Limitación: `FriendMatchHistory::for` no tiene tope por jugador más allá de `limit` (50) ni pantalla que lo consuma.
-- Estado: propuesto (defecto aplicado en v0.3/10)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-060: Cómo funciona la revancha
 - Ref: CAP18-F03-AC03, CAP18-F01-AC02, CAP18-F01-AC03, GAP-040, GAP-047, GAP-049
@@ -477,11 +477,11 @@ Formato:
 - Hueco: el contrato dice que «Revancha» llama al mismo endpoint de invitar, pero ese endpoint recibe el nick del rival (`/amigos/{nick}/invitar`) y la regla de seguridad pide que el rival nunca venga del cliente.
 - Defecto aplicado: `POST /partidas/{match}/revancha` (sin cuerpo) autoriza con `GameMatchPolicy::rematch` (solo uno de los dos jugadores de una partida entre amigos `finished`; 404 para terceros, partidas en curso, abandonadas o contra la IA), toma el rival de la partida y pasa por la misma regla `invite-friend` y por `Invitations::send`: mismos motivos visibles (ya no sois amigos, ya hay una partida, sin mazo, una pendiente enviada), caducidad de 2 minutos, aviso retro por `private-player.{id}` y el mismo límite de 10 por minuto. Anfitrión (canal 0) de la nueva: quien la pide; mazos: los seleccionados al aceptar (como siempre). Pulsar dos veces: la segunda recibe «Ya tienes una invitación pendiente» y no crea otra. Si los dos la piden a la vez, quedan dos invitaciones cruzadas; al aceptar una, se cancela la que envió quien aceptó (regla de GAP-047) y hay una sola partida. Una partida terminada ya no cuenta como «en curso» para ninguno (`MatchLifecycle`). El cliente envía el POST de Inertia (recarga parcial de `invitations` y `errors`), muestra el motivo en la pantalla de fin y monta `InvitationNotice` en las partidas entre amigos (Play.vue no usa `GameLayout`): quien pide ve «Esperando a …» y el otro Aceptar/Rechazar.
 - Pendiente de integración: no probado con dos navegadores ni con Reverb (Echo falso en Vitest; `Event::listen` real en PHP).
-- Estado: propuesto (defecto aplicado en v0.3/10)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-061: Borrar la cuenta borra las partidas entre amigos de las dos personas
 - Ref: CAP18-F03-AC01, GAP-043
 - Detectado en: v0.3/10 / `database/migrations/2026_11_30_200000_add_friend_mode_to_matches_table.php`
 - Hueco: `opponent_id` (y `user_id`) se borran en cascada con el usuario: si el invitado borra su cuenta desaparece la partida del anfitrión y su historial, y viceversa. GAP-043 dejó la decisión para esta unidad.
 - Defecto aplicado: se mantiene el `cascadeOnDelete` (documentado y fijado con un test). Cambiar solo `opponent_id` a `nullOnDelete` sería asimétrico (borrar al anfitrión seguiría borrando el historial del invitado), exigiría una migración en un punto caliente y un «rival eliminado» en el historial y en el perfil; borrar la cuenta implica borrar sus datos personales y la partida es de los dos. Reversible: una migración posterior puede pasar ambas columnas a `nullOnDelete` si se prefiere conservar el historial del otro.
-- Estado: propuesto (defecto aplicado en v0.3/10)
+- Estado: resuelto (2026-12-01, por la persona responsable del proyecto, en sesión): se cambia el defecto: borrar una cuenta conserva la partida en el historial del otro jugador, con el rival como «Jugador eliminado» (CAP18-F03-AC04, v0.3.1/01)
