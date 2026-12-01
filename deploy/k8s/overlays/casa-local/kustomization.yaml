@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Variante de `casa` para una imagen construida en local e importada al nodo (sin GHCR ni token de lectura):
+#   docker build -f deploy/Dockerfile -t stramers:<sha-corto> .
+#   docker save stramers:<sha-corto> | ssh <nodo> 'k3s ctr images import -'
+# Úsala solo mientras no haya imagen publicada por la CI. El nodo de k3s es único: la imagen solo existe ahí.
+# La etiqueta se cambia aquí Y en ../casa-local-migrate (el Job de migraciones).
+resources:
+  - ../../base
+
+images:
+  - name: ghcr.io/jfarellcabrera0/stramers
+    newName: stramers
+    newTag: 5c189f3
+
+patches:
+  - path: dominio.yaml
+  - target:
+      kind: Deployment
+      name: web|reverb|worker|scheduler
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
