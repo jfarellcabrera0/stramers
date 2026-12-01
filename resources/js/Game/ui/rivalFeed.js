@@ -45,12 +45,13 @@ export const POLL_MS = 10000;
  * Consulta de respaldo (CAP18-F02-AC08, GAP-052): el websocket mejora la experiencia pero no decide la partida, así que cada 10 s
  * se pregunta al servidor por su `seq` (solo el número, nada de la partida) y, si es mayor que el de la pantalla, se resincroniza
  * como ante un hueco. Se pausa con la pestaña oculta (sin temporizador) y al volver consulta ya. No solapa peticiones y se
- * detiene sola cuando `active()` es falso (partida terminada).
+ * detiene sola cuando `active()` es falso (partida terminada) y no consulta mientras `busy()` (una acción propia en vuelo: su
+ * respuesta ya trae el seq nuevo y una resincronización a mitad la adelantaría).
  *
- * @param {{fetchSeq: () => Promise<number>, seq: () => number, resync: () => Promise<void>, active?: () => boolean,
+ * @param {{fetchSeq: () => Promise<number>, seq: () => number, resync: () => Promise<void>, active?: () => boolean, busy?: () => boolean,
  *   intervalMs?: number, doc?: Document}} options
  */
-export function createSeqPoll({ fetchSeq, seq, resync, active = () => true, intervalMs = POLL_MS, doc = document }) {
+export function createSeqPoll({ fetchSeq, seq, resync, active = () => true, busy = () => false, intervalMs = POLL_MS, doc = document }) {
     let timer = null;
     let running = false;
     let inFlight = false;
@@ -63,9 +64,11 @@ export function createSeqPoll({ fetchSeq, seq, resync, active = () => true, inte
     async function poll() {
         if (inFlight) return;
         if (!active()) return stop();
+        if (busy()) return;
         inFlight = true;
         try {
             const latest = await fetchSeq();
+            if (!running || !active()) return; // se desmontó o terminó la partida durante la espera: no se resincroniza
             if (Number.isInteger(latest) && latest > seq()) await resync();
         } catch {
             // Sin red o con el límite de frecuencia: se reintenta en la siguiente vuelta; la partida no depende de esto.

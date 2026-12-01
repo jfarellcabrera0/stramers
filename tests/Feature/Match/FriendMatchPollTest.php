@@ -84,4 +84,15 @@ class FriendMatchPollTest extends TestCase
         // El latido (20 por minuto) tiene su propio contador: la consulta no se lo come.
         $this->beat($a, $match)->assertOk();
     }
+
+    public function test_ca_p18_f02_a_c08_abrir_la_pantalla_no_gasta_el_limite_de_la_consulta(): void
+    {
+        [$match, $a] = $this->friendMatch();
+
+        for ($i = 0; $i < 12; $i++) {
+            $this->poll($a, $match)->assertOk();
+        }
+        $this->poll($a, $match)->assertStatus(429);
+        $this->actingAs($a)->get("/partidas/{$match->id}")->assertOk(); // recargar la página no pasa por el límite
+    }
 }

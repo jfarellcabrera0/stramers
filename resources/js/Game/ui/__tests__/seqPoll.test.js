@@ -201,4 +201,63 @@ describe('la consulta se pausa con la pestaña oculta (CAP18-F02-AC08)', () => {
         expect(fetchSeq).not.toHaveBeenCalled();
         expect(vi.getTimerCount()).toBe(0);
     });
+
+    it('CAP18_F02_AC08 al desmontar con una consulta en vuelo no resincroniza', async () => {
+        vi.useFakeTimers();
+        let release;
+        const resync = vi.fn().mockResolvedValue();
+        const { poll } = make({ resync, fetchSeq: vi.fn(() => new Promise((r) => { release = r; })) });
+        poll.start();
+        await vi.advanceTimersByTimeAsync(POLL_MS);
+
+        poll.stop();
+        release(9);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(resync).not.toHaveBeenCalled();
+    });
+
+    it('CAP18_F02_AC08 si la partida termina con la consulta en vuelo no resincroniza', async () => {
+        vi.useFakeTimers();
+        let release;
+        let over = false;
+        const resync = vi.fn().mockResolvedValue();
+        const { poll } = make({ resync, active: () => !over, fetchSeq: vi.fn(() => new Promise((r) => { release = r; })) });
+        poll.start();
+        await vi.advanceTimersByTimeAsync(POLL_MS);
+
+        over = true;
+        release(9);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(resync).not.toHaveBeenCalled();
+        poll.stop();
+    });
+
+    it('CAP18_F02_AC08 con una acción propia en vuelo no consulta; cuando acaba, retoma', async () => {
+        vi.useFakeTimers();
+        let busy = true;
+        const { poll, fetchSeq } = make({ busy: () => busy });
+        poll.start();
+
+        await vi.advanceTimersByTimeAsync(POLL_MS * 3);
+        expect(fetchSeq).not.toHaveBeenCalled();
+        busy = false;
+        await vi.advanceTimersByTimeAsync(POLL_MS);
+        expect(fetchSeq).toHaveBeenCalledTimes(1);
+        poll.stop();
+    });
+
+    it('CAP18_F02_AC08 start con la pestaña ya oculta no crea temporizador y al volver consulta enseguida', async () => {
+        vi.useFakeTimers();
+        setHidden(true);
+        const { poll, fetchSeq } = make();
+        poll.start();
+        expect(vi.getTimerCount()).toBe(0);
+        await vi.advanceTimersByTimeAsync(POLL_MS * 3);
+        expect(fetchSeq).not.toHaveBeenCalled();
+
+        setHidden(false);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(fetchSeq).toHaveBeenCalledTimes(1);
+        poll.stop();
+    });
 });

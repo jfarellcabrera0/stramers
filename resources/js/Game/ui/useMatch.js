@@ -198,7 +198,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
     const feed = createRivalFeed({ seq: () => seq, play: playRival, resync: resyncFromServer });
     let stopListening = () => {};
-    const poll = createSeqPoll({ fetchSeq: () => fetchSeq(), seq: () => seq, resync: () => feed.resync(), active: () => !s().over });
+    const poll = createSeqPoll({ fetchSeq: () => fetchSeq(), seq: () => seq, resync: () => feed.resync(), active: () => !s().over, busy: () => ui.busy });
 
     const endTurn = () => myTurn() && dispatch({ type: 'endTurn' });
 
