@@ -48,7 +48,8 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
             <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins">+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
             <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>
             <p v-if="error" class="reward" data-testid="rematch-error" role="alert">{{ error }}</p>
-            <button v-if="friend" class="btn primary" style="min-height: 44px" :disabled="busy || rivalDeleted" :title="rivalDeleted ? 'Jugador eliminado: no se puede pedir la revancha' : null" data-testid="rematch" @click="$emit('rematch')">Revancha</button>
+            <p v-if="friend && rivalDeleted" data-testid="rematch-unavailable" style="color: var(--muted)">Jugador eliminado: no se puede pedir la revancha</p>
+            <button v-if="friend" class="btn primary" style="min-height: 44px" :disabled="busy || rivalDeleted" data-testid="rematch" @click="$emit('rematch')">Revancha</button>
             <button v-if="!friend" class="btn primary" data-testid="again" @click="$emit('again')">Otra partida</button>
             <button class="btn" style="min-height: 44px" data-testid="back" @click="$emit('back')">Volver al menú</button>
         </div>

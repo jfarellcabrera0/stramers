@@ -55,7 +55,7 @@ class DeletedRivalTest extends TestCase
     }
 
     #[DataProvider('sides')]
-    public function test_ca_p18_f03_a_c04_borrar_cuenta_conserva_la_partida_del_otro(bool $hostDeletes): void
+    public function test_ca_p18_f03_a_c04_borrar_cuenta_conserva_la_partida_del_otro_con_jugador_eliminado(bool $hostDeletes): void
     {
         [$match, $host, $guest] = $this->finishedMatch(0); // gana el anfitrión (canal 0)
         [$gone, $stays] = $hostDeletes ? [$host, $guest] : [$guest, $host];
@@ -76,6 +76,7 @@ class DeletedRivalTest extends TestCase
         $this->assertSame($hostDeletes ? ['wins' => 0, 'losses' => 1] : ['wins' => 1, 'losses' => 0], app(FriendMatchHistory::class)->record($stays));
         $this->assertSame($hostDeletes ? 'lose' : 'win', $kept->resultFor($stays));
         $this->assertNull($kept->resultFor($gone));
+        $this->assertNull($kept->resultFor($this->player()), 'Un tercero no tiene resultado en ella.');
         // En el perfil público del que se queda (visto por un tercero) y en su pantalla de fin.
         $spy = $this->player();
         $this->actingAs($spy)->get("/jugadores/{$stays->nick}")->assertOk()->assertInertia(fn ($page) => $page
@@ -178,19 +179,6 @@ class DeletedRivalTest extends TestCase
         $this->actingAs($stays)->from("/partidas/{$match->id}")->post("/partidas/{$match->id}/revancha")
             ->assertSessionHasErrors(['invitation' => 'Jugador eliminado: no se puede pedir la revancha']);
         $this->assertSame(0, DB::table('match_invitations')->count());
-    }
-
-    public function test_ca_p18_f03_a_c04_el_resultado_se_invierte_bien_con_el_rival_nulo(): void
-    {
-        [$match, $host, $guest] = $this->finishedMatch(1); // gana el invitado
-
-        $this->deleteAccount($host);
-        $kept = GameMatch::findOrFail($match->id);
-
-        $this->assertSame(1, $kept->channelOf($guest));
-        $this->assertNull($kept->channelOf($host));
-        $this->assertSame('win', $kept->resultFor($guest));
-        $this->assertNull($kept->resultFor($this->player()), 'Un tercero no tiene resultado en ella.');
     }
 
     public function test_ca_p18_f03_a_c04_borrar_la_cuenta_por_la_ruta_de_jetstream_conserva_la_partida_del_otro(): void

@@ -106,6 +106,8 @@ describe('fin de la partida', () => {
         expect(wrapper.get('[data-testid=end-rival]').attributes('style')).toContain('--muted');
         expect(wrapper.find('a').exists()).toBe(false);
         expect(wrapper.get('[data-testid=rematch]').attributes('disabled')).toBeDefined();
+        expect(wrapper.get('[data-testid=rematch-unavailable]').text()).toBe('Jugador eliminado: no se puede pedir la revancha');
+        expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).find('[data-testid=rematch-unavailable]').exists()).toBe(false);
         expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).get('[data-testid=end-rival]').attributes('style')).toBeUndefined();
     });
 });
