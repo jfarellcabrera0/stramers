@@ -10,6 +10,9 @@ resources:
   - configmap.yaml
   - postgres.yaml
   - web.yaml
+  - reverb.yaml
+  - worker.yaml
+  - scheduler.yaml
   - cloudflared.yaml
   - backup-cronjob.yaml
   - networkpolicy.yaml

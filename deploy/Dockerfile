@@ -41,6 +41,16 @@ RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --pr
 
 # --- Interfaz compilada. Vite importa Ziggy desde vendor/, así que necesita las dependencias de PHP.
 FROM ${NODE_IMAGE} AS assets
+# Tiempo real en el navegador (GAP-040): Vite fija estas variables AL COMPILAR. Detrás de Cloudflare Tunnel el
+# navegador usa el mismo dominio público (sin VITE_REVERB_HOST, Echo usa window.location.hostname), por HTTPS y el
+# puerto 443; el túnel enruta /app/ a Reverb (deploy/README.md). No son secretos: la clave de la aplicación es
+# pública y debe coincidir con REVERB_APP_KEY del ConfigMap. REVERB_HOST/PORT/SCHEME (los del servidor) no se usan aquí.
+ARG VITE_REVERB_APP_KEY=stramers
+ARG VITE_REVERB_SCHEME=https
+ARG VITE_REVERB_PORT=443
+ENV VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY} \
+    VITE_REVERB_SCHEME=${VITE_REVERB_SCHEME} \
+    VITE_REVERB_PORT=${VITE_REVERB_PORT}
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -50,36 +60,54 @@ COPY resources ./resources
 COPY public ./public
 RUN npm run build
 
-# --- Imagen final.
-FROM base AS runtime
+# --- Aplicación lista: código, dependencias, interfaz y autocarga optimizada. Aquí sí hay Composer y git;
+# la imagen final solo recibe el resultado.
+FROM base AS app
+WORKDIR /var/www/html
+COPY . .
+COPY --from=vendor /app/vendor ./vendor
+COPY --from=assets /app/public/build ./public/build
+# `storage:link` apunta a storage/app/public, donde el despliegue monta el volumen de las imágenes de carta.
+RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scripts \
+    && mkdir -p bootstrap/cache storage/app/public storage/app/private storage/framework/cache/data \
+        storage/framework/sessions storage/framework/views storage/logs \
+    && ln -sfn ../storage/app/public public/storage \
+    && php artisan package:discover --ansi \
+    && rm -f .env
+
+# --- Imagen final (GAP-038): PHP + las extensiones ya compiladas + las bibliotecas de EJECUCIÓN (sin cabeceras
+# `-dev`, sin git, sin Composer, sin compiladores de extensiones) + Node para el motor de combate.
+FROM ${PHP_IMAGE} AS runtime
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libpq5 libpng16-16 libjpeg62-turbo libfreetype6 libicu72 libzip4 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=base /usr/local/lib/php/extensions /usr/local/lib/php/extensions
+COPY --from=base /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
+COPY --from=node-bin /usr/local/bin/node /usr/local/bin/node
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     PHP_CLI_SERVER_WORKERS=4
 
-WORKDIR /var/www/html
-COPY . .
-COPY --from=vendor /app/vendor ./vendor
-COPY --from=assets /app/public/build ./public/build
 COPY deploy/php.ini /usr/local/etc/php/conf.d/zz-stramers.ini
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-# Usuario sin privilegios (el manifiesto fija el mismo UID). `storage:link` apunta a storage/app/public,
-# donde el despliegue monta el volumen de las imágenes de carta.
+# Usuario sin privilegios (los manifiestos fijan el mismo UID). Solo puede escribir en storage y bootstrap/cache.
 RUN useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin stramers \
-    && composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scripts \
-    && mkdir -p bootstrap/cache storage/app/public storage/app/private storage/framework/cache/data \
-        storage/framework/sessions storage/framework/views storage/logs \
-    && ln -sfn ../storage/app/public public/storage \
-    && php artisan package:discover --ansi \
-    && chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && chown -R stramers:stramers storage bootstrap/cache \
-    && rm -f .env \
-    && rm -rf /usr/bin/composer /root/.composer /root/.cache
+    && chmod +x /usr/local/bin/docker-entrypoint.sh
+WORKDIR /var/www/html
+COPY --from=app /var/www/html ./
+RUN chown -R stramers:stramers storage bootstrap/cache
 
 USER 10001:10001
 EXPOSE 8080
+# La misma imagen sirve a todos los componentes (ADR-0007, ADR-0008). El comando decide cuál es:
+#   web (por defecto)  php -S ... (servidor integrado de PHP con varios procesos, PHP_CLI_SERVER_WORKERS)
+#   reverb             php artisan reverb:start
+#   worker             php artisan queue:work
+#   scheduler          php artisan schedule:work
+#   migrate (un Job)   php artisan migrate --force
+# El servidor integrado sirve public/ y delega lo demás en index.php (deploy/router.php).
 ENTRYPOINT ["docker-entrypoint.sh"]
-# Servidor integrado de PHP con varios procesos (PHP_CLI_SERVER_WORKERS): suficiente para un grupo
-# de amigos. Sirve public/ y delega lo demás en index.php (deploy/router.php).
 CMD ["php", "-S", "0.0.0.0:8080", "-t", "public", "deploy/router.php"]
