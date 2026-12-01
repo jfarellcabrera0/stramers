@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\Difficulty;
-use App\Enums\MatchMode;
 use App\Enums\MatchStatus;
 use App\Models\Card;
 use App\Models\Deck;
@@ -76,52 +75,8 @@ class MatchService
         }
     }
 
-    /**
-     * Crea una partida entre dos amigos (ADR-0008): `$host` es el canal 0 y `$guest` el canal 1, sin IA. Cada uno aporta su mazo.
-     * La invitación y el emparejamiento son de v0.3/05; aquí solo se crea la partida y se reparte el estado visible.
-     */
-    public function startFriend(User $host, Deck $hostDeck, User $guest, Deck $guestDeck): GameMatch
-    {
-        // Quien llama (v0.3/05) debe además comprobar la amistad y la invitación aceptada: aquí solo, que sean dos jugadores con su mazo.
-        if ($host->is($guest) || $hostDeck->user_id !== $host->id || $guestDeck->user_id !== $guest->id) {
-            throw new \InvalidArgumentException('Una partida entre amigos necesita dos jugadores distintos, cada uno con un mazo suyo.');
-        }
-        $snapshot = $this->snapshot();
-
-        for ($attempt = 1; ; $attempt++) {
-            $seed = $this->seeds->next();
-            $result = $this->engine->createFriend($snapshot, [$this->slugsOf($hostDeck), $this->slugsOf($guestDeck)], $seed);
-
-            $match = new GameMatch;
-            $match->user_id = $host->id;
-            $match->deck_id = $hostDeck->id;
-            $match->opponent_id = $guest->id;
-            $match->opponent_deck_id = $guestDeck->id;
-            $match->mode = MatchMode::Friend;
-            $match->status = MatchStatus::Started;
-            $match->difficulty = Difficulty::Normal->value; // sin IA: el valor no se usa
-            $match->seed = $seed;
-            $match->catalog_snapshot = $snapshot;
-            $match->state = $result['state'];
-            $match->seq = 0;
-            $match->last_response = MatchResponse::friend(0, $result, 0);
-
-            try {
-                $match->save();
-            } catch (UniqueConstraintViolationException $e) { // único (user_id, seed)
-                if ($attempt >= self::SEED_ATTEMPTS) {
-                    throw $e;
-                }
-
-                continue;
-            }
-
-            return $match;
-        }
-    }
-
     /** @return array<int, array<string, mixed>> */
-    private function snapshot(): array
+    public function snapshot(): array
     {
         return Card::orderBy('id')->get()
             ->map(fn (Card $card) => collect($card->toCatalogArray())->except(['obtainable', 'image_url'])->all())
@@ -129,7 +84,7 @@ class MatchService
     }
 
     /** @return array<int, string> */
-    private function slugsOf(Deck $deck): array
+    public function slugsOf(Deck $deck): array
     {
         return $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
     }

@@ -6,22 +6,23 @@ use App\Enums\MatchStatus;
 use App\Exceptions\MatchEngineFailed;
 use App\Models\GameMatch;
 use App\Models\User;
+use App\Services\FriendMatchStarter;
 use App\Services\MatchEngine;
-use App\Services\MatchService;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
-use InvalidArgumentException;
+use Tests\Feature\Friends\Concerns\BuildsInvitations;
 use Tests\Feature\Match\Concerns\BuildsMatchTables;
 use Tests\TestCase;
 
 /**
  * El motor con dos jugadores humanos (v0.3/06, ADR-0008): cada uno recibe solo su estado visible y solo actúa en su turno.
  * Todo corre con el Node real (`resources/js/Game/server/cli.js`). La partida entre amigos se crea aquí con el servicio:
- * la invitación y el emparejamiento son de v0.3/05 y el aviso al rival por websocket, de v0.3/07 (pendientes de integración).
+ * la invitación aceptada se arma a mano (v0.3/05 la prueba de extremo a extremo) y el aviso al rival por websocket, de v0.3/07 (pendientes de integración).
  */
 class FriendMatchEngineTest extends TestCase
 {
+    use BuildsInvitations;
     use BuildsMatchTables;
     use RefreshDatabase;
 
@@ -39,7 +40,7 @@ class FriendMatchEngineTest extends TestCase
     private function friendMatch(): array
     {
         [$a, $b] = [$this->player(), $this->player()];
-        $match = app(MatchService::class)->startFriend($a, $a->selectedDeck, $b, $b->selectedDeck);
+        $match = app(FriendMatchStarter::class)->start($a, $a->selectedDeck, $b, $b->selectedDeck, $this->invitationBetween($a, $b));
 
         return [$match->fresh(), $a, $b];
     }
@@ -250,26 +251,6 @@ class FriendMatchEngineTest extends TestCase
         $this->assertNotSame($first, $other->json());
         $this->assertArrayHasKey('hand', $other->json('view.channels.'.$match->channelOf($waiting)));
         $this->assertSame(1, $match->fresh()->seq);
-    }
-
-    public function test_adr_0008_una_partida_entre_amigos_necesita_dos_jugadores_distintos_con_su_mazo(): void
-    {
-        [$a, $b] = [$this->player(), $this->player()];
-        $service = app(MatchService::class);
-
-        foreach ([
-            fn () => $service->startFriend($a, $a->selectedDeck, $a, $a->selectedDeck),
-            fn () => $service->startFriend($a, $b->selectedDeck, $b, $b->selectedDeck),
-            fn () => $service->startFriend($a, $a->selectedDeck, $b, $a->selectedDeck),
-        ] as $start) {
-            try {
-                $start();
-                $this->fail('Debía rechazar la partida.');
-            } catch (InvalidArgumentException) {
-                // esperado
-            }
-        }
-        $this->assertSame(0, GameMatch::count());
     }
 
     public function test_adr_0008_si_el_motor_no_devuelve_lo_del_rival_falla_como_motor_no_disponible(): void

@@ -193,7 +193,7 @@ class InvitationTest extends TestCase
         $this->assertSame(0, MatchInvitation::count());
     }
 
-    public function test_ga_p_040_se_puede_invitar_de_nuevo_al_mismo_amigo(): void
+    public function test_ga_p_040_una_enviada_pendiente_por_jugador_pero_sin_regla_por_amigo(): void
     {
         Event::fake([InvitationReceived::class]);
         $ana = $this->player('Ana_TV');
@@ -201,9 +201,11 @@ class InvitationTest extends TestCase
         $this->befriend($ana, $luis);
 
         $this->invite($ana, 'luis99')->assertSessionHasNoErrors();
-        $this->invite($ana, 'luis99')->assertSessionHasNoErrors();
+        $this->invite($ana, 'luis99')->assertSessionHasErrors(['invitation' => 'Ya tienes una invitación pendiente']);
 
-        // GAP-040: sin regla de una pendiente por amigo; la limita el límite de frecuencia.
+        // GAP-040 (actualizado por GAP-049): una pendiente enviada por jugador (CAP18-F01-AC02), no una por amigo.
+        MatchInvitation::sole()->forceFill(['status' => InvitationStatus::Cancelled])->save();
+        $this->invite($ana, 'luis99')->assertSessionHasNoErrors();
         $this->assertSame(2, MatchInvitation::count());
     }
 
