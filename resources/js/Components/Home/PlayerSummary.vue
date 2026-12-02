@@ -9,6 +9,7 @@ const props = defineProps({
     nick: { type: String, required: true },
     coins: { type: Number, default: 0 },
     selectedDeck: { type: String, default: null },
+    record: { type: Object, default: () => ({ wins: 0, losses: 0 }) },
     progress: { type: Object, default: () => ({ level: 1, into: 0, needed: 100, ratio: 0, max: false }) },
 });
 
@@ -40,6 +41,7 @@ const cells = computed(() =>
         </div>
         <p class="mt-3 flex flex-wrap gap-2">
             <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
+            <Chip data-testid="record">V {{ record.wins }} · D {{ record.losses }}</Chip>
             <Chip data-testid="selected-deck">{{ selectedDeck ? `Mazo: ${selectedDeck}` : 'Sin mazo seleccionado' }}</Chip>
         </p>
     </Panel>

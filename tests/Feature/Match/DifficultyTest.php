@@ -5,7 +5,6 @@ namespace Tests\Feature\Match;
 use App\Enums\MatchStatus;
 use App\Models\GameMatch;
 use App\Models\User;
-use App\Services\DifficultyRecord;
 use App\Services\MatchEngine;
 use App\Services\StarterKit;
 use Database\Seeders\CardSeeder;
@@ -174,9 +173,9 @@ class DifficultyTest extends TestCase
         $legacy->save();
 
         // Desde v0.4/02 las V/D por dificultad se ven en «Mi perfil», no en Inicio (CAP20-F01-AC02).
-        $record = app(DifficultyRecord::class)->for($user);
-        $this->assertSame(['wins' => 2, 'losses' => 1], $record['easy']);
-        $this->assertSame(['wins' => 0, 'losses' => 0], $record['normal']);
-        $this->assertSame(['wins' => 0, 'losses' => 1], $record['hard']);
+        $this->actingAs($user)->get('/jugadores/'.$user->nick)->assertInertia(fn ($page) => $page
+            ->where('profile.record.easy', ['wins' => 2, 'losses' => 1])
+            ->where('profile.record.normal', ['wins' => 0, 'losses' => 0])
+            ->where('profile.record.hard', ['wins' => 0, 'losses' => 1]));
     }
 }

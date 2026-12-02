@@ -61,7 +61,7 @@ class MenuTest extends TestCase
 
         $routes = $this->actingAs($user)->get('/menu')->getContent();
 
-        // El menú solo muestra una entrada si su ruta existe (route().has en Menu.vue).
+        // Las rutas de los accesos viajan en Ziggy; Inicio ya no los pinta, pero siguen existiendo para la barra y «Más».
         // Pendiente de integración: la comprobación visual se hace con Playwright (GAP-002).
         $this->assertStringContainsString('"catalog.index"', $routes);
         $this->assertStringContainsString('"shop.index"', $routes);

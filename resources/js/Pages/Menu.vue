@@ -16,7 +16,7 @@ const progress = computed(() => page.props.progress ?? { level: 1, into: 0, need
 
 <template>
     <AppShell title="Inicio">
-        <PlayerSummary class="mb-3" :nick="page.props.auth.user.nick" :coins="page.props.coins" :selected-deck="page.props.selectedDeck" :progress="progress" />
+        <PlayerSummary class="mb-3" :nick="page.props.auth.user.nick" :coins="page.props.coins" :selected-deck="page.props.selectedDeck" :record="page.props.record" :progress="progress" />
 
         <Panel v-if="warning" class="mb-3" data-testid="warning">
             <p class="text-live">{{ warning }}</p>

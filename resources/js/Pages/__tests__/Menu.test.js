@@ -119,4 +119,9 @@ describe('Inicio', () => {
         expect(wrapper.get('[data-testid=entry-continue]').attributes('href')).toBe('/match.show/7');
         expect(wrapper.find('[data-testid=entry-play]').exists()).toBe(false);
     });
+
+    it('CAP08_F02_AC01 el resumen muestra el récord total de victorias y derrotas', () => {
+        const wrapper = mountMenu({ record: { wins: 7, losses: 3 } });
+        expect(wrapper.get('[data-testid=record]').text()).toBe('V 7 · D 3');
+    });
 });
