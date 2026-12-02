@@ -462,7 +462,6 @@
 
 .match .kw.bad { color: var(--live) !important; }
 
-
 .match .inspect { flex: 0 1 auto; display: flex; gap: 10px; align-items: flex-start; min-width: 0; min-height: 60px; }
 
 .match .inspect .card { width: 136px; min-height: 204px; flex: none; }
@@ -628,8 +627,6 @@
   .match .portrait .crowd { grid-template-columns: repeat(10, 6px); }
   .match .portrait .crowd .viewer { width: 6px; height: 9px; }
 }
-
-/* Volver al menú: bajo la partida, a todo el ancho en el móvil. */
 
 /* v0.4/05: cabecera mínima, iconos únicos y confirmación de salida (CAP21-F02). */
 .match header.top .top-title { flex: 1 1 0; min-width: 0; }

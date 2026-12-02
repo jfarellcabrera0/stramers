@@ -7,19 +7,17 @@ describe('pista del turno', () => {
     it('CAP21_F02_AC02 todas las pistas del turno tienen 8 palabras o menos', () => {
         const hints = [];
         for (const friend of [false, true]) {
-            for (const compact of [false, true]) {
-                const base = { over: false, mine: true, busy: false, friend, compact, sel: null, needed: 1, hasActions: true };
-                hints.push(
-                    turnHint({ ...base, mine: false }),
-                    turnHint({ ...base, busy: true }),
-                    turnHint({ ...base, sel: { type: 'hand', picks: [] }, needed: 1 }),
-                    turnHint({ ...base, sel: { type: 'hand', picks: [7] }, needed: 2 }),
-                    turnHint({ ...base, sel: { type: 'hand', picks: [] }, needed: 3 }),
-                    turnHint({ ...base, sel: { type: 'unit' } }),
-                    turnHint(base),
-                    turnHint({ ...base, hasActions: false }),
-                );
-            }
+            const base = { over: false, mine: true, busy: false, friend, sel: null, needed: 1, hasActions: true };
+            hints.push(
+                turnHint({ ...base, mine: false }),
+                turnHint({ ...base, busy: true }),
+                turnHint({ ...base, sel: { type: 'hand', picks: [] }, needed: 1 }),
+                turnHint({ ...base, sel: { type: 'hand', picks: [7] }, needed: 2 }),
+                turnHint({ ...base, sel: { type: 'hand', picks: [] }, needed: 3 }),
+                turnHint({ ...base, sel: { type: 'unit' } }),
+                turnHint(base),
+                turnHint({ ...base, hasActions: false }),
+            );
         }
 
         expect(hints.length).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { filterEvents, legalActionsFor, viewFor } from '../../../Game/engine/index.js';
 import { giveTurn, newMatch, setBoard, setHand } from '../../../Game/engine/__tests__/helpers.js';
@@ -11,6 +11,12 @@ HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => 
 globalThis.route = (name) => `/${name}`;
 vi.mock('@inertiajs/vue3', () => ({ Head: { render: () => null }, router: { post: vi.fn(), visit: vi.fn(), reload: vi.fn(), on: vi.fn() }, usePage: () => ({ props: { auth: { user: { id: 1 } } } }) }));
 vi.mock('@/echo', () => ({ getEcho: () => null }));
+// happy-dom no trae AudioContext: un sonido de mentira que solo guarda si está activado.
+vi.mock('@/Game/ui/sound.js', () => {
+    const sound = { on: false, play: () => {}, toggle: () => (sound.on = !sound.on) };
+
+    return { sound };
+});
 
 function mountPlay({ over = false, friend = false } = {}) {
     const state = newMatch(9);
@@ -76,10 +82,39 @@ describe('cabecera de la partida', () => {
         expect(window.axios.get).not.toHaveBeenCalled();
     });
 
+    it('CAP21_F02_AC01 si la partida termina con la confirmación abierta, el aviso desaparece', async () => {
+        const over = newMatch(9);
+        giveTurn(over, 0);
+        over.over = 'win';
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { seq: 4, events: [], view: viewFor(over, 0), legalActions: [], over: 'win' } }), get: vi.fn() };
+        const wrapper = mountPlay();
+
+        await wrapper.get('[data-testid=exit]').trigger('click');
+        expect(wrapper.find('[data-testid=exit-confirm]').exists()).toBe(true);
+
+        await wrapper.get('[data-testid=end-turn]').trigger('click');
+        await flushPromises();
+
+        expect(wrapper.find('[data-testid=end-title]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid=exit-confirm]').exists()).toBe(false);
+    });
+
+    it('CAP21_F02_AC01 el icono del botón de sonido cambia al alternar el sonido', async () => {
+        const wrapper = mountPlay();
+        const icon = () => wrapper.get('[data-testid=sound] [data-icon]').attributes('data-icon');
+        const before = icon();
+
+        await wrapper.get('[data-testid=sound]').trigger('click');
+
+        expect(icon()).not.toBe(before);
+        expect([before, icon()].sort()).toEqual(['mute', 'sound']);
+    });
+
     it('CAP21_F02_AC02 solo se resalta la carta que se puede pagar y el creador listo; la pista es corta', () => {
         const state = newMatch(9);
         setHand(state, 0, ['streamer', 'jagger']); // cuesta 1 y cuesta 10
-        setBoard(state, 0, ['streamer']);
+        const [, sleeper] = setBoard(state, 0, ['streamer', 'hottub']);
+        sleeper.asleep = true; // acaba de entrar: no puede atacar
         setBoard(state, 1, ['streamer']);
         giveTurn(state, 0, 1);
         const wrapper = mount(Play, {
@@ -92,6 +127,7 @@ describe('cabecera de la partida', () => {
         expect(hand[1].classes()).not.toContain('playable');
         expect(hand[1].classes()).toContain('unplayable');
         expect(wrapper.findAll('[data-unit].ready')).toHaveLength(1);
+        expect(wrapper.get(`[data-unit="${sleeper.uid}"]`).classes()).not.toContain('ready');
         expect(wrapper.get('[data-testid=hint]').text().split(/\s+/).length).toBeLessThanOrEqual(8);
     });
 });
