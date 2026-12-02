@@ -636,3 +636,19 @@
 .match .foot { display: flex; }
 .match .foot .btn { min-height: 44px; }
 @media (max-width: 600px) { .match .foot .btn { flex: 1; } }
+
+/* v0.4/05: cabecera mínima, iconos únicos y confirmación de salida (CAP21-F02). */
+.match header.top .top-title { flex: 1 1 0; min-width: 0; }
+.match header.top .logo { flex-wrap: wrap; }
+.match header.top .btn.exit, .match header.top .btn.sound { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; flex: none; }
+.match .exit-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; padding: 8px; background: var(--panel); border: 3px solid var(--live); box-shadow: 3px 3px 0 var(--shadow); }
+.match .exit-confirm p { flex: 1 1 100%; margin: 0; font-size: 18px; }
+.match .exit-confirm .btn { min-height: 44px; }
+.match .card .stat { gap: 3px; }
+.match .card .stat svg, .match .portrait .count svg, .match .chip.bits svg { flex: none; vertical-align: middle; }
+.match .portrait .count svg { color: var(--ok); }
+.match .chip.bits svg { color: var(--bits, #35d0c4); }
+@media (max-width: 600px) {
+  .match header.top .btn.exit { font-size: 8px; padding: 8px; }
+  .match .board .card .stat svg { width: 8px; height: 8px; }
+}

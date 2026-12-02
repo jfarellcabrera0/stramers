@@ -8,6 +8,7 @@ import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
 import { clock, usePresence } from '@/Game/ui/usePresence.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
@@ -112,6 +113,9 @@ const askRematch = () => {
     });
 };
 const back = () => router.visit(route('menu'));
+// «Salir» (CAP21-F02-AC01): con la partida en curso pide confirmar; salir no la termina, queda `started` y se retoma (CAP11-F01-AC10).
+const confirmExit = ref(false);
+const exit = () => (st.value.over ? back() : (confirmExit.value = true));
 </script>
 
 <template>
@@ -120,17 +124,21 @@ const back = () => router.visit(route('menu'));
     <div v-if="st" class="match" data-testid="match">
         <div ref="root" class="wrap">
             <header class="top">
-                <div>
+                <button class="btn exit" data-testid="exit" @click="exit"><PixelIcon name="exit" :size="16" />Salir</button>
+                <div class="top-title">
                     <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
                     <div class="sub">{{ friend ? `Tú contra ${rivalLabel}` : 'Tú contra la IA' }}</div>
                 </div>
-                <div class="top-actions">
-                    <button class="btn" :aria-pressed="m.sfxOn.value" data-testid="sound" @click="m.toggleSound">
-                        Sonido: {{ m.sfxOn.value ? 'sí' : 'no' }}
-                    </button>
-                    <button v-if="!friend" class="btn" data-testid="new-game" @click="again">Nueva<span class="lg-only"> partida</span></button>
-                </div>
+                <button class="btn sound" :aria-pressed="m.sfxOn.value" aria-label="Sonido" :title="m.sfxOn.value ? 'Sonido activado' : 'Sonido desactivado'" data-testid="sound" @click="m.toggleSound">
+                    <PixelIcon :name="m.sfxOn.value ? 'sound' : 'mute'" :size="20" />
+                </button>
             </header>
+
+            <div v-if="confirmExit" class="exit-confirm" role="alertdialog" aria-label="Salir de la partida" data-testid="exit-confirm">
+                <p>La partida sigue en curso. Podrás retomarla desde el menú.</p>
+                <button class="btn primary" data-testid="exit-ok" @click="back">Salir</button>
+                <button class="btn" data-testid="exit-stay" @click="confirmExit = false">Seguir jugando</button>
+            </div>
 
             <p v-if="presence.away.value && !st.over" class="away" role="status" data-testid="away">
                 Esperando a {{ rivalLabel }}… {{ clock(presence.away.value.secondsLeft) }}
@@ -196,9 +204,6 @@ const back = () => router.visit(route('menu'));
                 <StreamChat :messages="m.chat.value" :viewers="m.viewers.value[me]" @send="m.sendChat" />
             </div>
 
-            <div class="foot">
-                <button class="btn" data-testid="menu" @click="back">Volver al menú</button>
-            </div>
         </div>
 
         <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">

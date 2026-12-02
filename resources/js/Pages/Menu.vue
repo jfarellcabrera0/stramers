@@ -5,6 +5,7 @@ import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 
 const page = usePage();
 
@@ -58,7 +59,7 @@ const recordByDifficulty = computed(() => page.props.recordByDifficulty ?? {});
                 </div>
             </div>
             <p class="mt-2">
-                <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
+                <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coin" :size="16" />Monedas: {{ coins }}</Chip>
             </p>
             <p class="mt-2 flex items-center gap-2" data-testid="level">
                 <Chip data-testid="level-chip">Nv. {{ progress.level }}</Chip>

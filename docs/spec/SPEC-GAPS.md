@@ -561,3 +561,18 @@ Formato:
 - Hueco: (1) el tutorial no existe hasta v0.4/07; (2) el AC pide distinguir «Mi perfil» y «Cuenta» «en toda la app» pero no cubre el botón «Perfil» de la lista de amigos, que abre el perfil público de otro jugador.
 - Defecto aplicado: (1) «Tutorial» solo se muestra si existe la ruta `tutorial` (como CAP07-F01-AC02); (2) la pantalla de cuenta y el menú de Inicio pasan de «Perfil» a «Cuenta»; el botón «Perfil» de Amigos y el título «Perfil de <nick>» de `Profile/Public.vue` no se tocan por ser el perfil público de otro jugador. También pasan a «cuenta» los rótulos de `Auth/VerifyEmail.vue` («Editar cuenta», «de tu cuenta») y de `UpdateProfileInformationForm.vue` («Datos de la cuenta», «tu cuenta»). El layout heredado de Jetstream `AppLayout.vue` (en inglés, «Profile») no se usa en las pantallas del juego y no se toca. Las tres páginas de Colección comparten el título de cabecera «Colección» y las pestañas internas «Mis cartas», «Catálogo» y «Mis mazos» llevan a `/coleccion`, `/catalogo` y `/mazos`; el «Volver al menú» de esas páginas no se toca.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-074: Qué hay en la cabecera de la partida y qué pasa con «Volver al menú»
+- Ref: CAP21-F02-AC01, CAP11-F01-AC10
+- Detectado en: v0.4/05 / `resources/js/Pages/Match/Play.vue`
+- Hueco: el AC dice que la cabecera «solo tiene» «Salir» y el sonido, pero no dice si el título del directo se conserva, qué hace la confirmación, ni qué pasa con el botón «Volver al menú» del pie, que duplica «Salir».
+- Defecto aplicado: la cabecera es «Salir» (icono + texto) a la izquierda, el título «STRAMERS EN DIRECTO» con «Tú contra …» en el centro (no es un control) y el icono de sonido a la derecha (altavoz o altavoz tachado según el estado, con `aria-label` «Sonido» y `aria-pressed`). Con la partida en curso, «Salir» abre un aviso en línea con «Salir» y «Seguir jugando»; salir solo navega al menú y no llama al servidor, así la partida queda `started`. Con la partida terminada sale sin confirmar. Se elimina el pie «Volver al menú» por duplicado.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-075: Pistas del turno y forma de los iconos únicos
+- Ref: CAP21-F02-AC02, CAP21-F02-AC04
+- Detectado en: v0.4/05 / `resources/js/Game/ui/describe.js`, `resources/js/Components/Icons/PixelIcon.vue`
+- Hueco: (1) el AC fija 8 palabras como máximo pero no dice qué se hace con la indicación de cancelar («Esc» / tocar otra vez); (2) no define el dibujo de los iconos ni dónde deben verse monedas, bits o viewers.
+- Defecto aplicado: (1) las pistas pasan a frases cortas («Juega una carta o ataca», «Elige un objetivo marcado en rojo», «Elige a quién atacar», «No hay acciones. Pasa el turno») y se quita la indicación de cancelar del texto; Esc y volver a tocar siguen cancelando. «Lo jugable resaltado» ya existía (borde verde en cartas jugables y creadores listos) y no se cambia. (2) Un único componente `PixelIcon` (bits, viewers, daño, vida, monedas, sonido, silencio, salir; mapas de 8×8) usado en carta de colección, carta y creador de la partida, canal (viewers y bits), cabecera de monedas, inicio, tienda y fin de partida. Los dibujos son provisionales (sin diseño aprobado) y `NavIcon` pierde su copia de la moneda. Quedan sin icono los textos sueltos de «Saldo» de `PackReveal` y los de logros.
+- Pendiente de integración: prueba manual a 360 y 390 px con capturas (GAP-004), no hecha en esta sesión.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)

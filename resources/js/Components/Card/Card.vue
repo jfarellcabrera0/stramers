@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import { sprite } from './sprite.js';
 import { CATEGORY_LABEL, RARITY_LABEL, hasStats } from './labels.js';
 
@@ -22,8 +23,8 @@ const tag = computed(() => `${CATEGORY_LABEL[props.card.category]} · ${RARITY_L
             <div class="pcard-tag">{{ tag }}</div>
             <div class="pcard-txt">{{ card.text }}</div>
             <div v-if="hasStats(card)" class="pcard-stats">
-                <span class="pcard-stat atk" title="Daño">{{ card.atk }}</span>
-                <span class="pcard-stat hp" title="Vida">{{ card.hp }}</span>
+                <span class="pcard-stat atk" title="Daño"><PixelIcon name="damage" :size="12" />{{ card.atk }}</span>
+                <span class="pcard-stat hp" title="Vida"><PixelIcon name="life" :size="12" />{{ card.hp }}</span>
             </div>
         </div>
     </div>
@@ -81,7 +82,7 @@ const tag = computed(() => `${CATEGORY_LABEL[props.card.category]} · ${RARITY_L
 .large .pcard-txt { font-size: 17px; }
 .pcard-stats { display: flex; justify-content: space-between; margin-top: auto; }
 .pcard-stat {
-    display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 4px;
+    display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 24px; height: 24px; padding: 0 4px;
     border: 2px solid var(--shadow); font-family: 'Press Start 2P', monospace; font-size: 9px;
 }
 .pcard-stat.atk { background: var(--c-meme); color: var(--ink); }

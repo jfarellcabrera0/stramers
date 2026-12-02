@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import Bell from '@/Components/Notifications/Bell.vue';
-import NavIcon from './NavIcon.vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 
 const props = defineProps({
     title: { type: String, default: '' },
@@ -21,7 +21,7 @@ const balance = computed(() => props.coins ?? 0);
             <Link v-if="back" :href="back" class="flex min-h-[44px] items-center pr-1 text-[18px] text-text" data-testid="top-back">‹ Atrás</Link>
             <p class="min-w-0 flex-1 truncate font-display text-[12px]" data-testid="top-title">{{ title }}</p>
             <span class="flex items-center gap-1 text-[18px] text-coin" data-testid="top-coins" :aria-label="`Monedas: ${balance}`">
-                <NavIcon name="coin" :size="24" />
+                <PixelIcon name="coin" :size="24" />
                 {{ balance }}
             </span>
             <Bell :unread="unread" />

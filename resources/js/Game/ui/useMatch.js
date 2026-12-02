@@ -3,7 +3,7 @@
 // El motor ya no corre en el navegador: jugar cartas, atacar y pasar el turno son acciones que el servidor aplica.
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { DONATIONS, reactionsFor } from './chat.js';
-import { logLines, makeNameOf } from './describe.js';
+import { logLines, makeNameOf, turnHint } from './describe.js';
 import { allEvents, hasSteps, playSteps } from './aiSteps.js';
 import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
 import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
@@ -57,23 +57,11 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
     const input = useTableInput({ state, legal, ui, compact, myTurn, dispatch, root, channel: me });
     const viewers = computed(() => s().channels.map((ch) => Math.max(0, ch.viewers)));
-    const hint = computed(() => {
-        const st = s();
-        if (st.over) return '';
-        if (st.cur !== me || ui.busy) return friend ? 'El rival está jugando…' : 'La IA está jugando…';
-        const cancel = compact.value ? 'Toca la carta otra vez para cancelar.' : 'Esc para cancelar.';
-        if (ui.sel?.type === 'hand') {
-            const n = input.picksFor(ui.sel.idx);
-
-            return n > 1 ? `Elige objetivo ${ui.sel.picks.length + 1} de ${n}, marcado en rojo. ${cancel}` : `Elige un objetivo marcado en rojo. ${cancel}`;
-        }
-        if (ui.sel?.type === 'unit') return `Elige a quién atacar. ${compact.value ? 'Toca otra vez a tu creador para cancelar.' : 'Esc para cancelar.'}`;
-        if (legal.value.some((a) => a.type !== 'endTurn')) {
-            return compact.value ? 'Toca una carta verde para jugarla o un creador listo para atacar.' : 'Juega cartas con borde verde o ataca con tus creadores listos.';
-        }
-
-        return 'No te quedan acciones. Pasa el turno.';
-    });
+    // Pista corta del turno (CAP21-F02-AC02); el texto vive en describe.js.
+    const hint = computed(() => turnHint({
+        over: !!s().over, mine: s().cur === me, busy: ui.busy, friend, sel: ui.sel,
+        needed: ui.sel?.type === 'hand' ? input.picksFor(ui.sel.idx) : 1, hasActions: legal.value.some((a) => a.type !== 'endTurn'),
+    }));
 
     const flash = (set, uids) => {
         set.clear();

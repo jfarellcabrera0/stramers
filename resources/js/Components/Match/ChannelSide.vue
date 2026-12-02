@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { person, viewerVariant } from '@/Game/ui/crowd.js';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import UnitCard from './UnitCard.vue';
 
 // Un canal: su retrato con los viewers (el público), los bits, la mano y el mazo, y su mesa.
@@ -54,7 +55,7 @@ const pips = computed(() => {
                 <div class="avatar">{{ mine ? 'TÚ' : label ? label.slice(0, 2).toUpperCase() : 'IA' }}</div>
                 <div>
                     <div class="who">{{ mine ? 'Tu canal' : label ? `Canal de ${label}` : 'Canal rival' }}</div>
-                    <div class="count"><span class="rec"></span><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
+                    <div class="count"><span class="rec"></span><PixelIcon name="viewers" :size="16" /><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
                     <div class="crowd" aria-hidden="true">
                         <img v-for="v in crowd" :key="v.i" class="viewer" :class="{ leaving: v.leaving, off: !v.on }" :src="v.src" alt="" />
                     </div>
@@ -62,7 +63,7 @@ const pips = computed(() => {
             </div>
             <div class="meta">
                 <span class="chip bits" :title="`Bits: ${channel.bits} de ${channel.maxBits}`">
-                    <b data-testid="bits">{{ channel.bits }}/{{ channel.maxBits }}</b>&nbsp;bits&nbsp;<span v-for="(kind, i) in pips" :key="i" class="pip" :class="kind"></span>
+                    <PixelIcon name="bits" :size="14" /><b data-testid="bits">{{ channel.bits }}/{{ channel.maxBits }}</b>&nbsp;bits&nbsp;<span v-for="(kind, i) in pips" :key="i" class="pip" :class="kind"></span>
                 </span>
                 <span class="chip">Mano <b>{{ channel.handCount }}</b></span>
                 <span class="chip">Mazo <b>{{ channel.deckCount }}</b></span>
