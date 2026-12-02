@@ -531,3 +531,18 @@ Formato:
 - Defecto aplicado: (1) «Atrás» lleva a una ruta fija (no al historial) en: editar/crear mazo (Mis mazos), conversación (Amigos), formulario de carta de administración (su lista), y lista de administración, Logros, Mi perfil/perfil público y Cuenta (Más). Las demás pantallas con barra son de primer nivel. (2) Pestaña activa por prefijo de URL: Colección = `/coleccion`, `/mazos`, `/catalogo`; Amigos = `/amigos`, `/mensajes`; Tienda = `/tienda`; Inicio = `/menu`; cualquier otra ruta (logros, perfiles, cuenta, administración) cuelga de «Más». (3) «Más» lista Logros, Mi perfil, Cuenta (el actual «Perfil», nombre de CAP20-F03-AC02), Administrar cartas (solo administradores) y Cerrar sesión; «Sonido» y «Tutorial» no existen aún. (4) El título de la cabecera de Inicio es «Inicio» (OQ-031). (5) Inicio deja de pintar su propia campana, porque la cabecera ya la lleva; el resto de su contenido no cambia. (6) La campana reutiliza el componente existente con el contador compartido de Inertia. (7) El título de la cabecera no es un `h1` (es un `<p>`): el `h1` queda para el contenido de cada página, que no se toca. (8) Cabecera y barra usan `z-20`, por debajo de la hoja de carta (`z-30`). (9) La pantalla «Perfil» (cuenta) conserva su título «Perfil» hasta v0.4/03, que lo renombra. (10) El perfil público de un amigo y el propio llevan «Atrás» a «Más». Se añade `viewport-fit=cover` para que la zona segura funcione.
 - Pendiente de integración: la prueba manual a 360 y 390 px con capturas (GAP-004) no se ha hecho en esta sesión.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-068: Qué contiene exactamente Inicio y qué pasa con el récord total y los demás accesos
+- Ref: CAP20-F01-AC01, CAP20-F01-AC02
+- Detectado en: v0.4/02 / `resources/js/Pages/Menu.vue`, `resources/js/Components/Home/`
+- Hueco: el AC lista el contenido del resumen (nick, nivel con barra, monedas y mazo seleccionado) y de la tarjeta «Jugar», y dice que las V/D por dificultad pasan a «Mi perfil»; no dice qué se hace con el récord total (V/D) que el menú de v0.1 mostraba, con los accesos en columna (que la barra inferior y «Más» ya cubren), ni con «Jugar» cuando no hay mazo seleccionado.
+- Defecto aplicado: (1) Inicio solo pinta el resumen (con avatar pixelado del nick, el mismo generador que el perfil público), el aviso `flash.warning` si existe y la tarjeta «Jugar»; el récord total ya no se muestra y las V/D por dificultad solo están en «Mi perfil» (el perfil público ya las llevaba). (2) La prop `record` sigue en la ruta `/menu` sin cambios (la usan tests de otras unidades), sin pintarse; `recordByDifficulty` se elimina de las props. (3) Los accesos en columna desaparecen de Inicio. (4) Sin mazo seleccionado, la tarjeta mantiene el selector de dificultad y su botón «Elige un mazo» deshabilitado (CAP08-F01-AC02). (5) Con partida en curso, la tarjeta sustituye selector y «Jugar» por «Continuar partida».
+- Pendiente de integración: la prueba manual a 390×664 sin desplazamiento, con captura, no se ha hecho en esta sesión.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-069: A dónde lleva «Jugar contra un amigo»
+- Ref: CAP20-F01-AC01
+- Detectado en: v0.4/02 / `resources/js/Components/Home/PlayCard.vue`
+- Hueco: el AC pide un acceso «Jugar contra un amigo» en Inicio, pero la invitación a una partida se envía desde la lista de amigos (`friends.invite`, por amigo); no hay pantalla propia para elegir rival.
+- Defecto aplicado: el acceso es un enlace a la pantalla «Amigos» (`friends.index`), donde ya se invita a un amigo. No se añade ruta ni pantalla nuevas.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)

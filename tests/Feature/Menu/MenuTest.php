@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Menu;
 
+use App\Models\GameMatch;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -22,6 +23,29 @@ class MenuTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Menu')
                 ->where('auth.user.name', 'Ibai Llanos'));
+    }
+
+    public function test_ca_p20_f01_a_c02_inicio_sin_vd_por_dificultad_y_perfil_con_ellas(): void
+    {
+        $user = User::factory()->create(['nick' => 'ana_win']);
+        foreach ([['easy', 'win'], ['easy', 'lose'], ['hard', 'win']] as $i => [$difficulty, $result]) {
+            GameMatch::forceCreate([
+                'user_id' => $user->id, 'result' => $result, 'turns' => 5, 'seed' => 700 + $i,
+                'status' => 'finished', 'difficulty' => $difficulty, 'last_response' => json_encode(['result' => 'x']),
+            ]);
+        }
+
+        // Inicio ya no lleva las V/D por dificultad...
+        $this->actingAs($user)->get('/menu')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Menu')
+            ->missing('recordByDifficulty'));
+
+        // ...y «Mi perfil» sí las lleva.
+        $this->actingAs($user)->get('/jugadores/ana_win')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Profile/Public')
+            ->where('profile.own', true)
+            ->where('profile.record.easy', ['wins' => 1, 'losses' => 1])
+            ->where('profile.record.hard', ['wins' => 1, 'losses' => 0]));
     }
 
     public function test_ca_p07_f01_a_c01_dashboard_de_jetstream_lleva_al_menu(): void
