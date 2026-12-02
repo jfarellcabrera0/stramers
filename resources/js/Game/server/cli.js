@@ -1,7 +1,8 @@
 // Motor de combate en el servidor (ADR-0006, OT-008): lee un JSON por la entrada estándar y escribe otro por
 // la salida estándar. Laravel lo lanza en cada acción. Sin Vite: solo importa `engine/` y `ai/`.
 //
-//   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, steps: [], view, legalActions, over }
+//   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, steps, view, legalActions, over, initialView? }
+//   Si empieza la IA: `events` son los de montar la mesa, `initialView` el estado visible antes de su turno y `steps` sus acciones (CAP11-F01-AC16).
 //   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, steps, view, legalActions, over, stats? }
 //                                                              | { error: 'illegal_action' | 'match_over' | 'not_your_turn' }
 //   { op: 'forfeit', snapshot, state, channel }               -> como `act` de una partida entre dos personas, con la derrota por abandono de `channel` (v0.3/09)
@@ -100,11 +101,16 @@ function create({ snapshot, playerDeck, decks, difficulty, seed }) {
     if (decks) return createFriend({ snapshot, decks, seed });
     // `seed` es la cadena hexadecimal de 128 bits del servidor (CAP11-F01-AC14); el mazo de la IA sale de ella.
     const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2)), seed });
-    const events = [...state.initialEvents];
     const ai = playAiTurn(state, difficulty, newTally(state));
+    if (ai.steps.length === 0) return respond(ai.state, state.initialEvents, ai.tally);
 
-    // La partida nueva no reproduce el primer turno de la IA paso a paso (GAP-034): llega junto, en `events`.
-    return respond(ai.state, [...events, ...ai.events], ai.tally);
+    // Empieza la IA (CAP11-F01-AC16, GAP-034): `events` son los de montar la mesa, `initialView` lo que el jugador ve antes de
+    // su turno y `steps` sus acciones, como en cualquier respuesta. Todo filtrado para el jugador (nada de la mano ni el mazo de la IA).
+    const opening = filterEvents(state.initialEvents, PLAYER);
+    const response = respond(ai.state, state.initialEvents, ai.tally, ai.steps);
+    response.initialView = viewFor(state, PLAYER, eventSlugs(opening));
+
+    return response;
 }
 
 function act({ snapshot, state: stored, action, difficulty, channel = PLAYER }) {
