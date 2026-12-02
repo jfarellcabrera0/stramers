@@ -31,7 +31,7 @@ Términos canónicos de Stramers:
 | Sobre | `Pack` | Producto de la tienda que da 5 cartas. Tipos: Normal, Súper y Mega. | booster, caja, loot box |
 | Mazo | `Deck` | 20 cartas distintas de la colección de un jugador, con nombre. | baraja, deck (en la interfaz) |
 | Mazo seleccionado | `selected_deck_id` | El único mazo con el que el jugador entra en partida. | mazo activo, mazo principal |
-| Menú principal | `menu` | Pantalla tras iniciar sesión, con accesos a todas las funciones. | home, dashboard, lobby |
+| Menú principal | `menu` | Nombre en la spec de la pantalla tras iniciar sesión. Desde v0.4, en la interfaz se llama «Inicio» (OQ-031); los ACs antiguos que dicen «menú principal» se refieren a ella. | dashboard, lobby |
 | Partida | `Match` | Combate entre dos canales, de principio a fin. | duelo, batalla (como término técnico), game |
 | Canal | `channel` | Cada bando de una partida: «Tu canal» y «El rival». | héroe, jugador (dentro del combate) |
 | IA | `ai` | Rival controlado por el juego. | bot, CPU |
@@ -60,7 +60,7 @@ Términos canónicos de Stramers:
 | Revancha | `rematch` | Invitación nueva al mismo amigo al terminar una partida entre amigos. | — |
 | Tiempo de turno | `turnEndsAt` | Máximo de 75 s por turno en una partida entre amigos. Al agotarse, el servidor pasa el turno. | timer, reloj |
 | Despliegue privado | `deploy` | El juego funcionando en el servidor de casa (k3s), accesible solo a personas autorizadas. | producción pública |
-| Inicio | `home` | Pantalla principal tras iniciar sesión (v0.4): resumen del jugador y tarjeta «Jugar». Sustituye a la lista de botones del menú principal. | dashboard, lobby, home (en la interfaz) |
+| Inicio | `menu` | Nombre en la interfaz (v0.4) del menú principal: resumen del jugador y tarjeta «Jugar». Mismo identificador y ruta que el menú principal (`/menu`, `Menu.vue`). | home (en la interfaz), dashboard, lobby |
 | Barra inferior | `tab bar` | Barra fija de 5 pestañas (Inicio, Colección, Tienda, Amigos y Más) en todas las pantallas salvo la partida y el tutorial. | menú hamburguesa, dock |
 | Cuenta | `account` | Ajustes privados de la cuenta: email, contraseña, verificación en dos pasos y borrar la cuenta. No confundir con «Mi perfil», que es público. | perfil (para esto), ajustes de usuario |
 | Tutorial | `tutorial` | Partida guiada de iniciación con mazos y azar fijos. No cuenta en el historial ni da recompensas, salvo el sobre de la primera vez. | onboarding (en la interfaz), guía |

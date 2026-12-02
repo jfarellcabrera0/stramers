@@ -28,11 +28,11 @@ CMB (Combate), PLT (Plataforma). Antes de tocar algo compartido, revisa la matri
 
 ## Criterios de aceptación
 - **CAP22-F01-AC02:** Dado el tutorial, entonces es una partida corta contra la IA con mazos y azar fijos. Unos avisos señalan cada concepto en su momento: bits, jugar una carta, elegir objetivo, atacar con un creador, viewers y pasar turno. En cada paso solo se permite la acción indicada.
-- **CAP22-F01-AC05:** Dada una partida de tutorial, entonces no cuenta en las victorias y derrotas, ni da experiencia, monedas ni logros.
 - **CAP22-F01-AC06:** Dada una pantalla de 390 px, entonces los avisos del tutorial no tapan lo que señalan y se pueden leer sin desplazarse.
+- **CAP22-F01-AC07:** Dada una partida de tutorial, entonces no cuenta en las victorias y derrotas, ni da experiencia, monedas ni logros de partida. El sobre gratis de CAP22-F01-AC04 sí cuenta como un sobre abierto para los logros de sobres y de colección (CAP14-F01-AC03).
 
 ## Contratos de implementación
-Según docs/tech/arquitectura.md (sección v0.4). El servidor es quien impone el paso (no solo el navegador). Los pasos cubren, en este orden: bits, jugar una carta, elegir objetivo, atacar con un creador, viewers y pasar turno.
+Según docs/tech/arquitectura.md (sección v0.4). El servidor es quien impone el paso (no solo el navegador). Los pasos cubren, en este orden: bits, jugar una carta, elegir objetivo, atacar con un creador, viewers y pasar turno. La semilla fija debe ser una en la que **empiece el jugador**, para no depender del primer turno animado de la IA (GAP-066). Al terminar no se llama a `Progression` ni a los logros de partida.
 
 ## Ajustes y glosario
 Tutorial, Bits, Viewers.
@@ -41,14 +41,15 @@ Tutorial, Bits, Viewers.
 docs/design/estilo.md, «Tutorial».
 
 ## Relaciones y prerrequisitos
-OQ-028 (resuelta).
+OQ-028 y OQ-030 (resueltas), GAP-066.
 
 ## Primer checkpoint
 Falla primero `test_CAP22_F01_AC02_en_el_tutorial_solo_se_acepta_la_accion_del_paso` (Node real).
 
 ## Definition of Done
 - [ ] test_CAP22_F01_AC02_partida_con_semilla_y_mazos_fijos_y_solo_la_accion_del_paso
-- [ ] test_CAP22_F01_AC05_el_tutorial_no_cuenta_ni_da_xp_monedas_ni_logros
+- [ ] test_CAP22_F01_AC07_el_tutorial_no_cuenta_ni_da_xp_monedas_ni_logros_de_partida
+- [ ] test_semilla_del_tutorial_empieza_el_jugador
 - [ ] Vitest: los pasos guiados llegan al final con una partida de la semilla fija
 - [ ] Prueba manual de CAP22_F01_AC06 a 390 px, con capturas de cada paso en el PR
 - [ ] CI en verde

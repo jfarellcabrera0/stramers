@@ -401,3 +401,18 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Decisión:** v0.4 es «móvil más claro» (CAP20–CAP22) y el experimento de escenarios (CAP19) pasa a v0.5, para que la prueba con amigos se haga con el juego pulido y con tutorial.
 - **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
+## OQ-030: ¿El sobre gratis del tutorial cuenta para los logros?
+- **Contexto / ref:** CAP22-F01-AC04 y AC05, CAP14-F01-AC03. El sobre se abre con `PackOpener`, que emite `PackOpened` y desbloquea «Abrir tu primer sobre» (100 monedas).
+- **Decisión:** sí. El logro es por abrir un sobre, no por la partida. CAP22-F01-AC05 se retira y lo sustituye CAP22-F01-AC07, que lo deja explícito.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-031: «Inicio» y «Menú principal»
+- **Contexto / ref:** CAP20, GLOSSARY.md. El glosario prohibía «home» en «Menú principal» y lo usaba como identificador de «Inicio».
+- **Decisión:** «Inicio» es el nombre en la interfaz desde v0.4. «Menú principal» sigue siendo el término de la spec para la misma pantalla, sin renombrar ACs antiguos. El identificador de las dos es `menu` (ruta `/menu`, `Menu.vue`).
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-032: ¿Navegador sin interfaz en la CI para los ACs visuales de v0.4?
+- **Contexto / ref:** GAP-004, CAP20-F01-AC01, CAP21-F01-AC03 y CAP22-F01-AC06.
+- **Decisión:** no. Se siguen adjuntando capturas manuales a 360 y 390 px en cada PR, como establece GAP-004.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
