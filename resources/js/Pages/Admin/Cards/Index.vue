@@ -1,5 +1,5 @@
 <script setup>
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import { CATEGORY_LABEL, RARITY_LABEL } from '@/Components/Card/labels.js';
@@ -10,7 +10,7 @@ defineProps({
 </script>
 
 <template>
-    <GameLayout title="Administrar cartas">
+    <AppShell :back="route('more')" title="Administrar cartas">
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Administrar cartas</h1>
             <p class="mt-2 text-muted">{{ cards.length }} cartas</p>
@@ -37,5 +37,5 @@ defineProps({
         <div class="mt-4">
             <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
-    </GameLayout>
+    </AppShell>
 </template>

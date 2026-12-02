@@ -53,6 +53,9 @@ Route::middleware([
         'progress' => app(Progression::class)->progressFor((int) $request->user()->xp),
     ]))->name('menu');
 
+    // «Más» de la barra inferior (CAP20-F02-AC01): lista de enlaces; el servidor no le pasa datos propios.
+    Route::get('/mas', fn () => Inertia::render('More'))->name('more');
+
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
     Route::redirect('/dashboard', '/menu')->name('dashboard');
 

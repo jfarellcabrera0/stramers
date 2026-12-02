@@ -54,3 +54,8 @@ body {
         transition: none !important;
     }
 }
+
+/* Barra inferior: respeta la zona segura del teléfono (CAP20-F02-AC01). */
+.safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+}

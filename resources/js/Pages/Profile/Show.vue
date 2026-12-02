@@ -1,5 +1,5 @@
 <script setup>
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import DeleteUserForm from '@/Pages/Profile/Partials/DeleteUserForm.vue';
 import LogoutOtherBrowserSessionsForm from '@/Pages/Profile/Partials/LogoutOtherBrowserSessionsForm.vue';
@@ -15,7 +15,7 @@ defineProps({
 </script>
 
 <template>
-    <GameLayout title="Perfil">
+    <AppShell :back="route('more')" title="Perfil">
         <h2 class="mb-4 font-display text-[14px] text-text">Perfil</h2>
 
         <div class="flex flex-col gap-4">
@@ -47,5 +47,5 @@ defineProps({
 
             <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
-    </GameLayout>
+    </AppShell>
 </template>

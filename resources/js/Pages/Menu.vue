@@ -1,11 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
-import Bell from '@/Components/Notifications/Bell.vue';
 
 const page = usePage();
 
@@ -34,7 +33,6 @@ const player = computed(() => page.props.auth.user.nick);
 const coins = computed(() => page.props.coins);
 const selectedDeck = computed(() => page.props.selectedDeck);
 const warning = computed(() => page.props.flash?.warning);
-const unread = computed(() => page.props.notifications?.unread ?? 0);
 const currentMatch = computed(() => page.props.currentMatch);
 const record = computed(() => page.props.record);
 const progress = computed(() => page.props.progress ?? { level: 1, into: 0, needed: 100, ratio: 0, max: false });
@@ -51,14 +49,13 @@ const recordByDifficulty = computed(() => page.props.recordByDifficulty ?? {});
 </script>
 
 <template>
-    <GameLayout title="Menú principal">
+    <AppShell title="Inicio">
         <Panel class="mb-4">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <p class="text-muted">Jugador</p>
                     <p class="font-display text-[14px]" data-testid="player-name">{{ player }}</p>
                 </div>
-                <Bell :unread="unread" />
             </div>
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
@@ -113,5 +110,5 @@ const recordByDifficulty = computed(() => page.props.recordByDifficulty ?? {});
             </template>
             <PixelButton :href="route('logout')" method="post">Cerrar sesión</PixelButton>
         </nav>
-    </GameLayout>
+    </AppShell>
 </template>

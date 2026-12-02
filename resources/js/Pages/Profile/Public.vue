@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -26,7 +26,7 @@ const cells = computed(() =>
 </script>
 
 <template>
-    <GameLayout :title="`Perfil de ${profile.nick}`">
+    <AppShell :back="route('more')" :title="`Perfil de ${profile.nick}`">
         <Panel class="mb-4">
             <div class="flex items-center gap-3">
                 <svg viewBox="0 0 8 8" class="h-16 w-16 border-[3px] border-line bg-panel-2" style="image-rendering: pixelated" shape-rendering="crispEdges" role="img" :aria-label="`Avatar de ${profile.nick}`" data-testid="avatar">
@@ -71,5 +71,5 @@ const cells = computed(() =>
         </Panel>
 
         <PixelButton :href="route(profile.own ? 'menu' : 'friends.index')">{{ profile.own ? 'Volver al menú' : 'Volver a amigos' }}</PixelButton>
-    </GameLayout>
+    </AppShell>
 </template>
