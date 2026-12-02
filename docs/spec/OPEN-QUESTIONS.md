@@ -320,3 +320,84 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Decisión:** opción A, con la regla de CAP05-F02-AC09 (ningún sobre puede devolver por repetidas tanto como su precio, ni en el peor caso). Con estos valores, el peor caso devuelve el 50 % del Normal (500), el 60 % del Súper (1500) y el 80 % del Mega (4000). Los saldos ya acumulados no se tocan: todavía no hay despliegue real.
 - **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
+---
+
+## OQ-022: Los 5 escenarios del experimento
+- **Contexto / ref:** CAP19-F02-AC02, CAP19-F01-AC05.
+- **Defecto propuesto:**
+
+  | Escenario | Rareza | Coste | Efecto | A quién favorece |
+  |---|---|---|---|---|
+  | Andorra | rara | 2 | Al empezar el turno de su dueño, cura 2 a un aliado herido al azar. | Dueño |
+  | La caída de los influencers | rara | 2 | Al empezar cada turno, el creador con más daño del canal que empieza recibe 1 de daño (a igualdad, uno al azar). Los grandes caen y los pequeños aguantan. | Los dos |
+  | Colaboración con gran marca | épica | 3 | Al empezar el turno de su dueño, gana 1 bit extra para ese turno: es el dinero del patrocinio. | Dueño |
+  | La Velada del Año | rara | 2 | Los ataques entre creadores hacen +1 de daño a los dos que se pegan. Es noche de combates, no de golpes a los viewers. | Los dos |
+  | Reddit | épica | 2 | La primera vez en cada turno que su dueño juega un meme, roba 1 carta: un meme lleva a otro. | Dueño |
+
+  Nombres elegidos por la persona responsable (2026-12-02), y efectos ajustados a esos nombres a petición suya. Quedan 3 escenarios que favorecen a su dueño (Andorra, Colaboración y Reddit) y 2 que son regla para los dos (La caída y La Velada). «La Velada del Año» y «Reddit» son nombres de un evento y una marca reales: como el resto del catálogo, se mantienen mientras el juego sea privado (OQ-008, opción C), y habrá que revisarlos antes de cualquier publicación. Los valores se ajustan después con el informe de equilibrio, aprobando cada cambio en el PR.
+- **Bloquea:** v0.5/02 (los valores; el mecanismo no).
+- **Decisión:** los 5 escenarios de la tabla, con esos costes, rarezas y efectos. Cualquier ajuste posterior lo aprueba la persona responsable en el PR, a la vista del informe de equilibrio de v0.5/06.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-023: Cómo se enciende el experimento
+- **Contexto / ref:** CAP19-F01-AC06.
+- **Opciones:**
+  - A) Un interruptor global en la configuración (`STRAMERS_ESCENARIOS=true`), para todas las partidas del despliegue.
+  - B) Además, quien invita elige al invitar si la partida entre amigos lleva escenarios.
+- **Defecto propuesto:** A. Es lo más simple para probar en casa; B solo si se quiere comparar en la misma noche.
+- **Bloquea:** v0.5/01.
+- **Decisión:** opción A: un interruptor global en la configuración (`STRAMERS_ESCENARIOS`) para todas las partidas del despliegue.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-024: Cuántos escenarios puede llevar un mazo
+- **Contexto / ref:** CAP19-F02-AC02. Hoy un mazo son 20 cartas distintas (OQ-005), así que como mucho llevaría los 5 escenarios.
+- **Opciones:**
+  - A) Sin límite aparte (como máximo 5, por ser distintas).
+  - B) Como mucho 2 escenarios por mazo.
+- **Defecto propuesto:** A. El informe de equilibrio dirá si hace falta un límite.
+- **Bloquea:** nada.
+- **Decisión:** opción A: sin límite aparte; como las cartas de un mazo son distintas, como mucho 5 escenarios. Si el informe de equilibrio lo pide, se plantea un límite en una pregunta nueva.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-025: ¿El escenario de la partida es visible antes de jugarlo?
+- **Contexto / ref:** CAP19-F01-AC01.
+- **Defecto propuesto:** no. La zona empieza vacía y los escenarios están en el mazo como cualquier carta. Un escenario inicial al azar (como las ubicaciones de otros juegos de cartas) sería otra variante.
+- **Bloquea:** nada.
+- **Decisión:** la zona de escenario empieza vacía y los escenarios están en el mazo como cualquier otra carta.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-026: Cómo se decide si el experimento se queda
+- **Contexto / ref:** objetivo de v0.5.
+- **Defecto propuesto:** se queda si se cumplen las tres condiciones:
+  1. con escenarios, el informe de equilibrio sigue dentro de los rangos de OQ-013;
+  2. en al menos el 60 % de las partidas se juega algún escenario;
+  3. tras al menos 10 partidas entre amigos, la persona responsable y quien juegue con ella prefieren jugar con escenarios.
+
+  Si se queda, se escribe en el PRD como capacidad normal y se quita el interruptor; si no, se apaga y se retira en una versión posterior.
+- **Decisión:** el experimento se queda si se cumplen las tres condiciones: equilibrio dentro de los rangos de OQ-013 con escenarios, algún escenario jugado en al menos el 60 % de las partidas, y preferencia por jugar con escenarios tras al menos 10 partidas entre amigos.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+---
+
+## OQ-027: Cómo se reorganiza el menú principal para el móvil
+- **Contexto / ref:** CAP20. El menú de v0.1–v0.3 son 10 botones iguales en columna (946 px de alto en un móvil de 664), con «Mi perfil» y «Perfil» casi iguales.
+- **Opciones:**
+  - A) Inicio con «Jugar» protagonista y una barra inferior de 5 pestañas.
+  - B) Una cuadrícula de iconos sin barra fija.
+- **Decisión:** opción A. Pestañas: Inicio, Colección (con catálogo y mazos), Tienda, Amigos y Más (logros, perfil, cuenta, sonido, tutorial y cerrar sesión).
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-028: Formato y recompensa del tutorial
+- **Contexto / ref:** CAP22.
+- **Opciones:**
+  - A) Partida guiada.
+  - B) Diapositivas.
+  - C) Ayuda contextual en partidas normales.
+- **Decisión:** opción A, una partida guiada con mazos y azar fijos, que se puede saltar y repetir. Completarla por primera vez da **un sobre Normal gratis** (como mucho uno por cuenta).
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
+## OQ-029: Orden de v0.4 y del experimento de escenarios
+- **Contexto / ref:** CAP19, CAP20–CAP22.
+- **Decisión:** v0.4 es «móvil más claro» (CAP20–CAP22) y el experimento de escenarios (CAP19) pasa a v0.5, para que la prueba con amigos se haga con el juego pulido y con tutorial.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+

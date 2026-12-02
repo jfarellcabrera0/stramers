@@ -1,4 +1,4 @@
-# PRD: Stramers (v0.1, v0.2 y v0.3)
+# PRD: Stramers (v0.1 a v0.5)
 
 ## Objetivo de v0.1
 
@@ -29,6 +29,24 @@ Las capacidades de v0.3 son CAP17 y CAP18. Las decisiones técnicas están en AD
 **Fuera de v0.3:** emparejamiento público, ranking, espectadores y todo lo que sigue en `LATER.md`.
 
 v0.3.1 (cierre de v0.3) añade CAP11-F01-AC16, CAP18-F02-AC08, CAP18-F03-AC04, CAP05-F02-AC08 y CAP05-F02-AC09, y retira CAP05-F02-AC03.
+
+## Objetivo de v0.4: móvil más claro
+
+Que el juego se vea mejor en el teléfono, se entienda a la primera y sea cómodo de usar:
+- **aspecto pulido:** legibilidad, tamaños táctiles, iconos y una partida con menos ruido;
+- **navegación nueva:** una pantalla de inicio con «Jugar» como protagonista, una cabecera común y una barra inferior de 5 pestañas;
+- **tutorial de iniciación:** una partida guiada que regala un sobre Normal al completarla.
+
+Las capacidades de v0.4 son CAP20, CAP21 y CAP22. El experimento de escenarios pasa a v0.5 (OQ-029).
+
+## Objetivo de v0.5 (experimento)
+
+Comprobar si un **escenario compartido** hace el combate más divertido. Es la idea del prototipo de que un lugar se quede siempre en la partida, aparte de la mesa.
+- Es una zona única para los dos canales: quien juega un escenario echa el que hubiera, sea de quien sea.
+- Andorra pasa a ser un escenario y se añaden 4 nuevos.
+- Todo va detrás de un **interruptor**: apagado, el juego es exactamente v0.3.
+
+Al terminar se decide, con el informe de equilibrio y con partidas entre amigos, si se queda (y se fija en la spec), se cambia o se retira (OQ-026). Las capacidades de v0.5 son CAP19.
 
 ## Reglas de este documento
 - **Jerarquía:** `## CAPnn` (capacidad), luego `### CAPnn-Fnn` (feature), luego `CAPnn-Fnn-ACnn` (criterio de aceptación).
@@ -346,4 +364,86 @@ Dominios: CMB, SOC, MSG, PLT. Origen: idea original del proyecto (V2 y las ramas
 - **CAP18-F03-AC02:** Dado el perfil público de un jugador, entonces muestra aparte sus victorias y derrotas contra amigos.
 - **CAP18-F03-AC03:** Dada una partida entre amigos terminada, cuando uno de los dos pulsa «Revancha», entonces el otro recibe una invitación nueva con las mismas reglas de CAP18-F01.
 - **CAP18-F03-AC04:** Dado un jugador que borra su cuenta, entonces las partidas entre amigos en las que participó siguen en el historial del otro jugador, con el rival como «Jugador eliminado», y siguen contando en sus victorias y derrotas contra amigos.
+
+---
+
+# v0.4
+
+## CAP20: Navegación e inicio
+Dominios: PLT y todos los demás (cada pantalla se mueve a la navegación nueva). Origen: revisión de la persona responsable el 2026-12-02 (OQ-027). Sustituye la lista de botones del menú de v0.1 (CAP07-F01) sin cambiar sus ACs, que siguen cumpliéndose.
+
+### CAP20-F01: Pantalla de inicio
+- **CAP20-F01-AC01:** Dado un jugador que inicia sesión, entonces llega a «Inicio». Arriba ve un resumen compacto (nick, nivel con su barra, monedas y mazo seleccionado) y debajo una tarjeta «Jugar» con el selector de dificultad, el botón «Jugar» y el acceso «Jugar contra un amigo». En una pantalla de 390×664 todo cabe sin desplazarse.
+- **CAP20-F01-AC02:** Dado «Inicio», entonces no muestra las victorias y derrotas por dificultad, que pasan a «Mi perfil». Si hay una partida en curso, la tarjeta «Jugar» se convierte en «Continuar partida».
+
+### CAP20-F02: Barra inferior
+- **CAP20-F02-AC01:** Dada cualquier pantalla del juego salvo la partida y el tutorial, entonces hay una barra fija abajo con 5 pestañas: Inicio, Colección, Tienda, Amigos y Más. La pestaña activa está resaltada, cada pestaña mide al menos 44 px de alto y la barra respeta la zona segura del teléfono.
+- **CAP20-F02-AC02:** Dada la pestaña «Colección», entonces agrupa en pestañas internas «Mis cartas», «Catálogo» y «Mis mazos».
+- **CAP20-F02-AC03:** Dada la pestaña «Más», entonces agrupa «Logros», «Mi perfil», «Cuenta», «Sonido», «Tutorial» y «Cerrar sesión», más «Administrar cartas» si el jugador es administrador.
+
+### CAP20-F03: Cabecera común
+- **CAP20-F03-AC01:** Dada cualquier pantalla con barra inferior, entonces tiene una cabecera fija con el título de la pantalla, el saldo de monedas y la campana de notificaciones con su contador. Las pantallas de segundo nivel (por ejemplo, editar un mazo o una conversación) tienen además un botón «Atrás».
+- **CAP20-F03-AC02:** Dados el perfil público propio y los ajustes de la cuenta, entonces se llaman de forma distinta en toda la app: «Mi perfil» (lo que ven los demás) y «Cuenta» (email, contraseña, verificación en dos pasos y borrar la cuenta).
+
+---
+
+## CAP21: Aspecto en el móvil
+Dominios: PLT, CMB. Origen: revisión de la persona responsable el 2026-12-02.
+
+### CAP21-F01: Legibilidad y toque
+- **CAP21-F01-AC01:** Dada una pantalla de 600 px de ancho o menos, entonces el texto de lectura mide al menos 16 px y el texto y los iconos tienen un contraste de al menos 4,5:1 con su fondo.
+- **CAP21-F01-AC02:** Dado cualquier elemento que se puede tocar, entonces su zona de toque mide al menos 44×44 px.
+- **CAP21-F01-AC03:** Dada cualquier pantalla, entonces no tiene desplazamiento horizontal ni a 360 px ni a 390 px de ancho.
+
+### CAP21-F02: Partida más clara
+- **CAP21-F02-AC01:** Dada una partida, entonces su cabecera solo tiene «Salir» (con confirmación si la partida sigue en curso) y el sonido como icono. Desaparece el botón «Nueva» del prototipo.
+- **CAP21-F02-AC02:** Dado el turno del jugador, entonces lo que puede hacer está resaltado (cartas jugables y creadores listos) y la pista del turno es una frase de 8 palabras como máximo.
+- **CAP21-F02-AC03:** Dada la hoja de una carta, cuando su texto incluye una palabra clave (Silencio, Inmune, Evasión, Aturdido, Explosivo, Robavida, Gacha, Récord o Al entrar), entonces al tocarla se ve su explicación del glosario del juego.
+- **CAP21-F02-AC04:** Dados bits, viewers, daño, vida y monedas, entonces cada uno tiene un único icono pixelado, el mismo en todas las pantallas.
+
+---
+
+## CAP22: Tutorial de iniciación
+Dominios: CMB, PLT, TND, IDN. Origen: revisión de la persona responsable el 2026-12-02 (OQ-028).
+
+### CAP22-F01: Partida guiada
+- **CAP22-F01-AC01:** Dado un jugador que aún no ha completado ni saltado el tutorial, cuando abre «Inicio», entonces se le ofrece con «Empezar tutorial» y «Saltar».
+- **CAP22-F01-AC02:** Dado el tutorial, entonces es una partida corta contra la IA con mazos y azar fijos. Unos avisos señalan cada concepto en su momento: bits, jugar una carta, elegir objetivo, atacar con un creador, viewers y pasar turno. En cada paso solo se permite la acción indicada.
+- **CAP22-F01-AC03:** Dado el tutorial en curso, entonces se puede saltar en cualquier momento, y queda marcado como saltado. Se puede repetir siempre desde «Más».
+- **CAP22-F01-AC04:** Dado un jugador que completa el tutorial por primera vez, entonces recibe un sobre Normal gratis, que se abre con el revelado de siempre. Nunca se recibe más de uno por cuenta, aunque se repita el tutorial.
+- **CAP22-F01-AC05:** Dada una partida de tutorial, entonces no cuenta en las victorias y derrotas, ni da experiencia, monedas ni logros.
+- **CAP22-F01-AC06:** Dada una pantalla de 390 px, entonces los avisos del tutorial no tapan lo que señalan y se pueden leer sin desplazarse.
+
+---
+
+# v0.5 (experimento)
+
+## CAP19: Escenario compartido
+Dominios: CMB, CAT, PLT. Origen: idea del prototipo de combate (un lugar que queda en la partida, aparte de la mesa) y decisión de la persona responsable el 2026-12-02 (variante B: escenario compartido; efecto según la carta; dura hasta que lo pisan; Andorra pasa a escenario).
+
+### CAP19-F01: Reglas del escenario
+- **CAP19-F01-AC01:** Dado el experimento activado, entonces cada partida tiene una zona de escenario compartida por los dos canales, que empieza vacía y que los dos jugadores ven.
+- **CAP19-F01-AC02:** Dado un escenario en la mano, cuando un jugador lo juega pagando su coste, entonces queda en la zona de escenario como suyo. Si ya había otro escenario, de cualquiera de los dos, el anterior se descarta.
+- **CAP19-F01-AC03:** Dado un escenario en juego, entonces no ocupa ningún hueco de la mesa, no ataca y no puede ser objetivo de ataques, daño, silencio ni destrucción.
+- **CAP19-F01-AC04:** Dado un escenario en juego, entonces permanece hasta que alguien juegue otro escenario.
+- **CAP19-F01-AC05:** Dado un escenario, entonces su texto dice si su efecto favorece solo a su dueño o es una regla para los dos canales, y el motor lo aplica exactamente así.
+- **CAP19-F01-AC06:** Dado el experimento desactivado, entonces el juego es igual que en v0.3: Andorra se juega en la mesa, los escenarios nuevos no son obtenibles y las partidas grabadas dan el mismo resultado.
+- **CAP19-F01-AC07:** Dada una partida entre amigos con el experimento activado, entonces el escenario funciona igual y cada jugador ve su dueño y su efecto.
+
+### CAP19-F02: Cartas de lugar
+- **CAP19-F02-AC01:** Dado el catálogo, entonces la categoría «Construcción» pasa a llamarse «Lugar», sin cambiar ningún slug.
+- **CAP19-F02-AC02:** Dado el experimento activado, entonces existen 5 escenarios de categoría «Lugar» (Andorra convertida y 4 nuevos, con los valores de OQ-022), obtenibles en sobres según su rareza y válidos en los mazos como cualquier otra carta.
+- **CAP19-F02-AC03:** Dado un mazo con escenarios, cuando se apaga el experimento, entonces el mazo sigue siendo válido: los escenarios nuevos que contenga se juegan como memes sin efecto hasta que se vuelva a encender, y el jugador ve un aviso en «Mis mazos».
+
+### CAP19-F03: Interfaz
+- **CAP19-F03-AC01:** Dado un escenario en juego, entonces se ve en el centro de la mesa, entre las dos mesas, con el color de su dueño y la indicación «tuyo» o «del rival». Al tocarlo se abre en grande. En pantallas de 600 px o menos no aparece desplazamiento horizontal.
+- **CAP19-F03-AC02:** Dado un escenario que echa a otro, entonces el cambio se anima, suena y el chat del directo reacciona.
+
+### CAP19-F04: IA y medición
+- **CAP19-F04-AC01:** Dado el experimento activado, entonces la IA en sus tres dificultades sabe jugar escenarios y decide cuándo echar el del rival.
+- **CAP19-F04-AC02:** Dado el informe de equilibrio, cuando se ejecuta con y sin el experimento, entonces muestra para las dos versiones:
+  - la tasa de victorias de quien empieza y la de cada carta;
+  - la duración media de la partida;
+  - el porcentaje de partidas en que se juega algún escenario;
+  - el número medio de veces que se echa un escenario por partida.
 
