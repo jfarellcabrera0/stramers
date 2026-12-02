@@ -310,3 +310,13 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Decisión:** se acepta el defecto, al aceptar ADR-0008: un trabajo en cola retrasado 75 s por turno, ligado al `seq`.
 - **Estado:** resuelta (2026-11-30, por la persona responsable del proyecto, en sesión).
 
+## OQ-021: Las repetidas del sobre Normal dan beneficio
+- **Contexto / ref:** CAP05-F02-AC03 (v0.1), OQ-002 y OQ-004. Lo detectó QA el 2026-12-02. El sobre Normal cuesta 1000 (200 por carta), pero una común repetida devolvía 300 y una rara 400. Con la colección de comunes y raras completa (35 cartas, y el kit inicial ya trae 20), cada sobre Normal devolvía unas 1770 monedas: unas 770 de beneficio, sin límite. El Súper rondaba el equilibrio (−130) y el Mega perdía (−1000).
+- **Opciones:**
+  - A) Bajar las repetidas a comun 50, rara 100, epica 300 y legendaria 800.
+  - B) A, y además que el sobre prefiera cartas que aún no se tienen.
+  - C) Repetidas al 40 % del precio por carta del sobre.
+  - D) Subir el precio del Normal a 2500.
+- **Decisión:** opción A, con la regla de CAP05-F02-AC09 (ningún sobre puede devolver por repetidas tanto como su precio, ni en el peor caso). Con estos valores, el peor caso devuelve el 50 % del Normal (500), el 60 % del Súper (1500) y el 80 % del Mega (4000). Los saldos ya acumulados no se tocan: todavía no hay despliegue real.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+
