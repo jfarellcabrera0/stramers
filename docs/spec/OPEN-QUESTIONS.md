@@ -336,7 +336,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 
   Nombres elegidos por la persona responsable (2026-12-02), y efectos ajustados a esos nombres a petición suya. Quedan 3 escenarios que favorecen a su dueño (Andorra, Colaboración y Reddit) y 2 que son regla para los dos (La caída y La Velada). «La Velada del Año» y «Reddit» son nombres de un evento y una marca reales: como el resto del catálogo, se mantienen mientras el juego sea privado (OQ-008, opción C), y habrá que revisarlos antes de cualquier publicación. Los valores se ajustan después con el informe de equilibrio, aprobando cada cambio en el PR.
 - **Bloquea:** v0.4/02 (los valores; el mecanismo no).
-- **Estado:** abierta.
+- **Decisión:** los 5 escenarios de la tabla, con esos costes, rarezas y efectos. Cualquier ajuste posterior lo aprueba la persona responsable en el PR, a la vista del informe de equilibrio de v0.4/06.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
 ## OQ-023: Cómo se enciende el experimento
 - **Contexto / ref:** CAP19-F01-AC06.
