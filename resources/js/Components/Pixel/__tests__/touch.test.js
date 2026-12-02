@@ -22,7 +22,7 @@ describe('zona de toque de 44 px', () => {
         expect(has44(mount(PixelButton, { props: { href: '/menu' }, slots: { default: 'Inicio' } }))).toBe(true);
     });
 
-    it('CAP21_F01_AC02 Chip tocable es un botón de al menos 44 px que crece con relleno', () => {
+    it('CAP21_F01_AC02 Chip tocable es un botón con zona de toque mínima de 44 px', () => {
         const chip = mount(Chip, { props: { tappable: true }, slots: { default: 'Raro' } });
 
         expect(chip.element.tagName).toBe('BUTTON');

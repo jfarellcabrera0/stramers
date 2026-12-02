@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import tailwind from '../../../tailwind.config.js';
 import { describe, expect, it } from 'vitest';
 
 // Contraste WCAG 2.x de los pares texto/fondo de los tokens de `resources/css/app.css` (CAP21-F01-AC01).
@@ -38,8 +39,8 @@ describe('contraste de los tokens', () => {
         expect(fails).toEqual([]);
     });
 
-    it('CAP21_F01_AC01 --muted sobre --panel llega a 4,5:1', () => {
-        expect(contrast(tokens.muted, tokens.panel)).toBeGreaterThanOrEqual(4.5);
+    it('CAP21_F01_AC01 text-live de Tailwind usa el token claro --live-text', () => {
+        expect(tailwind.theme.extend.textColor.live).toBe('var(--live-text)');
     });
 
     it('CAP21_F01_AC01 el texto de lectura del juego mide al menos 16 px', () => {

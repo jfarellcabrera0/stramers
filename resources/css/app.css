@@ -72,8 +72,6 @@ body {
     overflow-x: clip;
 }
 
-.game-root img,
-.game-root svg,
-.game-root video {
+.game-root svg {
     max-width: 100%;
 }

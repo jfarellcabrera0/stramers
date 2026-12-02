@@ -34,12 +34,6 @@ export default {
             textColor: {
                 live: 'var(--live-text)',
             },
-            // Escala tipográfica (estilo.md, «Tamaños y contraste»): lectura >= 16 px; rótulos Press Start 2P >= 9 px.
-            fontSize: {
-                read: ['18px', '1.15'],
-                'read-min': ['16px', '1.15'],
-                label: ['10px', '1.4'],
-            },
             boxShadow: {
                 pixel: '3px 3px 0 var(--shadow)',
                 'pixel-lg': '4px 4px 0 var(--shadow)',
