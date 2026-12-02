@@ -74,7 +74,7 @@ Route::middleware([
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
-    Route::get('/partidas/{match}', [MatchController::class, 'show'])->name('match.show');
+    Route::get('/partidas/{match}', [MatchController::class, 'show'])->middleware('throttle:match-poll')->name('match.show');
     Route::post('/partidas/{match}/revancha', [RematchController::class, 'store'])->middleware('throttle:invitations')->name('match.rematch');
     Route::post('/partidas/{match}/acciones', [MatchController::class, 'act'])->middleware('throttle:match-actions')->name('match.act');
     Route::post('/partidas/{match}/latido', MatchHeartbeatController::class)->middleware('throttle:match-heartbeat')->name('match.heartbeat');
