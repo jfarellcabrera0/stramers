@@ -42,14 +42,16 @@ return [
     */
 
     /*
-    | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC03).
+    | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC08, OQ-021). Regla (CAP05-F02-AC09): 5 repetidas
+    | de la rareza más valiosa de un sobre deben valer menos que su precio; si cambias un valor o un precio,
+    | PackEconomyTest comprueba que ningún sobre da beneficio.
     */
 
     'duplicate_coins' => [
-        'comun' => 300,
-        'rara' => 400,
-        'epica' => 1000,
-        'legendaria' => 2000,
+        'comun' => 50,
+        'rara' => 100,
+        'epica' => 300,
+        'legendaria' => 800,
     ],
 
     /*
