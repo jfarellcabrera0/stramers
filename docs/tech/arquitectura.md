@@ -186,3 +186,20 @@ deploy/
   - `ForfeitIfAway(matchId, userId)` se programa a 2 minutos al salir del canal de presencia.
 - **Fin:** `mode=friend` no llama a `Progression`. El historial y el perfil separan V/D contra la IA y V/D contra amigos.
 
+
+## v0.4: escenario compartido (experimento)
+
+Implementa CAP19. Todo va detrás de `config('stramers.experiments.stage')` (`STRAMERS_ESCENARIOS`, OQ-023).
+
+- **Datos:**
+  - la categoría `construccion` pasa a `lugar` con una migración de datos (los slugs no cambian);
+  - los escenarios nuevos van en `database/data/cartas.json` con `category: "lugar"` y un campo nuevo `stage: { scope: "owner" | "both" }`;
+  - con el interruptor apagado, `obtainable` se fuerza a falso para los lugares que no son Andorra (a nivel de consulta del sorteo, sin tocar los datos).
+- **Motor:**
+  - `state.stage = { slug, owner } | null`, fuera de los canales, para que `viewFor` lo muestre a los dos tal cual (no es información oculta);
+  - jugar un lugar con el experimento activo es una acción `play` sin objetivo que sustituye `state.stage` y emite `stageSet { slug, owner, replaced }`;
+  - los efectos se enganchan donde ya existen: el inicio de turno (Andorra, Casa de streamers), la entrada en la mesa (Plató), el coste (Servidor de chat) y el daño a los viewers (Estadio);
+  - `createMatch({ ..., experiments: { stage: true } })`. El interruptor viaja en el estado, así que una partida empezada con un valor lo mantiene aunque se cambie la configuración a mitad de partida.
+- **IA:** un escenario puntúa por su efecto esperado para la IA; echar el del rival suma el valor que le quita. Normal, Fácil y Difícil usan la misma valoración (GAP-024).
+- **Interfaz:** una ficha de escenario entre las dos mesas, en la franja del turno, que abre la hoja de carta al tocarla.
+- **Informe de equilibrio:** `npm run sim:report -- --stage on|off` añade las métricas de CAP19-F04-AC02.

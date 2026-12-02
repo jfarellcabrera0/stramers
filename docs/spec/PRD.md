@@ -1,4 +1,4 @@
-# PRD: Stramers (v0.1, v0.2 y v0.3)
+# PRD: Stramers (v0.1 a v0.4)
 
 ## Objetivo de v0.1
 
@@ -29,6 +29,15 @@ Las capacidades de v0.3 son CAP17 y CAP18. Las decisiones técnicas están en AD
 **Fuera de v0.3:** emparejamiento público, ranking, espectadores y todo lo que sigue en `LATER.md`.
 
 v0.3.1 (cierre de v0.3) añade CAP11-F01-AC16, CAP18-F02-AC08, CAP18-F03-AC04, CAP05-F02-AC08 y CAP05-F02-AC09, y retira CAP05-F02-AC03.
+
+## Objetivo de v0.4 (experimento)
+
+Comprobar si un **escenario compartido** hace el combate más divertido. Es la idea del prototipo de que un lugar se quede siempre en la partida, aparte de la mesa.
+- Es una zona única para los dos canales: quien juega un escenario echa el que hubiera, sea de quien sea.
+- Andorra pasa a ser un escenario y se añaden 4 nuevos.
+- Todo va detrás de un **interruptor**: apagado, el juego es exactamente v0.3.
+
+Al terminar se decide, con el informe de equilibrio y con partidas entre amigos, si se queda (y se fija en la spec), se cambia o se retira (OQ-026). Las capacidades de v0.4 son CAP19.
 
 ## Reglas de este documento
 - **Jerarquía:** `## CAPnn` (capacidad), luego `### CAPnn-Fnn` (feature), luego `CAPnn-Fnn-ACnn` (criterio de aceptación).
@@ -346,4 +355,37 @@ Dominios: CMB, SOC, MSG, PLT. Origen: idea original del proyecto (V2 y las ramas
 - **CAP18-F03-AC02:** Dado el perfil público de un jugador, entonces muestra aparte sus victorias y derrotas contra amigos.
 - **CAP18-F03-AC03:** Dada una partida entre amigos terminada, cuando uno de los dos pulsa «Revancha», entonces el otro recibe una invitación nueva con las mismas reglas de CAP18-F01.
 - **CAP18-F03-AC04:** Dado un jugador que borra su cuenta, entonces las partidas entre amigos en las que participó siguen en el historial del otro jugador, con el rival como «Jugador eliminado», y siguen contando en sus victorias y derrotas contra amigos.
+
+---
+
+# v0.4 (experimento)
+
+## CAP19: Escenario compartido
+Dominios: CMB, CAT, PLT. Origen: idea del prototipo de combate (un lugar que queda en la partida, aparte de la mesa) y decisión de la persona responsable el 2026-12-02 (variante B: escenario compartido; efecto según la carta; dura hasta que lo pisan; Andorra pasa a escenario).
+
+### CAP19-F01: Reglas del escenario
+- **CAP19-F01-AC01:** Dado el experimento activado, entonces cada partida tiene una zona de escenario compartida por los dos canales, que empieza vacía y que los dos jugadores ven.
+- **CAP19-F01-AC02:** Dado un escenario en la mano, cuando un jugador lo juega pagando su coste, entonces queda en la zona de escenario como suyo. Si ya había otro escenario, de cualquiera de los dos, el anterior se descarta.
+- **CAP19-F01-AC03:** Dado un escenario en juego, entonces no ocupa ningún hueco de la mesa, no ataca y no puede ser objetivo de ataques, daño, silencio ni destrucción.
+- **CAP19-F01-AC04:** Dado un escenario en juego, entonces permanece hasta que alguien juegue otro escenario.
+- **CAP19-F01-AC05:** Dado un escenario, entonces su texto dice si su efecto favorece solo a su dueño o es una regla para los dos canales, y el motor lo aplica exactamente así.
+- **CAP19-F01-AC06:** Dado el experimento desactivado, entonces el juego es igual que en v0.3: Andorra se juega en la mesa, los escenarios nuevos no son obtenibles y las partidas grabadas dan el mismo resultado.
+- **CAP19-F01-AC07:** Dada una partida entre amigos con el experimento activado, entonces el escenario funciona igual y cada jugador ve su dueño y su efecto.
+
+### CAP19-F02: Cartas de lugar
+- **CAP19-F02-AC01:** Dado el catálogo, entonces la categoría «Construcción» pasa a llamarse «Lugar», sin cambiar ningún slug.
+- **CAP19-F02-AC02:** Dado el experimento activado, entonces existen 5 escenarios de categoría «Lugar» (Andorra convertida y 4 nuevos, con los valores de OQ-022), obtenibles en sobres según su rareza y válidos en los mazos como cualquier otra carta.
+- **CAP19-F02-AC03:** Dado un mazo con escenarios, cuando se apaga el experimento, entonces el mazo sigue siendo válido: los escenarios nuevos que contenga se juegan como memes sin efecto hasta que se vuelva a encender, y el jugador ve un aviso en «Mis mazos».
+
+### CAP19-F03: Interfaz
+- **CAP19-F03-AC01:** Dado un escenario en juego, entonces se ve en el centro de la mesa, entre las dos mesas, con el color de su dueño y la indicación «tuyo» o «del rival». Al tocarlo se abre en grande. En pantallas de 600 px o menos no aparece desplazamiento horizontal.
+- **CAP19-F03-AC02:** Dado un escenario que echa a otro, entonces el cambio se anima, suena y el chat del directo reacciona.
+
+### CAP19-F04: IA y medición
+- **CAP19-F04-AC01:** Dado el experimento activado, entonces la IA en sus tres dificultades sabe jugar escenarios y decide cuándo echar el del rival.
+- **CAP19-F04-AC02:** Dado el informe de equilibrio, cuando se ejecuta con y sin el experimento, entonces muestra para las dos versiones:
+  - la tasa de victorias de quien empieza y la de cada carta;
+  - la duración media de la partida;
+  - el porcentaje de partidas en que se juega algún escenario;
+  - el número medio de veces que se echa un escenario por partida.
 

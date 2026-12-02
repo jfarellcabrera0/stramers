@@ -17,7 +17,9 @@ Términos canónicos de Stramers:
 | Rareza | `rarity` | `comun`, `rara`, `epica` o `legendaria`. | category (para esto), pocoComun, legend, nivel |
 | Creador | `creator` | Carta de categoría streamer o youtuber: se queda en la mesa y ataca. | esbirro, minion, unidad (en la interfaz) |
 | Meme | `meme` | Carta de efecto instantáneo que se descarta al usarse. | hechizo, spell |
-| Construcción | `construccion` | Carta que se queda en la mesa, no ataca y tiene un efecto cada turno. | edificio, lugar (como categoría) |
+| Lugar | `lugar` | Categoría de carta de los sitios (Andorra y los escenarios de v0.4). Con el experimento apagado, Andorra se juega en la mesa, no ataca y tiene un efecto cada turno; con el experimento encendido, los lugares son escenarios. Sustituye a «Construcción» (CAP19-F02-AC01). | construcción, edificio |
+| Escenario | `stage` | Zona única y compartida de la partida (v0.4, experimento) donde está el lugar en juego. Su dueño es quien lo jugó; se echa jugando otro. | ubicación, terreno, campo |
+| Echar un escenario | `replace stage` | Jugar un escenario cuando ya hay otro: el anterior se descarta. | pisar (en la interfaz), destruir (para esto) |
 | Invocación | `is_token` | Carta que solo aparece por el efecto de otra (IlloJuan, Golem NFT, Roedor, Espectador). No se obtiene en sobres ni va en mazos. | token (en la interfaz), summon |
 | Obtenible | `obtainable` | Indica si la carta puede salir en sobres. | obtenible (como clave de datos), disponible |
 | Colección | `collection` (`card_user`) | Cartas que posee un jugador. Como máximo una copia de cada carta. | inventario, cartas del usuario |
@@ -37,7 +39,7 @@ Términos canónicos de Stramers:
 | Viewers | `viewers` | Vida de un canal: 20 al empezar; quien llega a 0 pierde. | vida (para un canal), HP, salud |
 | Vida | `hp` | Resistencia de un creador o una construcción en la mesa. | viewers (para una carta), defensa |
 | Daño | `atk` | Daño que hace un creador al atacar. | ataque (como estadística), dmg (en la interfaz) |
-| Mesa | `board` | Zona de cada canal con hasta 5 creadores o construcciones. | tablero, campo |
+| Mesa | `board` | Zona de cada canal con hasta 5 creadores o lugares (estos, solo con el experimento de escenarios apagado). | tablero, campo |
 | Mano | `hand` | Cartas robadas y aún no jugadas. | — |
 | Remontada | `comeback` | Bit extra que dona el chat al canal que va 5 o más viewers por detrás. | ayuda, handicap |
 | Chat del directo | `stream_chat` | Chat simulado que reacciona a la partida. No es mensajería entre jugadores. | chat (a secas, en código) |
