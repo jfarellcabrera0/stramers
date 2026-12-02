@@ -531,3 +531,18 @@ Formato:
 - Defecto aplicado: (1) «Atrás» lleva a una ruta fija (no al historial) en: editar/crear mazo (Mis mazos), conversación (Amigos), formulario de carta de administración (su lista), y lista de administración, Logros, Mi perfil/perfil público y Cuenta (Más). Las demás pantallas con barra son de primer nivel. (2) Pestaña activa por prefijo de URL: Colección = `/coleccion`, `/mazos`, `/catalogo`; Amigos = `/amigos`, `/mensajes`; Tienda = `/tienda`; Inicio = `/menu`; cualquier otra ruta (logros, perfiles, cuenta, administración) cuelga de «Más». (3) «Más» lista Logros, Mi perfil, Cuenta (el actual «Perfil», nombre de CAP20-F03-AC02), Administrar cartas (solo administradores) y Cerrar sesión; «Sonido» y «Tutorial» no existen aún. (4) El título de la cabecera de Inicio es «Inicio» (OQ-031). (5) Inicio deja de pintar su propia campana, porque la cabecera ya la lleva; el resto de su contenido no cambia. (6) La campana reutiliza el componente existente con el contador compartido de Inertia. (7) El título de la cabecera no es un `h1` (es un `<p>`): el `h1` queda para el contenido de cada página, que no se toca. (8) Cabecera y barra usan `z-20`, por debajo de la hoja de carta (`z-30`). (9) La pantalla «Perfil» (cuenta) conserva su título «Perfil» hasta v0.4/03, que lo renombra. (10) El perfil público de un amigo y el propio llevan «Atrás» a «Más». Se añade `viewport-fit=cover` para que la zona segura funcione.
 - Pendiente de integración: la prueba manual a 360 y 390 px con capturas (GAP-004) no se ha hecho en esta sesión.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-070: Qué es «Sonido» en «Más»
+- Ref: CAP20-F02-AC03
+- Detectado en: v0.4/03 / `resources/js/Pages/More.vue`
+- Hueco: el AC lista «Sonido» como acceso de «Más» pero no dice si es una pantalla de ajustes o un interruptor, ni dónde se guarda.
+- Defecto aplicado: interruptor en la propia lista (`aria-pressed`, resaltado cuando está activado) que reutiliza `sound.js` de la partida: desactivado por defecto y recordado en `localStorage`, sin ajuste en el servidor ni pantalla nueva.
+- Pendiente de integración: el sonido real (AudioContext) no se prueba en Vitest, que usa un doble de `sound.js`.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-071: «Tutorial» sin ruta y alcance del rótulo «Perfil»
+- Ref: CAP20-F02-AC03, CAP20-F03-AC02
+- Detectado en: v0.4/03 / `resources/js/Pages/More.vue`, `resources/js/Pages/Menu.vue`, `resources/js/Pages/Profile/Show.vue`
+- Hueco: (1) el tutorial no existe hasta v0.4/07; (2) el AC pide distinguir «Mi perfil» y «Cuenta» «en toda la app» pero no cubre el botón «Perfil» de la lista de amigos, que abre el perfil público de otro jugador.
+- Defecto aplicado: (1) «Tutorial» solo se muestra si existe la ruta `tutorial` (como CAP07-F01-AC02); (2) la pantalla de cuenta y el menú de Inicio pasan de «Perfil» a «Cuenta»; el botón «Perfil» de Amigos no se toca por no ser ni «Mi perfil» ni la cuenta. Las tres páginas de Colección comparten el título de cabecera «Colección» y las pestañas internas «Mis cartas», «Catálogo» y «Mis mazos» llevan a `/coleccion`, `/catalogo` y `/mazos`; el «Volver al menú» de esas páginas no se toca.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)

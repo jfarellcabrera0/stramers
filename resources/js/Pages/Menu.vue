@@ -19,7 +19,7 @@ const entries = [
     { key: 'shop', label: 'Tienda', route: 'shop.index' },
     { key: 'achievements', label: 'Logros', route: 'achievements.index' },
     { key: 'my-profile', label: 'Mi perfil', route: 'players.show', param: 'nick' },
-    { key: 'profile', label: 'Perfil', route: 'profile.show' },
+    { key: 'profile', label: 'Cuenta', route: 'profile.show' },
     { key: 'admin-cards', label: 'Administrar cartas', route: 'admin.cards.index', adminOnly: true },
 ];
 
