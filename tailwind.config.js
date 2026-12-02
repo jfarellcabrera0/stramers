@@ -30,6 +30,10 @@ export default {
                 ok: 'var(--ok)',
                 coin: 'var(--coin)',
             },
+            // `text-live` usa el token claro: el rojo de fondo no llega a 4,5:1 sobre los paneles (CAP21-F01-AC01).
+            textColor: {
+                live: 'var(--live-text)',
+            },
             boxShadow: {
                 pixel: '3px 3px 0 var(--shadow)',
                 'pixel-lg': '4px 4px 0 var(--shadow)',
