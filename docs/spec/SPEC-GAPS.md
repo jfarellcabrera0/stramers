@@ -491,7 +491,7 @@ Formato:
 - Detectado en: v0.3.1/01 / `app/Services/FriendMatchHistory.php`, `resources/js/Components/Match/EndOverlay.vue`
 - Hueco: la unidad pide «Jugador eliminado» en gris y sin enlace «en el historial y en el perfil», pero el historial no tiene pantalla (GAP-059) y el perfil público solo muestra dos números contra amigos, sin rival.
 - Defecto aplicado: `FriendMatchHistory::for` devuelve `rival: 'Jugador eliminado'` y `rival_deleted: true` (sin el nick ni el id del borrado) para que cualquier pantalla futura lo pinte en gris y sin enlace; hoy la única superficie visible es la pantalla de fin al reabrir la partida (`rivalNick`/`rivalDeleted` en `Play.vue`; `EndOverlay` en `--muted`, como texto y con «Revancha» desactivada). En el perfil no hay nada que cambiar: las V/D contra amigos siguen contando. No se ha creado pantalla de historial.
-- Estado: abierto (aplicado el defecto, a la espera de la persona responsable)
+- Estado: resuelto (2026-12-02, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-063: Alcance del borrado a mano y partidas huérfanas si se borra un usuario sin pasar por `DeleteUser`
 - Ref: CAP18-F03-AC04, GAP-061, ADR-0006
@@ -499,4 +499,4 @@ Formato:
 - Hueco: con `nullOnDelete` ya no cae en cascada nada de las partidas. La unidad pide que el abandono y el borrado vayan «en la misma transacción», pero el abandono corre el motor (Node) y ADR-0006 lo prohíbe dentro de transacciones.
 - Defecto aplicado: `DeleteUser` cierra por abandono (`MatchForfeit`) las `started` entre amigos FUERA de la transacción y, dentro de ella, borra las partidas contra la IA, marca `abandoned` las `started` que quedaran (motor caído o nacidas entre medias), borra la cuenta y borra las partidas entre amigos con los dos lados nulos. Un `User::delete()` directo (consola, tinker, un futuro panel) NO pasa por ahí: dejaría partidas contra la IA con `user_id` nulo (no cuentan: `valid()` exige `user_id`) y partidas `started` sin retomar; el borrado de cuentas debe ir siempre por `DeleteUser`. No hay barrido de huérfanas.
 - Si el abandono se aplica y luego falla la transacción de borrado, la partida queda cerrada y la cuenta sigue existiendo (el cierre no se deshace). El borrado bloquea primero la fila del jugador y luego sus partidas por id, y reintenta 3 veces ante un interbloqueo; el cierre por abandono reintenta 3 veces si cambia `seq` y deja pasar a `abandoned` las de más de 24 h. En SQLite, la migración de `matches` (que recrea la tabla) anula `match_invitations.match_id` de una base local con datos; en Postgres no. Probado solo con simulaciones, sin procesos concurrentes reales.
-- Estado: abierto (aplicado el defecto, a la espera de la persona responsable)
+- Estado: resuelto (2026-12-02, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
