@@ -34,7 +34,7 @@ class AccountNamingTest extends TestCase
             }
         }
 
-        $this->assertContains(resource_path('js/Pages/Menu.vue'), $account);
+        $this->assertContains(resource_path('js/Pages/More.vue'), $account);
         $this->assertContains(resource_path('js/Pages/Auth/VerifyEmail.vue'), $account);
 
         foreach (array_unique($account) as $file) {
@@ -42,7 +42,7 @@ class AccountNamingTest extends TestCase
         }
 
         $this->assertStringContainsString('title="Cuenta"', file_get_contents(resource_path('js/Pages/Profile/Show.vue')));
-        $this->assertStringContainsString("label: 'Cuenta'", file_get_contents(resource_path('js/Pages/Menu.vue')));
+        $this->assertStringContainsString("label: 'Cuenta'", file_get_contents(resource_path('js/Pages/More.vue')));
     }
 
     public function test_ca_p20_f02_a_c02_las_paginas_de_coleccion_incluyen_sus_pestanas_internas(): void

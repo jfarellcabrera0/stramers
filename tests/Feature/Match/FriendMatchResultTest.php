@@ -62,8 +62,7 @@ class FriendMatchResultTest extends TestCase
         // No cuenta contra la IA: ni el récord total del menú ni el de ninguna dificultad, de ninguno de los dos.
         foreach ([$a, $b] as $player) {
             $this->actingAs($player)->get('/menu')->assertInertia(fn ($page) => $page
-                ->where('record.wins', 0)->where('record.losses', 0)
-                ->where('recordByDifficulty.normal.wins', 0)->where('recordByDifficulty.normal.losses', 0));
+                ->where('record.wins', 0)->where('record.losses', 0));
             $this->assertSame(['wins' => 0, 'losses' => 0], app(DifficultyRecord::class)->for($player)['normal']);
         }
         // Y sí cuenta aparte, contra amigos.

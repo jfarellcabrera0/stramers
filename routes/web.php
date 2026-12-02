@@ -46,9 +46,8 @@ Route::middleware([
             ->valid()
             ->selectRaw("coalesce(sum(case when result = 'win' then 1 else 0 end), 0) as wins, coalesce(sum(case when result = 'lose' then 1 else 0 end), 0) as losses")
             ->first()->only(['wins', 'losses']),
-        // Dificultad propuesta y V/D por dificultad (CAP12-F01-AC01, AC04).
+        // Dificultad propuesta (CAP12-F01-AC01). Las V/D por dificultad viven en «Mi perfil» (CAP20-F01-AC02).
         'suggestedDifficulty' => app(DifficultyRecord::class)->suggested($request->user()),
-        'recordByDifficulty' => app(DifficultyRecord::class)->for($request->user()),
         // Nivel y barra de experiencia (CAP13-F01-AC02).
         'progress' => app(Progression::class)->progressFor((int) $request->user()->xp),
     ]))->name('menu');

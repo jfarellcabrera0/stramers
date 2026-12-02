@@ -532,6 +532,20 @@ Formato:
 - Pendiente de integración: la prueba manual a 360 y 390 px con capturas (GAP-004) no se ha hecho en esta sesión.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
 
+## GAP-068: Qué contiene exactamente Inicio y qué pasa con el récord total y los demás accesos
+- Ref: CAP20-F01-AC01, CAP20-F01-AC02
+- Detectado en: v0.4/02 / `resources/js/Pages/Menu.vue`, `resources/js/Components/Home/`
+- Hueco: el AC lista el contenido del resumen (nick, nivel con barra, monedas y mazo seleccionado) y de la tarjeta «Jugar», y dice que las V/D por dificultad pasan a «Mi perfil»; no dice qué pasa con los accesos en columna (que la barra inferior y «Más» ya cubren), ni con «Jugar» cuando no hay mazo seleccionado.
+- Defecto aplicado: (1) Inicio solo pinta el resumen (con avatar pixelado del nick, el mismo generador que el perfil público), el aviso `flash.warning` si existe y la tarjeta «Jugar»; el récord total (V/D) se mantiene como Chip del resumen (CAP08-F02-AC01 sigue vigente) y las V/D por dificultad solo están en «Mi perfil» (el perfil público ya las llevaba). (2) La prop `record` de `/menu` no cambia y se pinta en el resumen; `recordByDifficulty` se elimina de las props. (3) Los accesos en columna desaparecen de Inicio. (4) Sin mazo seleccionado, la tarjeta mantiene el selector de dificultad y su botón «Elige un mazo» deshabilitado (CAP08-F01-AC02). (5) Con partida en curso, la tarjeta sustituye selector y «Jugar» por «Continuar partida».
+- Pendiente de integración: la prueba manual a 390×664 sin desplazamiento, con captura, no se ha hecho en esta sesión.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-069: A dónde lleva «Jugar contra un amigo»
+- Ref: CAP20-F01-AC01
+- Detectado en: v0.4/02 / `resources/js/Components/Home/PlayCard.vue`
+- Hueco: el AC pide un acceso «Jugar contra un amigo» en Inicio, pero la invitación a una partida se envía desde la lista de amigos (`friends.invite`, por amigo); no hay pantalla propia para elegir rival.
+- Defecto aplicado: el acceso es un enlace a la pantalla «Amigos» (`friends.index`), donde ya se invita a un amigo. No se añade ruta ni pantalla nuevas.
+
 ## GAP-072: Qué cuenta como «texto de lectura», qué pares se comprueban y cómo se resuelve el rojo de `--live`
 - Ref: CAP21-F01-AC01, CAP21-F01-AC02
 - Detectado en: v0.4/04 / `resources/css/app.css`, `tailwind.config.js`, `resources/js/Components/Pixel/`
