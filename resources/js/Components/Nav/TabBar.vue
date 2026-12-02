@@ -13,7 +13,7 @@ const active = computed(() => activeTab(props.url));
 
 <template>
     <nav
-        class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-line bg-panel"
+        class="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t-[3px] border-line bg-panel"
         aria-label="Navegación principal"
     >
         <ul class="mx-auto grid max-w-xl grid-cols-5">

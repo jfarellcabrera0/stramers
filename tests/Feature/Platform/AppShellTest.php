@@ -83,6 +83,22 @@ class AppShellTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('More'));
     }
 
+    public function test_ca_p20_f03_a_c01_las_paginas_de_segundo_nivel_pasan_back_y_las_de_primer_nivel_no(): void
+    {
+        $second = [
+            'Decks/Builder.vue', 'Messages/Conversation.vue', 'Admin/Cards/Form.vue', 'Admin/Cards/Index.vue',
+            'Achievements/Index.vue', 'Profile/Show.vue', 'Profile/Public.vue',
+        ];
+        $first = ['Menu.vue', 'Collection/Index.vue', 'Catalog/Index.vue', 'Decks/Index.vue', 'Shop/Index.vue', 'Friends/Index.vue', 'More.vue'];
+
+        foreach ($second as $page) {
+            $this->assertMatchesRegularExpression('/<AppShell :back="route\(/', file_get_contents(resource_path("js/Pages/{$page}")), "{$page} es de segundo nivel y debe pasar :back");
+        }
+        foreach ($first as $page) {
+            $this->assertStringNotContainsString(':back=', file_get_contents(resource_path("js/Pages/{$page}")), "{$page} es de primer nivel");
+        }
+    }
+
     public function test_ca_p20_f03_a_c01_el_saldo_y_el_contador_llegan_a_toda_pagina_con_cabecera(): void
     {
         $this->actingAs(User::factory()->create())

@@ -34,7 +34,7 @@ describe('CAP20-F02 barra inferior', () => {
     });
 
     it.each([
-        ['/menu', 'home'],
+        ['/menu', 'menu'],
         ['/coleccion', 'collection'],
         ['/mazos', 'collection'],
         ['/mazos/3/editar', 'collection'],
@@ -63,7 +63,7 @@ describe('CAP20-F02 barra inferior', () => {
         expect(active).toHaveLength(1);
         expect(active[0].attributes('data-testid')).toBe('tab-shop');
         expect(active[0].classes()).toContain('bg-panel-2');
-        expect(wrapper.get('[data-testid=tab-home]').classes()).not.toContain('bg-panel-2');
+        expect(wrapper.get('[data-testid=tab-menu]').classes()).not.toContain('bg-panel-2');
     });
 
     it('CAP20_F02_AC01 cada pestaña mide al menos 44 px y la barra respeta la zona segura', () => {
@@ -89,6 +89,22 @@ describe('CAP20-F03 cabecera común', () => {
         expect(wrapper.get('[data-testid=top-coins]').text()).toContain('120');
         expect(wrapper.get('[data-testid=bell]').text()).toBe('3');
         expect(wrapper.get('header').classes()).toContain('fixed');
+    });
+
+    it('CAP20_F03_AC01 el título no es un h1 (el contenido de la página lleva el suyo)', () => {
+        expect(mountTop().find('h1').exists()).toBe(false);
+    });
+
+    it('CAP20_F02_AC01 cabecera y barra quedan por debajo de la hoja de carta (z-20 frente a z-30)', () => {
+        const sheet = readFileSync(resolve(__dirname, '../../Card/CardSheet.vue'), 'utf8');
+        const sheetZ = Number(sheet.match(/\bz-(\d+)\b/)[1]);
+        const bar = mount(TabBar, { props: { url: '/menu' }, global: { mocks: { route: fakeRoute } } }).get('nav');
+        const top = mountTop().get('header');
+
+        for (const el of [bar, top]) {
+            const z = Number(el.classes().find((c) => /^z-\d+$/.test(c)).slice(2));
+            expect(z).toBeLessThan(sheetZ);
+        }
     });
 
     it('CAP20_F03_AC01 las pantallas de primer nivel no tienen «Atrás»', () => {

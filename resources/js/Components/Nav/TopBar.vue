@@ -16,10 +16,10 @@ const balance = computed(() => props.coins ?? 0);
 </script>
 
 <template>
-    <header class="fixed inset-x-0 top-0 z-30 border-b-[3px] border-line bg-panel" style="padding-top: env(safe-area-inset-top)">
+    <header class="fixed inset-x-0 top-0 z-20 border-b-[3px] border-line bg-panel" style="padding-top: env(safe-area-inset-top)">
         <div class="mx-auto flex min-h-[56px] max-w-xl items-center gap-2 px-3">
             <Link v-if="back" :href="back" class="flex min-h-[44px] items-center pr-1 text-[18px] text-text" data-testid="top-back">‹ Atrás</Link>
-            <h1 class="min-w-0 flex-1 truncate font-display text-[12px]" data-testid="top-title">{{ title }}</h1>
+            <p class="min-w-0 flex-1 truncate font-display text-[12px]" data-testid="top-title">{{ title }}</p>
             <span class="flex items-center gap-1 text-[18px] text-coin" data-testid="top-coins" :aria-label="`Monedas: ${balance}`">
                 <NavIcon name="coin" :size="24" />
                 {{ balance }}

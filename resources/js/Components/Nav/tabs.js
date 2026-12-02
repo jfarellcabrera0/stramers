@@ -1,6 +1,6 @@
 // Pestañas de la barra inferior (CAP20-F02-AC01). La activa se calcula por ruta (URL), no por estado.
 export const TABS = [
-    { key: 'home', label: 'Inicio', route: 'menu', icon: 'home', prefixes: ['/menu'] },
+    { key: 'menu', label: 'Inicio', route: 'menu', icon: 'menu', prefixes: ['/menu'] },
     { key: 'collection', label: 'Colección', route: 'collection.index', icon: 'collection', prefixes: ['/coleccion', '/mazos', '/catalogo'] },
     { key: 'shop', label: 'Tienda', route: 'shop.index', icon: 'shop', prefixes: ['/tienda'] },
     { key: 'friends', label: 'Amigos', route: 'friends.index', icon: 'friends', prefixes: ['/amigos', '/mensajes'] },

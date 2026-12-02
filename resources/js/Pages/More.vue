@@ -11,7 +11,7 @@ const entries = computed(() =>
     [
         { key: 'achievements', label: 'Logros', href: route('achievements.index') },
         { key: 'my-profile', label: 'Mi perfil', href: route('players.show', page.props.auth.user.nick) },
-        { key: 'profile', label: 'Cuenta', href: route('profile.show') },
+        { key: 'account', label: 'Cuenta', href: route('profile.show') },
         { key: 'admin-cards', label: 'Administrar cartas', href: route('admin.cards.index'), adminOnly: true },
     ].filter((e) => !e.adminOnly || page.props.auth.user.is_admin),
 );
