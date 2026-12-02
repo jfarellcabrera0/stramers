@@ -98,6 +98,9 @@ class MatchController extends Controller
             'legalActions' => $last['legalActions'],
             // Los eventos solo se animan al empezar; al recargar se retoma desde el estado visible.
             'events' => $last['seq'] === 0 ? $last['events'] : [],
+            // Si empezó la IA, su primer turno se reproduce paso a paso desde `initialView` (CAP11-F01-AC16, GAP-066).
+            'steps' => $last['seq'] === 0 ? ($last['steps'] ?? []) : [],
+            'initialView' => $last['seq'] === 0 ? ($last['initialView'] ?? null) : null,
             'difficulty' => $match->difficulty,
             // Tiempo de turno (CAP18-F02-AC04): ms que quedan según la hora del servidor, y los segundos finales con cuenta atrás.
             'turnEndsIn' => $deadlines->remainingMs($match),

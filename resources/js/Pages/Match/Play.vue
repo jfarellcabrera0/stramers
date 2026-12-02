@@ -25,6 +25,8 @@ const props = defineProps({
     view: { type: Object, required: true },
     legalActions: { type: Array, required: true },
     events: { type: Array, default: () => [] },
+    steps: { type: Array, default: () => [] }, // primer turno de la IA, paso a paso (CAP11-F01-AC16)
+    initialView: { type: Object, default: null }, // lo que se veía antes de ese turno
     difficulty: { type: String, default: 'normal' },
     turnEndsIn: { type: Number, default: null }, // ms que quedan del turno según la hora del servidor (entre amigos; CAP18-F02-AC04)
     countdownSeconds: { type: Number, default: 15 }, // segundos finales con cuenta atrás

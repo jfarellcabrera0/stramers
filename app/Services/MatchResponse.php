@@ -5,7 +5,8 @@ namespace App\Services;
 /**
  * Lo que ve el navegador tras una acción: único lugar donde se decide qué sale del resultado del motor.
  * `steps` lleva un `{ events, view }` por cada acción de la IA (CAP11-F01-AC15). Si la respuesta pasa de 64 KB,
- * se omiten los `view` intermedios y solo van los eventos (GAP-035).
+ * se omiten los `view` intermedios y solo van los eventos (GAP-035). `initialView` (solo con `seq` 0 y empezando la IA) es lo que
+ * el jugador veía antes de ese primer turno.
  */
 class MatchResponse
 {
@@ -29,8 +30,14 @@ class MatchResponse
             'over' => $result['over'],
         ];
 
+        // Solo la partida nueva en la que empieza la IA: el estado visible previo a su primer turno (CAP11-F01-AC16).
+        if (isset($result['initialView'])) {
+            $response['initialView'] = $result['initialView'];
+        }
+
         if (strlen(json_encode($response)) > self::MAX_BYTES - self::END_RESERVE_BYTES) {
             $response['steps'] = array_map(fn (array $step) => ['events' => $step['events']], $response['steps']);
+            unset($response['initialView']); // sin `view` en los pasos no hay reproducción: se abre en el estado final (GAP-066)
         }
 
         return $response;
