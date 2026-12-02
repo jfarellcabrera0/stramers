@@ -41,7 +41,7 @@ Lugar, Escenario.
 Los lugares usan el color `--c-lugar`. El rótulo de categoría pasa a «Lugar».
 
 ## Relaciones y prerrequisitos
-OQ-022 (resuelta: los 5 escenarios con sus valores). OQ-024 (sin límite por mazo).
+OQ-022 (resuelta: los 5 escenarios con sus valores). OQ-024 (resuelta: sin límite por mazo).
 
 ## Primer checkpoint
 Falla primero `test_CAP19_F02_AC01_construccion_pasa_a_lugar_sin_cambiar_slugs`.

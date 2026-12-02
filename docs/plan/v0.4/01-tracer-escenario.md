@@ -44,7 +44,7 @@ Escenario, Lugar, Echar un escenario.
 Ficha pixelada en la franja del turno con el sprite del lugar, borde con el color del dueño y la etiqueta «tuyo» o «del rival». Si no hay escenario: «Sin escenario».
 
 ## Relaciones y prerrequisitos
-OQ-023 (interruptor). OQ-022 (resuelta: Andorra como escenario cura 2 y cuesta 2).
+OQ-023 (resuelta: interruptor global). OQ-022 (resuelta: Andorra como escenario cura 2 y cuesta 2).
 
 ## Primer checkpoint
 Falla primero `test_CAP19_F01_AC02_jugar_andorra_la_pone_en_el_escenario` (Node real, interruptor encendido).

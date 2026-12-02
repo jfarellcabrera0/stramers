@@ -346,7 +346,8 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Además, quien invita elige al invitar si la partida entre amigos lleva escenarios.
 - **Defecto propuesto:** A. Es lo más simple para probar en casa; B solo si se quiere comparar en la misma noche.
 - **Bloquea:** v0.4/01.
-- **Estado:** abierta.
+- **Decisión:** opción A: un interruptor global en la configuración (`STRAMERS_ESCENARIOS`) para todas las partidas del despliegue.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
 ## OQ-024: Cuántos escenarios puede llevar un mazo
 - **Contexto / ref:** CAP19-F02-AC02. Hoy un mazo son 20 cartas distintas (OQ-005), así que como mucho llevaría los 5 escenarios.
@@ -355,13 +356,15 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   - B) Como mucho 2 escenarios por mazo.
 - **Defecto propuesto:** A. El informe de equilibrio dirá si hace falta un límite.
 - **Bloquea:** nada.
-- **Estado:** abierta.
+- **Decisión:** opción A: sin límite aparte; como las cartas de un mazo son distintas, como mucho 5 escenarios. Si el informe de equilibrio lo pide, se plantea un límite en una pregunta nueva.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
 ## OQ-025: ¿El escenario de la partida es visible antes de jugarlo?
 - **Contexto / ref:** CAP19-F01-AC01.
 - **Defecto propuesto:** no. La zona empieza vacía y los escenarios están en el mazo como cualquier carta. Un escenario inicial al azar (como las ubicaciones de otros juegos de cartas) sería otra variante.
 - **Bloquea:** nada.
-- **Estado:** abierta.
+- **Decisión:** la zona de escenario empieza vacía y los escenarios están en el mazo como cualquier otra carta.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
 ## OQ-026: Cómo se decide si el experimento se queda
 - **Contexto / ref:** objetivo de v0.4.
@@ -371,5 +374,6 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   3. tras al menos 10 partidas entre amigos, la persona responsable y quien juegue con ella prefieren jugar con escenarios.
 
   Si se queda, se escribe en el PRD como capacidad normal y se quita el interruptor; si no, se apaga y se retira en una versión posterior.
-- **Estado:** abierta.
+- **Decisión:** el experimento se queda si se cumplen las tres condiciones: equilibrio dentro de los rangos de OQ-013 con escenarios, algún escenario jugado en al menos el 60 % de las partidas, y preferencia por jugar con escenarios tras al menos 10 partidas entre amigos.
+- **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
