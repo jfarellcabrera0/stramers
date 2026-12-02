@@ -14,7 +14,8 @@
     --line: #4a4258;
     --text: #ece3cc;
     --muted: #a397b0;
-    --live: #d64545;
+    --live: #c93a3a; /* fondo: lleva texto blanco a 5,06:1 */
+    --live-text: #f26d6d; /* texto sobre los paneles oscuros */
     --ok: #7ac74f;
     --coin: #4fb8a8;
     --shadow: #07060a;
@@ -58,4 +59,19 @@ body {
 /* Barra inferior: respeta la zona segura del teléfono (CAP20-F02-AC01). */
 .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Sin desplazamiento horizontal a 360 y 390 px (CAP21-F01-AC03, GAP-073). */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.game-root {
+    overflow-x: clip;
+}
+
+.game-root svg {
+    max-width: 100%;
 }
