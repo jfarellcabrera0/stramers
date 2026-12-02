@@ -30,7 +30,7 @@ PLT (Plataforma), CMB (Combate), PRG (Progresión). Antes de tocar algo comparti
 Con una partida en curso, la tarjeta dice «Continuar partida» (CAP11-F01-AC10).
 
 ## Ajustes y glosario
-Inicio, Dificultad, Mazo seleccionado.
+Inicio (el menú principal en la interfaz, OQ-031; identificador `menu`), Dificultad, Mazo seleccionado.
 
 ## Diseño
 docs/design/estilo.md, «Navegación» (Inicio).

@@ -36,7 +36,7 @@ Sobre, Tutorial, Repetida.
 Igual que el revelado de la tienda.
 
 ## Relaciones y prerrequisitos
-OQ-028 (resuelta), OQ-021.
+OQ-028, OQ-030 y OQ-021 (resueltas).
 
 ## Primer checkpoint
 Falla primero `test_CAP22_F01_AC04_completar_da_un_sobre_y_repetir_no`.
@@ -44,6 +44,7 @@ Falla primero `test_CAP22_F01_AC04_completar_da_un_sobre_y_repetir_no`.
 ## Definition of Done
 - [ ] test_CAP22_F01_AC04_completar_da_un_sobre_normal_gratis_una_sola_vez
 - [ ] test_dos_fines_simultaneos_no_dan_dos_sobres
+- [ ] test_OQ030_el_sobre_del_tutorial_desbloquea_abrir_tu_primer_sobre (con PackOpened real)
 - [ ] CI en verde
 
 ## Tamaño y planificación

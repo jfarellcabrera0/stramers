@@ -1,9 +1,12 @@
 # Preparación: v0.4 «móvil más claro» (CAP20, CAP21 y CAP22), 2026-12-02
 
-## Veredicto: listo con reservas
-- Las decisiones de producto de v0.4 están tomadas (OQ-027, OQ-028 y OQ-029, resueltas) y los 20 ACs son verificables.
-- **Reservas:** dos decisiones pequeñas que conviene tomar antes de cortar el plan (abajo, sin numerar). Además, varios ACs visuales solo se pueden comprobar con un navegador, así que dependen de la prueba manual de GAP-004 o de añadir Playwright a la CI.
-- Ya existe un borrador de plan (`PLAN.md` y 9 unidades) escrito antes de este informe. Tras resolver las reservas hay que revisarlo contra ellas.
+## Veredicto: listo
+Actualizado el 2026-12-02, tras la fase 2. La persona responsable resolvió las dos reservas y la herramienta de pruebas visuales:
+- **OQ-030:** el sobre gratis del tutorial sí cuenta para los logros de sobres. CAP22-F01-AC05 se retira y lo sustituye CAP22-F01-AC07.
+- **OQ-031:** «Inicio» es el nombre en la interfaz del menú principal, con el identificador `menu`. El glosario está corregido.
+- **OQ-032:** sin navegador en la CI. Los ACs visuales se comprueban con capturas manuales a 360 y 390 px en cada PR.
+
+El plan (`PLAN.md` y 9 unidades) se ha revisado contra estas decisiones. Lo que sigue en este informe es la versión inicial de la fase 1, para dejar constancia.
 
 ## ACs en alcance
 

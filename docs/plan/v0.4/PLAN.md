@@ -12,7 +12,7 @@ v0.4 empieza después de cerrar v0.3.1. El experimento de escenarios pasa a v0.5
 | [v0.4/04](04-legibilidad-y-toque.md) | Textos legibles, contraste suficiente y zonas de toque de 44 px en todas las pantallas | M | PLT | CAP21-F01-AC01, CAP21-F01-AC02, CAP21-F01-AC03 | 01 (s) |
 | [v0.4/05](05-partida-mas-clara.md) | La partida tiene menos ruido: cabecera mínima, pistas cortas e iconos únicos | M | CMB, PLT | CAP21-F02-AC01, CAP21-F02-AC02, CAP21-F02-AC04 | 04 (s) |
 | [v0.4/06](06-palabras-clave-explicadas.md) | Tocar una palabra clave en una carta explica qué significa | S | CAT, PLT | CAP21-F02-AC03 | 05 (i) |
-| [v0.4/07](07-tracer-tutorial.md) | Tracer del tutorial: una partida guiada con mazos y azar fijos, sin recompensas ni historial | L | CMB, PLT | CAP22-F01-AC02, CAP22-F01-AC05, CAP22-F01-AC06 | 05 (i) |
+| [v0.4/07](07-tracer-tutorial.md) | Tracer del tutorial: una partida guiada con mazos y azar fijos, sin recompensas ni historial | L | CMB, PLT | CAP22-F01-AC02, CAP22-F01-AC06, CAP22-F01-AC07 | 05 (i) |
 | [v0.4/08](08-ofrecer-saltar-y-repetir.md) | El tutorial se ofrece al empezar, se puede saltar y se repite desde «Más» | S | PLT, IDN | CAP22-F01-AC01, CAP22-F01-AC03 | 07 (s), 02 (s) |
 | [v0.4/09](09-sobre-del-tutorial.md) | Completar el tutorial por primera vez regala un sobre Normal | M | TND, COL, CMB | CAP22-F01-AC04 | 07 (s) |
 

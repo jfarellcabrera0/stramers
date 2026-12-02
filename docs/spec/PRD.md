@@ -37,7 +37,7 @@ Que el juego se vea mejor en el teléfono, se entienda a la primera y sea cómod
 - **navegación nueva:** una pantalla de inicio con «Jugar» como protagonista, una cabecera común y una barra inferior de 5 pestañas;
 - **tutorial de iniciación:** una partida guiada que regala un sobre Normal al completarla.
 
-Las capacidades de v0.4 son CAP20, CAP21 y CAP22. El experimento de escenarios pasa a v0.5 (OQ-029).
+Las capacidades de v0.4 son CAP20, CAP21 y CAP22. En la interfaz, el menú principal pasa a llamarse «Inicio» (OQ-031). El experimento de escenarios pasa a v0.5 (OQ-029).
 
 ## Objetivo de v0.5 (experimento)
 
@@ -411,8 +411,9 @@ Dominios: CMB, PLT, TND, IDN. Origen: revisión de la persona responsable el 202
 - **CAP22-F01-AC02:** Dado el tutorial, entonces es una partida corta contra la IA con mazos y azar fijos. Unos avisos señalan cada concepto en su momento: bits, jugar una carta, elegir objetivo, atacar con un creador, viewers y pasar turno. En cada paso solo se permite la acción indicada.
 - **CAP22-F01-AC03:** Dado el tutorial en curso, entonces se puede saltar en cualquier momento, y queda marcado como saltado. Se puede repetir siempre desde «Más».
 - **CAP22-F01-AC04:** Dado un jugador que completa el tutorial por primera vez, entonces recibe un sobre Normal gratis, que se abre con el revelado de siempre. Nunca se recibe más de uno por cuenta, aunque se repita el tutorial.
-- **CAP22-F01-AC05:** Dada una partida de tutorial, entonces no cuenta en las victorias y derrotas, ni da experiencia, monedas ni logros.
+- **CAP22-F01-AC05:** (retirado: lo sustituye CAP22-F01-AC07, OQ-030) Dada una partida de tutorial, entonces no cuenta en las victorias y derrotas, ni da experiencia, monedas ni logros.
 - **CAP22-F01-AC06:** Dada una pantalla de 390 px, entonces los avisos del tutorial no tapan lo que señalan y se pueden leer sin desplazarse.
+- **CAP22-F01-AC07:** Dada una partida de tutorial, entonces no cuenta en las victorias y derrotas, ni da experiencia, monedas ni logros de partida. El sobre gratis de CAP22-F01-AC04 sí cuenta como un sobre abierto para los logros de sobres y de colección (CAP14-F01-AC03).
 
 ---
 
