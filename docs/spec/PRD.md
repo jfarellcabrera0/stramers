@@ -28,7 +28,7 @@ Las capacidades de v0.3 son CAP17 y CAP18. Las decisiones técnicas están en AD
 
 **Fuera de v0.3:** emparejamiento público, ranking, espectadores y todo lo que sigue en `LATER.md`.
 
-v0.3.1 (cierre de v0.3) añade CAP11-F01-AC16, CAP18-F02-AC08 y CAP18-F03-AC04.
+v0.3.1 (cierre de v0.3) añade CAP11-F01-AC16, CAP18-F02-AC08, CAP18-F03-AC04, CAP05-F02-AC08 y CAP05-F02-AC09, y retira CAP05-F02-AC03.
 
 ## Reglas de este documento
 - **Jerarquía:** `## CAPnn` (capacidad), luego `### CAPnn-Fnn` (feature), luego `CAPnn-Fnn-ACnn` (criterio de aceptación).
@@ -127,7 +127,9 @@ Dominios: TND, COL, CAT. Origen: V2 (`Carta::genera_sobre`, `User::AddCard`).
   - Normal: comun y rara;
   - Súper: comun, rara y epica;
   - Mega: rara, epica y legendaria.
-- **CAP05-F02-AC03:** Dada una carta repetida, entonces no se añade a la colección y se convierte en monedas: comun 300, rara 400, epica 1000 y legendaria 2000.
+- **CAP05-F02-AC03:** (retirado en v0.3.1: lo sustituye CAP05-F02-AC08; los valores permitían ganar monedas abriendo sobres Normales, OQ-021) Dada una carta repetida, entonces no se añade a la colección y se convierte en monedas: comun 300, rara 400, epica 1000 y legendaria 2000.
+- **CAP05-F02-AC08:** Dada una carta repetida, entonces no se añade a la colección y se convierte en monedas: comun 50, rara 100, epica 300 y legendaria 800.
+- **CAP05-F02-AC09:** Dado cualquier tipo de sobre y cualquier colección, entonces las monedas que puede devolver un sobre por repetidas, aunque sus 5 cartas sean repetidas de la rareza más valiosa que puede contener, son menores que su precio. Ningún sobre puede dar beneficio.
 - **CAP05-F02-AC04:** Dado un fallo en cualquier punto de la compra, entonces no se cobra nada y no se entrega ninguna carta.
 - **CAP05-F02-AC05:** Dadas dos compras simultáneas del mismo jugador con saldo para una sola, entonces solo una se completa y la otra se rechaza por saldo insuficiente.
 - **CAP05-F02-AC06:** Dada una compra, entonces el contenido del sobre lo decide el servidor y las cartas siempre van al jugador con la sesión iniciada. La petición no acepta ni la lista de cartas ni el destinatario.
