@@ -53,7 +53,7 @@ const closeReveal = () => {
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Tienda</h1>
             <p class="mt-2">
-                <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coin" :size="16" />Monedas: {{ coins }}</Chip>
+                <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coins" :size="16" />Monedas: {{ coins }}</Chip>
             </p>
         </Panel>
 
@@ -74,7 +74,7 @@ const closeReveal = () => {
             <Panel v-for="pack in packs" :key="pack.type" :data-testid="`pack-${pack.type}`">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="font-display text-[11px]">Sobre {{ pack.name }}</h2>
-                    <Chip class="!text-coin" data-testid="price"><PixelIcon name="coin" :size="16" />{{ pack.price }} monedas</Chip>
+                    <Chip class="!text-coin" data-testid="price"><PixelIcon name="coins" :size="16" />{{ pack.price }} monedas</Chip>
                 </div>
                 <p class="mt-2 text-muted">5 cartas. Pueden salir:</p>
                 <p class="mt-1 flex flex-wrap gap-2">

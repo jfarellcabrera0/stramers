@@ -21,7 +21,7 @@ const balance = computed(() => props.coins ?? 0);
             <Link v-if="back" :href="back" class="flex min-h-[44px] items-center pr-1 text-[18px] text-text" data-testid="top-back">‹ Atrás</Link>
             <p class="min-w-0 flex-1 truncate font-display text-[12px]" data-testid="top-title">{{ title }}</p>
             <span class="flex items-center gap-1 text-[18px] text-coin" data-testid="top-coins" :aria-label="`Monedas: ${balance}`">
-                <PixelIcon name="coin" :size="24" />
+                <PixelIcon name="coins" :size="24" />
                 {{ balance }}
             </span>
             <Bell :unread="unread" />

@@ -23,8 +23,8 @@ const tag = computed(() => `${CATEGORY_LABEL[props.card.category]} · ${RARITY_L
             <div class="pcard-tag">{{ tag }}</div>
             <div class="pcard-txt">{{ card.text }}</div>
             <div v-if="hasStats(card)" class="pcard-stats">
-                <span class="pcard-stat atk" title="Daño"><PixelIcon name="damage" :size="12" />{{ card.atk }}</span>
-                <span class="pcard-stat hp" title="Vida"><PixelIcon name="life" :size="12" />{{ card.hp }}</span>
+                <span class="pcard-stat atk" title="Daño"><PixelIcon name="atk" :size="12" />{{ card.atk }}</span>
+                <span class="pcard-stat hp" title="Vida"><PixelIcon name="hp" :size="12" />{{ card.hp }}</span>
             </div>
         </div>
     </div>

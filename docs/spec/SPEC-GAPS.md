@@ -532,6 +532,20 @@ Formato:
 - Pendiente de integración: la prueba manual a 360 y 390 px con capturas (GAP-004) no se ha hecho en esta sesión.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
 
+## GAP-068: Qué contiene exactamente Inicio y qué pasa con el récord total y los demás accesos
+- Ref: CAP20-F01-AC01, CAP20-F01-AC02
+- Detectado en: v0.4/02 / `resources/js/Pages/Menu.vue`, `resources/js/Components/Home/`
+- Hueco: el AC lista el contenido del resumen (nick, nivel con barra, monedas y mazo seleccionado) y de la tarjeta «Jugar», y dice que las V/D por dificultad pasan a «Mi perfil»; no dice qué pasa con los accesos en columna (que la barra inferior y «Más» ya cubren), ni con «Jugar» cuando no hay mazo seleccionado.
+- Defecto aplicado: (1) Inicio solo pinta el resumen (con avatar pixelado del nick, el mismo generador que el perfil público), el aviso `flash.warning` si existe y la tarjeta «Jugar»; el récord total (V/D) se mantiene como Chip del resumen (CAP08-F02-AC01 sigue vigente) y las V/D por dificultad solo están en «Mi perfil» (el perfil público ya las llevaba). (2) La prop `record` de `/menu` no cambia y se pinta en el resumen; `recordByDifficulty` se elimina de las props. (3) Los accesos en columna desaparecen de Inicio. (4) Sin mazo seleccionado, la tarjeta mantiene el selector de dificultad y su botón «Elige un mazo» deshabilitado (CAP08-F01-AC02). (5) Con partida en curso, la tarjeta sustituye selector y «Jugar» por «Continuar partida».
+- Pendiente de integración: la prueba manual a 390×664 sin desplazamiento, con captura, no se ha hecho en esta sesión.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-069: A dónde lleva «Jugar contra un amigo»
+- Ref: CAP20-F01-AC01
+- Detectado en: v0.4/02 / `resources/js/Components/Home/PlayCard.vue`
+- Hueco: el AC pide un acceso «Jugar contra un amigo» en Inicio, pero la invitación a una partida se envía desde la lista de amigos (`friends.invite`, por amigo); no hay pantalla propia para elegir rival.
+- Defecto aplicado: el acceso es un enlace a la pantalla «Amigos» (`friends.index`), donde ya se invita a un amigo. No se añade ruta ni pantalla nuevas.
+
 ## GAP-072: Qué cuenta como «texto de lectura», qué pares se comprueban y cómo se resuelve el rojo de `--live`
 - Ref: CAP21-F01-AC01, CAP21-F01-AC02
 - Detectado en: v0.4/04 / `resources/css/app.css`, `tailwind.config.js`, `resources/js/Components/Pixel/`
@@ -566,7 +580,7 @@ Formato:
 - Ref: CAP21-F02-AC01, CAP11-F01-AC10
 - Detectado en: v0.4/05 / `resources/js/Pages/Match/Play.vue`
 - Hueco: el AC dice que la cabecera «solo tiene» «Salir» y el sonido, pero no dice si el título del directo se conserva, qué hace la confirmación, ni qué pasa con el botón «Volver al menú» del pie, que duplica «Salir».
-- Defecto aplicado: la cabecera es «Salir» (icono + texto) a la izquierda, el título «STRAMERS EN DIRECTO» con «Tú contra …» en el centro (no es un control) y el icono de sonido a la derecha (altavoz o altavoz tachado según el estado, con `aria-label` «Sonido» y `aria-pressed`). Con la partida en curso, «Salir» abre un aviso en línea con «Salir» y «Seguir jugando»; salir solo navega al menú y no llama al servidor, así la partida queda `started`. Con la partida terminada sale sin confirmar. Se elimina el pie «Volver al menú» por duplicado.
+- Defecto aplicado: la cabecera es «Salir» (icono + texto) a la izquierda, el título «STRAMERS EN DIRECTO» con «Tú contra …» en el centro (no es un control) y el icono de sonido a la derecha (altavoz o altavoz tachado según el estado, con `aria-label` «Sonido» y `aria-pressed`). Con la partida en curso, «Salir» abre un aviso en línea con «Salir» y «Seguir jugando»; salir solo navega al menú y no llama al servidor, así la partida queda `started`. Con la partida terminada sale sin confirmar. Se elimina el pie «Volver al menú» por duplicado. Limitación: entre amigos el texto de la confirmación no avisa de que el rival puede dar la partida por abandonada a los 2 minutos (CAP18-F02-AC06); no se añade comportamiento.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
 
 ## GAP-075: Pistas del turno y forma de los iconos únicos
@@ -574,5 +588,6 @@ Formato:
 - Detectado en: v0.4/05 / `resources/js/Game/ui/describe.js`, `resources/js/Components/Icons/PixelIcon.vue`
 - Hueco: (1) el AC fija 8 palabras como máximo pero no dice qué se hace con la indicación de cancelar («Esc» / tocar otra vez); (2) no define el dibujo de los iconos ni dónde deben verse monedas, bits o viewers.
 - Defecto aplicado: (1) las pistas pasan a frases cortas («Juega una carta o ataca», «Elige un objetivo marcado en rojo», «Elige a quién atacar», «No hay acciones. Pasa el turno») y se quita la indicación de cancelar del texto; Esc y volver a tocar siguen cancelando. «Lo jugable resaltado» ya existía (borde verde en cartas jugables y creadores listos) y no se cambia. (2) Un único componente `PixelIcon` (bits, viewers, daño, vida, monedas, sonido, silencio, salir; mapas de 8×8) usado en carta de colección, carta y creador de la partida, canal (viewers y bits), cabecera de monedas, inicio, tienda y fin de partida. Los dibujos son provisionales (sin diseño aprobado) y `NavIcon` pierde su copia de la moneda. Quedan sin icono los textos sueltos de «Saldo» de `PackReveal` y los de logros.
+- Casos sin resolver: el coste en bits de las cartas (círculo con número) no lleva el icono de bits; se deja como está hasta que el diseño lo decida. Los iconos se escalan a 10, 12, 14 y 20 px sobre un mapa de 8×8 (factores no enteros), lo que puede difuminar el píxel: a validar por la persona responsable. Los identificadores siguen el glosario (`atk`, `hp`, `coins`, `bits`, `viewers`).
 - Pendiente de integración: prueba manual a 360 y 390 px con capturas (GAP-004), no hecha en esta sesión.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)

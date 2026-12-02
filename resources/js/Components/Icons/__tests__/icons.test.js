@@ -17,7 +17,7 @@ const engineCard = { id: 'x', name: 'X', category: 'streamer', rarity: 'common',
 
 describe('iconos pixelados únicos', () => {
     it('CAP21_F02_AC04 cada concepto (bits, viewers, daño, vida, monedas) tiene un icono propio y distinto', () => {
-        const paths = ['bits', 'viewers', 'damage', 'life', 'coin'].map((name) => mount(PixelIcon, { props: { name } }).get('path').attributes('d'));
+        const paths = ['bits', 'viewers', 'atk', 'hp', 'coins'].map((name) => mount(PixelIcon, { props: { name } }).get('path').attributes('d'));
 
         for (const d of paths) expect(d.length).toBeGreaterThan(0);
         expect(new Set(paths).size).toBe(5);
@@ -26,15 +26,15 @@ describe('iconos pixelados únicos', () => {
     it('CAP21_F02_AC04 la carta de colección usa los iconos de daño y vida', () => {
         const wrapper = mount(Card, { props: { card: { slug: 'x', name: 'X', category: 'streamer', rarity: 'common', cost: 2, atk: 3, hp: 4, text: '' } } });
 
-        expect(icons(wrapper)).toEqual(['damage', 'life']);
+        expect(icons(wrapper)).toEqual(['atk', 'hp']);
     });
 
     it('CAP21_F02_AC04 la carta de la partida y la de la mesa usan los mismos iconos de daño y vida', () => {
         const hand = mount(MatchCard, { props: { card: engineCard } });
         const unit = mount(UnitCard, { props: { card: engineCard, unit: { uid: 1, id: 'x', name: 'X', category: 'streamer', rarity: 'common', atk: 3, hp: 4, maxHp: 4, baseAtk: 3, baseHp: 4 } } });
 
-        expect(icons(hand)).toEqual(['damage', 'life']);
-        expect(icons(unit)).toEqual(['damage', 'life']);
+        expect(icons(hand)).toEqual(['atk', 'hp']);
+        expect(icons(unit)).toEqual(['atk', 'hp']);
     });
 
     it('CAP21_F02_AC04 la mesa usa viewers y bits, y la cabecera usa monedas', () => {
@@ -43,6 +43,6 @@ describe('iconos pixelados únicos', () => {
         const top = mount(TopBar, { props: { title: 'Inicio', coins: 5 } });
 
         expect(icons(side)).toEqual(expect.arrayContaining(['viewers', 'bits']));
-        expect(icons(top)).toEqual(['coin']);
+        expect(icons(top)).toEqual(['coins']);
     });
 });

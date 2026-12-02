@@ -134,7 +134,7 @@ const exit = () => (st.value.over ? back() : (confirmExit.value = true));
                 </button>
             </header>
 
-            <div v-if="confirmExit" class="exit-confirm" role="alertdialog" aria-label="Salir de la partida" data-testid="exit-confirm">
+            <div v-if="confirmExit && !st.over"class="exit-confirm" role="alertdialog" aria-label="Salir de la partida" data-testid="exit-confirm">
                 <p>La partida sigue en curso. Podrás retomarla desde el menú.</p>
                 <button class="btn primary" data-testid="exit-ok" @click="back">Salir</button>
                 <button class="btn" data-testid="exit-stay" @click="confirmExit = false">Seguir jugando</button>

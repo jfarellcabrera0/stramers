@@ -2,7 +2,7 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { filterEvents, legalActionsFor, viewFor } from '../../../Game/engine/index.js';
-import { giveTurn, newMatch } from '../../../Game/engine/__tests__/helpers.js';
+import { giveTurn, newMatch, setBoard, setHand } from '../../../Game/engine/__tests__/helpers.js';
 import { router } from '@inertiajs/vue3';
 import Play from '../Play.vue';
 
@@ -63,11 +63,35 @@ describe('cabecera de la partida', () => {
         expect(router.visit).toHaveBeenCalledWith('/menu');
     });
 
-    it('CAP21_F02_AC02 en tu turno las cartas jugables y la pista quedan resaltadas', () => {
+    it('CAP21_F02_AC01 «Salir» no llama al servidor: la partida queda en curso', async () => {
+        window.axios = { post: vi.fn(), get: vi.fn() };
+        router.post.mockClear();
         const wrapper = mountPlay();
-        const hint = wrapper.get('[data-testid=hint]').text();
 
-        expect(hint.split(/\s+/).length).toBeLessThanOrEqual(8);
-        expect(wrapper.findAll('[data-testid=hand] .playable').length).toBeGreaterThan(0);
+        await wrapper.get('[data-testid=exit]').trigger('click');
+        await wrapper.get('[data-testid=exit-ok]').trigger('click');
+
+        expect(router.post).not.toHaveBeenCalled();
+        expect(window.axios.post).not.toHaveBeenCalled();
+        expect(window.axios.get).not.toHaveBeenCalled();
+    });
+
+    it('CAP21_F02_AC02 solo se resalta la carta que se puede pagar y el creador listo; la pista es corta', () => {
+        const state = newMatch(9);
+        setHand(state, 0, ['streamer', 'jagger']); // cuesta 1 y cuesta 10
+        setBoard(state, 0, ['streamer']);
+        setBoard(state, 1, ['streamer']);
+        giveTurn(state, 0, 1);
+        const wrapper = mount(Play, {
+            props: { matchId: 1, seq: 3, view: viewFor(state, 0), legalActions: legalActionsFor(state, 0), events: filterEvents([], 0) },
+        });
+        const hand = wrapper.findAll('[data-testid=hand] [data-hand]');
+
+        expect(hand).toHaveLength(2);
+        expect(hand[0].classes()).toContain('playable');
+        expect(hand[1].classes()).not.toContain('playable');
+        expect(hand[1].classes()).toContain('unplayable');
+        expect(wrapper.findAll('[data-unit].ready')).toHaveLength(1);
+        expect(wrapper.get('[data-testid=hint]').text().split(/\s+/).length).toBeLessThanOrEqual(8);
     });
 });
