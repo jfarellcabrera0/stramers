@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import AppShell from '@/Layouts/AppShell.vue';
+import SubTabs from '@/Components/Nav/SubTabs.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -23,6 +24,7 @@ const open = (card) => {
 
 <template>
     <AppShell title="Colección">
+        <SubTabs active="cards" />
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Colección</h1>
             <p class="mt-2">

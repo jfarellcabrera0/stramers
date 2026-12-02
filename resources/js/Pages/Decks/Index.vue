@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
+import SubTabs from '@/Components/Nav/SubTabs.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -28,7 +29,8 @@ const destroy = (deck) => {
 </script>
 
 <template>
-    <AppShell title="Mis mazos">
+    <AppShell title="Colección">
+        <SubTabs active="decks" />
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Mis mazos</h1>
         </Panel>

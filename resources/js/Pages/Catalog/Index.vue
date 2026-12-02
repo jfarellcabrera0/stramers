@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import AppShell from '@/Layouts/AppShell.vue';
+import SubTabs from '@/Components/Nav/SubTabs.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Card from '@/Components/Card/Card.vue';
@@ -29,7 +30,8 @@ const selectClass =
 </script>
 
 <template>
-    <AppShell title="Catálogo">
+    <AppShell title="Colección">
+        <SubTabs active="catalog" />
         <Panel class="mb-4">
             <h1 class="mb-3 font-display text-[12px]">Catálogo</h1>
             <div class="grid grid-cols-2 gap-3">
