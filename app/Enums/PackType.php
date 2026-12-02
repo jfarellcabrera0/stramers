@@ -27,6 +27,18 @@ enum PackType: string
         return (int) config("stramers.packs.{$this->value}.price");
     }
 
+    /**
+     * Lo máximo que da una repetida de este sobre (la de su rareza más valiosa). Con PackOpener::CARDS_PER_PACK
+     * cartas, es el peor caso de CAP05-F02-AC09: ese total debe ser menor que el precio.
+     */
+    public function maxDuplicateCoins(): int
+    {
+        return max(array_map(
+            fn (string $rarity) => (int) config("stramers.duplicate_coins.{$rarity}"),
+            $this->rarities(),
+        ));
+    }
+
     /** @return array<int, string> */
     public function rarities(): array
     {

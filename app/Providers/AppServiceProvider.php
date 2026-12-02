@@ -2,13 +2,16 @@
 
 namespace App\Providers;
 
+use App\Enums\PackType;
 use App\Policies\InvitationPolicy;
 use App\Policies\ProfilePolicy;
+use App\Services\PackOpener;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +28,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // CAP05-F02-AC09 (OQ-021): ningún sobre puede dar beneficio por repetidas. Solo en local y testing: en producción
+        // no se detiene la aplicación por esto, y la CI ya lo cubre con PackEconomyTest.
+        if ($this->app->environment(['local', 'testing'])) {
+            foreach (PackType::cases() as $pack) {
+                if (PackOpener::CARDS_PER_PACK * $pack->maxDuplicateCoins() >= $pack->price()) {
+                    throw new LogicException("El sobre {$pack->value} puede devolver por repetidas tanto como su precio (CAP05-F02-AC09): revisa stramers.packs y stramers.duplicate_coins.");
+                }
+            }
+        }
+
         // Solicitudes de amistad: 20 por minuto y jugador (v0.1/20), para no inundar de notificaciones.
         RateLimiter::for('friend-requests', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
         // Mensajes privados: 20 por minuto y jugador (v0.1/24).

@@ -92,7 +92,7 @@ class OpenPackTest extends TestCase
 
             $balance = $this->actingAs($user)->postJson("/tienda/sobres/{$type}")->assertOk()->json('balance');
 
-            $refund = $type === 'mega' ? 5 * 400 : 5 * 300;
+            $refund = $type === 'mega' ? 5 * 100 : 5 * 50;
             $this->assertSame(10000 - $price + $refund, $balance, $type);
         }
     }
@@ -110,7 +110,7 @@ class OpenPackTest extends TestCase
         Card::where('is_token', true)->update(['obtainable' => true]);
 
         foreach (PackType::cases() as $pack) {
-            $user = $this->playerWith(200000);
+            $user = $this->playerWith(500000);
             $seen = [];
 
             for ($i = 0; $i < 80; $i++) {
@@ -128,13 +128,13 @@ class OpenPackTest extends TestCase
         }
     }
 
-    public function test_ca_p05_f02_a_c03_repetidas_se_convierten_en_monedas(): void
+    public function test_ca_p05_f02_a_c08_repetidas_se_convierten_en_monedas(): void
     {
         $casos = [
-            ['comun', 'streamer', 'normal', 1000, 300],
-            ['rara', 'horcus', 'normal', 1000, 400],
-            ['epica', 'xokas', 'super', 2500, 1000],
-            ['legendaria', 'grefg', 'mega', 5000, 2000],
+            ['comun', 'streamer', 'normal', 1000, 50],
+            ['rara', 'horcus', 'normal', 1000, 100],
+            ['epica', 'xokas', 'super', 2500, 300],
+            ['legendaria', 'grefg', 'mega', 5000, 800],
         ];
 
         foreach ($casos as [$rarity, $slug, $pack, $price, $value]) {
@@ -155,7 +155,7 @@ class OpenPackTest extends TestCase
         }
     }
 
-    public function test_ca_p05_f02_a_c03_poseida_y_repetida_en_el_mismo_sobre(): void
+    public function test_ca_p05_f02_a_c08_poseida_y_repetida_en_el_mismo_sobre(): void
     {
         $this->onlyObtainable('streamer'); // el sorteo siempre saca la misma carta
         $user = $this->playerWith(1000);
@@ -163,9 +163,9 @@ class OpenPackTest extends TestCase
         $cards = $this->actingAs($user)->postJson('/tienda/sobres/normal')->assertOk()->json('cards');
 
         $this->assertSame([true, false, false, false, false], array_column($cards, 'isNew'));
-        $this->assertSame([0, 300, 300, 300, 300], array_column($cards, 'coins'));
+        $this->assertSame([0, 50, 50, 50, 50], array_column($cards, 'coins'));
         $this->assertSame(1, $user->cards()->count());
-        $this->assertSame(1200, $user->fresh()->coins); // 1000 − 1000 + 4 × 300
+        $this->assertSame(200, $user->fresh()->coins); // 1000 − 1000 + 4 × 50
         $this->assertSame(4, CoinTransaction::where('reason', 'duplicate_refund')->count());
     }
 

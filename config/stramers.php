@@ -42,14 +42,16 @@ return [
     */
 
     /*
-    | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC03).
+    | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC08, OQ-021, opción A). Regla CAP05-F02-AC09:
+    | para todo sobre, CARDS_PER_PACK x la repetida más valiosa que puede contener < su precio. La hace cumplir
+    | PackEconomyTest (CI) y la comprueba AppServiceProvider al arrancar en local y testing.
     */
 
     'duplicate_coins' => [
-        'comun' => 300,
-        'rara' => 400,
-        'epica' => 1000,
-        'legendaria' => 2000,
+        'comun' => 50,
+        'rara' => 100,
+        'epica' => 300,
+        'legendaria' => 800,
     ],
 
     /*
