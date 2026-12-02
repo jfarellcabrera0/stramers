@@ -329,12 +329,12 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   | Escenario | Rareza | Coste | Efecto | A quién favorece |
   |---|---|---|---|---|
   | Andorra | rara | 2 | Al empezar el turno de su dueño, cura 2 a un aliado herido al azar. | Dueño |
-  | Plató de televisión | rara | 3 | Los creadores de su dueño entran con +1 de daño. | Dueño |
-  | Casa de streamers | épica | 4 | Al empezar el turno de su dueño, si es un turno par, roba 1 carta. | Dueño |
-  | Estadio del gran evento | rara | 2 | Todos los ataques a los viewers hacen +1 de daño. | Los dos |
-  | Servidor de chat | épica | 2 | Los memes cuestan 1 bit menos (mínimo 0). | Los dos |
+  | La caída de los influencers | rara | 3 | Los creadores de su dueño entran con +1 de daño. | Dueño |
+  | Colaboración con gran marca | épica | 4 | Al empezar el turno de su dueño, si es un turno par, roba 1 carta. | Dueño |
+  | La Velada del Año | rara | 2 | Todos los ataques a los viewers hacen +1 de daño. | Los dos |
+  | Reddit | épica | 2 | Los memes cuestan 1 bit menos (mínimo 0). | Los dos |
 
-  Los nombres son genéricos (sin personas ni marcas reales, OQ-008). Los valores se ajustan después con el informe de equilibrio, aprobando cada cambio en el PR.
+  Nombres elegidos por la persona responsable (2026-12-02). «La Velada del Año» y «Reddit» son nombres de un evento y una marca reales: como el resto del catálogo, se mantienen mientras el juego sea privado (OQ-008, opción C), y habrá que revisarlos antes de cualquier publicación. Los valores se ajustan después con el informe de equilibrio, aprobando cada cambio en el PR.
 - **Bloquea:** v0.4/02 (los valores; el mecanismo no).
 - **Estado:** abierta.
 

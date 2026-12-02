@@ -198,7 +198,7 @@ Implementa CAP19. Todo va detrás de `config('stramers.experiments.stage')` (`ST
 - **Motor:**
   - `state.stage = { slug, owner } | null`, fuera de los canales, para que `viewFor` lo muestre a los dos tal cual (no es información oculta);
   - jugar un lugar con el experimento activo es una acción `play` sin objetivo que sustituye `state.stage` y emite `stageSet { slug, owner, replaced }`;
-  - los efectos se enganchan donde ya existen: el inicio de turno (Andorra, Casa de streamers), la entrada en la mesa (Plató), el coste (Servidor de chat) y el daño a los viewers (Estadio);
+  - los efectos se enganchan donde ya existen: el inicio de turno (Andorra, Colaboración con gran marca), la entrada en la mesa (La caída de los influencers), el coste (Reddit) y el daño a los viewers (La Velada del Año);
   - `createMatch({ ..., experiments: { stage: true } })`. El interruptor viaja en el estado, así que una partida empezada con un valor lo mantiene aunque se cambie la configuración a mitad de partida.
 - **IA:** un escenario puntúa por su efecto esperado para la IA; echar el del rival suma el valor que le quita. Normal, Fácil y Difícil usan la misma valoración (GAP-024).
 - **Interfaz:** una ficha de escenario entre las dos mesas, en la franja del turno, que abre la hoja de carta al tocarla.

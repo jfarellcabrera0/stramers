@@ -20,7 +20,7 @@ CAT (Catálogo), CMB (Combate), TND (Tienda), MAZ (Mazos). Antes de tocar algo c
 ## Rutas afectadas
 - `database/migrations/*_rename_construccion_to_lugar.php`: categoría lugar (planificada)
 - `database/data/cartas.json`: 4 escenarios nuevos con stage.scope (existente)
-- `resources/js/Game/engine/effects.js`: efectos de Plató, Casa de streamers, Estadio y Servidor de chat (existente)
+- `resources/js/Game/engine/effects.js`: efectos de La caída de los influencers, Colaboración con gran marca, La Velada del Año y Reddit (existente)
 - `app/Services/PackOpener.php`: sin escenarios nuevos en el sorteo con el interruptor apagado (existente)
 - `resources/js/Pages/Decks/Index.vue`: aviso de mazo con escenarios apagados (existente)
 - `tests/`: tests (existente)
