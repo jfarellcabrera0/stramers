@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -48,7 +48,7 @@ const closeReveal = () => {
 </script>
 
 <template>
-    <GameLayout title="Tienda">
+    <AppShell title="Tienda">
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Tienda</h1>
             <p class="mt-2">
@@ -96,5 +96,5 @@ const closeReveal = () => {
         <div class="mt-4">
             <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
-    </GameLayout>
+    </AppShell>
 </template>

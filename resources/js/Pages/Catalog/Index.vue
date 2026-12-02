@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Card from '@/Components/Card/Card.vue';
@@ -29,7 +29,7 @@ const selectClass =
 </script>
 
 <template>
-    <GameLayout title="Catálogo">
+    <AppShell title="Catálogo">
         <Panel class="mb-4">
             <h1 class="mb-3 font-display text-[12px]">Catálogo</h1>
             <div class="grid grid-cols-2 gap-3">
@@ -69,5 +69,5 @@ const selectClass =
         </div>
 
         <CardSheet v-if="opened" :card="opened" @close="opened = null" />
-    </GameLayout>
+    </AppShell>
 </template>

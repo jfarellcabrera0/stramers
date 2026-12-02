@@ -37,7 +37,7 @@ const mountMenu = (extra = {}) => {
     return mount(Menu, {
         global: {
             mocks: { route: fakeRoute },
-            stubs: { GameLayout: Stub(), Bell: true },
+            stubs: { AppShell: Stub() },
         },
     });
 };

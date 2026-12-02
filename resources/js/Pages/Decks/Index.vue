@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -28,7 +28,7 @@ const destroy = (deck) => {
 </script>
 
 <template>
-    <GameLayout title="Mis mazos">
+    <AppShell title="Mis mazos">
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Mis mazos</h1>
         </Panel>
@@ -73,5 +73,5 @@ const destroy = (deck) => {
         <div class="mt-4">
             <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
-    </GameLayout>
+    </AppShell>
 </template>
