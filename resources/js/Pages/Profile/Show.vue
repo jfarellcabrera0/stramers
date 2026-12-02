@@ -15,8 +15,8 @@ defineProps({
 </script>
 
 <template>
-    <AppShell :back="route('more')" title="Perfil">
-        <h2 class="mb-4 font-display text-[14px] text-text">Perfil</h2>
+    <AppShell :back="route('more')" title="Cuenta">
+        <h2 class="mb-4 font-display text-[14px] text-text">Cuenta</h2>
 
         <div class="flex flex-col gap-4">
             <template v-if="$page.props.jetstream.canUpdateProfileInformation">

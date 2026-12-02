@@ -1,26 +1,39 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
+import { sound } from '@/Game/ui/sound.js';
 
-// «Más» mínima: los enlaces que hoy cuelgan del menú y no son pestaña (CAP20-F02-AC03 la completa después).
+// «Más» (CAP20-F02-AC03). «Tutorial» se muestra cuando exista su ruta (v0.4/07, GAP-071);
+// «Sonido» es el interruptor de sonido de la partida (GAP-070).
 const page = usePage();
+const soundOn = ref(sound.on);
+const toggleSound = () => (soundOn.value = sound.toggle());
 
-const entries = computed(() =>
-    [
+const entries = computed(() => {
+    const has = route().has('tutorial');
+
+    return [
         { key: 'achievements', label: 'Logros', href: route('achievements.index') },
         { key: 'my-profile', label: 'Mi perfil', href: route('players.show', page.props.auth.user.nick) },
         { key: 'account', label: 'Cuenta', href: route('profile.show') },
-        { key: 'admin-cards', label: 'Administrar cartas', href: route('admin.cards.index'), adminOnly: true },
-    ].filter((e) => !e.adminOnly || page.props.auth.user.is_admin),
-);
+        { key: 'sound', label: 'Sonido' },
+        has && { key: 'tutorial', label: 'Tutorial', href: route('tutorial') },
+        page.props.auth.user.is_admin && { key: 'admin-cards', label: 'Administrar cartas', href: route('admin.cards.index') },
+    ].filter(Boolean);
+});
 </script>
 
 <template>
     <AppShell title="Más">
         <nav class="grid gap-3" aria-label="Más">
-            <PixelButton v-for="entry in entries" :key="entry.key" :href="entry.href" :data-testid="`more-${entry.key}`">{{ entry.label }}</PixelButton>
+            <template v-for="entry in entries" :key="entry.key">
+                <PixelButton v-if="entry.key === 'sound'" :primary="soundOn" :aria-pressed="soundOn" data-testid="more-sound" @click="toggleSound">
+                    {{ entry.label }}
+                </PixelButton>
+                <PixelButton v-else :href="entry.href" :data-testid="`more-${entry.key}`">{{ entry.label }}</PixelButton>
+            </template>
             <PixelButton :href="route('logout')" method="post" data-testid="more-logout">Cerrar sesión</PixelButton>
         </nav>
     </AppShell>

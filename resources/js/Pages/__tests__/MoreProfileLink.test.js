@@ -12,9 +12,11 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
 }));
 
+vi.mock('@/Game/ui/sound.js', () => ({ sound: { on: false, toggle: () => false } }));
+
 import More from '../More.vue';
 
-const fakeRoute = (name, param) => (param === undefined ? `/${name}` : `/${name}/${param}`);
+const fakeRoute = (name, param) => (name === undefined ? { has: () => false } : param === undefined ? `/${name}` : `/${name}/${param}`);
 
 describe('Más', () => {
     it('CAP15_F01_AC01 «Mi perfil» enlaza al perfil público con el nick propio', () => {
