@@ -46,6 +46,7 @@ const send = async (seq, action) => (await window.axios.post(route('match.act', 
 const m = useMatch({
     initial: props, send, root, layer, channel: props.channel, friend: props.friend, matchId: props.matchId,
     userId: usePage().props.auth?.user?.id ?? null, echo: props.friend ? getEcho() : null, fetchView: () => reloadView(router),
+    fetchSeq: async () => (await window.axios.get(route('match.show', props.matchId), { params: { seq: 1 }, headers: { Accept: 'application/json' } })).data.seq,
 });
 const userId = usePage().props.auth?.user?.id ?? null;
 const presence = usePresence({

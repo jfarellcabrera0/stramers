@@ -63,9 +63,23 @@ class MatchController extends Controller
         return redirect()->route('match.show', $match);
     }
 
-    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle, TurnDeadline $deadlines, MatchPresence $presence): Response
+    /**
+     * Consulta de respaldo (CAP18-F02-AC08, GAP-052): `GET /partidas/{match}?seq=1` responde solo el `seq` actual. Sin vista, mano
+     * ni nada del rival, y sin efectos (no cuenta como latido ni limpia ausencias). Solo entre amigos: contra la IA no hace falta.
+     */
+    private function currentSeq(GameMatch $match): JsonResponse
+    {
+        abort_unless($match->isFriend(), 404);
+
+        return response()->json(['seq' => $match->seq]);
+    }
+
+    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle, TurnDeadline $deadlines, MatchPresence $presence): Response|JsonResponse
     {
         Gate::forUser($request->user())->authorize('play', $match);
+        if ($request->query->has('seq')) {
+            return $this->currentSeq($match);
+        }
         $lifecycle->abandonIfStale($match);
         // Cada jugador recibe solo la vista de su canal (CAP18-F02-AC01).
         $channel = $match->channelOf($request->user());
