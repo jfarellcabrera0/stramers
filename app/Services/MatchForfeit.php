@@ -84,6 +84,9 @@ class MatchForfeit
     {
         $side = $response['channels'][$winner];
         $toId = $winner === 0 ? $match->user_id : $match->opponent_id;
+        if ($toId === null) { // cuenta borrada (GAP-061): nadie a quien avisar
+            return;
+        }
 
         try {
             MatchAdvanced::dispatch($toId, $match->id, $seq, [['events' => $side['events'], 'view' => $side['view']]], $side['legalActions']);

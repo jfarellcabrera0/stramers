@@ -34,6 +34,7 @@ const props = defineProps({
     friend: { type: Boolean, default: false }, // partida entre amigos (dos personas)
     rivalAway: { type: Object, default: null }, // { secondsLeft } si el rival está desconectado (CAP18-F02-AC06)
     rivalNick: { type: String, default: null }, // nick del rival en una partida entre amigos
+    rivalDeleted: { type: Boolean, default: false }, // su cuenta se borró: «Jugador eliminado», sin revancha (CAP18-F03-AC04)
     reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
     xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
     levelUp: { type: Object, default: null }, // niveles cruzados con la partida si ya terminó (CAP13-F01-AC03)
@@ -216,7 +217,7 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :rival-deleted="rivalDeleted" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
         <InvitationNotice v-if="friend && st.over" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>
