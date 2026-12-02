@@ -30,6 +30,16 @@ export default {
                 ok: 'var(--ok)',
                 coin: 'var(--coin)',
             },
+            // `text-live` usa el token claro: el rojo de fondo no llega a 4,5:1 sobre los paneles (CAP21-F01-AC01).
+            textColor: {
+                live: 'var(--live-text)',
+            },
+            // Escala tipográfica (estilo.md, «Tamaños y contraste»): lectura >= 16 px; rótulos Press Start 2P >= 9 px.
+            fontSize: {
+                read: ['18px', '1.15'],
+                'read-min': ['16px', '1.15'],
+                label: ['10px', '1.4'],
+            },
             boxShadow: {
                 pixel: '3px 3px 0 var(--shadow)',
                 'pixel-lg': '4px 4px 0 var(--shadow)',
