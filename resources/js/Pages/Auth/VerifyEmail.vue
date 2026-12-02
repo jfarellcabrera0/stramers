@@ -31,7 +31,7 @@ const verificationLinkSent = computed(() => props.status === 'verification-link-
         </div>
 
         <div v-if="verificationLinkSent" class="mb-4 font-body text-[19px] text-ok">
-            Hemos enviado un nuevo enlace de verificación al correo electrónico de tu perfil.
+            Hemos enviado un nuevo enlace de verificación al correo electrónico de tu cuenta.
         </div>
 
         <form @submit.prevent="submit">
@@ -45,7 +45,7 @@ const verificationLinkSent = computed(() => props.status === 'verification-link-
                         :href="route('profile.show')"
                         class="inline-flex min-h-[44px] items-center font-body text-[19px] underline text-muted hover:text-text focus:outline-none focus-visible:text-text"
                     >
-                        Editar perfil</Link>
+                        Editar cuenta</Link>
 
                     <Link
                         :href="route('logout')"

@@ -546,4 +546,18 @@ Formato:
 - Hueco: el AC pide cero desplazamiento horizontal a 360 y 390 px en cualquier pantalla, pero la CI no tiene navegador y esta sesión tampoco pudo hacer el recorrido manual con capturas.
 - Defecto aplicado: red de seguridad en CSS (`overflow-x: clip` en `html`, `body` y `.game-root`, e iconos SVG con `max-width: 100%`; imágenes y vídeo ya los limita el preflight de Tailwind); no sustituye corregir el desbordamiento en origen si el recorrido manual lo encuentra.
 - Pendiente de integración: recorrido manual de todas las pantallas a 360 y 390 px con capturas en el PR (DoD de la unidad), comprobando `document.documentElement.scrollWidth > document.documentElement.clientWidth` (sigue detectando desbordamiento con `clip`); lo hace la persona responsable.
+
+## GAP-070: Qué es «Sonido» en «Más»
+- Ref: CAP20-F02-AC03
+- Detectado en: v0.4/03 / `resources/js/Pages/More.vue`
+- Hueco: el AC lista «Sonido» como acceso de «Más» pero no dice si es una pantalla de ajustes o un interruptor, ni dónde se guarda.
+- Defecto aplicado: sustituye al punto (3) de GAP-067 («Sonido» no existía). Interruptor en la propia lista (`aria-pressed`, resaltado cuando está activado) que reutiliza `sound.js` de la partida: desactivado por defecto y recordado en `localStorage`, sin ajuste en el servidor ni pantalla nueva.
+- Pendiente de integración: el sonido real (AudioContext) no se prueba en Vitest, que usa un doble de `sound.js`.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-071: «Tutorial» sin ruta y alcance del rótulo «Perfil»
+- Ref: CAP20-F02-AC03, CAP20-F03-AC02
+- Detectado en: v0.4/03 / `resources/js/Pages/More.vue`, `resources/js/Pages/Menu.vue`, `resources/js/Pages/Profile/Show.vue`
+- Hueco: (1) el tutorial no existe hasta v0.4/07; (2) el AC pide distinguir «Mi perfil» y «Cuenta» «en toda la app» pero no cubre el botón «Perfil» de la lista de amigos, que abre el perfil público de otro jugador.
+- Defecto aplicado: (1) «Tutorial» solo se muestra si existe la ruta `tutorial` (como CAP07-F01-AC02); (2) la pantalla de cuenta y el menú de Inicio pasan de «Perfil» a «Cuenta»; el botón «Perfil» de Amigos y el título «Perfil de <nick>» de `Profile/Public.vue` no se tocan por ser el perfil público de otro jugador. También pasan a «cuenta» los rótulos de `Auth/VerifyEmail.vue` («Editar cuenta», «de tu cuenta») y de `UpdateProfileInformationForm.vue` («Datos de la cuenta», «tu cuenta»). El layout heredado de Jetstream `AppLayout.vue` (en inglés, «Profile») no se usa en las pantallas del juego y no se toca. Las tres páginas de Colección comparten el título de cabecera «Colección» y las pestañas internas «Mis cartas», «Catálogo» y «Mis mazos» llevan a `/coleccion`, `/catalogo` y `/mazos`; el «Volver al menú» de esas páginas no se toca.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
