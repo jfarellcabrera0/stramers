@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.4/06", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 6, "tier": "S", "dependencies": [{"task": "v0.4/03", "gate": "start"}], "domains": ["CMB", "CAT"], "paths": ["resources/js/Game/sim/report.js", "docs/tech/equilibrio.md"], "hotspots": ["package.json"]}}
+{"scheduling": {"version": 1, "id": "v0.5/06", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 6, "tier": "S", "dependencies": [{"task": "v0.5/03", "gate": "start"}], "domains": ["CMB", "CAT"], "paths": ["resources/js/Game/sim/report.js", "docs/tech/equilibrio.md"], "hotspots": ["package.json"]}}
 ---
-# Unidad v0.4/06: El informe de equilibrio compara la partida con y sin escenarios
+# Unidad v0.5/06: El informe de equilibrio compara la partida con y sin escenarios
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.4-06-informe-con-y-sin-escenarios`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.5-06-informe-con-y-sin-escenarios`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.4/03](03-ia-juega-escenarios.md) (start).
+- **Depende de:** [v0.5/03](03-ia-juega-escenarios.md) (start).
 
 ## Qué construir
 El informe de equilibrio se puede ejecutar con y sin escenarios y añade la duración media, el porcentaje de partidas con algún escenario y cuántas veces se echa por partida. Su resultado es el primer criterio de OQ-026.

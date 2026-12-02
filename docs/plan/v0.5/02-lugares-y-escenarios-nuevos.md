@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.4/02", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 2, "tier": "M", "dependencies": [{"task": "v0.4/01", "gate": "start"}], "domains": ["CAT", "CMB", "TND", "MAZ"], "paths": ["database/migrations/*_rename_construccion_to_lugar.php", "database/data/cartas.json", "resources/js/Game/engine/effects.js", "app/Services/PackOpener.php", "resources/js/Pages/Decks/Index.vue", "tests/"], "hotspots": ["database/data/cartas.json", "database/migrations/"]}}
+{"scheduling": {"version": 1, "id": "v0.5/02", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 2, "tier": "M", "dependencies": [{"task": "v0.5/01", "gate": "start"}], "domains": ["CAT", "CMB", "TND", "MAZ"], "paths": ["database/migrations/*_rename_construccion_to_lugar.php", "database/data/cartas.json", "resources/js/Game/engine/effects.js", "app/Services/PackOpener.php", "resources/js/Pages/Decks/Index.vue", "tests/"], "hotspots": ["database/data/cartas.json", "database/migrations/"]}}
 ---
-# Unidad v0.4/02: La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto
+# Unidad v0.5/02: La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.4-02-lugares-y-escenarios-nuevos`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.5-02-lugares-y-escenarios-nuevos`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.4/01](01-tracer-escenario.md) (start).
+- **Depende de:** [v0.5/01](01-tracer-escenario.md) (start).
 
 ## Qué construir
 La categoría «Construcción» pasa a «Lugar» y entran los 4 escenarios nuevos, con sus efectos de dueño o para los dos.

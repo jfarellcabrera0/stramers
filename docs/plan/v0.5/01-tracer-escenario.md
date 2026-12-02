@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.4/01", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 1, "tier": "L", "dependencies": [], "domains": ["CMB", "CAT", "PLT"], "paths": ["config/stramers.php", "resources/js/Game/engine/state.js", "resources/js/Game/engine/rules.js", "resources/js/Game/engine/view.js", "app/Services/MatchService.php", "resources/js/Components/Match/StageTile.vue", "tests/Feature/Match/StageTest.php"], "hotspots": ["resources/js/Game/", "config/stramers.php"]}}
+{"scheduling": {"version": 1, "id": "v0.5/01", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 1, "tier": "L", "dependencies": [], "domains": ["CMB", "CAT", "PLT"], "paths": ["config/stramers.php", "resources/js/Game/engine/state.js", "resources/js/Game/engine/rules.js", "resources/js/Game/engine/view.js", "app/Services/MatchService.php", "resources/js/Components/Match/StageTile.vue", "tests/Feature/Match/StageTest.php"], "hotspots": ["resources/js/Game/", "config/stramers.php"]}}
 ---
-# Unidad v0.4/01: Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas
+# Unidad v0.5/01: Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.4-01-tracer-escenario`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.5-01-tracer-escenario`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 
@@ -12,7 +12,7 @@
 Fontanería completa del escenario con una sola carta: con el interruptor encendido, Andorra va a la zona de escenario (no a la mesa), cura según su efecto de escenario, no se puede atacar y se ve entre las dos mesas. Con el interruptor apagado, todo es exactamente v0.3.
 
 ## Alcance y camino
-Configuración, motor, servidor e interfaz. Solo Andorra; la categoría y los escenarios nuevos llegan en v0.4/02.
+Configuración, motor, servidor e interfaz. Solo Andorra; la categoría y los escenarios nuevos llegan en v0.5/02.
 
 ## Dominios afectados
 CMB (Combate), CAT (Catálogo), PLT (Plataforma). Antes de tocar algo compartido, revisa la matriz de impacto de `docs/tech/dominios.md`.
@@ -35,7 +35,7 @@ CMB (Combate), CAT (Catálogo), PLT (Plataforma). Antes de tocar algo compartido
 - **CAP19-F03-AC01:** Dado un escenario en juego, entonces se ve en el centro de la mesa, entre las dos mesas, con el color de su dueño y la indicación «tuyo» o «del rival». Al tocarlo se abre en grande. En pantallas de 600 px o menos no aparece desplazamiento horizontal.
 
 ## Contratos de implementación
-Según docs/tech/arquitectura.md (sección v0.4). El interruptor se fija al crear la partida y viaja en el estado. Las partidas grabadas y el informe de equilibrio con el interruptor apagado no cambian (CAP19-F01-AC06).
+Según docs/tech/arquitectura.md (sección v0.5). El interruptor se fija al crear la partida y viaja en el estado. Las partidas grabadas y el informe de equilibrio con el interruptor apagado no cambian (CAP19-F01-AC06).
 
 ## Ajustes y glosario
 Escenario, Lugar, Echar un escenario.

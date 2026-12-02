@@ -187,7 +187,7 @@ deploy/
 - **Fin:** `mode=friend` no llama a `Progression`. El historial y el perfil separan V/D contra la IA y V/D contra amigos.
 
 
-## v0.4: escenario compartido (experimento)
+## v0.5: escenario compartido (experimento)
 
 Implementa CAP19. Todo va detrás de `config('stramers.experiments.stage')` (`STRAMERS_ESCENARIOS`, OQ-023).
 
@@ -203,3 +203,17 @@ Implementa CAP19. Todo va detrás de `config('stramers.experiments.stage')` (`ST
 - **IA:** un escenario puntúa por su efecto esperado para la IA; echar el del rival suma el valor que le quita. Normal, Fácil y Difícil usan la misma valoración (GAP-024).
 - **Interfaz:** una ficha de escenario entre las dos mesas, en la franja del turno, que abre la hoja de carta al tocarla.
 - **Informe de equilibrio:** `npm run sim:report -- --stage on|off` añade las métricas de CAP19-F04-AC02.
+
+## v0.4: móvil más claro
+
+Implementa CAP20 a CAP22. El estilo está en `docs/design/estilo.md` (sección v0.4).
+
+- **Navegación:** un layout nuevo `AppShell` (cabecera y barra inferior) para todas las páginas salvo `Match/Play` y el tutorial. La pestaña activa se calcula a partir de la ruta (`route().current()`). Las rutas no cambian, salvo `/menu`, que pasa a ser «Inicio» con la misma URL, y la página nueva `/mas`.
+- **Colección:** `/coleccion`, `/catalogo` y `/mazos` siguen existiendo; una cabecera de pestañas internas las enlaza.
+- **Tutorial:**
+  - `matches.mode` gana el valor `tutorial`;
+  - el servidor crea la partida con una semilla fija y mazos fijos de `config/stramers.php` (`tutorial.seed`, `tutorial.player_deck`, `tutorial.ai_deck`), con la IA Normal;
+  - los pasos guiados son datos (`resources/js/Game/tutorial/steps.js`): cada paso dice qué señalar y qué acción permite (`{ highlight, text, allow: { type, handIndex?, target? } }`);
+  - el servidor rechaza cualquier acción que no sea la del paso actual, que se guarda en `state.tutorialStep`, para que no dependa solo del navegador;
+  - al terminar, `mode=tutorial` no llama a `Progression` ni cuenta en V/D (CAP22-F01-AC05).
+- **Estado del tutorial:** `users.tutorial_status` (`pending`, `skipped` o `completed`) y `users.tutorial_rewarded_at` (null o fecha). El sobre gratis usa `PackOpener` con un parámetro de precio 0 y motivo de movimiento `tutorial_reward` solo para las repetidas (no hay cobro). El abono está protegido por `tutorial_rewarded_at` dentro de la misma transacción.

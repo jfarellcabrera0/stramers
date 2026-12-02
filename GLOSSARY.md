@@ -17,8 +17,8 @@ Términos canónicos de Stramers:
 | Rareza | `rarity` | `comun`, `rara`, `epica` o `legendaria`. | category (para esto), pocoComun, legend, nivel |
 | Creador | `creator` | Carta de categoría streamer o youtuber: se queda en la mesa y ataca. | esbirro, minion, unidad (en la interfaz) |
 | Meme | `meme` | Carta de efecto instantáneo que se descarta al usarse. | hechizo, spell |
-| Lugar | `lugar` | Categoría de carta de los sitios (Andorra y los escenarios de v0.4). Con el experimento apagado, Andorra se juega en la mesa, no ataca y tiene un efecto cada turno; con el experimento encendido, los lugares son escenarios. Sustituye a «Construcción» (CAP19-F02-AC01). | construcción, edificio |
-| Escenario | `stage` | Zona única y compartida de la partida (v0.4, experimento) donde está el lugar en juego. Su dueño es quien lo jugó; se echa jugando otro. | ubicación, terreno, campo |
+| Lugar | `lugar` | Categoría de carta de los sitios (Andorra y los escenarios de v0.5). Con el experimento apagado, Andorra se juega en la mesa, no ataca y tiene un efecto cada turno; con el experimento encendido, los lugares son escenarios. Sustituye a «Construcción» (CAP19-F02-AC01). | construcción, edificio |
+| Escenario | `stage` | Zona única y compartida de la partida (v0.5, experimento) donde está el lugar en juego. Su dueño es quien lo jugó; se echa jugando otro. | ubicación, terreno, campo |
 | Echar un escenario | `replace stage` | Jugar un escenario cuando ya hay otro: el anterior se descarta. | pisar (en la interfaz), destruir (para esto) |
 | Invocación | `is_token` | Carta que solo aparece por el efecto de otra (IlloJuan, Golem NFT, Roedor, Espectador). No se obtiene en sobres ni va en mazos. | token (en la interfaz), summon |
 | Obtenible | `obtainable` | Indica si la carta puede salir en sobres. | obtenible (como clave de datos), disponible |
@@ -60,6 +60,10 @@ Términos canónicos de Stramers:
 | Revancha | `rematch` | Invitación nueva al mismo amigo al terminar una partida entre amigos. | — |
 | Tiempo de turno | `turnEndsAt` | Máximo de 75 s por turno en una partida entre amigos. Al agotarse, el servidor pasa el turno. | timer, reloj |
 | Despliegue privado | `deploy` | El juego funcionando en el servidor de casa (k3s), accesible solo a personas autorizadas. | producción pública |
+| Inicio | `home` | Pantalla principal tras iniciar sesión (v0.4): resumen del jugador y tarjeta «Jugar». Sustituye a la lista de botones del menú principal. | dashboard, lobby, home (en la interfaz) |
+| Barra inferior | `tab bar` | Barra fija de 5 pestañas (Inicio, Colección, Tienda, Amigos y Más) en todas las pantallas salvo la partida y el tutorial. | menú hamburguesa, dock |
+| Cuenta | `account` | Ajustes privados de la cuenta: email, contraseña, verificación en dos pasos y borrar la cuenta. No confundir con «Mi perfil», que es público. | perfil (para esto), ajustes de usuario |
+| Tutorial | `tutorial` | Partida guiada de iniciación con mazos y azar fijos. No cuenta en el historial ni da recompensas, salvo el sobre de la primera vez. | onboarding (en la interfaz), guía |
 | Amigo | `friend` | Jugador con quien hay una amistad aceptada por ambos. | contacto, seguidor |
 | Solicitud de amistad | `FriendRequest` | Petición pendiente de amistad, que se acepta o se rechaza. | invitación |
 | Mensaje | `Message` | Texto privado entre dos amigos. | chat, DM (en la interfaz), whisper |

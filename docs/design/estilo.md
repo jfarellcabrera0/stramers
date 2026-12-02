@@ -29,3 +29,31 @@ La referencia es el prototipo (`prototipo/index.html`, v0.10): un estilo retro d
 ## Textos
 - Interfaz en español, con los términos del `GLOSSARY.md`.
 - Los textos fijos de los ACs (por ejemplo, «Te faltan X monedas» o «Elige un mazo») se usan literalmente.
+
+## v0.4: móvil más claro
+Concreta CAP20 a CAP22. Mantiene el estilo retro; lo que cambia es el orden, los tamaños y la consistencia.
+
+### Navegación
+- **Cabecera fija:** el título a la izquierda («Press Start 2P», 12 px); a la derecha, el saldo de monedas (icono + número) y la campana con globo. Las pantallas de segundo nivel tienen «‹ Atrás» a la izquierda del título.
+- **Barra inferior fija:** 5 pestañas con icono pixelado de 24 px y rótulo de 14 px: Inicio, Colección, Tienda, Amigos y Más. La pestaña activa lleva fondo `--panel-2` y una línea superior de 3 px en `--live`. Altura mínima de 56 px más la zona segura (`env(safe-area-inset-bottom)`).
+- **Inicio:**
+  - resumen en una sola tarjeta: avatar pixelado del nick, nick, «Nv. N» con barra de 10 segmentos, monedas y mazo seleccionado;
+  - tarjeta «Jugar» grande: selector de dificultad en tres segmentos, botón rojo «Jugar» de 56 px y enlace «Jugar contra un amigo».
+
+### Tamaños y contraste
+- Texto de lectura con VT323 a un mínimo de 16 px en móvil (18 px recomendado); rótulos con Press Start 2P a un mínimo de 9 px y solo en mayúsculas cortas.
+- Zona de toque mínima de 44×44 px (CAP21-F01-AC02). Los chips que se pueden tocar crecen con relleno, no con fuente más grande.
+- Contraste mínimo de 4,5:1. `--muted` sobre `--panel` debe comprobarse y oscurecer el fondo si no llega.
+
+### Iconos
+Juego único de iconos pixelados (SVG de 16×16 escalados ×1,5 o ×2): bits (moneda cuadrada turquesa), viewers (persona), daño (espada), vida (corazón), monedas (moneda amarilla), sobre, mazo, amigos, campana, sonido y salir. Se usan siempre los mismos (CAP21-F02-AC04).
+
+### Partida
+- Cabecera: «Salir» a la izquierda y el icono de sonido a la derecha. Sin «Nueva» ni «Sonido: no» como texto.
+- Pista del turno de 8 palabras como máximo («Juega una carta o ataca»).
+- Palabras clave subrayadas en la hoja de carta; al tocarlas se abre una burbuja con su explicación.
+
+### Tutorial
+- **Avisos tipo «foco»:** se oscurece la pantalla salvo el elemento señalado, con una burbuja de texto corta (2 líneas como máximo) y una flecha.
+- **Ubicación de la burbuja:** arriba o abajo según quede sitio, para no tapar lo señalado (CAP22-F01-AC06).
+- **Controles:** «Saltar tutorial» siempre visible en la esquina; «Siguiente» solo en los pasos que no piden una acción.

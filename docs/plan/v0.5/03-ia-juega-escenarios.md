@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.4/03", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 3, "tier": "M", "dependencies": [{"task": "v0.4/02", "gate": "start"}], "domains": ["CMB"], "paths": ["resources/js/Game/ai/", "resources/js/Game/ai/__tests__/"], "hotspots": ["resources/js/Game/"]}}
+{"scheduling": {"version": 1, "id": "v0.5/03", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 3, "tier": "M", "dependencies": [{"task": "v0.5/02", "gate": "start"}], "domains": ["CMB"], "paths": ["resources/js/Game/ai/", "resources/js/Game/ai/__tests__/"], "hotspots": ["resources/js/Game/"]}}
 ---
-# Unidad v0.4/03: La IA juega escenarios y decide cuándo echar el del rival
+# Unidad v0.5/03: La IA juega escenarios y decide cuándo echar el del rival
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.4-03-ia-juega-escenarios`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.5-03-ia-juega-escenarios`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.4/02](02-lugares-y-escenarios-nuevos.md) (start).
+- **Depende de:** [v0.5/02](02-lugares-y-escenarios-nuevos.md) (start).
 
 ## Qué construir
 La IA puntúa los escenarios por su efecto para ella, más lo que le quita al rival al echar el suyo, y los juega en las tres dificultades.

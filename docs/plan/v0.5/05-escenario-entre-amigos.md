@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.4/05", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 5, "tier": "M", "dependencies": [{"task": "v0.4/02", "gate": "start"}], "domains": ["CMB"], "paths": ["resources/js/Game/engine/view.js", "app/Events/MatchAdvanced.php", "tests/Feature/Match/FriendStageTest.php"], "hotspots": ["resources/js/Game/"]}}
+{"scheduling": {"version": 1, "id": "v0.5/05", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 5, "tier": "M", "dependencies": [{"task": "v0.5/02", "gate": "start"}], "domains": ["CMB"], "paths": ["resources/js/Game/engine/view.js", "app/Events/MatchAdvanced.php", "tests/Feature/Match/FriendStageTest.php"], "hotspots": ["resources/js/Game/"]}}
 ---
-# Unidad v0.4/05: El escenario funciona igual en las partidas entre amigos
+# Unidad v0.5/05: El escenario funciona igual en las partidas entre amigos
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.4-05-escenario-entre-amigos`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.5-05-escenario-entre-amigos`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.4/02](02-lugares-y-escenarios-nuevos.md) (start).
+- **Depende de:** [v0.5/02](02-lugares-y-escenarios-nuevos.md) (start).
 
 ## Qué construir
 En una partida entre amigos, cada jugador ve el escenario, su dueño («tuyo» o «del rival») y su efecto, también cuando lo echa el otro.
