@@ -329,12 +329,12 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   | Escenario | Rareza | Coste | Efecto | A quién favorece |
   |---|---|---|---|---|
   | Andorra | rara | 2 | Al empezar el turno de su dueño, cura 2 a un aliado herido al azar. | Dueño |
-  | La caída de los influencers | rara | 3 | Los creadores de su dueño entran con +1 de daño. | Dueño |
-  | Colaboración con gran marca | épica | 4 | Al empezar el turno de su dueño, si es un turno par, roba 1 carta. | Dueño |
-  | La Velada del Año | rara | 2 | Todos los ataques a los viewers hacen +1 de daño. | Los dos |
-  | Reddit | épica | 2 | Los memes cuestan 1 bit menos (mínimo 0). | Los dos |
+  | La caída de los influencers | rara | 2 | Al empezar cada turno, el creador con más daño del canal que empieza recibe 1 de daño (a igualdad, uno al azar). Los grandes caen y los pequeños aguantan. | Los dos |
+  | Colaboración con gran marca | épica | 3 | Al empezar el turno de su dueño, gana 1 bit extra para ese turno: es el dinero del patrocinio. | Dueño |
+  | La Velada del Año | rara | 2 | Los ataques entre creadores hacen +1 de daño a los dos que se pegan. Es noche de combates, no de golpes a los viewers. | Los dos |
+  | Reddit | épica | 2 | La primera vez en cada turno que su dueño juega un meme, roba 1 carta: un meme lleva a otro. | Dueño |
 
-  Nombres elegidos por la persona responsable (2026-12-02). «La Velada del Año» y «Reddit» son nombres de un evento y una marca reales: como el resto del catálogo, se mantienen mientras el juego sea privado (OQ-008, opción C), y habrá que revisarlos antes de cualquier publicación. Los valores se ajustan después con el informe de equilibrio, aprobando cada cambio en el PR.
+  Nombres elegidos por la persona responsable (2026-12-02), y efectos ajustados a esos nombres a petición suya. Quedan 3 escenarios que favorecen a su dueño (Andorra, Colaboración y Reddit) y 2 que son regla para los dos (La caída y La Velada). «La Velada del Año» y «Reddit» son nombres de un evento y una marca reales: como el resto del catálogo, se mantienen mientras el juego sea privado (OQ-008, opción C), y habrá que revisarlos antes de cualquier publicación. Los valores se ajustan después con el informe de equilibrio, aprobando cada cambio en el PR.
 - **Bloquea:** v0.4/02 (los valores; el mecanismo no).
 - **Estado:** abierta.
 
