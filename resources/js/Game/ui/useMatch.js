@@ -45,6 +45,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     let unmounted = false;
     const reward = ref(initial.reward ?? null); // monedas del fin de partida (CAP11-F02): llegan con la respuesta del fin
 
+    const tutorial = ref(initial.tutorial ?? null); // solo en el tutorial: { step, total, done } (CAP22-F01-AC02)
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
@@ -53,7 +54,10 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const turnTime = useTurnTime({ countdown: initial.countdownSeconds ?? 15, onTick: () => sound.play('tick') });
 
     const s = () => state.value;
-    const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
+    // Con el turno y sin nada en vuelo. «Hay acciones legales» y no «hay `endTurn`»: en el tutorial el servidor solo ofrece la acción del
+    // paso (CAP22-F01-AC02), que puede ser jugar una carta o atacar. Fuera del tutorial `endTurn` siempre está si es mi turno: no cambia.
+    const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.length > 0;
+    const canEndTurn = () => myTurn() && legal.value.some((a) => a.type === 'endTurn');
 
     const input = useTableInput({ state, legal, ui, compact, myTurn, dispatch, root, channel: me });
     const viewers = computed(() => s().channels.map((ch) => Math.max(0, ch.viewers)));
@@ -103,6 +107,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         seq = response.seq;
         if (response.view.over) turnTime.set(null);
         else if (response.turnEndsIn !== undefined) turnTime.set(response.turnEndsIn);
+        if (response.tutorial) tutorial.value = response.tutorial;
         if (response.reward) reward.value = response.reward;
         if (response.xp != null) xp.value = response.xp;
         if (response.levelUp) levelUp.value = response.levelUp;
@@ -202,7 +207,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     let stopListening = () => {};
     const poll = createSeqPoll({ fetchSeq: () => fetchSeq(), seq: () => seq, resync: () => feed.resync(), active: () => !s().over, busy: () => ui.busy });
 
-    const endTurn = () => myTurn() && dispatch({ type: 'endTurn' });
+    const endTurn = () => canEndTurn() && dispatch({ type: 'endTurn' });
 
     const toggleSound = () => (sfxOn.value = sound.toggle());
 
@@ -228,7 +233,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, turnTime, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
+        state, ui, turnTime, tutorial, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, endTurn, sendChat, toggleSound,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,

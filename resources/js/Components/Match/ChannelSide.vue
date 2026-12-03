@@ -38,7 +38,7 @@ const pips = computed(() => {
 
 <template>
     <div class="side">
-        <div v-if="mine" class="board">
+        <div v-if="mine" class="board" data-tut="board">
             <UnitCard
                 v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
                 :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)"
@@ -49,7 +49,7 @@ const pips = computed(() => {
 
         <div class="bar">
             <div
-                class="portrait" :class="{ target: faceTarget }" :data-key="`face${channel.index}`"
+                class="portrait" :class="{ target: faceTarget }" :data-key="`face${channel.index}`" :data-tut="mine ? 'viewers' : 'rival-viewers'"
                 :data-face="faceTarget ? 1 : undefined" :tabindex="faceTarget ? 0 : undefined" :role="faceTarget ? 'button' : undefined"
             >
                 <div class="avatar">{{ mine ? 'TÚ' : label ? label.slice(0, 2).toUpperCase() : 'IA' }}</div>
@@ -62,7 +62,7 @@ const pips = computed(() => {
                 </div>
             </div>
             <div class="meta">
-                <span class="chip bits" :title="`Bits: ${channel.bits} de ${channel.maxBits}`">
+                <span class="chip bits" :data-tut="mine ? 'bits' : 'rival-bits'" :title="`Bits: ${channel.bits} de ${channel.maxBits}`">
                     <PixelIcon name="bits" :size="14" /><b data-testid="bits">{{ channel.bits }}/{{ channel.maxBits }}</b>&nbsp;bits&nbsp;<span v-for="(kind, i) in pips" :key="i" class="pip" :class="kind"></span>
                 </span>
                 <span class="chip">Mano <b>{{ channel.handCount }}</b></span>
@@ -71,7 +71,7 @@ const pips = computed(() => {
             </div>
         </div>
 
-        <div v-if="!mine" class="board">
+        <div v-if="!mine" class="board" data-tut="rival-board">
             <UnitCard
                 v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
                 :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)" :target="targets.has(unit.uid)"

@@ -55,8 +55,19 @@ class GameMatch extends Model
      */
     public function scopeValid(Builder $query): Builder
     {
-        // Las partidas entre amigos no cuentan: no dan monedas, experiencia ni logros (ADR-0008, decisión 7).
+        // Las partidas entre amigos y el tutorial no cuentan: no dan monedas, experiencia ni logros (ADR-0008, decisión 7; CAP22-F01-AC07).
         return $query->where('status', MatchStatus::Finished->value)->whereNotNull('last_response')->whereNotNull('user_id')->where('mode', MatchMode::Single->value);
+    }
+
+    public function isTutorial(): bool
+    {
+        return $this->mode === MatchMode::Tutorial;
+    }
+
+    /** Solo la partida contra la IA pasa por `Progression` y los logros de partida (ADR-0008, CAP22-F01-AC07). */
+    public function givesRewards(): bool
+    {
+        return $this->mode === MatchMode::Single;
     }
 
     public function isFriend(): bool

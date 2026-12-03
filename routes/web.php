@@ -14,6 +14,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RematchController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\TutorialController;
 use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
 use App\Services\Progression;
@@ -75,6 +76,7 @@ Route::middleware([
     Route::delete('/mazos/{deck}', [DeckController::class, 'destroy'])->name('decks.destroy');
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
+    Route::post('/tutorial', [TutorialController::class, 'store'])->middleware('throttle:match')->name('tutorial.store'); // sin ruta `tutorial`: «Más» no lo muestra hasta v0.4/08 (GAP-071)
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
     Route::get('/partidas/{match}', [MatchController::class, 'show'])->middleware('throttle:match-poll')->name('match.show');
     Route::post('/partidas/{match}/revancha', [RematchController::class, 'store'])->middleware('throttle:invitations')->name('match.rematch');

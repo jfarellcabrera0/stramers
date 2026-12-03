@@ -47,7 +47,8 @@ class DeleteUser implements DeletesUsers
             User::query()->whereKey($user->id)->lockForUpdate()->value('id');
             $this->friendMatches($user)->orderBy('id')->lockForUpdate()->pluck('id');
 
-            GameMatch::query()->where('user_id', $user->id)->where('mode', MatchMode::Single->value)->delete();
+            // Las de la IA y las de tutorial (de un solo jugador); las de amigos se cierran aparte.
+            GameMatch::query()->where('user_id', $user->id)->where('mode', '!=', MatchMode::Friend->value)->delete();
             // Una en curso que no se pudo cerrar (motor caído, sin estado) o que nació entre medias: no se retoma contra «Jugador eliminado».
             $this->friendMatches($user)->where('status', MatchStatus::Started->value)->update(['status' => MatchStatus::Abandoned->value]);
 

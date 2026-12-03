@@ -180,9 +180,14 @@ class MatchService
             ];
         }
 
+        // El tutorial termina cuando el motor dice que ha hecho todos los pasos (no hay `over`): se cierra sin resultado ni recompensas (CAP22-F01-AC07).
+        if ($match->isTutorial() && ($result['tutorial']['done'] ?? false) && $result['over'] === null) {
+            $values += ['status' => MatchStatus::Finished->value, 'turns' => min($result['view']['turn'], self::MAX_TURNS), 'finished_at' => now()];
+        }
+
         // Sin fin de partida, UPDATE condicional a secas. Con fin, el UPDATE y la recompensa van en la misma transacción
         // y solo cobra quien gana el UPDATE (GAP-016, GAP-022): la petición que pierde la carrera no cobra.
-        if ($result['over'] === null || $match->isFriend()) { // las de amigos no dan recompensas (ADR-0008)
+        if ($result['over'] === null || ! $match->givesRewards()) { // las de amigos y el tutorial no dan recompensas (ADR-0008, CAP22-F01-AC07)
             $saved = $this->conditionalUpdate($match, $values);
         } else {
             $saved = DB::transaction(function () use ($match, $values, &$response) {
