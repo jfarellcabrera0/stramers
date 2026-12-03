@@ -57,6 +57,30 @@ describe('pantalla del tutorial', () => {
         wrapper.unmount();
     });
 
+    it('CAP22_F01_AC04 la respuesta que cierra el tutorial trae el sobre del servidor: se anuncia y se revela sin «Continuar»', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const card = { id: 'streamer', name: 'Streamer', cost: 1, rarity: 'comun', category: 'streamer', text: '', isUnit: true, atk: 1, hp: 1 };
+        const tutorialPack = { pack: 'Normal', balance: 1050, cards: [{ slug: 'streamer', name: 'Streamer', rarity: 'comun', isNew: false, coins: 50, card }] };
+        const done = reply({ step: 5, total: 5, done: true });
+        done.data.tutorialPack = tutorialPack;
+        window.axios = { post: vi.fn().mockResolvedValue(done), get: vi.fn() };
+        const wrapper = mountPlay({ step: 4, total: 5, done: false }, [stepAction]);
+        expect(wrapper.find('[data-testid="tutorial-gift"]').exists()).toBe(false); // antes del final, nada
+
+        await wrapper.get('[data-testid="coach-next"]').trigger('click');
+        await wrapper.get(`[data-hand="${stepAction.handIndex}"]`).trigger('click');
+        await flushPromises();
+
+        expect(wrapper.get('[data-testid="tutorial-gift"]').text()).toContain('sobre Normal gratis');
+        expect(wrapper.find('[data-testid="reveal"]').exists()).toBe(true);
+        await vi.advanceTimersByTimeAsync(2000); // el revelado automático gira la carta
+        expect(wrapper.find('[data-testid="face-up"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="final"]').exists()).toBe(true);
+        expect(wrapper.get('[data-testid="tutorial-done"]').text()).not.toContain('Continuar');
+        wrapper.unmount();
+        vi.useRealTimers();
+    });
+
     it('una partida normal no muestra avisos', async () => {
         const wrapper = mountPlay(null);
         await wrapper.vm.$nextTick();

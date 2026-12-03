@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cierra el tutorial de una cuenta y, la primera vez, le abre un sobre Normal gratis (v0.4/09, CAP22-F01-AC04, GAP-084).
+ * Da a una cuenta, la primera vez que completa el tutorial, un sobre Normal gratis. Marcar `tutorial_status` es de v0.4/08; aquí solo se abre un sobre Normal gratis (v0.4/09, CAP22-F01-AC04, GAP-084).
  *
  * Se llama desde `MatchService`, dentro de la transacción que cierra la partida y con la fila del jugador ya bloqueada (orden de
  * bloqueos: jugador y luego partida). Que sea una sola vez por cuenta no depende de la memoria ni del bloqueo, sino de un UPDATE
@@ -18,8 +18,6 @@ use Illuminate\Support\Facades\DB;
  */
 class TutorialReward
 {
-    public const COMPLETED = 'completed';
-
     public function __construct(private readonly PackOpener $packs) {}
 
     /**
@@ -29,11 +27,9 @@ class TutorialReward
     public function complete(User $user): ?array
     {
         $granted = User::query()->whereKey($user->getKey())->whereNull('tutorial_rewarded_at')
-            ->update(['tutorial_status' => self::COMPLETED, 'tutorial_rewarded_at' => now()]);
+            ->update(['tutorial_rewarded_at' => now()]);
 
-        if ($granted === 0) { // ya cobrado: repetir el tutorial queda como completado y nada más
-            User::query()->whereKey($user->getKey())->update(['tutorial_status' => self::COMPLETED]);
-
+        if ($granted === 0) { // ya cobrado: repetir el tutorial, dos pestañas o un reintento no dan otro
             return null;
         }
 

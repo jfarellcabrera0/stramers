@@ -9,7 +9,7 @@ defineEmits(['back']);
 
 <template>
     <div class="done" role="dialog" aria-label="Tutorial completado" data-testid="tutorial-done">
-        <div class="card">
+        <div class="done-card">
             <h2>¡Tutorial completado!</h2>
             <p>Ya sabes jugar: bits, cartas, ataques y viewers. Esta partida no cuenta en tu historial.</p>
             <template v-if="pack">
@@ -23,7 +23,7 @@ defineEmits(['back']);
 
 <style scoped>
 .done { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(8, 10, 20, 0.8); }
-.card { max-width: 480px; max-height: 100%; overflow-y: auto; padding: 20px; background: var(--panel, #181c2e); color: var(--text, #eef0fa); border: 2px solid var(--bits, #36d6c3); border-radius: 12px; text-align: center; }
+.done-card { max-width: 480px; max-height: 100%; overflow-y: auto; padding: 20px; background: var(--panel, #181c2e); color: var(--text, #eef0fa); border: 2px solid var(--bits, #36d6c3); border-radius: 12px; text-align: center; }
 h2 { margin: 0 0 8px; font-size: 20px; }
 p { margin: 0 0 16px; font-size: 16px; }
 .btn { min-height: 44px; }

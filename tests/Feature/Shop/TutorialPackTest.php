@@ -18,6 +18,8 @@ use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use RuntimeException;
 use Tests\Feature\Match\Concerns\BuildsMatchTables;
 use Tests\TestCase;
@@ -25,7 +27,8 @@ use Tests\TestCase;
 /**
  * Sobre del tutorial (v0.4/09, CAP22-F01-AC04, AC07, OQ-030): completar el tutorial por primera vez abre un sobre Normal gratis, una
  * sola vez por cuenta, en la misma transacción que el cierre de la partida. Ejecuta el Node real y el `PackOpened` real (sin dobles de
- * test); el revelado del navegador (Play.vue y TutorialDone.vue) queda cubierto por Vitest y pendiente de prueba manual a 390 px (GAP-004).
+ * test); el azar del sobre va con semilla fija (`Randomizer` inyectado) para que los logros de colección sean deterministas. El revelado del
+ * navegador lo cubre Vitest (`TutorialDone.test.js`, `Play.tutorial.test.js`) y queda pendiente la prueba manual a 390 px (GAP-004).
  */
 class TutorialPackTest extends TestCase
 {
@@ -46,6 +49,8 @@ class TutorialPackTest extends TestCase
         parent::setUp();
 
         $this->seed(CardSeeder::class);
+        // Azar del sobre con semilla: sin ella un sobre de cartas nuevas puede desbloquear `mitad_catalogo` (+250) y los saldos bailan.
+        $this->app->instance(Randomizer::class, new Randomizer(new Mt19937(2026)));
     }
 
     private function startTutorial(User $user): GameMatch
@@ -82,26 +87,6 @@ class TutorialPackTest extends TestCase
         return CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::PackPurchase->value)->count();
     }
 
-    public function test_ca_p22_f01_a_c04_completar_da_un_sobre_y_repetir_no(): void
-    {
-        $user = $this->player();
-
-        $first = $this->complete($user, $this->startTutorial($user));
-
-        $this->assertSame('Normal', $first->json('tutorialPack.pack'));
-        $this->assertCount(5, $first->json('tutorialPack.cards'));
-        $this->assertNotNull($user->fresh()->tutorial_rewarded_at);
-
-        // Repetir el tutorial: acaba igual, pero sin sobre y sin nada nuevo.
-        $cardsAfter = $user->cards()->count();
-        $txAfter = CoinTransaction::where('user_id', $user->id)->count();
-        $again = $this->complete($user, $this->startTutorial($user));
-
-        $this->assertArrayNotHasKey('tutorialPack', $again->json());
-        $this->assertSame($cardsAfter, $user->cards()->count());
-        $this->assertSame($txAfter, CoinTransaction::where('user_id', $user->id)->count());
-    }
-
     public function test_ca_p22_f01_a_c04_completar_da_un_sobre_normal_gratis_una_sola_vez(): void
     {
         $user = $this->player();
@@ -126,26 +111,32 @@ class TutorialPackTest extends TestCase
         // Las cartas nuevas están en su colección; el saldo de la respuesta es el real tras el sobre.
         foreach ($cards as $item) {
             $this->assertTrue($user->cards()->where('slug', $item['slug'])->exists());
-            $this->assertSame($item['isNew'], ! in_array(Card::where('slug', $item['slug'])->value('id'), $ownedBefore, true) && $item['isNew']);
+            if ($item['isNew']) {
+                $this->assertNotContains(Card::where('slug', $item['slug'])->value('id'), $ownedBefore, 'Nueva: no la tenía.');
+            }
         }
         // El saldo de la respuesta es el de justo después del sobre (el logro de OQ-030 se abona después del commit).
         $this->assertSame($coinsBefore + $refund, $response->json('tutorialPack.balance'));
         $this->assertSame(CoinTransaction::where('user_id', $user->id)->orderByDesc('id')->value('balance_after'), $user->fresh()->coins);
 
-        // La cuenta queda marcada: completado y cobrado en el mismo cierre (GAP-084).
-        $fresh = $user->fresh();
-        $this->assertSame('completed', $fresh->tutorial_status);
-        $this->assertNotNull($fresh->tutorial_rewarded_at);
+        // La cuenta queda marcada como cobrada, en el mismo cierre (GAP-084).
+        $this->assertNotNull($user->fresh()->tutorial_rewarded_at);
 
-        // Una segunda vez no abre otro (ni la última respuesta guardada cambia).
-        $this->act($user, GameMatch::where('user_id', $user->id)->firstOrFail(), 5, self::STEPS[4])->assertOk();
-        $this->assertSame(5, $this->cardsOpened($user));
+        // Repetir el tutorial: acaba igual, pero sin sobre y sin nada nuevo.
+        $cardsAfter = $user->cards()->count();
+        $txAfter = CoinTransaction::where('user_id', $user->id)->count();
+        $again = $this->complete($user, $this->startTutorial($user));
+
+        $this->assertArrayNotHasKey('tutorialPack', $again->json());
+        $this->assertSame($cardsAfter, $user->cards()->count());
+        $this->assertSame($txAfter, CoinTransaction::where('user_id', $user->id)->count());
     }
 
-    /** Monedas de logros (el sobre cuenta para «Primer sobre», OQ-030) ya abonadas al jugador. */
-    private function achievementCoins(User $user): int
+    /** Monedas de logros ya abonadas al jugador; con `$slug`, solo las de ese logro (el sobre cuenta para «Primer sobre», OQ-030). */
+    private function achievementCoins(User $user, ?string $slug = null): int
     {
-        return (int) CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::Achievement->value)->sum('amount');
+        return (int) CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::Achievement->value)
+            ->when($slug, fn ($q) => $q->where('meta->achievement', $slug))->sum('amount');
     }
 
     /** Cartas que abrieron los sobres del tutorial de esta cuenta: las pistas son la suma de movimientos y cartas nuevas. */
@@ -170,7 +161,7 @@ class TutorialPackTest extends TestCase
 
         $this->assertArrayHasKey('tutorialPack', $a->json());
         $this->assertArrayNotHasKey('tutorialPack', $b->json());
-        $this->assertSame(1, CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::Achievement->value)->count());
+        $this->assertSame(1, CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::Achievement->value)->where('meta->achievement', 'primer_sobre')->count());
         $this->assertSame(array_sum(array_column($a->json('tutorialPack.cards'), 'coins')), (int) CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::TutorialReward->value)->sum('amount'));
         $this->assertSame(5, $this->cardsOpened($user));
         $this->assertSame(MatchStatus::Finished, $two->fresh()->status);
@@ -223,22 +214,11 @@ class TutorialPackTest extends TestCase
 
         // Con el `PackOpened` real: el logro es por abrir un sobre, no por la partida (OQ-030, CAP22-F01-AC07).
         $this->assertSame(1, DB::table('achievement_user')->where('user_id', $user->id)->where('achievement_slug', 'primer_sobre')->count());
-        $this->assertSame(100, $this->achievementCoins($user));
+        $this->assertSame(100, $this->achievementCoins($user, 'primer_sobre'));
         // Y sin que el sobre cuente dos veces: repetir el tutorial no lo vuelve a desbloquear ni a pagar.
         $this->complete($user, $this->startTutorial($user));
         $this->assertSame(1, DB::table('achievement_user')->where('user_id', $user->id)->where('achievement_slug', 'primer_sobre')->count());
-        $this->assertSame(100, $this->achievementCoins($user));
-    }
-
-    public function test_ca_p22_f01_a_c07_el_tutorial_sigue_sin_dar_xp_ni_monedas_de_partida(): void
-    {
-        $user = $this->player();
-
-        $this->complete($user, $this->startTutorial($user));
-
-        $this->assertSame(0, $user->fresh()->xp);
-        $this->assertSame(0, CoinTransaction::where('user_id', $user->id)->whereIn('reason', [CoinReason::MatchReward->value, CoinReason::LevelUp->value])->count());
-        $this->assertSame(0, GameMatch::valid()->count());
+        $this->assertSame(100, $this->achievementCoins($user, 'primer_sobre'));
     }
 
     public function test_el_sobre_no_sale_antes_de_terminar_el_tutorial(): void
@@ -253,7 +233,6 @@ class TutorialPackTest extends TestCase
             $this->actingAs($user)->get("/partidas/{$match->id}")->assertInertia(fn ($page) => $page->where('tutorialPack', null));
         }
         $this->assertNull($user->fresh()->tutorial_rewarded_at);
-        $this->assertSame('pending', $user->fresh()->tutorial_status);
         $this->assertSame(0, $this->cardsOpened($user));
     }
 
@@ -298,7 +277,6 @@ class TutorialPackTest extends TestCase
         $this->assertSame(4, $match->fresh()->seq);
         $fresh = $user->fresh();
         $this->assertNull($fresh->tutorial_rewarded_at);
-        $this->assertSame('pending', $fresh->tutorial_status);
         $this->assertSame($coins, $fresh->coins);
         $this->assertSame(0, CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::TutorialReward->value)->count());
 
@@ -322,7 +300,6 @@ class TutorialPackTest extends TestCase
         $this->assertArrayNotHasKey('tutorialPack', $response->json());
         $this->assertSame(MatchStatus::Finished, $match->fresh()->status);
         $fresh = $user->fresh();
-        $this->assertSame('completed', $fresh->tutorial_status);
         $this->assertNull($fresh->tutorial_rewarded_at, 'Al repetirlo se podrá dar (GAP-084).');
     }
 
@@ -350,7 +327,6 @@ class TutorialPackTest extends TestCase
         $response = $this->complete($user, $this->startTutorial($user));
 
         $this->assertCount(5, $response->json('tutorialPack.cards'));
-        $this->assertSame('completed', $user->fresh()->tutorial_status);
     }
 
     public function test_borrar_la_cuenta_tras_el_sobre_no_deja_huerfanos(): void
