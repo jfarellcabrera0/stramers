@@ -596,12 +596,12 @@ Formato:
 - Ref: CAP21-F02-AC03
 - Detectado en: v0.4/06 / `resources/js/Components/Card/keywords.js`, `resources/js/Components/Card/CardSheet.vue`
 - Hueco: el AC lista nueve palabras pero los textos de las cartas usan formas distintas («silencia», «Aturde», «Evasión 50%», «inmune») y no dice cómo se muestra la explicación ni cuántas a la vez.
-- Defecto aplicado: se detectan sin distinguir mayúsculas y como palabra completa: silencio/silencia/silenciar/silenciado, inmune(s), evasión (con su «N%»), aturdido/aturde/aturdir, explosivo, robavida, gacha, récord y «al entrar». La palabra es un botón subrayado; al tocarla aparece bajo el texto de la carta un recuadro con su nombre y su explicación (una sola a la vez; volver a tocarla la cierra). Es un recuadro en línea, no una burbuja flotante con flecha, para no salirse de la hoja a 360 px. Las explicaciones son las del glosario de las reglas del prototipo.
+- Defecto aplicado: se detectan sin distinguir mayúsculas y como palabra completa: silencio/silencia/silenciar/silenciado, inmune(s), evasión (con su «N%»), aturdido/aturde/aturdir, explosivo, robavida, gacha, récord y «al entrar». La palabra es un botón subrayado; al tocarla aparece bajo el texto de la carta un recuadro con su nombre y su explicación (una sola a la vez; volver a tocarla la cierra). Es un recuadro en línea, no una burbuja flotante con flecha, para no salirse de la hoja a 360 px. Las explicaciones son las del glosario de las reglas del prototipo. El contenedor de la explicación (`role="status"`) está siempre montado y solo cambia su contenido. Los botones miden 44 px de alto mínimo (CAP21-F01-AC02) y pueden alterar el interlineado del texto. Alcance: solo la hoja de carta (`CardSheet`, en Colección, Catálogo y Mazos); la hoja de la partida (`CardPeek` / `MatchCard`) queda fuera y podría faltar una unidad que la cubra.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
 
 ## GAP-077: «Las reglas» no existe como pantalla
 - Ref: CAP21-F02-AC03
 - Detectado en: v0.4/06 / `resources/js/Components/Card/keywords.js`
 - Hueco: la unidad pide que los textos se usen «en la hoja y en las reglas», pero la app aún no tiene pantalla de reglas (solo el glosario del prototipo).
-- Defecto aplicado: los textos viven solo en `keywords.js`, listos para que una pantalla de reglas los importe; hoy solo los usa la hoja de carta. No se crea pantalla nueva. Los botones miden 44 px de alto mínimo (CAP21-F01-AC02) y pueden alterar el interlineado del texto.
+- Defecto aplicado: los textos viven solo en `keywords.js`, listos para que una pantalla de reglas los importe; hoy solo los usa la hoja de carta. No se crea pantalla nueva.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)

@@ -1,5 +1,5 @@
 // Palabras clave del juego y su explicación (glosario de las reglas del prototipo).
-// Único sitio con estos textos: la hoja de carta y las reglas los leen de aquí (CAP21-F02-AC03).
+// Único sitio con estos textos: hoy los lee la hoja de carta y los leerá la pantalla de reglas, que aún no existe (CAP21-F02-AC03).
 // `pattern` detecta la palabra tal como aparece en los textos de las cartas (incluidas sus formas verbales).
 const L = '\\p{L}';
 
@@ -15,7 +15,8 @@ export const KEYWORDS = [
     { id: 'al_entrar', label: 'Al entrar', pattern: 'al entrar', text: 'Se activa cuando juegas la carta.' },
 ];
 
-const regex = new RegExp(`(?<!${L})(${KEYWORDS.map((k) => `(?<${k.id}>${k.pattern})`).join('|')})(?!${L})`, 'giu');
+// Sin lookbehind (Safari < 16.4 no lo admite): el carácter previo se consume y se descarta con `pre`.
+const regex = new RegExp(`(?<pre>^|[^${L}])(${KEYWORDS.map((k) => `(?<${k.id}>${k.pattern})`).join('|')})(?!${L})`, 'giu');
 
 // Parte un texto en trozos `{ text }` o `{ text, keyword }` (id de la palabra clave).
 export function splitKeywords(text) {
@@ -23,9 +24,11 @@ export function splitKeywords(text) {
     const parts = [];
     let last = 0;
     for (const m of text.matchAll(regex)) {
-        if (m.index > last) parts.push({ text: text.slice(last, m.index) });
-        parts.push({ text: m[0], keyword: KEYWORDS.find((k) => m.groups[k.id] !== undefined).id });
-        last = m.index + m[0].length;
+        const start = m.index + m.groups.pre.length;
+        if (start > last) parts.push({ text: text.slice(last, start) });
+        const word = m[0].slice(m.groups.pre.length);
+        parts.push({ text: word, keyword: KEYWORDS.find((k) => m.groups[k.id] !== undefined).id });
+        last = start + word.length;
     }
     if (last < text.length) parts.push({ text: text.slice(last) });
     return parts;

@@ -30,11 +30,19 @@ describe('palabras clave: textos', () => {
         }
     });
 
-    it('CAP21_F02_AC03 las explicaciones son las del glosario de las reglas del prototipo', () => {
-        const get = (id) => KEYWORDS.find((k) => k.id === id).text;
-        expect(get('silencio')).toBe('El creador pierde su texto y sus efectos (no sus mejoras de daño o vida).');
-        expect(get('inmune')).toBe('No recibe daño. Los efectos de destruir sí le afectan.');
-        expect(get('record')).toBe('Si TheGrefg sigue en mesa al empezar 3 de tus turnos, ganas.');
+    it('CAP21_F02_AC03 las nueve explicaciones son literalmente las del glosario del prototipo', () => {
+        const literal = {
+            al_entrar: 'Se activa cuando juegas la carta.',
+            silencio: 'El creador pierde su texto y sus efectos (no sus mejoras de daño o vida).',
+            inmune: 'No recibe daño. Los efectos de destruir sí le afectan.',
+            evasion: 'Probabilidad de esquivar cada golpe.',
+            aturdido: 'No puede atacar en su siguiente turno.',
+            explosivo: 'El creador que lo ataque queda destruido.',
+            robavida: 'Recuperas tantos viewers como daño haga.',
+            gacha: 'Efecto al azar entre varios.',
+            record: 'Si TheGrefg sigue en mesa al empezar 3 de tus turnos, ganas.',
+        };
+        expect(Object.fromEntries(KEYWORDS.map((k) => [k.id, k.text]))).toEqual(literal);
     });
 
     it('CAP21_F02_AC03 un texto sin palabras clave queda como un único trozo', () => {
@@ -45,6 +53,8 @@ describe('palabras clave: textos', () => {
 
     it('CAP21_F02_AC03 no detecta una palabra clave dentro de otra palabra', () => {
         expect(splitKeywords('Paracetamol. Gachapon.').every((s) => !s.keyword)).toBe(true);
+        expect(splitKeywords('Supergacha y reinmune.').every((s) => !s.keyword)).toBe(true);
+        expect(splitKeywords('Gacha, inmune.').map((s) => s.keyword)).toEqual(['gacha', undefined, 'inmune', undefined]);
     });
 });
 
@@ -55,11 +65,11 @@ describe('hoja de carta: palabras clave tocables', () => {
 
         expect(chip, `falta la palabra ${id}`).toBeTruthy();
         expect(chip.text().toLowerCase()).toContain(shown.toLowerCase());
-        expect(w.find('[data-keyword-bubble]').exists()).toBe(false);
+        expect(w.get('[data-keyword-explanation]').text()).toBe('');
 
         await chip.trigger('click');
 
-        expect(w.get('[data-keyword-bubble]').text()).toContain(KEYWORDS.find((k) => k.id === id).text);
+        expect(w.get('[data-keyword-explanation]').text()).toContain(KEYWORDS.find((k) => k.id === id).text);
     });
 
     it('CAP21_F02_AC03 la palabra clave sale subrayada y es un botón', () => {
@@ -69,11 +79,27 @@ describe('hoja de carta: palabras clave tocables', () => {
         expect(chip.classes()).toContain('underline');
     });
 
-    it('CAP21_F02_AC03 Silencio: tocar «silencia» en Cállate explica el silencio', async () => {
-        const w = sheet(bySlug('callate'));
-        await chips(w)[0].trigger('click');
+    it('CAP21_F02_AC03 Evasión se detecta con su porcentaje', () => {
+        expect(chips(sheet(bySlug('chusom'))).map((c) => c.text())).toEqual(['Evasión 50%']);
+        expect(chips(sheet(bySlug('alexel'))).map((c) => c.text())).toEqual(['Evasión 25%']);
+    });
 
-        expect(w.get('[data-keyword-bubble]').text()).toContain('pierde su texto');
+    it('CAP21_F02_AC03 el contenedor de la explicación está siempre montado y solo cambia su contenido', async () => {
+        const w = sheet(bySlug('auron'));
+        const region = () => w.get('[role="status"]');
+
+        expect(region().text()).toBe('');
+        await chips(w)[0].trigger('click');
+        expect(region().text()).toContain('No recibe daño');
+        await chips(w)[0].trigger('click');
+        expect(region().text()).toBe('');
+    });
+
+    it('CAP21_F02_AC03 una carta sin texto muestra «Sin efecto.»', () => {
+        const w = sheet({ ...bySlug('barbeq'), text: null });
+
+        expect(w.get('[data-card-text]').text()).toBe('Sin efecto.');
+        expect(chips(w)).toHaveLength(0);
     });
 
     it('CAP21_F02_AC03 con dos palabras clave se muestra la explicación de la que se toca', async () => {
@@ -81,17 +107,17 @@ describe('hoja de carta: palabras clave tocables', () => {
         expect(chips(w).map((c) => c.attributes('data-keyword'))).toEqual(['al_entrar', 'silencio']);
 
         await chips(w)[1].trigger('click');
-        expect(w.get('[data-keyword-bubble]').text()).toContain('pierde su texto');
+        expect(w.get('[data-keyword-explanation]').text()).toContain('pierde su texto');
         await chips(w)[0].trigger('click');
-        expect(w.get('[data-keyword-bubble]').text()).toContain('Se activa cuando juegas');
+        expect(w.get('[data-keyword-explanation]').text()).toContain('Se activa cuando juegas');
     });
 
-    it('CAP21_F02_AC03 volver a tocar la palabra cierra la burbuja', async () => {
+    it('CAP21_F02_AC03 volver a tocar la palabra cierra la explicación', async () => {
         const w = sheet(bySlug('auron'));
         await chips(w)[0].trigger('click');
         await chips(w)[0].trigger('click');
 
-        expect(w.find('[data-keyword-bubble]').exists()).toBe(false);
+        expect(w.get('[data-keyword-explanation]').text()).toBe('');
     });
 
     it('CAP21_F02_AC03 una carta sin palabras clave no tiene botones y conserva su texto', () => {

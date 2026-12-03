@@ -46,12 +46,14 @@ onUnmounted(() => document.removeEventListener('keydown', onKey));
                     </template>
                 </p>
                 <p
-                    v-if="explanation"
-                    class="mt-2 border-[3px] border-line bg-panel-2 p-2 text-text"
+                    class="mt-2 text-text"
+                    :class="explanation && 'border-[3px] border-line bg-panel-2 p-2'"
                     role="status"
-                    data-keyword-bubble
+                    data-keyword-explanation
                 >
-                    <span class="font-display text-[11px]">{{ explanation.label }}.</span> {{ explanation.text }}
+                    <template v-if="explanation">
+                        <span class="font-display text-[11px]">{{ explanation.label }}.</span> {{ explanation.text }}
+                    </template>
                 </p>
             </div>
             <div class="col-span-2">
