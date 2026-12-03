@@ -152,18 +152,21 @@ class TutorialTest extends TestCase
     public function test_ca_p22_f01_a_c07_el_tutorial_no_cuenta_ni_da_xp_monedas_ni_logros_de_partida(): void
     {
         $user = $this->player();
-        $coins = $user->coins;
         $match = $this->startTutorial($user);
 
         $done = $this->playAllSteps($user, $match);
 
+        // CAP22-F01-AC07: la partida no da XP, monedas ni logros de partida. El sobre gratis (v0.4/09, CAP22-F01-AC04) sí mueve monedas
+        // (repetidas, `tutorial_reward`) y desbloquea los logros de sobres y de colección (`TutorialPackTest`): aquí solo se excluye lo de la partida.
         $user->refresh();
-        $this->assertSame($coins, $user->coins);
         $this->assertSame(0, $user->xp);
         $this->assertSame(0, $done->xp);
         $this->assertSame(0, $done->reward_coins);
-        $this->assertSame(0, CoinTransaction::where('user_id', $user->id)->count());
-        $this->assertSame(0, DB::table('achievement_user')->where('user_id', $user->id)->count());
+        $reasons = CoinTransaction::where('user_id', $user->id)->pluck('reason')->map(fn ($r) => $r->value)->unique()->all();
+        $this->assertEmpty(array_intersect($reasons, ['match_reward', 'level_up']));
+        $this->assertEmpty(array_diff($reasons, ['tutorial_reward', 'achievement']));
+        $slugs = DB::table('achievement_user')->where('user_id', $user->id)->pluck('achievement_slug')->all();
+        $this->assertEmpty(array_diff($slugs, ['primer_sobre', 'mitad_catalogo']), 'Solo logros de sobres y de colección.');
         $this->assertArrayNotHasKey('reward', $done->last_response);
         $this->assertArrayNotHasKey('achievements', $done->last_response);
         // Ni en victorias y derrotas, ni en el historial, ni en lo que cuenta como partida válida.
