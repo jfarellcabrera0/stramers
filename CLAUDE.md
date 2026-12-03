@@ -43,7 +43,7 @@ Nunca inventes una respuesta a una OQ abierta.
 
 ## Alcance y plazo
 - Quédate en la tarea. Sin refactors ni "ya que estoy".
-- Versión en curso: **v0.3.1**, el cierre de v0.3 (plan en `docs/plan/v0.3.1`), y después **v0.4**, móvil más claro (plan en `docs/plan/v0.4`), y **v0.5**, el experimento del escenario compartido (plan en `docs/plan/v0.5`). v0.1, v0.2, v0.2.1 y v0.3 están terminadas.
+- Versión en curso: **v0.5**, el experimento del escenario compartido (plan en `docs/plan/v0.5`). v0.1, v0.2, v0.2.1, v0.3, v0.3.1 y v0.4 están terminadas.
 - **Despliegue:** la sesión prepara la imagen, los manifiestos y la guía, pero nunca aplica nada al clúster de la persona responsable (ADR-0007). Lo que está en `LATER.md` queda fuera.
 - No preguntes lo que puedes resolver: elige un defecto razonable y declara la suposición.
 - Termina y para.
