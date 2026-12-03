@@ -591,3 +591,31 @@ Formato:
 - Casos sin resolver: el coste en bits de las cartas (círculo con número) no lleva el icono de bits; se deja como está hasta que el diseño lo decida. Los iconos se escalan a 10, 12, 14 y 20 px sobre un mapa de 8×8 (factores no enteros), lo que puede difuminar el píxel: a validar por la persona responsable. Los identificadores siguen el glosario (`atk`, `hp`, `coins`, `bits`, `viewers`).
 - Pendiente de integración: prueba manual a 360 y 390 px con capturas (GAP-004), no hecha en esta sesión.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-078: El orden de los pasos del tutorial, cómo se avanzan los informativos y cuándo se rompe la partida fija
+- Ref: CAP22-F01-AC02, GAP-066
+- Detectado en: v0.4/07 / `resources/js/Game/tutorial/steps.js`, `config/stramers.php`, `resources/js/Game/server/tutorial.js`
+- Hueco: el AC lista bits, jugar una carta, elegir objetivo, atacar con un creador, viewers y pasar turno, pero un creador recién jugado no puede atacar hasta el turno siguiente, así que en un solo turno no caben todos. Tampoco dice qué es «elegir objetivo», cómo avanzan los avisos que no piden acción, ni qué pasa si un cambio del catálogo rompe la partida fija.
+- Defecto aplicado: (1) la partida dura dos turnos del jugador: turno 1 (aviso de bits, jugar a Streamer de 1 bit, pasar turno para que despierte) y turno 3 (jugar Cállate eligiendo al creador rival marcado = elegir objetivo, atacar con Streamer a los viewers rival, aviso de viewers, pasar turno). Es el orden del AC con un «pasar turno» intermedio forzado por la regla de que los creadores entran dormidos. (2) Los pasos son datos de `steps.js`; el servidor solo cuenta los pasos con `allow` (acción) en `state.tutorialStep`; los informativos (bits, viewers) los avanza el navegador con «Siguiente», sin pasar por el servidor. (3) `allow` compara cada clave dada con la acción (`handIndex`, `targets`, `attacker`, `target`, con `uid` y posiciones fijos por la semilla); `legalActions` solo ofrece la del paso y el motor (`cli.js`) la vuelve a comprobar. (4) Si el catálogo, un mazo o la IA cambian, los `uid` y las manos pueden cambiar: `TutorialTest` (Node real, catálogo sembrado) y `steps.test.js` fallan, y el motor se niega a crear la partida si la semilla no hace empezar al jugador. Vitest usa `__tests__/fixture.json` y un test PHP lo compara con la config. (5) Los mazos son de 20 cartas comunes (jugador: 10 distintas ×2, con Cállate; IA: solo creadores) y la semilla fija es `00000000000000000000000000000014`.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-079: La semilla fija solo vive en el estado; la columna `seed` de la partida es propia, y el estado del usuario no se toca
+- Ref: CAP22-F01-AC02, CAP11-F01-AC14, OT-007
+- Detectado en: v0.4/07 / `app/Services/TutorialStarter.php`, `database/migrations/*_add_tutorial_to_users_and_matches.php`
+- Hueco: `matches.seed` es único por jugador (CAP11-F01-AC14); con la semilla fija como valor, un segundo tutorial del mismo jugador (v0.4/08, «repetir») chocaría. Tampoco dice si terminar el tutorial cambia `users.tutorial_status`.
+- Defecto aplicado: (1) el motor usa la semilla de `config('stramers.tutorial.seed')` y la columna `matches.seed` guarda una semilla aleatoria del servidor, así que se puede repetir sin chocar. (2) La migración crea `users.tutorial_status` (`pending` por omisión) y `users.tutorial_rewarded_at`, pero esta unidad no los escribe: marcar completado o saltado es de v0.4/08 y el sobre de v0.4/09. (3) `matches.mode` pasa de `string(6)` a `string(16)` (`tutorial` no cabe en 6 en Postgres); en SQLite el `change()` recrea la tabla, como las migraciones anteriores de `matches` (GAP-062 ya lo advierte para bases locales con datos).
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-080: «Empezar» con otra partida en curso, y el nombre de la ruta
+- Ref: CAP22-F01-AC02, CAP11-F01-AC10, GAP-071
+- Detectado en: v0.4/07 / `app/Http/Controllers/TutorialController.php`, `routes/web.php`
+- Hueco: el AC no dice qué pasa si el jugador pide el tutorial con una partida `started` (solo hay una por jugador), ni cómo se llama la ruta (GAP-071 hace que «Más» muestre «Tutorial» si existe la ruta `tutorial`, que sería un enlace GET).
+- Defecto aplicado: `POST /tutorial` (nombre `tutorial.store`, límite `match`, mismo cerrojo que «Jugar») retoma la partida en curso de cualquier modo, sin crear otra; no hay ruta `tutorial`, así que «Más» sigue sin mostrarlo hasta v0.4/08.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-081: Cómo termina el tutorial y qué se borra con la cuenta
+- Ref: CAP22-F01-AC02, CAP22-F01-AC07, CAP22-F01-AC03
+- Detectado en: v0.4/07 / `app/Services/MatchService.php`, `resources/js/Pages/Match/Play.vue`, `app/Actions/Jetstream/DeleteUser.php`
+- Hueco: el AC habla de «una partida corta» pero no de cómo acaba (la partida fija no llega a un `over`), de la pantalla de fin, ni de las partidas de tutorial de una cuenta que se borra.
+- Defecto aplicado: (1) al hacer el último paso el motor responde `tutorial.done` y el servidor cierra la partida (`finished`, sin `result` ni recompensa; `over` sigue nulo). Si el motor llegara a dar un `over` en tutorial tampoco pasa por `Progression` ni los logros (`givesRewards()` solo es cierto en `single`). (2) La pantalla muestra «¡Tutorial completado!» con «Volver al inicio», sin monedas, XP ni logros. (3) «Saltar tutorial» (CAP22-F01-AC03) no está: es de v0.4/08. (4) `DeleteUser` borra las partidas de tutorial con las de la IA (antes solo `single`), porque `user_id` es nulable desde v0.3 y quedarían huérfanas. (5) La prueba manual a 390 px con capturas (AC06) queda para la persona responsable si esta sesión no tiene navegador.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)

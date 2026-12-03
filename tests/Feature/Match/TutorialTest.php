@@ -115,6 +115,14 @@ class TutorialTest extends TestCase
         $this->assertSame(0, $one->state['firstChannel']);
     }
 
+    public function test_la_configuracion_del_tutorial_es_la_que_prueba_vitest(): void
+    {
+        // Vitest no lee PHP: su partida fija vive en este JSON. Si cambia la config sin él (o al revés), los pasos podrían no valer.
+        $fixture = json_decode(file_get_contents(resource_path('js/Game/tutorial/__tests__/fixture.json')), true);
+
+        $this->assertSame($fixture, config('stramers.tutorial'));
+    }
+
     public function test_semilla_del_tutorial_empieza_el_jugador(): void
     {
         $match = $this->startTutorial($this->player());

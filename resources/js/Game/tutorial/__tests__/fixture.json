@@ -1,0 +1,11 @@
+{
+    "seed": "00000000000000000000000000000014",
+    "player_deck": [
+        "streamer", "otaku", "programador", "tonacho", "andiamo", "hottub", "mldr", "paracetamor", "garmy", "callate",
+        "streamer", "otaku", "programador", "tonacho", "andiamo", "hottub", "mldr", "paracetamor", "garmy", "callate"
+    ],
+    "ai_deck": [
+        "streamer", "otaku", "tonacho", "andiamo", "hottub", "mldr", "paracetamor", "garmy", "programador", "hottub",
+        "streamer", "otaku", "tonacho", "andiamo", "hottub", "mldr", "paracetamor", "garmy", "programador", "hottub"
+    ]
+}

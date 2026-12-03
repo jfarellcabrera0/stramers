@@ -1,8 +1,9 @@
 <script setup>
 import '../../../css/match.css';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { getEcho } from '@/echo';
+import { guideFor } from '@/Game/tutorial/guide.js';
 import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
@@ -14,6 +15,8 @@ import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
+import Coachmark from '@/Components/Tutorial/Coachmark.vue';
+import TutorialDone from '@/Components/Tutorial/TutorialDone.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
 import InvitationNotice from '@/Components/Invitations/InvitationNotice.vue';
 import { syncFromProps } from '@/Components/Invitations/useInvitations.js';
@@ -29,6 +32,7 @@ const props = defineProps({
     steps: { type: Array, default: () => [] }, // primer turno de la IA, paso a paso (CAP11-F01-AC16)
     initialView: { type: Object, default: null }, // lo que se veía antes de ese turno
     difficulty: { type: String, default: 'normal' },
+    tutorial: { type: Object, default: null }, // solo el tutorial: { step, total, done } (CAP22-F01-AC02, v0.4/07)
     turnEndsIn: { type: Number, default: null }, // ms que quedan del turno según la hora del servidor (entre amigos; CAP18-F02-AC04)
     countdownSeconds: { type: Number, default: 15 }, // segundos finales con cuenta atrás
     channel: { type: Number, default: 0 }, // mi canal: 0 contra la IA; 0 o 1 entre amigos
@@ -56,6 +60,10 @@ const presence = usePresence({
     beat: async () => (await window.axios.post(route('match.heartbeat', props.matchId))).data, echo: props.friend ? getEcho() : null, userId,
     matchId: props.matchId, initialAway: props.rivalAway, resync: m.resync, enabled: props.friend,
 });
+// Tutorial: los avisos informativos del paso se pasan con «Siguiente»; el paso de acción lo impone el servidor, no el aviso.
+const introSeen = ref(0);
+watch(() => m.tutorial.value?.step, () => (introSeen.value = 0));
+const guide = computed(() => (m.ui.busy || m.ui.anim ? null : guideFor(m.tutorial.value, introSeen.value, !!m.ui.sel)));
 const me = props.channel;
 const st = computed(() => m.state.value);
 const arts = props.arts;
@@ -115,7 +123,7 @@ const askRematch = () => {
 const back = () => router.visit(route('menu'));
 // «Salir» (CAP21-F02-AC01): con la partida en curso pide confirmar; salir no la termina, queda `started` y se retoma (CAP11-F01-AC10).
 const confirmExit = ref(false);
-const exit = () => (st.value.over ? back() : (confirmExit.value = true));
+const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmExit.value = true));
 </script>
 
 <template>
@@ -127,7 +135,7 @@ const exit = () => (st.value.over ? back() : (confirmExit.value = true));
                 <button class="btn exit" data-testid="exit" @click="exit"><PixelIcon name="exit" :size="16" />Salir</button>
                 <div class="top-title">
                     <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
-                    <div class="sub">{{ friend ? `Tú contra ${rivalLabel}` : 'Tú contra la IA' }}</div>
+                    <div class="sub">{{ tutorial ? 'Tutorial' : friend ? `Tú contra ${rivalLabel}` : 'Tú contra la IA' }}</div>
                 </div>
                 <button class="btn sound" :aria-pressed="m.sfxOn.value" aria-label="Sonido" :title="m.sfxOn.value ? 'Sonido activado' : 'Sonido desactivado'" data-testid="sound" @click="m.toggleSound">
                     <PixelIcon :name="m.sfxOn.value ? 'sound' : 'mute'" :size="20" />
@@ -222,6 +230,8 @@ const exit = () => (st.value.over ? back() : (confirmExit.value = true));
             </div>
         </CardPeek>
 
+        <Coachmark v-if="guide" :highlight="guide.highlight" :text="guide.text" :next="guide.next" @next="introSeen++" />
+        <TutorialDone v-if="m.tutorial.value?.done" @back="back" />
         <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :rival-deleted="rivalDeleted" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
         <InvitationNotice v-if="friend && st.over" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
