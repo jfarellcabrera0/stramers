@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import { spriteGrid } from '@/Components/Card/sprite';
 
 // Resumen del jugador en una sola tarjeta (CAP20-F01-AC01): avatar, nick, nivel con barra, monedas y mazo seleccionado.
@@ -40,7 +41,7 @@ const cells = computed(() =>
             </div>
         </div>
         <p class="mt-3 flex flex-wrap gap-2">
-            <Chip class="!text-coin" data-testid="coins">Monedas: {{ coins }}</Chip>
+            <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coins" :size="16" />Monedas: {{ coins }}</Chip>
             <Chip data-testid="record">V {{ record.wins }} · D {{ record.losses }}</Chip>
             <Chip data-testid="selected-deck">{{ selectedDeck ? `Mazo: ${selectedDeck}` : 'Sin mazo seleccionado' }}</Chip>
         </p>

@@ -13,6 +13,7 @@
   --muted: #9aa1c2;
   --live: #ff3b5c;
   --coin: #36d6c3;
+  --bits: #36d6c3;
   --chat-bg: #0b0e1a;
   --ok: #3fc47a;
   --c-streamer: #9b6bff;
@@ -275,6 +276,7 @@
   --live: #d64545;
   --ok: #7ac74f;
   --coin: #4fb8a8;
+  --bits: #4fb8a8;
   --chat-bg: #1a1724;
   --c-streamer: #8a5cc7;
   --c-youtuber: #c94b4b;
@@ -460,8 +462,6 @@
 
 .match .kw.bad { color: var(--live) !important; }
 
-.match .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
 .match .inspect { flex: 0 1 auto; display: flex; gap: 10px; align-items: flex-start; min-width: 0; min-height: 60px; }
 
 .match .inspect .card { width: 136px; min-height: 204px; flex: none; }
@@ -567,9 +567,6 @@
   .match .sub { display: none; }
   .match .logo { font-size: 13px; text-shadow: 2px 2px 0 var(--live); gap: 6px; }
   .match .live-dot { font-size: 6px; padding: 4px; }
-  .match .top-actions { flex-wrap: nowrap; gap: 6px; }
-  .match .top-actions .btn { font-size: 8px; padding: 8px; min-height: 38px; white-space: nowrap; box-shadow: 2px 2px 0 var(--shadow); }
-  .match .lg-only { display: none; }
   .match .float.banner { font-size: 13px; padding: 10px 14px; }
   .match .float.cast { font-size: 10px; padding: 8px 10px; max-width: 80vw; white-space: normal; text-align: center; }
   .match .table { padding: 6px; gap: 6px; box-shadow: 3px 3px 0 var(--shadow); }
@@ -624,7 +621,6 @@
 
 @media (max-width: 380px) {
   .match .live-dot { display: none; }
-  .match .top-actions .btn { padding: 8px 6px; font-size: 7px; }
   .match .status .hint { font-size: 14px; }
   .match #endTurn { font-size: 8px; padding: 8px 6px; }
   .match .meta { font-size: 13px; }
@@ -632,7 +628,19 @@
   .match .portrait .crowd .viewer { width: 6px; height: 9px; }
 }
 
-/* Volver al menú: bajo la partida, a todo el ancho en el móvil. */
-.match .foot { display: flex; }
-.match .foot .btn { min-height: 44px; }
-@media (max-width: 600px) { .match .foot .btn { flex: 1; } }
+/* v0.4/05: cabecera mínima, iconos únicos y confirmación de salida (CAP21-F02). */
+.match header.top .top-title { flex: 1 1 0; min-width: 0; }
+.match header.top .logo { flex-wrap: wrap; }
+.match header.top .btn.exit, .match header.top .btn.sound { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; flex: none; }
+.match .exit-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; padding: 8px; background: var(--panel); border: 3px solid var(--live); box-shadow: 3px 3px 0 var(--shadow); }
+.match .exit-confirm p { flex: 1 1 100%; margin: 0; font-size: 18px; }
+.match .exit-confirm .btn { min-height: 44px; }
+.match .card .stat { gap: 3px; }
+.match .card .stat svg, .match .portrait .count svg, .match .chip.bits svg { flex: none; vertical-align: middle; }
+.match .portrait .count svg { color: var(--ok); }
+.match .chat-head .viewers { display: inline-flex; align-items: center; gap: 4px; }
+.match .chip.bits svg { color: var(--bits); }
+@media (max-width: 600px) {
+  .match header.top .btn.exit { font-size: 9px; padding: 8px; }
+  .match .board .card .stat svg { width: 8px; height: 8px; }
+}

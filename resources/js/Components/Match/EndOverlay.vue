@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 
 // Fin de la partida: resultado (victoria, derrota o empate) y los botones «Otra partida» y «Volver al menú».
 const props = defineProps({
@@ -42,10 +43,10 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
                 <span class="float banner level-up" data-testid="level-up">¡Nivel {{ levelUp.level }}!</span>
             </p>
             <p v-if="levelUp?.levels?.length > 1" class="reward"><span class="chip" data-testid="level-up-count">Has subido {{ levelUp.levels.length }} niveles</span></p>
-            <p v-if="levelUp?.coins > 0" class="reward"><span class="chip coin" data-testid="level-up-coins">+{{ levelUp.coins }} {{ levelUp.coins === 1 ? 'moneda' : 'monedas' }} por subir de nivel</span></p>
+            <p v-if="levelUp?.coins > 0" class="reward"><span class="chip coin" data-testid="level-up-coins"><PixelIcon name="coins" :size="16" />+{{ levelUp.coins }} {{ levelUp.coins === 1 ? 'moneda' : 'monedas' }} por subir de nivel</span></p>
             <p v-for="a in achievements" :key="a.slug" class="reward"><span class="chip coin" data-testid="achievement">Logro: {{ a.name }} (+{{ a.reward }})</span></p>
             <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
-            <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins">+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
+            <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins"><PixelIcon name="coins" :size="16" />+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
             <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>
             <p v-if="error" class="reward" data-testid="rematch-error" role="alert">{{ error }}</p>
             <p v-if="friend && rivalDeleted" data-testid="rematch-unavailable" style="color: var(--muted)">Jugador eliminado: no se puede pedir la revancha</p>
