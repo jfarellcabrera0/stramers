@@ -106,7 +106,11 @@ class TutorialTest extends TestCase
         // Mismas manos, mismos mazos y mismo azar para todos; la semilla fija no sale de la vista.
         $this->assertSame($one->last_response['view'], $two->last_response['view']);
         $this->assertSame('streamer', $one->last_response['view']['channels'][0]['hand'][2]['id']);
-        $this->assertSame(config('stramers.tutorial.seed'), $one->state['seed'] ? config('stramers.tutorial.seed') : null);
+        // El azar del motor es el mismo (semilla fija); la columna `seed` es propia de cada partida y distinta (GAP-079).
+        $this->assertSame($one->state['seed'], $two->state['seed']);
+        $this->assertSame($one->state['rng'], $two->state['rng']);
+        $this->assertNotSame($one->seed, $two->seed);
+        $this->assertNotSame(config('stramers.tutorial.seed'), $one->seed);
         $this->assertSame('normal', $one->difficulty);
         $this->assertNull($one->deck_id);
         $this->assertSame([self::PLAY_STEPS[0]], array_values(array_filter($one->last_response['legalActions'], fn ($x) => $x['type'] === 'play' && $x['handIndex'] === 2)));

@@ -1,4 +1,4 @@
-// Qué aviso toca mostrar ahora (CAP22-F01-AC02): primero los informativos del paso (con «Siguiente», solo en el navegador), después
+// Qué aviso del tutorial toca mostrar ahora (CAP22-F01-AC02): primero los informativos del paso (con «Siguiente», solo en el navegador), después
 // el aviso de la acción y, si ya se eligió la carta o el creador y falta el objetivo, el aviso de elegirlo (`pick`).
 import { stepAt } from './steps.js';
 
@@ -8,7 +8,7 @@ import { stepAt } from './steps.js';
  * @param {boolean} picking hay una carta o un creador elegido, a la espera del objetivo
  * @returns {{highlight: string, text: string, next: boolean}|null}
  */
-export function guideFor(tutorial, introSeen, picking) {
+export function coachFor(tutorial, introSeen, picking) {
     if (!tutorial || tutorial.done) return null;
     const { step, intro } = stepAt(tutorial.step);
     if (introSeen < intro.length) return { highlight: intro[introSeen].highlight, text: intro[introSeen].text, next: true };

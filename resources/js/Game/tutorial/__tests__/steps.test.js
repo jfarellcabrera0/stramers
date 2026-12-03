@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import cards from '../../../../../database/data/cartas.json';
-import { guideFor } from '../guide.js';
+import { coachFor } from '../coach.js';
 import { placeBubble, selectorFor } from '../placement.js';
 import { ACTION_STEPS, allows, STEPS, stepAt } from '../steps.js';
 import fixture from './fixture.json';
@@ -57,12 +57,12 @@ describe('pasos guiados del tutorial', () => {
         expect(stepAt(ACTION_STEPS.length).step).toBeNull();
 
         const t = { step: 0, done: false };
-        expect(guideFor(t, 0, false)).toMatchObject({ highlight: 'bits', next: true });
-        expect(guideFor(t, 1, false)).toMatchObject({ highlight: 'hand:2', next: false });
-        expect(guideFor({ step: 3, done: false }, 0, false)).toMatchObject({ highlight: 'unit:50', next: false });
-        expect(guideFor({ step: 3, done: false }, 0, true)).toMatchObject({ highlight: 'rival-viewers' }); // elegir objetivo
-        expect(guideFor({ step: 5, done: true }, 0, false)).toBeNull();
-        expect(guideFor(null, 0, false)).toBeNull();
+        expect(coachFor(t, 0, false)).toMatchObject({ highlight: 'bits', next: true });
+        expect(coachFor(t, 1, false)).toMatchObject({ highlight: 'hand:2', next: false });
+        expect(coachFor({ step: 3, done: false }, 0, false)).toMatchObject({ highlight: 'unit:50', next: false });
+        expect(coachFor({ step: 3, done: false }, 0, true)).toMatchObject({ highlight: 'rival-viewers' }); // elegir objetivo
+        expect(coachFor({ step: 5, done: true }, 0, false)).toBeNull();
+        expect(coachFor(null, 0, false)).toBeNull();
     });
 });
 
@@ -85,9 +85,28 @@ describe('avisos a 390 px', () => {
         expect(place.top + place.height).toBeLessThanOrEqual(viewport.height);
     });
 
+    it('CAP22_F01_AC06 si no cabe por ningún lado, la burbuja se recorta pero ni tapa lo señalado ni se sale de la pantalla', () => {
+        const target = { top: 100, left: 20, width: 350, height: 460 };
+        const place = placeBubble(target, { width: 358, height: 140 }, viewport);
+
+        expect(place.height).toBeLessThan(140);
+        expect(overlap({ ...place }, target)).toBe(false);
+        expect(place.top).toBeGreaterThanOrEqual(0);
+        expect(place.top + place.height).toBeLessThanOrEqual(viewport.height);
+    });
+
     it('CAP22_F01_AC06 elige arriba si abajo no cabe', () => {
         expect(placeBubble({ top: 560, left: 100, width: 80, height: 100 }, bubble, viewport).side).toBe('above');
         expect(placeBubble({ top: 70, left: 12, width: 366, height: 60 }, bubble, viewport).side).toBe('below');
+    });
+
+    it('CAP22_F01_AC06 los textos caben en 2 líneas a 390 px y usan los términos del glosario', () => {
+        for (const step of STEPS) {
+            for (const text of [step.text, step.pick?.text].filter(Boolean)) {
+                expect(text.length).toBeLessThanOrEqual(60);
+                expect(text).not.toMatch(/energía|maná|hype|\bvida\b|guía/i); // sinónimos prohibidos de Bits, Viewers y Tutorial
+            }
+        }
     });
 
     it('CAP22_F01_AC02 cada paso señala algo que existe en la pantalla (selectores)', () => {

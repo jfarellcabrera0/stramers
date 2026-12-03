@@ -54,7 +54,10 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const turnTime = useTurnTime({ countdown: initial.countdownSeconds ?? 15, onTick: () => sound.play('tick') });
 
     const s = () => state.value;
-    const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
+    // Con el turno y sin nada en vuelo. «Hay acciones legales» y no «hay `endTurn`»: en el tutorial el servidor solo ofrece la acción del
+    // paso (CAP22-F01-AC02), que puede ser jugar una carta o atacar. Fuera del tutorial `endTurn` siempre está si es mi turno: no cambia.
+    const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.length > 0;
+    const canEndTurn = () => myTurn() && legal.value.some((a) => a.type === 'endTurn');
 
     const input = useTableInput({ state, legal, ui, compact, myTurn, dispatch, root, channel: me });
     const viewers = computed(() => s().channels.map((ch) => Math.max(0, ch.viewers)));
@@ -204,7 +207,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     let stopListening = () => {};
     const poll = createSeqPoll({ fetchSeq: () => fetchSeq(), seq: () => seq, resync: () => feed.resync(), active: () => !s().over, busy: () => ui.busy });
 
-    const endTurn = () => myTurn() && dispatch({ type: 'endTurn' });
+    const endTurn = () => canEndTurn() && dispatch({ type: 'endTurn' });
 
     const toggleSound = () => (sfxOn.value = sound.toggle());
 
@@ -230,7 +233,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, turnTime, tutorial, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
+        state, ui, turnTime, tutorial, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, endTurn, sendChat, toggleSound,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,

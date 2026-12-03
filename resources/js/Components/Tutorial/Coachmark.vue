@@ -13,35 +13,39 @@ const props = defineProps({
 defineEmits(['next']);
 
 const bubble = ref(null);
+const textEl = ref(null);
 const box = reactive({ found: false, top: 0, left: 0, width: 0, height: 0 });
-const place = reactive({ side: 'below', top: 0, left: 0, width: 0, arrowLeft: 0, ready: false });
+const place = reactive({ side: 'below', top: 0, left: 0, width: 0, height: 0, arrowLeft: 0, ready: false });
 let frame = 0;
 let timer = 0;
 
-function measure() {
+const PADDING = 28; // relleno y borde verticales de la burbuja
+
+/** @param {boolean} reveal traer lo señalado a la vista: solo al cambiar de paso, no en cada medida (la pantalla no se mueve sola) */
+function measure(reveal = false) {
     const el = document.querySelector(selectorFor(props.highlight));
     if (!el) {
         box.found = false;
 
         return;
     }
-    // Lo señalado se trae a la vista antes de medir: el aviso se lee sin desplazar la pantalla a mano.
-    el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (reveal === true) el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     const r = el.getBoundingClientRect();
     Object.assign(box, { found: true, top: r.top, left: r.left, width: r.width, height: r.height });
-    const own = bubble.value?.getBoundingClientRect();
+    // Altura natural del texto (sin recortar), para que el recorte por falta de sitio no se vuelva a medir como la altura de verdad.
+    const natural = Math.max(textEl.value?.scrollHeight || 0, props.next ? 44 : 0) + PADDING;
     const viewport = { width: window.innerWidth, height: window.innerHeight };
-    Object.assign(place, placeBubble(box, { width: own?.width || 320, height: own?.height || 80 }, viewport), { ready: true });
+    Object.assign(place, placeBubble(box, { width: bubble.value?.getBoundingClientRect().width || 320, height: natural || 80 }, viewport), { ready: true });
 }
 
-const schedule = () => {
+const schedule = (reveal = false) => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(measure);
+    frame = requestAnimationFrame(() => measure(reveal));
 };
 
-watch(() => [props.highlight, props.text, props.next], () => nextTick(schedule));
+watch(() => [props.highlight, props.text, props.next], () => nextTick(() => schedule(true)));
 onMounted(() => {
-    schedule();
+    schedule(true);
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, true);
     timer = window.setInterval(measure, 400); // la mesa se mueve (cartas que entran, animaciones): se vuelve a medir
@@ -59,9 +63,9 @@ onBeforeUnmount(() => {
         <div v-if="box.found" class="spot" :style="{ top: `${box.top - 4}px`, left: `${box.left - 4}px`, width: `${box.width + 8}px`, height: `${box.height + 8}px` }" data-testid="coach-spot"></div>
         <div
             ref="bubble" class="bubble" :class="place.side" data-testid="coach-bubble" role="status"
-            :style="{ top: `${place.top}px`, left: `${place.left}px`, width: `${place.width || 320}px`, visibility: place.ready ? 'visible' : 'hidden' }"
+            :style="{ top: `${place.top}px`, left: `${place.left}px`, width: `${place.width || 320}px`, height: place.height ? `${place.height}px` : undefined, visibility: place.ready ? 'visible' : 'hidden' }"
         >
-            <p class="text">{{ text }}</p>
+            <p ref="textEl" class="text" :style="{ maxHeight: place.height ? `${Math.max(place.height - 28, 0)}px` : undefined }">{{ text }}</p>
             <button v-if="next" type="button" class="btn primary" data-testid="coach-next" @click="$emit('next')">Siguiente</button>
             <span class="arrow" :style="{ left: `${place.arrowLeft}px` }" aria-hidden="true"></span>
         </div>
@@ -74,9 +78,10 @@ onBeforeUnmount(() => {
 .bubble {
     position: fixed; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 12px; pointer-events: auto;
     background: var(--panel, #181c2e); color: var(--text, #eef0fa); border: 2px solid var(--bits, #36d6c3); border-radius: 10px;
-    font-size: 16px; line-height: 1.25; max-height: 40vh; overflow: auto;
+    font-size: 16px; line-height: 1.25;
 }
-.text { margin: 0; flex: 1; }
+/* El recorte (si no cabe) es del texto, no de la burbuja: así la flecha, que sale por fuera, no se corta. */
+.text { margin: 0; flex: 1; min-height: 0; overflow: auto; }
 .bubble .btn { min-width: 44px; min-height: 44px; flex: none; }
 .arrow { position: absolute; width: 12px; height: 12px; background: var(--panel, #181c2e); transform: translateX(-50%) rotate(45deg); border: 2px solid var(--bits, #36d6c3); }
 .below .arrow { top: -8px; border-right: 0; border-bottom: 0; }

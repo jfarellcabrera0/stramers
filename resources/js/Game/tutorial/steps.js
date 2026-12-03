@@ -11,7 +11,7 @@
 // La semilla y los mazos fijos de `config/stramers.php` (`tutorial.*`) hacen que `handIndex` y los `uid` de aquí sean siempre los
 // mismos. `Game/tutorial/__tests__/steps.test.js` y `TutorialTest.php` comprueban que la partida fija llega al final con ellos (GAP-078).
 export const STEPS = [
-    { id: 'bits', highlight: 'bits', text: 'Tus bits son tu energía: cada carta cuesta bits y ganas uno más cada turno.', allow: null },
+    { id: 'bits', highlight: 'bits', text: 'Los bits se gastan en cartas. Ganas 1 más cada turno.', allow: null },
     {
         id: 'play', highlight: 'hand:2', text: 'Juega a Streamer: cuesta 1 bit.', allow: { type: 'play', handIndex: 2, targets: [] },
     },
@@ -32,7 +32,7 @@ export const STEPS = [
         allow: { type: 'attack', attacker: 50, target: 'face' },
         pick: { highlight: 'rival-viewers', text: 'Ataca a los viewers del rival.' },
     },
-    { id: 'viewers', highlight: 'rival-viewers', text: 'Los viewers son tu vida: a 0 pierdes el directo. Los del rival han bajado.', allow: null },
+    { id: 'viewers', highlight: 'rival-viewers', text: 'Los viewers del rival han bajado. A 0, pierde.', allow: null },
     {
         id: 'end', highlight: 'end-turn', text: 'Pasa el turno para terminar el tutorial.', allow: { type: 'endTurn' },
     },

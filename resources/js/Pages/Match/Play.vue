@@ -3,7 +3,7 @@ import '../../../css/match.css';
 import { computed, ref, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { getEcho } from '@/echo';
-import { guideFor } from '@/Game/tutorial/guide.js';
+import { coachFor } from '@/Game/tutorial/coach.js';
 import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
@@ -63,7 +63,8 @@ const presence = usePresence({
 // Tutorial: los avisos informativos del paso se pasan con «Siguiente»; el paso de acción lo impone el servidor, no el aviso.
 const introSeen = ref(0);
 watch(() => m.tutorial.value?.step, () => (introSeen.value = 0));
-const guide = computed(() => (m.ui.busy || m.ui.anim ? null : guideFor(m.tutorial.value, introSeen.value, !!m.ui.sel)));
+// Sin aviso mientras algo se mueve o la hoja de carta está abierta (en móvil tocar una carta la abre y el aviso la oscurecería).
+const coach = computed(() => (m.ui.busy || m.ui.anim || m.ui.peek ? null : coachFor(m.tutorial.value, introSeen.value, !!m.ui.sel)));
 const me = props.channel;
 const st = computed(() => m.state.value);
 const arts = props.arts;
@@ -176,7 +177,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                             <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
                             <TurnCountdown v-if="m.turnTime.visible.value" :seconds="m.turnTime.seconds.value" :mine="st.cur === me" />
-                            <div><button id="endTurn" class="btn primary" :disabled="!m.myTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
+                            <div><button id="endTurn" class="btn primary" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
                         </div>
                         <div class="inspect" aria-live="polite">
                             <template v-if="inspectUnit">
@@ -230,7 +231,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
             </div>
         </CardPeek>
 
-        <Coachmark v-if="guide" :highlight="guide.highlight" :text="guide.text" :next="guide.next" @next="introSeen++" />
+        <Coachmark v-if="coach" :highlight="coach.highlight" :text="coach.text" :next="coach.next" @next="introSeen++" />
         <TutorialDone v-if="m.tutorial.value?.done" @back="back" />
         <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :rival-deleted="rivalDeleted" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
         <InvitationNotice v-if="friend && st.over" />
