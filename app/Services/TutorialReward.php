@@ -9,7 +9,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Da a una cuenta, la primera vez que completa el tutorial, un sobre Normal gratis. Marcar `tutorial_status` es de v0.4/08; aquí solo se abre un sobre Normal gratis (v0.4/09, CAP22-F01-AC04, GAP-084).
+ * Da a una cuenta, la primera vez que completa el tutorial, un sobre Normal gratis (v0.4/09, CAP22-F01-AC04, GAP-084). Marcar
+ * `tutorial_status` es de v0.4/08, no de aquí.
  *
  * Se llama desde `MatchService`, dentro de la transacción que cierra la partida y con la fila del jugador ya bloqueada (orden de
  * bloqueos: jugador y luego partida). Que sea una sola vez por cuenta no depende de la memoria ni del bloqueo, sino de un UPDATE

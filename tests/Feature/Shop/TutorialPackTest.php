@@ -292,8 +292,9 @@ class TutorialPackTest extends TestCase
         $user = $this->player();
         $match = $this->startTutorial($user);
         $this->playUntilLastStep($user, $match);
-        // El tutorial usa el catálogo guardado en la partida; solo el sorteo del sobre mira `obtainable`.
-        Card::query()->update(['obtainable' => false]);
+        // El tutorial usa el catálogo guardado en la partida; solo el sorteo del sobre mira `obtainable`. Con solo épicas y legendarias
+        // obtenibles, un Súper o un Mega sí sacarían cartas: que el del tutorial no lo haga fija que es un Normal (CAP22-F01-AC04).
+        Card::query()->whereNotIn('rarity', ['epica', 'legendaria'])->update(['obtainable' => false]);
 
         $response = $this->act($user, $match, 5, self::STEPS[4])->assertOk();
 
@@ -301,6 +302,18 @@ class TutorialPackTest extends TestCase
         $this->assertSame(MatchStatus::Finished, $match->fresh()->status);
         $fresh = $user->fresh();
         $this->assertNull($fresh->tutorial_rewarded_at, 'Al repetirlo se podrá dar (GAP-084).');
+    }
+
+    public function test_ca_p22_f01_a_c04_el_sobre_es_el_normal_y_no_otro(): void
+    {
+        // Con solo comunes obtenibles un Mega no tendría de dónde sacar (sus rarezas son rara, épica y legendaria): el sobre es un Normal.
+        $user = $this->player();
+        Card::query()->where('rarity', '!=', 'comun')->update(['obtainable' => false]);
+
+        $response = $this->complete($user, $this->startTutorial($user));
+
+        $this->assertSame('Normal', $response->json('tutorialPack.pack'));
+        $this->assertSame(['comun'], array_values(array_unique(array_column($response->json('tutorialPack.cards'), 'rarity'))));
     }
 
     public function test_el_sobre_gratis_con_todo_repetido_respeta_el_tope_de_500_del_normal(): void
