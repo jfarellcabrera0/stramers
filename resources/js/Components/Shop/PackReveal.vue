@@ -10,6 +10,7 @@ const props = defineProps({
     pack: { type: String, required: true },
     cards: { type: Array, required: true },
     balance: { type: Number, required: true },
+    closable: { type: Boolean, default: true }, // sin «Continuar» cuando lo cierra quien lo aloja (el tutorial, CAP22-F01-AC04)
 });
 
 const emit = defineEmits(['close']);
@@ -70,7 +71,7 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
 
         <div v-if="finished" class="mt-4" data-testid="final">
             <p class="text-muted">Saldo: <span class="text-coin" data-testid="balance">{{ balance }}</span> monedas</p>
-            <div class="mt-3">
+            <div v-if="closable" class="mt-3">
                 <PixelButton primary @click="emit('close')">Continuar</PixelButton>
             </div>
         </div>

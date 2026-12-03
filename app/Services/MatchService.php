@@ -31,6 +31,7 @@ class MatchService
         private readonly TurnDeadline $deadlines,
         private readonly TurnTimeouts $timeouts,
         private readonly RivalNotifier $notifier,
+        private readonly TutorialReward $tutorialReward,
     ) {}
 
     /**
@@ -185,9 +186,28 @@ class MatchService
             $values += ['status' => MatchStatus::Finished->value, 'turns' => min($result['view']['turn'], self::MAX_TURNS), 'finished_at' => now()];
         }
 
+        // Fin del tutorial: el cierre de la partida y el sobre gratis (una sola vez por cuenta) van en la misma transacción (GAP-084).
+        $tutorialDone = $match->isTutorial() && ($result['tutorial']['done'] ?? false) && $match->user_id !== null;
+
         // Sin fin de partida, UPDATE condicional a secas. Con fin, el UPDATE y la recompensa van en la misma transacción
         // y solo cobra quien gana el UPDATE (GAP-016, GAP-022): la petición que pierde la carrera no cobra.
-        if ($result['over'] === null || ! $match->givesRewards()) { // las de amigos y el tutorial no dan recompensas (ADR-0008, CAP22-F01-AC07)
+        if ($tutorialDone) {
+            $saved = DB::transaction(function () use ($match, $values, &$response) {
+                // Mismo orden de bloqueos que el fin de una partida: primero la fila del jugador, luego la partida.
+                User::query()->whereKey($match->user_id)->lockForUpdate()->value('id');
+
+                $saved = $this->conditionalUpdate($match, $values);
+                if ($saved === 1) {
+                    $pack = $this->tutorialReward->complete(User::findOrFail($match->user_id));
+                    if ($pack !== null) { // solo en esta respuesta, nunca antes; el reintento del último seq devuelve el mismo sobre
+                        $response['tutorialPack'] = $pack;
+                        GameMatch::whereKey($match->id)->update(['last_response' => json_encode($response)]);
+                    }
+                }
+
+                return $saved;
+            });
+        } elseif ($result['over'] === null || ! $match->givesRewards()) { // las de amigos y el tutorial no dan recompensas (ADR-0008, CAP22-F01-AC07)
             $saved = $this->conditionalUpdate($match, $values);
         } else {
             $saved = DB::transaction(function () use ($match, $values, &$response) {

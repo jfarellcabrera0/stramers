@@ -46,6 +46,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const reward = ref(initial.reward ?? null); // monedas del fin de partida (CAP11-F02): llegan con la respuesta del fin
 
     const tutorial = ref(initial.tutorial ?? null); // solo en el tutorial: { step, total, done } (CAP22-F01-AC02)
+    const tutorialPack = ref(initial.tutorialPack ?? null); // sobre Normal gratis, solo en la respuesta que cierra el tutorial la primera vez (CAP22-F01-AC04)
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
@@ -108,6 +109,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         if (response.view.over) turnTime.set(null);
         else if (response.turnEndsIn !== undefined) turnTime.set(response.turnEndsIn);
         if (response.tutorial) tutorial.value = response.tutorial;
+        if (response.tutorialPack) tutorialPack.value = response.tutorialPack;
         if (response.reward) reward.value = response.reward;
         if (response.xp != null) xp.value = response.xp;
         if (response.levelUp) levelUp.value = response.levelUp;
@@ -233,7 +235,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, turnTime, tutorial, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, endTurn, sendChat, toggleSound,
+        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, endTurn, sendChat, toggleSound,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,

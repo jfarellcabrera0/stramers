@@ -69,8 +69,10 @@ class UnlockAchievements
     {
         return match ($trigger['type']) {
             'create_deck' => true,
-            'open_pack' => CoinTransaction::where('user_id', $user->id)
-                ->where('reason', CoinReason::PackPurchase->value)->count() >= $trigger['count'],
+            // El sobre gratis del tutorial no cobra, así que no deja movimiento de compra: cuenta como un sobre abierto por su marca
+            // de cobro (OQ-030, CAP22-F01-AC07, GAP-084).
+            'open_pack' => CoinTransaction::where('user_id', $user->id)->where('reason', CoinReason::PackPurchase->value)->count()
+                + (User::whereKey($user->id)->whereNotNull('tutorial_rewarded_at')->exists() ? 1 : 0) >= $trigger['count'],
             'make_friend' => Friendship::where('user_id', $user->id)->count() >= $trigger['count'],
             'catalog_share' => $share >= $trigger['share'],
         };

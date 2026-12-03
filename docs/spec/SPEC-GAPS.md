@@ -633,3 +633,17 @@ Formato:
 - Hueco: la unidad pide que los textos se usen «en la hoja y en las reglas», pero la app aún no tiene pantalla de reglas (solo el glosario del prototipo).
 - Defecto aplicado: los textos viven solo en `keywords.js`, listos para que una pantalla de reglas los importe; hoy solo los usa la hoja de carta. No se crea pantalla nueva.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-084: Cuándo cuenta «completar», qué pasa si el sobre no se puede abrir y cómo cuenta para el logro
+- Ref: CAP22-F01-AC04, CAP22-F01-AC07, OQ-030, CAP05-F02-AC09
+- Detectado en: v0.4/09 / `app/Services/TutorialReward.php`, `app/Services/MatchService.php`, `app/Listeners/UnlockAchievements.php`
+- Hueco: el AC dice «sobre Normal gratis, una vez por cuenta» pero no define cuándo se da por completado, qué pasa con quien saltó antes, si el sobre falla (sin cartas obtenibles o error) ni cómo el sobre, que no cobra, cuenta para «Primer sobre» (que se contaba por movimientos `pack_purchase`).
+- Defecto aplicado: (1) completar es el fin con `tutorial.done`; en esa misma transacción (jugador y luego partida) un UPDATE condicional a `users.tutorial_rewarded_at IS NULL` fija `tutorial_status=completed` y la marca, y solo quien lo gana abre el sobre Normal con `PackOpener::openFree`; el resto (repetir, dos pestañas, reintento) queda como completado sin sobre. (2) Quien saltó antes (`skipped`) y nunca cobró recibe el sobre la primera vez que completa. (3) Si el sobre lanza una excepción, todo se deshace y el mismo envío puede repetirse (la partida sigue en el paso 5). Si no hay cartas obtenibles (`EmptyPool`), el tutorial se cierra, se quita la marca de cobro y el sobre se dará al completarlo de nuevo. (4) El sobre se guarda en `last_response.tutorialPack` (misma forma que la tienda): solo existe en la respuesta del fin, el reintento la devuelve igual y al recargar la pantalla de fin se vuelve a revelar. (5) Repetidas con motivo `tutorial_reward` y los valores de `duplicate_coins` (como mucho 500 en el Normal); sin movimiento `pack_purchase`. (6) `UnlockAchievements` cuenta `open_pack` como compras más uno si `tutorial_rewarded_at` no es nulo (OQ-030); la ruta no estaba entre las de la unidad y es el cambio mínimo para el logro. (7) El saldo de la respuesta no incluye las 100 monedas del logro, que se abonan tras el commit.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-085: Revelado del sobre del tutorial dentro de la pantalla de fin
+- Ref: CAP22-F01-AC04, CAP22-F01-AC06
+- Detectado en: v0.4/09 / `resources/js/Components/Tutorial/TutorialDone.vue`, `resources/js/Components/Shop/PackReveal.vue`
+- Hueco: «el revelado de siempre» no dice dónde se muestra en el tutorial ni si «Continuar» sigue existiendo.
+- Defecto aplicado: `TutorialDone` aloja `PackReveal` (nueva prop `closable=false`, sin «Continuar») bajo «Tu regalo», con «Volver al inicio» siempre visible; el diálogo hace scroll si no cabe. Prueba manual a 390 px con capturas pendiente de la persona responsable (GAP-004).
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
