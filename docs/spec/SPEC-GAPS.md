@@ -5,6 +5,7 @@ Los anota quien implementa cuando la spec no dice algo que el código necesita. 
 Formato:
 
 ```markdown
+
 ## GAP-001: <título corto>
 - Ref: CAP01-F02-AC03
 - Detectado en: <unidad> / <ruta:línea>
@@ -103,6 +104,7 @@ Formato:
 - Hueco: la spec no dice si un fallo al desbloquear un logro debe deshacer la operación que lo causó (compra de sobre, mazo, amistad), ni en qué momentos se evalúan «mitad del catálogo» y «catálogo completo».
 - Defecto aplicado: los eventos se emiten tras el commit y el listener captura y reporta (`report()`) cualquier fallo, de modo que la operación original nunca se deshace; el logro no concedido se evalúa de nuevo en el siguiente evento del mismo tipo. Los logros de colección se evalúan solo al abrir un sobre (única vía de ganar cartas en v0.2), sobre las cartas obtenibles sin invocaciones; el kit inicial no los evalúa. «Primer amigo» se concede a los dos jugadores.
 - Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
+
 ## GAP-025: El catálogo actual ya cumple los rangos de equilibrio; v0.2/08 no cambia ninguna carta
 - Ref: CAP12-F02-AC02, OQ-013
 - Detectado en: v0.2/08 / `docs/tech/equilibrio.md`
@@ -111,6 +113,7 @@ Formato:
 - Nota: el simulador usa las semillas `seed + g` por partida, así que semillas consecutivas (1, 2, 3) comparten casi todas las partidas; para validar hay que separarlas mucho.
 - Pregunta: el AC dice «cuando está en el mazo», así que el criterio aplicado, según el texto literal del AC, es la victoria en mazo. La tasa de carta jugada no es comparable al rango de 44–56 %, porque jugar la carta indica que la partida va ganándose; en la semilla 1 quedan fuera de ese rango jagger 76,5 %, podcast 70,6 %, asmr 69,6 %, willy 61,1 %, millor 59,1 %, dross 58,7 %, raid 58,1 %, camera 56,5 % y andorra 40,4 %. ¿Se quiere aun así otra métrica para vigilarlas? No se cambia nada.
 - Estado: resuelto (2026-11-30, por la persona responsable del proyecto, en sesión): el equilibrio se mide con «victoria en el mazo», como dice CAP12-F02-AC02; la métrica de «carta jugada» solo es informativa. v0.2/08 se cierra sin cambios de cartas
+
 ## GAP-013: Cómo se anima el turno de la IA cuando llega de golpe en la respuesta a una acción
 - Ref: CAP11-F01-AC09
 - Detectado en: v0.2/01 / `resources/js/Game/ui/useMatch.js`
@@ -507,7 +510,7 @@ Formato:
 - Hueco: el AC dice que la pantalla parte de «lo que el jugador veía antes de ese turno», pero no cómo se obtiene esa vista sin filtrar información oculta, ni qué ve quien recarga con la reproducción a medias (el contrato de la unidad dice «sin repetir», pero con la partida en el `seq` 0 el servidor no sabe si es la primera apertura o una recarga).
 - Defecto aplicado: (1) el servidor calcula la vista previa con el propio motor: `create` devuelve además `initialView = viewFor(estado tras montar la mesa, canal 0)` (misma función y mismo filtro que cualquier `view`: sin la mano de la IA, sin su mazo, sin semilla ni `rng`) y los `steps` de las acciones de la IA, y `events` solo lleva los de montar la mesa, filtrados con `filterEvents`. No se reconstruye nada en el cliente. Se guarda dentro de `last_response` (solo con `seq` 0 y empezando la IA; sin cambio de estado guardado ni de semilla, y las partidas ya creadas, sin `initialView` ni `steps`, se abren como antes: todo junto sobre el estado final). La página entrega `steps` e `initialView` solo con `seq` 0; con `seq` > 0 van vacíos y la recarga abre el estado visible final. El reintento del `seq` 1 recibe la respuesta guardada de la acción, que no lleva `initialView`. (2) Si la respuesta pasa de 64 KB se omiten los `view` de los pasos (GAP-035) y también `initialView`: se abre en el estado final de golpe, con los eventos de los pasos en el registro. (3) Recargar en el `seq` 0: el navegador marca en `sessionStorage` (`stramers:opening:{id}`) que la reproducción empezó; una recarga con la marca abre el estado visible final sin repetirla, y sin marca (primera apertura, otra pestaña o almacenamiento bloqueado) la reproduce desde el principio. Durante la reproducción no hay acciones (`ui.busy`, sin acciones legales).
 - Limitación: la marca es por navegador y sesión; abrir la partida desde otro navegador la repite (el jugador aún no ha actuado, no pierde nada).
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-064: La consulta de respaldo del `seq` es una ruta propia, con su límite, y sustituye a las reconsultas de v0.3/08
 - Ref: CAP18-F02-AC08, GAP-052, GAP-053, GAP-056
@@ -530,7 +533,7 @@ Formato:
 - Hueco: el AC pone ejemplos de segundo nivel («editar un mazo», «una conversación») pero no la lista completa, ni a dónde lleva «Atrás», ni a qué pestaña pertenecen las pantallas que no son una pestaña. Tampoco dice qué hacen el menú actual (que ya lleva monedas y campana) y «Más» hasta que v0.4 los rehaga.
 - Defecto aplicado: (1) «Atrás» lleva a una ruta fija (no al historial) en: editar/crear mazo (Mis mazos), conversación (Amigos), formulario de carta de administración (su lista), y lista de administración, Logros, Mi perfil/perfil público y Cuenta (Más). Las demás pantallas con barra son de primer nivel. (2) Pestaña activa por prefijo de URL: Colección = `/coleccion`, `/mazos`, `/catalogo`; Amigos = `/amigos`, `/mensajes`; Tienda = `/tienda`; Inicio = `/menu`; cualquier otra ruta (logros, perfiles, cuenta, administración) cuelga de «Más». (3) «Más» lista Logros, Mi perfil, Cuenta (el actual «Perfil», nombre de CAP20-F03-AC02), Administrar cartas (solo administradores) y Cerrar sesión; «Sonido» y «Tutorial» no existen aún. (4) El título de la cabecera de Inicio es «Inicio» (OQ-031). (5) Inicio deja de pintar su propia campana, porque la cabecera ya la lleva; el resto de su contenido no cambia. (6) La campana reutiliza el componente existente con el contador compartido de Inertia. (7) El título de la cabecera no es un `h1` (es un `<p>`): el `h1` queda para el contenido de cada página, que no se toca. (8) Cabecera y barra usan `z-20`, por debajo de la hoja de carta (`z-30`). (9) La pantalla «Perfil» (cuenta) conserva su título «Perfil» hasta v0.4/03, que lo renombra. (10) El perfil público de un amigo y el propio llevan «Atrás» a «Más». Se añade `viewport-fit=cover` para que la zona segura funcione.
 - Pendiente de integración: la prueba manual a 360 y 390 px con capturas (GAP-004) no se ha hecho en esta sesión.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-068: Qué contiene exactamente Inicio y qué pasa con el récord total y los demás accesos
 - Ref: CAP20-F01-AC01, CAP20-F01-AC02
@@ -538,13 +541,14 @@ Formato:
 - Hueco: el AC lista el contenido del resumen (nick, nivel con barra, monedas y mazo seleccionado) y de la tarjeta «Jugar», y dice que las V/D por dificultad pasan a «Mi perfil»; no dice qué pasa con los accesos en columna (que la barra inferior y «Más» ya cubren), ni con «Jugar» cuando no hay mazo seleccionado.
 - Defecto aplicado: (1) Inicio solo pinta el resumen (con avatar pixelado del nick, el mismo generador que el perfil público), el aviso `flash.warning` si existe y la tarjeta «Jugar»; el récord total (V/D) se mantiene como Chip del resumen (CAP08-F02-AC01 sigue vigente) y las V/D por dificultad solo están en «Mi perfil» (el perfil público ya las llevaba). (2) La prop `record` de `/menu` no cambia y se pinta en el resumen; `recordByDifficulty` se elimina de las props. (3) Los accesos en columna desaparecen de Inicio. (4) Sin mazo seleccionado, la tarjeta mantiene el selector de dificultad y su botón «Elige un mazo» deshabilitado (CAP08-F01-AC02). (5) Con partida en curso, la tarjeta sustituye selector y «Jugar» por «Continuar partida».
 - Pendiente de integración: la prueba manual a 390×664 sin desplazamiento, con captura, no se ha hecho en esta sesión.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-069: A dónde lleva «Jugar contra un amigo»
 - Ref: CAP20-F01-AC01
 - Detectado en: v0.4/02 / `resources/js/Components/Home/PlayCard.vue`
 - Hueco: el AC pide un acceso «Jugar contra un amigo» en Inicio, pero la invitación a una partida se envía desde la lista de amigos (`friends.invite`, por amigo); no hay pantalla propia para elegir rival.
 - Defecto aplicado: el acceso es un enlace a la pantalla «Amigos» (`friends.index`), donde ya se invita a un amigo. No se añade ruta ni pantalla nuevas.
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-072: Qué cuenta como «texto de lectura», qué pares se comprueban y cómo se resuelve el rojo de `--live`
 - Ref: CAP21-F01-AC01, CAP21-F01-AC02
@@ -552,7 +556,7 @@ Formato:
 - Hueco: el AC no dice qué texto es «de lectura» (frente a los rótulos Press Start 2P), qué pares texto/fondo se comprueban ni qué elementos «se pueden tocar» entre los chips (hoy ninguno lo es). `--live` no llega a 4,5:1 ni como texto sobre los paneles (3,17 a 4,23) ni como fondo con texto blanco (4,38), y no hay un único valor que cumpla ambos usos.
 - Defecto aplicado: (1) texto de lectura = el de `.game-root` (VT323, 19 px); los rótulos de Press Start 2P no bajan de 9 px (hoy 10 px). (2) El test de Vitest comprueba `text`, `muted`, `live-text`, `ok` y `coin` sobre `ink`, `panel` y `panel-2`, y blanco sobre `live`. (3) `--live` pasa a `#c93a3a` (fondo, 5,06:1 con blanco) y se añade `--live-text` `#f26d6d` (4,7:1 o más sobre los paneles), que usa `text-live` mediante `textColor` de Tailwind. Los usos como texto no cambian; la marca de `Checkbox.vue` (fondo, no texto) pasa a `text-[var(--live)]` porque en blanco sobre `--live-text` bajaba a 2,92:1. (4) `Chip` pasa a botón de 44×44 px solo con `tappable`; los chips informativos siguen siendo texto. (5) Los textos de 14 px sueltos de algunas pantallas (hora y contador de mensajes) y las pantallas de Jetstream con grises de Tailwind quedan fuera de esta unidad: no los cubre ninguna unidad planificada (v0.4/02, 03 y 05 no lo prevén). (6) El AC02 queda parcial: para el recorrido manual quedan los enlaces de notificación de `Bell.vue:100`, el `Checkbox` de 24 px y los enlaces en línea de `Register.vue:111`.
 - Pendiente de integración: contraste y tamaños reales en navegador no comprobados (GAP-004). Pendiente para la persona responsable, sin cambiar: el texto de carta (15 px) y el tag de categoría (14 px) están por debajo de 16 px; los tokens `--c-*` sobre panel-2 miden streamer 2,93, youtuber 3,03 y lugar 4,06 (la paleta de categorías es decisión de producto); las etiquetas de `TabBar.vue:26` (14 px) no llegan a 16 px.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-073: Cómo se garantiza la ausencia de desplazamiento horizontal sin navegador en la CI
 - Ref: CAP21-F01-AC03, OQ-032, GAP-004
@@ -560,6 +564,7 @@ Formato:
 - Hueco: el AC pide cero desplazamiento horizontal a 360 y 390 px en cualquier pantalla, pero la CI no tiene navegador y esta sesión tampoco pudo hacer el recorrido manual con capturas.
 - Defecto aplicado: red de seguridad en CSS (`overflow-x: clip` en `html`, `body` y `.game-root`, e iconos SVG con `max-width: 100%`; imágenes y vídeo ya los limita el preflight de Tailwind); no sustituye corregir el desbordamiento en origen si el recorrido manual lo encuentra.
 - Pendiente de integración: recorrido manual de todas las pantallas a 360 y 390 px con capturas en el PR (DoD de la unidad), comprobando `document.documentElement.scrollWidth > document.documentElement.clientWidth` (sigue detectando desbordamiento con `clip`); lo hace la persona responsable.
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-070: Qué es «Sonido» en «Más»
 - Ref: CAP20-F02-AC03
@@ -567,21 +572,21 @@ Formato:
 - Hueco: el AC lista «Sonido» como acceso de «Más» pero no dice si es una pantalla de ajustes o un interruptor, ni dónde se guarda.
 - Defecto aplicado: sustituye al punto (3) de GAP-067 («Sonido» no existía). Interruptor en la propia lista (`aria-pressed`, resaltado cuando está activado) que reutiliza `sound.js` de la partida: desactivado por defecto y recordado en `localStorage`, sin ajuste en el servidor ni pantalla nueva.
 - Pendiente de integración: el sonido real (AudioContext) no se prueba en Vitest, que usa un doble de `sound.js`.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-071: «Tutorial» sin ruta y alcance del rótulo «Perfil»
 - Ref: CAP20-F02-AC03, CAP20-F03-AC02
 - Detectado en: v0.4/03 / `resources/js/Pages/More.vue`, `resources/js/Pages/Menu.vue`, `resources/js/Pages/Profile/Show.vue`
 - Hueco: (1) el tutorial no existe hasta v0.4/07; (2) el AC pide distinguir «Mi perfil» y «Cuenta» «en toda la app» pero no cubre el botón «Perfil» de la lista de amigos, que abre el perfil público de otro jugador.
 - Defecto aplicado: (1) «Tutorial» solo se muestra si existe la ruta `tutorial` (como CAP07-F01-AC02); (2) la pantalla de cuenta y el menú de Inicio pasan de «Perfil» a «Cuenta»; el botón «Perfil» de Amigos y el título «Perfil de <nick>» de `Profile/Public.vue` no se tocan por ser el perfil público de otro jugador. También pasan a «cuenta» los rótulos de `Auth/VerifyEmail.vue` («Editar cuenta», «de tu cuenta») y de `UpdateProfileInformationForm.vue` («Datos de la cuenta», «tu cuenta»). El layout heredado de Jetstream `AppLayout.vue` (en inglés, «Profile») no se usa en las pantallas del juego y no se toca. Las tres páginas de Colección comparten el título de cabecera «Colección» y las pestañas internas «Mis cartas», «Catálogo» y «Mis mazos» llevan a `/coleccion`, `/catalogo` y `/mazos`; el «Volver al menú» de esas páginas no se toca.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-074: Qué hay en la cabecera de la partida y qué pasa con «Volver al menú»
 - Ref: CAP21-F02-AC01, CAP11-F01-AC10
 - Detectado en: v0.4/05 / `resources/js/Pages/Match/Play.vue`
 - Hueco: el AC dice que la cabecera «solo tiene» «Salir» y el sonido, pero no dice si el título del directo se conserva, qué hace la confirmación, ni qué pasa con el botón «Volver al menú» del pie, que duplica «Salir».
 - Defecto aplicado: la cabecera es «Salir» (icono + texto) a la izquierda, el título «STRAMERS EN DIRECTO» con «Tú contra …» en el centro (no es un control) y el icono de sonido a la derecha (altavoz o altavoz tachado según el estado, con `aria-label` «Sonido» y `aria-pressed`). Con la partida en curso, «Salir» abre un aviso en línea con «Salir» y «Seguir jugando»; salir solo navega al menú y no llama al servidor, así la partida queda `started`. Con la partida terminada sale sin confirmar. Se elimina el pie «Volver al menú» por duplicado. Limitación: entre amigos el texto de la confirmación no avisa de que el rival puede dar la partida por abandonada a los 2 minutos (CAP18-F02-AC06); no se añade comportamiento.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-075: Pistas del turno y forma de los iconos únicos
 - Ref: CAP21-F02-AC02, CAP21-F02-AC04
@@ -590,7 +595,7 @@ Formato:
 - Defecto aplicado: (1) las pistas pasan a frases cortas («Juega una carta o ataca», «Elige un objetivo marcado en rojo», «Elige a quién atacar», «No hay acciones. Pasa el turno») y se quita la indicación de cancelar del texto; Esc y volver a tocar siguen cancelando. «Lo jugable resaltado» ya existía (borde verde en cartas jugables y creadores listos) y no se cambia. (2) Un único componente `PixelIcon` (bits, viewers, daño, vida, monedas, sonido, silencio, salir; mapas de 8×8) usado en carta de colección, carta y creador de la partida, canal (viewers y bits), cabecera de monedas, inicio, tienda y fin de partida. Los dibujos son provisionales (sin diseño aprobado) y `NavIcon` pierde su copia de la moneda. Quedan sin icono los textos sueltos de «Saldo» de `PackReveal` y los de logros.
 - Casos sin resolver: el coste en bits de las cartas (círculo con número) no lleva el icono de bits; se deja como está hasta que el diseño lo decida. Los iconos se escalan a 10, 12, 14 y 20 px sobre un mapa de 8×8 (factores no enteros), lo que puede difuminar el píxel: a validar por la persona responsable. Los identificadores siguen el glosario (`atk`, `hp`, `coins`, `bits`, `viewers`).
 - Pendiente de integración: prueba manual a 360 y 390 px con capturas (GAP-004), no hecha en esta sesión.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-078: El orden de los pasos del tutorial, cómo se avanzan los informativos y cuándo se rompe la partida fija
 - Ref: CAP22-F01-AC02, GAP-066
@@ -598,65 +603,67 @@ Formato:
 - Hueco: el AC lista bits, jugar una carta, elegir objetivo, atacar con un creador, viewers y pasar turno, pero un creador recién jugado no puede atacar hasta el turno siguiente, así que en un solo turno no caben todos. Tampoco dice qué es «elegir objetivo», cómo avanzan los avisos que no piden acción, ni qué pasa si un cambio del catálogo rompe la partida fija.
 - Defecto aplicado: (1) la partida dura dos turnos del jugador: turno 1 (aviso de bits, jugar a Streamer de 1 bit, pasar turno para que despierte) y turno 3 (jugar Cállate eligiendo al creador rival marcado = elegir objetivo, atacar con Streamer a los viewers rival, aviso de viewers, pasar turno). Es el orden del AC con un «pasar turno» intermedio forzado por la regla de que los creadores entran dormidos. (2) Los pasos son datos de `steps.js`; el servidor solo cuenta los pasos con `allow` (acción) en `state.tutorialStep`; los informativos (bits, viewers) los avanza el navegador con «Siguiente», sin pasar por el servidor. (3) `allow` compara cada clave dada con la acción (`handIndex`, `targets`, `attacker`, `target`, con `uid` y posiciones fijos por la semilla); `legalActions` solo ofrece la del paso y el motor (`cli.js`) la vuelve a comprobar. (4) Si el catálogo, un mazo o la IA cambian, los `uid` y las manos pueden cambiar: `TutorialTest` (Node real, catálogo sembrado) y `steps.test.js` fallan, y el motor se niega a crear la partida si la semilla no hace empezar al jugador. Vitest usa `__tests__/fixture.json` y un test PHP lo compara con la config. (5) Los mazos son de 20 cartas comunes (jugador: 10 distintas ×2, con Cállate; IA: solo creadores) y la semilla fija es `00000000000000000000000000000014`.
 - Limitación (revisión B): un despliegue que cambie la IA, los pasos o el motor con un tutorial en curso puede dejar sus `legalActions` vacías sin cerrar la partida; «Saltar» (v0.4/08) es la salida. No se añade barrido ni migración de partidas de tutorial en curso.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-079: La semilla fija solo vive en el estado; la columna `seed` de la partida es propia, y el estado del usuario no se toca
 - Ref: CAP22-F01-AC02, CAP11-F01-AC14, OT-007
 - Detectado en: v0.4/07 / `app/Services/TutorialStarter.php`, `database/migrations/*_add_tutorial_to_users_and_matches.php`
 - Hueco: `matches.seed` es único por jugador (CAP11-F01-AC14); con la semilla fija como valor, un segundo tutorial del mismo jugador (v0.4/08, «repetir») chocaría. Tampoco dice si terminar el tutorial cambia `users.tutorial_status`.
 - Defecto aplicado: (1) el motor usa la semilla de `config('stramers.tutorial.seed')` y la columna `matches.seed` guarda una semilla aleatoria del servidor, así que se puede repetir sin chocar. (2) La migración crea `users.tutorial_status` (`pending` por omisión) y `users.tutorial_rewarded_at`, pero esta unidad no los escribe: marcar completado o saltado es de v0.4/08 y el sobre de v0.4/09. (3) `matches.mode` pasa de `string(6)` a `string(16)` (`tutorial` no cabe en 6 en Postgres); en SQLite el `change()` recrea la tabla, como las migraciones anteriores de `matches` (GAP-062 ya lo advierte para bases locales con datos).
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-080: «Empezar» con otra partida en curso, y el nombre de la ruta
 - Ref: CAP22-F01-AC02, CAP11-F01-AC10, GAP-071
 - Detectado en: v0.4/07 / `app/Http/Controllers/TutorialController.php`, `routes/web.php`
 - Hueco: el AC no dice qué pasa si el jugador pide el tutorial con una partida `started` (solo hay una por jugador), ni cómo se llama la ruta (GAP-071 hace que «Más» muestre «Tutorial» si existe la ruta `tutorial`, que sería un enlace GET).
 - Defecto aplicado: `POST /tutorial` (nombre `tutorial.store`, límite `match`, mismo cerrojo que «Jugar») retoma la partida en curso de cualquier modo (salvo un tutorial a medias: GAP-082(4)), sin crear otra; no hay ruta `tutorial`, así que «Más» sigue sin mostrarlo hasta v0.4/08.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-081: Cómo termina el tutorial y qué se borra con la cuenta
 - Ref: CAP22-F01-AC02, CAP22-F01-AC07, CAP22-F01-AC03
 - Detectado en: v0.4/07 / `app/Services/MatchService.php`, `resources/js/Pages/Match/Play.vue`, `app/Actions/Jetstream/DeleteUser.php`
 - Hueco: el AC habla de «una partida corta» pero no de cómo acaba (la partida fija no llega a un `over`), de la pantalla de fin, ni de las partidas de tutorial de una cuenta que se borra.
 - Defecto aplicado: (1) al hacer el último paso el motor responde `tutorial.done` y el servidor cierra la partida (`finished`, sin `result` ni recompensa; `over` sigue nulo). Si el motor llegara a dar un `over` en tutorial tampoco pasa por `Progression` ni los logros (`givesRewards()` solo es cierto en `single`). (2) La pantalla muestra «¡Tutorial completado!» con «Volver al inicio», sin monedas, XP ni logros. (3) «Saltar tutorial» (CAP22-F01-AC03) llegó en v0.4/08 (GAP-082). (4) `DeleteUser` borra las partidas de tutorial con las de la IA (antes solo `single`), porque `user_id` es nulable desde v0.3 y quedarían huérfanas. (5) La prueba manual a 390 px con capturas (AC06) queda para la persona responsable si esta sesión no tiene navegador. (6) Mismo límite que GAP-078: un tutorial en curso que un despliegue deje sin acción legal no se cierra solo; sale con «Saltar» (v0.4/08).
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-076: Qué formas de cada palabra clave cuentan y dónde se ve la explicación
 - Ref: CAP21-F02-AC03
 - Detectado en: v0.4/06 / `resources/js/Components/Card/keywords.js`, `resources/js/Components/Card/CardSheet.vue`
 - Hueco: el AC lista nueve palabras pero los textos de las cartas usan formas distintas («silencia», «Aturde», «Evasión 50%», «inmune») y no dice cómo se muestra la explicación ni cuántas a la vez.
 - Defecto aplicado: se detectan sin distinguir mayúsculas y como palabra completa: silencio/silencia/silenciar/silenciado, inmune(s), evasión (con su «N%»), aturdido/aturde/aturdir, explosivo, robavida, gacha, récord y «al entrar». La palabra es un botón subrayado; al tocarla aparece bajo el texto de la carta un recuadro con su nombre y su explicación (una sola a la vez; volver a tocarla la cierra). Es un recuadro en línea, no una burbuja flotante con flecha, para no salirse de la hoja a 360 px. Las explicaciones son las del glosario de las reglas del prototipo. El contenedor de la explicación (`role="status"`) está siempre montado y solo cambia su contenido. Los botones miden 44 px de alto mínimo (CAP21-F01-AC02) y pueden alterar el interlineado del texto. Alcance: solo la hoja de carta (`CardSheet`, en Colección, Catálogo y Mazos); la hoja de la partida (`CardPeek` / `MatchCard`) queda fuera y podría faltar una unidad que la cubra.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-077: «Las reglas» no existe como pantalla
 - Ref: CAP21-F02-AC03
 - Detectado en: v0.4/06 / `resources/js/Components/Card/keywords.js`
 - Hueco: la unidad pide que los textos se usen «en la hoja y en las reglas», pero la app aún no tiene pantalla de reglas (solo el glosario del prototipo).
 - Defecto aplicado: los textos viven solo en `keywords.js`, listos para que una pantalla de reglas los importe; hoy solo los usa la hoja de carta. No se crea pantalla nueva.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-084: Cuándo cuenta «completar», qué pasa si el sobre no se puede abrir y cómo cuenta para el logro
 - Ref: CAP22-F01-AC04, CAP22-F01-AC07, OQ-030, CAP05-F02-AC09
 - Detectado en: v0.4/09 / `app/Services/TutorialReward.php`, `app/Services/MatchService.php`, `app/Listeners/UnlockAchievements.php`
 - Hueco: el AC dice «sobre Normal gratis, una vez por cuenta» pero no define cuándo se da por completado, qué pasa con quien saltó antes, si el sobre falla (sin cartas obtenibles o error) ni cómo el sobre, que no cobra, cuenta para «Primer sobre» (que se contaba por movimientos `pack_purchase`).
 - Defecto aplicado: (1) completar es el fin con `tutorial.done`; en esa misma transacción (jugador y luego partida) un UPDATE condicional a `users.tutorial_rewarded_at IS NULL` fija esa marca, y solo quien lo gana abre el sobre Normal con `PackOpener::openFree`; el resto (repetir, dos pestañas, reintento) no da sobre. Esta unidad no escribe `users.tutorial_status` (marcar completado o saltado es de v0.4/08, GAP-079): `tutorial_rewarded_at` es la única guarda del sobre. (2) Quien saltó antes y nunca cobró recibe el sobre la primera vez que completa, porque la guarda no mira `tutorial_status`. (3) Si el sobre lanza una excepción, todo se deshace y el mismo envío puede repetirse (la partida sigue con el paso 5 pendiente, `seq` 4). Si no hay cartas obtenibles (`EmptyPool`), el tutorial se cierra, se quita la marca de cobro y el sobre se dará al completarlo de nuevo. (4) El sobre se guarda en `last_response.tutorialPack` (misma forma que la tienda): solo existe en la respuesta del fin, el reintento la devuelve igual y al recargar la pantalla de fin se vuelve a revelar. (5) Repetidas con motivo `tutorial_reward` y los valores de `duplicate_coins` (como mucho 500 en el Normal); sin movimiento `pack_purchase`. (6) `UnlockAchievements` cuenta `open_pack` como compras más uno si `tutorial_rewarded_at` no es nulo (OQ-030); la ruta no estaba entre las de la unidad y es el cambio mínimo para el logro. (7) El saldo de la respuesta no incluye las 100 monedas del logro, que se abonan tras el commit. (8) A confirmar por la persona responsable: el sobre del tutorial cuenta como cualquier sobre abierto, así que en una cuenta nueva puede desbloquear también `mitad_catalogo` (250 monedas), igual que el primer sobre comprado.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-085: Revelado del sobre del tutorial dentro de la pantalla de fin
 - Ref: CAP22-F01-AC04, CAP22-F01-AC06
 - Detectado en: v0.4/09 / `resources/js/Components/Tutorial/TutorialDone.vue`, `resources/js/Components/Shop/PackReveal.vue`
 - Hueco: «el revelado de siempre» no dice dónde se muestra en el tutorial ni si «Continuar» sigue existiendo.
 - Defecto aplicado: `TutorialDone` aloja `PackReveal` (nueva prop `closable=false`, sin «Continuar») bajo «Tu regalo», con «Volver al inicio» al final; el diálogo hace scroll si no cabe. Prueba manual a 390 px con capturas pendiente de la persona responsable (GAP-004).
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado; la prueba manual a 390 px del revelado en la pantalla de fin del tutorial queda pendiente de la persona responsable (GAP-004)
 
 ## GAP-082: Cuándo se ofrece el tutorial, cómo se salta y se repite, y de dónde sale el estado «completado»
 - Ref: CAP22-F01-AC01, CAP22-F01-AC03, GAP-071, GAP-079, GAP-080
 - Detectado en: v0.4/08 / `app/Services/TutorialOffer.php`, `app/Http/Controllers/TutorialController.php`, `routes/web.php`, `resources/js/Pages/Menu.vue`, `resources/js/Pages/More.vue`, `resources/js/Pages/Match/Play.vue`, `app/Services/MatchService.php`
 - Hueco: los AC no dicen qué pasa con el ofrecimiento si hay otra partida en curso, si «Saltar» a mitad cuenta para quien ya lo completó, qué es «repetir» con un tutorial a medias, ni quién marca «completado» (GAP-079 lo dejó a esta unidad). Tampoco dónde está «Saltar» dentro de la partida ni si «Tutorial» de «Más» es un enlace.
 - Defecto aplicado: (1) `users.tutorial_status` (`pending`, `skipped`, `completed`) solo lo escribe el servidor: al terminar la partida de tutorial (`MatchService`) pasa a `completed`; «Saltar» lo pasa a `skipped` solo si estaba `pending` (quien ya lo completó sigue completado). (2) Inicio ofrece «Empezar tutorial» y «Saltar» si el estado es `pending` y no hay otra partida en curso que no sea de tutorial (con otra partida, «Empezar» la retomaría, GAP-080); con un tutorial a medias el ofrecimiento sigue, junto a «Continuar partida». (3) `POST /tutorial/saltar` (`tutorial.skip`, mismo cerrojo y límite que empezar) abandona solo la partida de tutorial `started` del jugador (sin resultado, recompensa ni historial; no toca partidas de otro modo) y vuelve a Inicio: queda libre para «Jugar» y las invitaciones. (4) `POST /tutorial` ya no retoma un tutorial en curso: lo abandona y crea uno nuevo («repetir siempre crea una nueva»); con otra partida de cualquier otro modo sigue retomándola (GAP-080). (5) «Más» muestra «Tutorial» si existe la ruta `tutorial.store` y lo envía como POST (un GET no debe crear partidas); no se crea una ruta `tutorial` (GET), así que GAP-071 queda cumplido con esa condición. (6) Dentro de la partida de tutorial, «Saltar tutorial» (estilo.md) es un botón en una fila bajo la cabecera, por encima del foco, no en la cabecera (a 390 px no cabe un tercer botón); se oculta al terminar y mientras la hoja de carta está abierta. (7) Cerrada la limitación de GAP-078 y GAP-081(6): un tutorial sin acción legal sale con «Saltar».
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
 
 ## GAP-083: Sin recompensa por saltar y estado del jugador con datos previos
 - Ref: CAP22-F01-AC03, CAP22-F01-AC04, GAP-079
 - Detectado en: v0.4/08 / `database/migrations/*_add_tutorial_to_users_and_matches.php`
 - Hueco: los jugadores existentes antes de v0.4/07 reciben `tutorial_status = pending` por omisión y verán el ofrecimiento; el sobre gratis (CAP22-F01-AC04) es de v0.4/09 y esta unidad no lo da ni al completar ni al saltar.
 - Defecto aplicado: no se migra a los jugadores existentes (a todos se les ofrece una vez, y pueden saltarlo); saltar nunca da recompensa y completar tampoco hasta v0.4/09, que usará `tutorial_rewarded_at`.
-- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+- Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
