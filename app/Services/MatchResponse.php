@@ -35,6 +35,11 @@ class MatchResponse
             $response['initialView'] = $result['initialView'];
         }
 
+        // Solo el tutorial: cuántos pasos lleva hechos, cuántos hay y si ha terminado.
+        if (isset($result['tutorial'])) {
+            $response['tutorial'] = $result['tutorial'];
+        }
+
         if (strlen(json_encode($response)) > self::MAX_BYTES - self::END_RESERVE_BYTES) {
             $response['steps'] = array_map(fn (array $step) => ['events' => $step['events']], $response['steps']);
             unset($response['initialView']); // sin `view` en los pasos no hay reproducción: se abre en el estado final (GAP-066)

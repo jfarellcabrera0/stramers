@@ -27,6 +27,19 @@ class MatchEngine
     }
 
     /**
+     * Partida de tutorial (v0.4/07): mazos y semilla fijos, empieza el jugador y el motor solo acepta la acción del paso actual.
+     *
+     * @param  array<int, array<string, mixed>>  $snapshot
+     * @param  array<int, string>  $playerDeck
+     * @param  array<int, string>  $aiDeck
+     * @return array<string, mixed> `{state, events, view, legalActions, over, tutorial}`
+     */
+    public function createTutorial(array $snapshot, array $playerDeck, array $aiDeck, string $seed): array
+    {
+        return $this->run(['op' => 'create', 'tutorial' => true, 'snapshot' => $snapshot, 'playerDeck' => $playerDeck, 'aiDeck' => $aiDeck, 'difficulty' => 'normal', 'seed' => $seed]);
+    }
+
+    /**
      * Partida entre dos personas: sin IA. Devuelve lo que ve el canal 0 y, en `rival`, lo que ve el canal 1.
      *
      * @param  array<int, array<string, mixed>>  $snapshot
