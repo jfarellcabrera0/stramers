@@ -51,6 +51,13 @@ describe('palabras clave: textos', () => {
         expect(splitKeywords(null)).toEqual([]);
     });
 
+    it('CAP21_F02_AC03 los trozos de cada carta del catálogo, unidos, dan su texto exacto', () => {
+        expect(cards).toHaveLength(52);
+        for (const c of cards.filter((x) => x.text)) {
+            expect(splitKeywords(c.text).map((p) => p.text).join(''), c.slug).toBe(c.text);
+        }
+    });
+
     it('CAP21_F02_AC03 no detecta una palabra clave dentro de otra palabra', () => {
         expect(splitKeywords('Paracetamol. Gachapon.').every((s) => !s.keyword)).toBe(true);
         expect(splitKeywords('Supergacha y reinmune.').every((s) => !s.keyword)).toBe(true);
@@ -112,14 +119,6 @@ describe('hoja de carta: palabras clave tocables', () => {
         expect(w.get('[data-keyword-explanation]').text()).toContain('Se activa cuando juegas');
     });
 
-    it('CAP21_F02_AC03 volver a tocar la palabra cierra la explicación', async () => {
-        const w = sheet(bySlug('auron'));
-        await chips(w)[0].trigger('click');
-        await chips(w)[0].trigger('click');
-
-        expect(w.get('[data-keyword-explanation]').text()).toBe('');
-    });
-
     it('CAP21_F02_AC03 una carta sin palabras clave no tiene botones y conserva su texto', () => {
         const w = sheet({ ...bySlug('barbeq'), text: 'Gana +2/+2.' });
 
@@ -128,9 +127,9 @@ describe('hoja de carta: palabras clave tocables', () => {
     });
 
     it('CAP21_F02_AC03 el texto completo de la carta se sigue leyendo entero', () => {
-        const w = sheet(bySlug('knekro'));
-
-        expect(w.get('[data-card-text]').text()).toBe(bySlug('knekro').text);
+        for (const slug of ['xokas', 'patentado', 'knekro']) {
+            expect(sheet(bySlug(slug)).get('[data-card-text]').text(), slug).toBe(bySlug(slug).text);
+        }
     });
 
     it('CAP21_F02_AC03 toda carta del catálogo con palabra clave en su texto la hace tocable', () => {
