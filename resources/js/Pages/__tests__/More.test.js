@@ -46,7 +46,7 @@ describe('CAP20-F02 «Más»', () => {
         expect(labels(mountMore({ isAdmin: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Sonido', 'Administrar cartas', 'Cerrar sesión']);
     });
 
-    it('CAP22_F01_AC03 Tutorial (repetir) aparece cuando existe su ruta y es un POST', () => {
+    it('CAP20_F02_AC03 CAP22_F01_AC03 Tutorial (repetir) aparece cuando existe su ruta y es un POST', () => {
         expect(labels(mountMore())).not.toContain('Tutorial');
         expect(labels(mountMore({ hasTutorial: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Sonido', 'Tutorial', 'Cerrar sesión']);
         const link = mountMore({ hasTutorial: true }).get('[data-testid=more-tutorial]');

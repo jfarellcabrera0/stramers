@@ -133,6 +133,7 @@ describe('pantalla del tutorial', () => {
         await wrapper.get(`[data-hand="${stepAction.handIndex}"]`).trigger('click');
         expect(wrapper.find('[data-testid="peek"]').exists()).toBe(true);
         expect(wrapper.find('[data-testid="coachmark"]').exists()).toBe(false); // la hoja (z-25) no queda a oscuras
+        expect(wrapper.find('[data-testid="tutorial-skip"]').exists()).toBe(false); // «Saltar tutorial» tampoco tapa la hoja (CAP22_F01_AC03)
         expect(wrapper.get('[data-testid="peek-play"]').attributes('disabled')).toBeUndefined();
 
         await wrapper.get('[data-testid="peek-play"]').trigger('click');

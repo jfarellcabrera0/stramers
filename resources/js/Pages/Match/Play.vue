@@ -144,8 +144,8 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                 </button>
             </header>
 
-            <!-- «Saltar tutorial» siempre visible mientras dura (CAP22-F01-AC03): el servidor abandona la partida y lo marca saltado. -->
-            <div v-if="tutorial && !m.tutorial.value?.done" class="skip-tutorial">
+            <!-- «Saltar tutorial» visible mientras dura, salvo con la hoja de carta abierta (CAP22-F01-AC03, GAP-082): el servidor abandona la partida y lo marca saltado. -->
+            <div v-if="tutorial && !m.tutorial.value?.done && !m.ui.peek" class="skip-tutorial">
                 <button class="btn" data-testid="tutorial-skip" @click="skipTutorial">Saltar tutorial</button>
             </div>
 

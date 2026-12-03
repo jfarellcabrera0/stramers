@@ -61,11 +61,6 @@ class TutorialOfferTest extends TestCase
         }
     }
 
-    public function test_ca_p22_f01_a_c01_jugador_nuevo_ve_el_ofrecimiento(): void
-    {
-        $this->assertTrue($this->offered($this->player()));
-    }
-
     public function test_ca_p22_f01_a_c01_jugador_nuevo_ve_el_ofrecimiento_y_tras_saltar_no(): void
     {
         $user = $this->player();
@@ -99,6 +94,8 @@ class TutorialOfferTest extends TestCase
         $user = $this->player();
         $match = $this->startTutorial($user);
         $this->act($user, $match, 1, self::PLAY_STEPS[0])->assertOk();
+        // Con el tutorial a medias el ofrecimiento sigue (GAP-082(2)).
+        $this->assertTrue($this->offered($user));
 
         $this->actingAs($user)->post('/tutorial/saltar')->assertRedirect(route('menu'));
 
