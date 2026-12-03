@@ -17,8 +17,8 @@ use Tests\TestCase;
 
 /**
  * Tracer del tutorial (v0.4/07, CAP22-F01-AC02, AC07): partida `mode=tutorial` con mazos y semilla fijos, y el servidor solo acepta la
- * acción del paso actual. Ejecuta el Node real: sin dobles de test. Lo que queda pendiente de integración es el ofrecimiento, saltar y
- * repetir (v0.4/08) y la recompensa (v0.4/09).
+ * acción del paso actual. Ejecuta el Node real: sin dobles de test. Ofrecer, saltar y repetir son de v0.4/08 (TutorialOfferTest);
+ * queda pendiente de integración la recompensa (v0.4/09).
  */
 class TutorialTest extends TestCase
 {

@@ -46,6 +46,20 @@ describe('Inicio', () => {
         globalThis.route = fakeRoute;
     });
 
+    it('CAP22_F01_AC01 ofrece «Empezar tutorial» y «Saltar» (POST) encima de «Jugar» solo si el servidor lo ofrece', () => {
+        const offered = mountMenu({ tutorialOffer: true });
+        const html = offered.html();
+        expect(offered.get('[data-testid=tutorial-start]').text()).toBe('Empezar tutorial');
+        expect(offered.get('[data-testid=tutorial-start]').attributes('href')).toBe('/tutorial.store');
+        expect(offered.get('[data-testid=tutorial-start]').attributes('data-method')).toBe('post');
+        expect(offered.get('[data-testid=tutorial-skip-offer]').text()).toBe('Saltar');
+        expect(offered.get('[data-testid=tutorial-skip-offer]').attributes('href')).toBe('/tutorial.skip');
+        expect(offered.get('[data-testid=tutorial-skip-offer]').attributes('data-method')).toBe('post');
+        expect(html.indexOf('tutorial-card')).toBeLessThan(html.indexOf('play-card'));
+
+        expect(mountMenu({ tutorialOffer: false }).find('[data-testid=tutorial-card]').exists()).toBe(false);
+    });
+
     it('CAP12_F01_AC01 muestra Fácil, Normal y Difícil y marca la propuesta', () => {
         const wrapper = mountMenu({ suggestedDifficulty: 'hard' });
 
