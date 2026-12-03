@@ -10,4 +10,6 @@ enum CoinReason: string
     case Achievement = 'achievement';
     case MatchReward = 'match_reward';
     case LevelUp = 'level_up';
+    /** Repetidas del sobre gratis del tutorial (v0.4/09, CAP22-F01-AC04). */
+    case TutorialReward = 'tutorial_reward';
 }

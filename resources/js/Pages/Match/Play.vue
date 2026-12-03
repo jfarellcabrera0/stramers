@@ -33,6 +33,7 @@ const props = defineProps({
     initialView: { type: Object, default: null }, // lo que se veía antes de ese turno
     difficulty: { type: String, default: 'normal' },
     tutorial: { type: Object, default: null }, // solo el tutorial: { step, total, done } (CAP22-F01-AC02, v0.4/07)
+    tutorialPack: { type: Object, default: null }, // sobre Normal gratis ya abierto por el servidor al terminar el tutorial la primera vez (CAP22-F01-AC04)
     turnEndsIn: { type: Number, default: null }, // ms que quedan del turno según la hora del servidor (entre amigos; CAP18-F02-AC04)
     countdownSeconds: { type: Number, default: 15 }, // segundos finales con cuenta atrás
     channel: { type: Number, default: 0 }, // mi canal: 0 contra la IA; 0 o 1 entre amigos
@@ -238,7 +239,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
         </CardPeek>
 
         <Coachmark v-if="coach" :highlight="coach.highlight" :text="coach.text" :next="coach.next" @next="introSeen++" />
-        <TutorialDone v-if="m.tutorial.value?.done" @back="back" />
+        <TutorialDone v-if="m.tutorial.value?.done" :pack="m.tutorialPack.value" @back="back" />
         <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :rival-deleted="rivalDeleted" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
         <InvitationNotice v-if="friend && st.over" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>

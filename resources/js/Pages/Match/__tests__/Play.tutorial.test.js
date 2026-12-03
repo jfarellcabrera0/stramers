@@ -24,8 +24,8 @@ giveTurn(state, 0);
 // Como el servidor en el tutorial: de todo lo legal, solo la acción del paso (aquí, jugar una carta sin objetivo).
 const stepAction = legalActionsFor(state, 0).find((a) => a.type === 'play' && a.targets.length === 0);
 
-function mountPlay(tutorial, legalActions = legalActionsFor(state, 0)) {
-    const props = { matchId: 1, seq: 0, view: viewFor(state, 0), legalActions, events: filterEvents([], 0), tutorial };
+function mountPlay(tutorial, legalActions = legalActionsFor(state, 0), extra = {}) {
+    const props = { matchId: 1, seq: 0, view: viewFor(state, 0), legalActions, events: filterEvents([], 0), tutorial, ...extra };
 
     return mount(Play, { props, attachTo: document.body });
 }
@@ -55,6 +55,41 @@ describe('pantalla del tutorial', () => {
         expect(wrapper.find('[data-testid="tutorial-done"]').exists()).toBe(true);
         expect(wrapper.find('[data-testid="coachmark"]').exists()).toBe(false);
         expect(wrapper.text()).not.toMatch(/monedas|XP|logro/i);
+        wrapper.unmount();
+    });
+
+    it('CAP22_F01_AC04 la respuesta que cierra el tutorial trae el sobre del servidor: se anuncia y se revela sin «Continuar»', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const card = { id: 'streamer', name: 'Streamer', cost: 1, rarity: 'comun', category: 'streamer', text: '', isUnit: true, atk: 1, hp: 1 };
+        const tutorialPack = { pack: 'Normal', balance: 1050, cards: [{ slug: 'streamer', name: 'Streamer', rarity: 'comun', isNew: false, coins: 50, card }] };
+        const done = reply({ step: 5, total: 5, done: true });
+        done.data.tutorialPack = tutorialPack;
+        window.axios = { post: vi.fn().mockResolvedValue(done), get: vi.fn() };
+        const wrapper = mountPlay({ step: 4, total: 5, done: false }, [stepAction]);
+        expect(wrapper.find('[data-testid="tutorial-gift"]').exists()).toBe(false); // antes del final, nada
+
+        await wrapper.get('[data-testid="coach-next"]').trigger('click');
+        await wrapper.get(`[data-hand="${stepAction.handIndex}"]`).trigger('click');
+        await flushPromises();
+
+        expect(wrapper.get('[data-testid="tutorial-gift"]').text()).toContain('sobre Normal gratis');
+        expect(wrapper.find('[data-testid="reveal"]').exists()).toBe(true);
+        await vi.advanceTimersByTimeAsync(2000); // el revelado automático gira la carta
+        expect(wrapper.find('[data-testid="face-up"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="final"]').exists()).toBe(true);
+        expect(wrapper.get('[data-testid="tutorial-done"]').text()).not.toContain('Continuar');
+        wrapper.unmount();
+        vi.useRealTimers();
+    });
+
+    it('CAP22_F01_AC04 al recargar la pantalla de fin, el sobre que llega como prop se vuelve a revelar', async () => {
+        const card = { id: 'streamer', name: 'Streamer', cost: 1, rarity: 'comun', category: 'streamer', text: '', isUnit: true, atk: 1, hp: 1 };
+        const tutorialPack = { pack: 'Normal', balance: 1050, cards: [{ slug: 'streamer', name: 'Streamer', rarity: 'comun', isNew: true, coins: 0, card }] };
+        const wrapper = mountPlay({ step: 5, total: 5, done: true }, [], { tutorialPack });
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.get('[data-testid="tutorial-gift"]').text()).toContain('sobre Normal gratis');
+        expect(wrapper.find('[data-testid="reveal"]').exists()).toBe(true);
         wrapper.unmount();
     });
 

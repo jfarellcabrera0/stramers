@@ -104,6 +104,8 @@ class MatchController extends Controller
             'difficulty' => $match->difficulty,
             // Solo el tutorial (CAP22-F01-AC02): cuántos pasos de acción lleva hechos, cuántos hay y si ha terminado.
             'tutorial' => $last['tutorial'] ?? null,
+            // Solo al terminar el tutorial por primera vez: el sobre Normal gratis ya abierto por el servidor (CAP22-F01-AC04, GAP-084).
+            'tutorialPack' => $last['tutorialPack'] ?? null,
             // Tiempo de turno (CAP18-F02-AC04): ms que quedan según la hora del servidor, y los segundos finales con cuenta atrás.
             'turnEndsIn' => $deadlines->remainingMs($match),
             'countdownSeconds' => (int) config('stramers.turn_countdown_seconds'),
