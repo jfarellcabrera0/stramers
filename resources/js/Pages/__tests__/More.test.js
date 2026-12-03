@@ -25,9 +25,9 @@ import More from '../More.vue';
 
 const Shell = defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) });
 
-// `route()` sin argumentos devuelve el objeto del router; sin ruta `tutorial` hasta v0.4/07 (GAP-071).
+// `route()` sin argumentos devuelve el objeto del router; «Tutorial» depende de la ruta `tutorial.store` (GAP-071, GAP-082).
 const makeRoute = (hasTutorial) => (name, param) =>
-    name === undefined ? { has: (n) => hasTutorial || n !== 'tutorial' } : param === undefined ? `/${name}` : `/${name}/${param}`;
+    name === undefined ? { has: (n) => hasTutorial || n !== 'tutorial.store' } : param === undefined ? `/${name}` : `/${name}/${param}`;
 
 const mountMore = ({ isAdmin = false, hasTutorial = false } = {}) => {
     pageProps = { auth: { user: { nick: 'ana', is_admin: isAdmin } } };
@@ -46,9 +46,12 @@ describe('CAP20-F02 «Más»', () => {
         expect(labels(mountMore({ isAdmin: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Sonido', 'Administrar cartas', 'Cerrar sesión']);
     });
 
-    it('CAP20_F02_AC03 Tutorial aparece solo cuando existe su ruta', () => {
+    it('CAP20_F02_AC03 CAP22_F01_AC03 Tutorial (repetir) aparece cuando existe su ruta y es un POST', () => {
         expect(labels(mountMore())).not.toContain('Tutorial');
         expect(labels(mountMore({ hasTutorial: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Sonido', 'Tutorial', 'Cerrar sesión']);
+        const link = mountMore({ hasTutorial: true }).get('[data-testid=more-tutorial]');
+        expect(link.attributes('href')).toBe('/tutorial.store');
+        expect(link.attributes('data-method')).toBe('post');
     });
 
     it('CAP20_F02_AC03 Sonido alterna el interruptor y Cerrar sesión es un POST', async () => {

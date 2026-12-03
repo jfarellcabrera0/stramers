@@ -18,6 +18,7 @@ use App\Http\Controllers\TutorialController;
 use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
 use App\Services\Progression;
+use App\Services\TutorialOffer;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +52,8 @@ Route::middleware([
         'suggestedDifficulty' => app(DifficultyRecord::class)->suggested($request->user()),
         // Nivel y barra de experiencia (CAP13-F01-AC02).
         'progress' => app(Progression::class)->progressFor((int) $request->user()->xp),
+        // Se ofrece el tutorial a quien no lo ha completado ni saltado, salvo con una partida en curso que no sea la suya (CAP22-F01-AC01, GAP-082).
+        'tutorialOffer' => app(TutorialOffer::class)->shouldOffer($request->user()),
     ]))->name('menu');
 
     // «Más» de la barra inferior (CAP20-F02-AC01): lista de enlaces; el servidor no le pasa datos propios.
@@ -76,7 +79,9 @@ Route::middleware([
     Route::delete('/mazos/{deck}', [DeckController::class, 'destroy'])->name('decks.destroy');
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
-    Route::post('/tutorial', [TutorialController::class, 'store'])->middleware('throttle:match')->name('tutorial.store'); // sin ruta `tutorial`: «Más» no lo muestra hasta v0.4/08 (GAP-071)
+    // Empezar o repetir (siempre una partida nueva) y saltar el tutorial (CAP22-F01-AC03). «Más» lo muestra si existe `tutorial.store` (GAP-071, GAP-082).
+    Route::post('/tutorial', [TutorialController::class, 'store'])->middleware('throttle:match')->name('tutorial.store');
+    Route::post('/tutorial/saltar', [TutorialController::class, 'skip'])->middleware('throttle:match')->name('tutorial.skip');
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
     Route::get('/partidas/{match}', [MatchController::class, 'show'])->middleware('throttle:match-poll')->name('match.show');
     Route::post('/partidas/{match}/revancha', [RematchController::class, 'store'])->middleware('throttle:invitations')->name('match.rematch');

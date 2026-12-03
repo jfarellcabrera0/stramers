@@ -611,14 +611,14 @@ Formato:
 - Ref: CAP22-F01-AC02, CAP11-F01-AC10, GAP-071
 - Detectado en: v0.4/07 / `app/Http/Controllers/TutorialController.php`, `routes/web.php`
 - Hueco: el AC no dice qué pasa si el jugador pide el tutorial con una partida `started` (solo hay una por jugador), ni cómo se llama la ruta (GAP-071 hace que «Más» muestre «Tutorial» si existe la ruta `tutorial`, que sería un enlace GET).
-- Defecto aplicado: `POST /tutorial` (nombre `tutorial.store`, límite `match`, mismo cerrojo que «Jugar») retoma la partida en curso de cualquier modo, sin crear otra; no hay ruta `tutorial`, así que «Más» sigue sin mostrarlo hasta v0.4/08.
+- Defecto aplicado: `POST /tutorial` (nombre `tutorial.store`, límite `match`, mismo cerrojo que «Jugar») retoma la partida en curso de cualquier modo (salvo un tutorial a medias: GAP-082(4)), sin crear otra; no hay ruta `tutorial`, así que «Más» sigue sin mostrarlo hasta v0.4/08.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
 
 ## GAP-081: Cómo termina el tutorial y qué se borra con la cuenta
 - Ref: CAP22-F01-AC02, CAP22-F01-AC07, CAP22-F01-AC03
 - Detectado en: v0.4/07 / `app/Services/MatchService.php`, `resources/js/Pages/Match/Play.vue`, `app/Actions/Jetstream/DeleteUser.php`
 - Hueco: el AC habla de «una partida corta» pero no de cómo acaba (la partida fija no llega a un `over`), de la pantalla de fin, ni de las partidas de tutorial de una cuenta que se borra.
-- Defecto aplicado: (1) al hacer el último paso el motor responde `tutorial.done` y el servidor cierra la partida (`finished`, sin `result` ni recompensa; `over` sigue nulo). Si el motor llegara a dar un `over` en tutorial tampoco pasa por `Progression` ni los logros (`givesRewards()` solo es cierto en `single`). (2) La pantalla muestra «¡Tutorial completado!» con «Volver al inicio», sin monedas, XP ni logros. (3) «Saltar tutorial» (CAP22-F01-AC03) no está: es de v0.4/08. (4) `DeleteUser` borra las partidas de tutorial con las de la IA (antes solo `single`), porque `user_id` es nulable desde v0.3 y quedarían huérfanas. (5) La prueba manual a 390 px con capturas (AC06) queda para la persona responsable si esta sesión no tiene navegador. (6) Mismo límite que GAP-078: un tutorial en curso que un despliegue deje sin acción legal no se cierra solo; sale con «Saltar» (v0.4/08).
+- Defecto aplicado: (1) al hacer el último paso el motor responde `tutorial.done` y el servidor cierra la partida (`finished`, sin `result` ni recompensa; `over` sigue nulo). Si el motor llegara a dar un `over` en tutorial tampoco pasa por `Progression` ni los logros (`givesRewards()` solo es cierto en `single`). (2) La pantalla muestra «¡Tutorial completado!» con «Volver al inicio», sin monedas, XP ni logros. (3) «Saltar tutorial» (CAP22-F01-AC03) llegó en v0.4/08 (GAP-082). (4) `DeleteUser` borra las partidas de tutorial con las de la IA (antes solo `single`), porque `user_id` es nulable desde v0.3 y quedarían huérfanas. (5) La prueba manual a 390 px con capturas (AC06) queda para la persona responsable si esta sesión no tiene navegador. (6) Mismo límite que GAP-078: un tutorial en curso que un despliegue deje sin acción legal no se cierra solo; sale con «Saltar» (v0.4/08).
 
 ## GAP-076: Qué formas de cada palabra clave cuentan y dónde se ve la explicación
 - Ref: CAP21-F02-AC03
@@ -632,4 +632,18 @@ Formato:
 - Detectado en: v0.4/06 / `resources/js/Components/Card/keywords.js`
 - Hueco: la unidad pide que los textos se usen «en la hoja y en las reglas», pero la app aún no tiene pantalla de reglas (solo el glosario del prototipo).
 - Defecto aplicado: los textos viven solo en `keywords.js`, listos para que una pantalla de reglas los importe; hoy solo los usa la hoja de carta. No se crea pantalla nueva.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-082: Cuándo se ofrece el tutorial, cómo se salta y se repite, y de dónde sale el estado «completado»
+- Ref: CAP22-F01-AC01, CAP22-F01-AC03, GAP-071, GAP-079, GAP-080
+- Detectado en: v0.4/08 / `app/Services/TutorialOffer.php`, `app/Http/Controllers/TutorialController.php`, `routes/web.php`, `resources/js/Pages/Menu.vue`, `resources/js/Pages/More.vue`, `resources/js/Pages/Match/Play.vue`, `app/Services/MatchService.php`
+- Hueco: los AC no dicen qué pasa con el ofrecimiento si hay otra partida en curso, si «Saltar» a mitad cuenta para quien ya lo completó, qué es «repetir» con un tutorial a medias, ni quién marca «completado» (GAP-079 lo dejó a esta unidad). Tampoco dónde está «Saltar» dentro de la partida ni si «Tutorial» de «Más» es un enlace.
+- Defecto aplicado: (1) `users.tutorial_status` (`pending`, `skipped`, `completed`) solo lo escribe el servidor: al terminar la partida de tutorial (`MatchService`) pasa a `completed`; «Saltar» lo pasa a `skipped` solo si estaba `pending` (quien ya lo completó sigue completado). (2) Inicio ofrece «Empezar tutorial» y «Saltar» si el estado es `pending` y no hay otra partida en curso que no sea de tutorial (con otra partida, «Empezar» la retomaría, GAP-080); con un tutorial a medias el ofrecimiento sigue, junto a «Continuar partida». (3) `POST /tutorial/saltar` (`tutorial.skip`, mismo cerrojo y límite que empezar) abandona solo la partida de tutorial `started` del jugador (sin resultado, recompensa ni historial; no toca partidas de otro modo) y vuelve a Inicio: queda libre para «Jugar» y las invitaciones. (4) `POST /tutorial` ya no retoma un tutorial en curso: lo abandona y crea uno nuevo («repetir siempre crea una nueva»); con otra partida de cualquier otro modo sigue retomándola (GAP-080). (5) «Más» muestra «Tutorial» si existe la ruta `tutorial.store` y lo envía como POST (un GET no debe crear partidas); no se crea una ruta `tutorial` (GET), así que GAP-071 queda cumplido con esa condición. (6) Dentro de la partida de tutorial, «Saltar tutorial» (estilo.md) es un botón en una fila bajo la cabecera, por encima del foco, no en la cabecera (a 390 px no cabe un tercer botón); se oculta al terminar y mientras la hoja de carta está abierta. (7) Cerrada la limitación de GAP-078 y GAP-081(6): un tutorial sin acción legal sale con «Saltar».
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-083: Sin recompensa por saltar y estado del jugador con datos previos
+- Ref: CAP22-F01-AC03, CAP22-F01-AC04, GAP-079
+- Detectado en: v0.4/08 / `database/migrations/*_add_tutorial_to_users_and_matches.php`
+- Hueco: los jugadores existentes antes de v0.4/07 reciben `tutorial_status = pending` por omisión y verán el ofrecimiento; el sobre gratis (CAP22-F01-AC04) es de v0.4/09 y esta unidad no lo da ni al completar ni al saltar.
+- Defecto aplicado: no se migra a los jugadores existentes (a todos se les ofrece una vez, y pueden saltarlo); saltar nunca da recompensa y completar tampoco hasta v0.4/09, que usará `tutorial_rewarded_at`.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)

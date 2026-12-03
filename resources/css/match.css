@@ -644,3 +644,5 @@
   .match header.top .btn.exit { font-size: 9px; padding: 8px; }
   .match .board .card .stat svg { width: 8px; height: 8px; }
 }
+.match .skip-tutorial { position: relative; z-index: 30; display: flex; justify-content: flex-end; margin: 4px 0; }
+.match .skip-tutorial .btn { min-height: 44px; }
