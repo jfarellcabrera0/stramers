@@ -5,6 +5,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { filterEvents, legalActionsFor, viewFor } from '../../../Game/engine/index.js';
 import { giveTurn, newMatch } from '../../../Game/engine/__tests__/helpers.js';
+import { router } from '@inertiajs/vue3';
 import Play from '../Play.vue';
 
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -55,6 +56,24 @@ describe('pantalla del tutorial', () => {
         expect(wrapper.find('[data-testid="coachmark"]').exists()).toBe(false);
         expect(wrapper.text()).not.toMatch(/monedas|XP|logro/i);
         wrapper.unmount();
+    });
+
+    it('CAP22_F01_AC03 «Saltar tutorial» está siempre visible durante el tutorial, lo pide al servidor y no sale en otras partidas ni al terminar', async () => {
+        const wrapper = mountPlay({ step: 0, total: 5, done: false });
+        await wrapper.vm.$nextTick();
+        await wrapper.get('[data-testid="tutorial-skip"]').trigger('click');
+        expect(router.post).toHaveBeenCalledWith('/tutorial.skip');
+        wrapper.unmount();
+
+        const done = mountPlay({ step: 5, total: 5, done: true });
+        await done.vm.$nextTick();
+        expect(done.find('[data-testid="tutorial-skip"]').exists()).toBe(false);
+        done.unmount();
+
+        const normal = mountPlay(null);
+        await normal.vm.$nextTick();
+        expect(normal.find('[data-testid="tutorial-skip"]').exists()).toBe(false);
+        normal.unmount();
     });
 
     it('una partida normal no muestra avisos', async () => {

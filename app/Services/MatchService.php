@@ -220,6 +220,11 @@ class MatchService
             return [$current->seq === $seq ? 200 : 409, $body];
         }
 
+        // Tutorial terminado: queda completado en el servidor, y deja de ofrecerse (CAP22-F01-AC01). Solo gana quien cierra la partida.
+        if ($match->isTutorial() && ($result['tutorial']['done'] ?? false)) {
+            User::whereKey($match->user_id)->update(['tutorial_status' => 'completed']);
+        }
+
         if ($match->isFriend()) {
             // Difunde al rival lo que ve de la acción (CAP18-F02-AC02, GAP-050) y, si empieza un turno, programa su vencimiento.
             $this->notifier->rival($match, $seq, $response, $channel, $deadline);

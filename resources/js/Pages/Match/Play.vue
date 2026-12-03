@@ -122,6 +122,7 @@ const askRematch = () => {
     });
 };
 const back = () => router.visit(route('menu'));
+const skipTutorial = () => router.post(route('tutorial.skip'));
 // «Salir» (CAP21-F02-AC01): con la partida en curso pide confirmar; salir no la termina, queda `started` y se retoma (CAP11-F01-AC10).
 const confirmExit = ref(false);
 const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmExit.value = true));
@@ -142,6 +143,11 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                     <PixelIcon :name="m.sfxOn.value ? 'sound' : 'mute'" :size="20" />
                 </button>
             </header>
+
+            <!-- «Saltar tutorial» siempre visible mientras dura (CAP22-F01-AC03): el servidor abandona la partida y lo marca saltado. -->
+            <div v-if="tutorial && !m.tutorial.value?.done" class="skip-tutorial">
+                <button class="btn" data-testid="tutorial-skip" @click="skipTutorial">Saltar tutorial</button>
+            </div>
 
             <div v-if="confirmExit && !st.over" class="exit-confirm" role="alertdialog" aria-label="Salir de la partida" data-testid="exit-confirm">
                 <p>La partida sigue en curso. Podrás retomarla desde el menú.</p>
