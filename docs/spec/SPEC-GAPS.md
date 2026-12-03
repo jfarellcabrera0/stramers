@@ -591,3 +591,17 @@ Formato:
 - Casos sin resolver: el coste en bits de las cartas (círculo con número) no lleva el icono de bits; se deja como está hasta que el diseño lo decida. Los iconos se escalan a 10, 12, 14 y 20 px sobre un mapa de 8×8 (factores no enteros), lo que puede difuminar el píxel: a validar por la persona responsable. Los identificadores siguen el glosario (`atk`, `hp`, `coins`, `bits`, `viewers`).
 - Pendiente de integración: prueba manual a 360 y 390 px con capturas (GAP-004), no hecha en esta sesión.
 - Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-076: Qué formas de cada palabra clave cuentan y dónde se ve la explicación
+- Ref: CAP21-F02-AC03
+- Detectado en: v0.4/06 / `resources/js/Components/Card/keywords.js`, `resources/js/Components/Card/CardSheet.vue`
+- Hueco: el AC lista nueve palabras pero los textos de las cartas usan formas distintas («silencia», «Aturde», «Evasión 50%», «inmune») y no dice cómo se muestra la explicación ni cuántas a la vez.
+- Defecto aplicado: se detectan sin distinguir mayúsculas y como palabra completa: silencio/silencia/silenciar/silenciado, inmune(s), evasión (con su «N%»), aturdido/aturde/aturdir, explosivo, robavida, gacha, récord y «al entrar». La palabra es un botón subrayado; al tocarla aparece bajo el texto de la carta un recuadro con su nombre y su explicación (una sola a la vez; volver a tocarla la cierra). Es un recuadro en línea, no una burbuja flotante con flecha, para no salirse de la hoja a 360 px. Las explicaciones son las del glosario de las reglas del prototipo.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
+
+## GAP-077: «Las reglas» no existe como pantalla
+- Ref: CAP21-F02-AC03
+- Detectado en: v0.4/06 / `resources/js/Components/Card/keywords.js`
+- Hueco: la unidad pide que los textos se usen «en la hoja y en las reglas», pero la app aún no tiene pantalla de reglas (solo el glosario del prototipo).
+- Defecto aplicado: los textos viven solo en `keywords.js`, listos para que una pantalla de reglas los importe; hoy solo los usa la hoja de carta. No se crea pantalla nueva. Los botones miden 44 px de alto mínimo (CAP21-F01-AC02) y pueden alterar el interlineado del texto.
+- Estado: abierto (defecto aplicado, a confirmar por la persona responsable)
