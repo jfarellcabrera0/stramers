@@ -23,6 +23,38 @@
     --c-youtuber: #c94b4b;
     --c-meme: #d9a43a;
     --c-lugar: #5a9a4a;
+
+    /* Cartas (v0.4/10, GAP-086): marco por rareza, foco del retrato por categoría y biselados. */
+    --card-bg: #181c2e;
+    --card-ink: #0f1220;
+    --card-text: #eef0fa;
+    --card-effect: #cfd3e6;
+    --card-key: #36d6c3; /* palabra clave del texto */
+    --card-shadow: #05060c;
+    --card-bits: #36d6c3; /* coste en bits */
+    --card-bits-bevel: #1d8a7e;
+    --card-atk: #ff8a3d;
+    --card-atk-bevel: #c45a1a;
+    --card-hp: #ff3b5c;
+    --card-hp-bevel: #a81e38;
+    --r-comun: #7a82a6;
+    --r-rara: #4a9be8;
+    --r-epica: #b56cff;
+    --r-epica-edge: #9b6bff;
+    --r-legendaria: #ffa62b;
+    --r-legendaria-edge: #ffe680;
+    --g-streamer-1: #cbb2ff;
+    --g-streamer-2: #9b6bff;
+    --g-streamer-3: #5b3aa8;
+    --g-youtuber-1: #ffaaaa;
+    --g-youtuber-2: #ff5252;
+    --g-youtuber-3: #a82a35;
+    --g-meme-1: #fff0a0;
+    --g-meme-2: #f2c200;
+    --g-meme-3: #a07a00;
+    --g-lugar-1: #a8ecc4;
+    --g-lugar-2: #3fc47a;
+    --g-lugar-3: #24784a;
 }
 
 body {

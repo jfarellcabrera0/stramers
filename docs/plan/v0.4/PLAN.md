@@ -15,6 +15,7 @@ v0.4 empieza después de cerrar v0.3.1. El experimento de escenarios pasa a v0.5
 | [v0.4/07](07-tracer-tutorial.md) | Tracer del tutorial: una partida guiada con mazos y azar fijos, sin recompensas ni historial | L | CMB, PLT | CAP22-F01-AC02, CAP22-F01-AC06, CAP22-F01-AC07 | 05 (i) |
 | [v0.4/08](08-ofrecer-saltar-y-repetir.md) | El tutorial se ofrece al empezar, se puede saltar y se repite desde «Más» | S | PLT, IDN | CAP22-F01-AC01, CAP22-F01-AC03 | 07 (s), 02 (s) |
 | [v0.4/09](09-sobre-del-tutorial.md) | Completar el tutorial por primera vez regala un sobre Normal | M | TND, COL, CMB | CAP22-F01-AC04 | 07 (s) |
+| [v0.4/10](10-rediseno-de-cartas.md) | Las cartas tienen retrato propio, marco por rareza y menos ruido (diseño de Design) | M | CAT, PLT | sin AC de spec (GAP-086) | 04 (s) |
 
 ## Orden
 ```
