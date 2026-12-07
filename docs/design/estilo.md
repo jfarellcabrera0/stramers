@@ -5,7 +5,7 @@ La referencia es el prototipo (`prototipo/index.html`, v0.10): un estilo retro d
 ## Fundamentos
 - **Fuentes:** «Press Start 2P» para títulos, botones y números, y «VT323» para el texto (Google Fonts).
 - **Colores:** los tokens del bloque «Tema retro pixel» del prototipo (`--ink`, `--panel`, `--panel-2`, `--line`, `--text`, `--muted`, `--live`, `--ok`, `--coin`, `--shadow`).
-  - Colores por categoría: `--c-streamer`, `--c-youtuber`, `--c-meme` y `--c-lugar` (construcción).
+  - Colores por categoría: `--c-streamer`, `--c-youtuber`, `--c-meme` y `--c-lugar` (lugar).
   - Rombo y marco de rareza: tokens `--r-comun` (`#7a82a6`), `--r-rara` (`#4a9be8`), `--r-epica` (`#b56cff`) y `--r-legendaria` (`#ffa62b`). Ver «Cartas».
 - **Formas:** radio de borde 0, bordes de 3 px y sombras `3px 3px 0 var(--shadow)`. Los botones se hunden 2 px al pulsarse.
 - **Imágenes:** `image-rendering: pixelated`. Cada carta del catálogo lleva su retrato de píxel (ver «Cartas»). Si no tiene retrato, se usa `image_url` y, si tampoco hay, el sprite que el prototipo genera por slug (`sprite(id, cat)`), portado a un componente compartido.
@@ -19,14 +19,15 @@ La referencia es el prototipo (`prototipo/index.html`, v0.10): un estilo retro d
 - **`PixelButton`**, **`Chip`** y **`Panel`.**
 
 ## Cartas
-El rediseño de v0.4/10 (GAP-086) vale para `Card.vue` y para la carta de la mesa (`UnitCard.vue`).
-- **Retrato:** dibujo de píxel de 24×24 por slug en `resources/js/Components/Card/portraits.js` (paleta propia y 24 filas por carta). Se pinta como SVG con `shape-rendering="crispEdges"`, con sombra proyectada y un foco radial del color de la categoría (`--g-<categoría>-1..3`). Ocupa más de la mitad de la carta. Los rasgos de las caricaturas de creadores son provisionales.
-- **Contenido:** coste en bits sobre el retrato (turquesa, biselado), nombre con el rombo de rareza, texto del efecto y, si es creador o construcción, daño y vida con biselado. No hay fila de categoría, ni sellos DIRECTO o VÍDEO, ni emblema pequeño.
+El rediseño de v0.4/10 (GAP-086) vale para `Card.vue` y para la carta de la mesa (`UnitCard.vue`). La carta de la partida (`MatchCard.vue`) queda con el diseño anterior (GAP-088).
+- **Retrato:** dibujo de píxel de 24×24 por slug en `resources/js/Components/Card/portraits.js` (paleta propia y 24 filas por carta). Se pinta como SVG con `shape-rendering="crispEdges"`, con sombra proyectada y un foco radial del color de la categoría (`--g-<streamer|youtuber|meme|lugar>-1..3`). Ocupa más de la mitad de la carta. Los rasgos de las caricaturas de creadores son provisionales.
+- **Contenido:** coste en bits sobre el retrato (turquesa, biselado), nombre con el rombo de rareza, texto del efecto y, si es creador o lugar, daño y vida con biselado. No hay fila de categoría, ni sellos DIRECTO o VÍDEO, ni emblema pequeño.
 - **Marco por rareza:** común y rara, borde liso; épica, doble filo y remaches; legendaria, filo dorado, remaches y brillo.
 - **Invocación:** borde discontinuo y sello INVOCACIÓN.
-- **Texto:** color `--card-effect` (no `--muted`) y palabra clave resaltada en `--card-key` («Al entrar:», «Inmune»…). Texto de daño y vida en `--card-ink` sobre `--card-atk` y `--card-hp` (GAP-087).
+- **Texto:** color `--card-effect` (no `--muted`) y palabras clave resaltadas en `--card-key` («Al entrar:», «Inmune»…). Texto de daño y vida en `--card-ink` sobre `--card-atk` y `--card-hp` (GAP-087).
 - **Tokens:** los de la carta (`--card-*`, `--r-*`, `--g-*`) están en el bloque `:root` de `resources/css/app.css`; el contraste de 4,5:1 de sus pares se comprueba en `resources/css/__tests__/contrast.test.js`.
-- **Respaldo:** una carta sin retrato usa `image_url` y, si no hay, el sprite.
+- **Respaldo:** precedencia `image_url`, luego retrato y, si no hay ninguno, el sprite.
+- **Nombre:** hasta dos líneas a 18 px (20 px en `large`), con ruptura de palabras largas.
 
 ## Móvil
 - Diseño pensado primero para pantallas de 600 px o menos.

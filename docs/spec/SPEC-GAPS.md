@@ -673,6 +673,7 @@ Formato:
 - Detectado en: v0.4/10 / `resources/js/Components/Card/Card.vue`, `resources/js/Components/Card/portraits.js`, `resources/js/Components/Match/UnitCard.vue`
 - Hueco: la persona responsable pidió (2026-12-07, en sesión) aplicar a v0.4 el diseño «Stramers · Rediseño de cartas». La spec no tiene ACs del aspecto de la carta y v0.4 ya estaba cerrada, así que la unidad no cita un AC. Los retratos con rasgos reconocibles de creadores reales son provisionales según el propio diseño.
 - Defecto aplicado: se añade la unidad v0.4/10 con criterios locales (retrato por slug, marco por rareza, contenido reducido, invocación, respaldo y contraste de 4,5:1) y sin cambios de servidor, catálogo ni motor. Los retratos son los del diseño tal cual; no se inventan rasgos nuevos. Las capturas a 360 y 390 px quedan para la persona responsable (GAP-004).
+- Contradicciones con la spec: el diseño contradice CAP02-F02-AC02 (la carta muestra categoría y rareza: ahora no hay fila de categoría y la rareza se ve solo por el rombo, con `title`) y CAP02-F02-AC04 (una carta sin imagen se ve con el sprite: ahora se ve el retrato; el sprite queda como último respaldo). Defecto: mantener el diseño; la persona responsable lo confirma o ajusta la spec.
 - Estado: abierto (la persona responsable debe confirmar los rasgos de cada retrato y, si quiere ACs, añadirlos a la spec)
 
 ## GAP-087: Texto de la vida en la carta rediseñada, de blanco a tinta para llegar a 4,5:1
@@ -681,3 +682,10 @@ Formato:
 - Hueco: el diseño «Rediseño de cartas» pone la vida en blanco sobre `#ff3b5c`, que da 3,5:1 y no llega al 4,5:1 que exige la unidad.
 - Defecto aplicado: el daño y la vida llevan texto `--card-ink` sobre `--card-atk` y `--card-hp` (los colores del diseño no cambian). Todos los pares de la carta se comprueban en `resources/css/__tests__/contrast.test.js`.
 - Estado: abierto (la persona responsable puede preferir oscurecer el fondo de la vida y mantener el texto blanco)
+
+## GAP-088: La carta de la partida (MatchCard.vue) queda con el diseño anterior
+- Ref: GAP-086
+- Detectado en: v0.4/10 / `resources/js/Components/Match/MatchCard.vue`, `resources/css/match.css`
+- Hueco: la mano, el inspector y la hoja de la partida usan `MatchCard.vue` con el CSS de `match.css`, no `Card.vue`. Quedan fuera de las rutas de v0.4/10 y conservan el sprite y el aspecto anterior.
+- Defecto aplicado: v0.4/10 rediseña `Card.vue` y `UnitCard.vue`; `MatchCard.vue` no se toca. Hace falta una unidad aparte para llevar el diseño a la partida.
+- Estado: abierto (la persona responsable decide si se crea esa unidad)

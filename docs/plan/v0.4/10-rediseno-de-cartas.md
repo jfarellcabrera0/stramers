@@ -10,12 +10,12 @@
 - **Origen:** el diseño «Stramers · Rediseño de cartas» (Design, https://claude.ai/artifact/NewmDq6fRfABPS1yx1J9aK), que la persona responsable pidió aplicar dentro de v0.4 el 2026-12-07 (GAP-086). Cubre las 52 cartas del catálogo: 5 legendarias, 8 épicas, 19 raras, 16 comunes y 4 invocaciones.
 
 ## Qué construir
-`Card.vue` (mano, catálogo, colección, mazos, tienda y sobres) y la carta de la mesa (`UnitCard.vue`) pasan al diseño nuevo:
+`Card.vue` (catálogo, colección, mazos, tienda, sobres y hoja de carta) y la carta de la mesa (`UnitCard.vue`) pasan al diseño nuevo. La mano, el inspector y la hoja de la partida usan `MatchCard.vue` y quedan fuera (GAP-088):
 1. **Retrato por carta:** un dibujo de píxel de 24×24 hecho a mano por slug (los 52 del diseño), en lugar del sprite aleatorio de 8×8. Ocupa más de la mitad de la carta, con sombra proyectada y fondo con foco radial del color de la categoría.
 2. **Menos elementos:** coste sobre el retrato (turquesa de los bits, biselado), nombre con el rombo de rareza, texto del efecto y estadísticas (daño y vida con biselado). Se quitan la fila de categoría, los sellos DIRECTO y VÍDEO y el emblema pequeño.
 3. **Marco por rareza:** común `#7a82a6` y rara `#4a9be8` con borde liso; épica `#b56cff` con doble filo y remaches; legendaria `#ffa62b` con filo dorado, remaches y brillo.
 4. **Invocaciones:** conservan el borde discontinuo y llevan el sello INVOCACIÓN.
-5. **Texto legible:** el texto del efecto deja el gris `--muted` (el contraste de CAP21-F01-AC01 se comprueba sobre los pares de tokens) y la palabra clave inicial («Al entrar:», «Inmune»…) va resaltada.
+5. **Texto legible:** el texto del efecto deja el gris `--muted` (el contraste de CAP21-F01-AC01 se comprueba sobre los pares de tokens) y se resaltan las palabras clave del texto («Al entrar:», «Inmune»…).
 6. **Respaldo:** una carta sin retrato en `portraits.js` (por ejemplo, una carta nueva creada por el administrador) sigue usando `image_url` y, si no hay, el sprite de siempre.
 
 ## Alcance y camino
@@ -35,7 +35,7 @@ CAT (Catálogo), PLT (Plataforma). Antes de tocar algo compartido, revisa la mat
 La spec no tiene ACs para el aspecto de la carta. Esta unidad usa criterios locales (GAP-086), sin referencia `CAP`:
 - **Retrato:** dada cualquier carta del catálogo, cuando se dibuja, entonces muestra su retrato propio de `portraits.js`, y los 52 slugs del catálogo tienen uno.
 - **Marco:** dada una carta de cada rareza, cuando se dibuja, entonces lleva la clase y el borde de su rareza; épica y legendaria llevan remaches y la legendaria, brillo.
-- **Contenido:** dada una carta, cuando se dibuja, entonces muestra coste, nombre, rombo de rareza, texto y, si es unidad o construcción, daño y vida; no muestra fila de categoría ni sellos DIRECTO o VÍDEO.
+- **Contenido:** dada una carta, cuando se dibuja, entonces muestra coste, nombre, rombo de rareza, texto y, si es creador o lugar, daño y vida; no muestra fila de categoría ni sellos DIRECTO o VÍDEO.
 - **Invocación:** dada una carta `is_token`, entonces lleva el borde discontinuo y el sello INVOCACIÓN.
 - **Respaldo:** dada una carta sin retrato, entonces usa `image_url` o el sprite.
 - **Contraste:** los pares de color de texto y fondo de la carta llegan a 4,5:1.
