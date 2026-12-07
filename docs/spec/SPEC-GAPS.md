@@ -667,3 +667,10 @@ Formato:
 - Hueco: los jugadores existentes antes de v0.4/07 reciben `tutorial_status = pending` por omisión y verán el ofrecimiento; el sobre gratis (CAP22-F01-AC04) es de v0.4/09 y esta unidad no lo da ni al completar ni al saltar.
 - Defecto aplicado: no se migra a los jugadores existentes (a todos se les ofrece una vez, y pueden saltarlo); saltar nunca da recompensa y completar tampoco hasta v0.4/09, que usará `tutorial_rewarded_at`.
 - Estado: resuelto (2026-12-03, por la persona responsable del proyecto, en sesión): se confirma el defecto aplicado
+
+## GAP-086: Rediseño visual de las cartas dentro de v0.4, sin AC de spec
+- Ref: CAP21-F01-AC01, GAP-004
+- Detectado en: v0.4/10 / `resources/js/Components/Card/Card.vue`, `resources/js/Components/Card/portraits.js`, `resources/js/Components/Match/UnitCard.vue`
+- Hueco: la persona responsable pidió (2026-12-07, en sesión) aplicar a v0.4 el diseño «Stramers · Rediseño de cartas». La spec no tiene ACs del aspecto de la carta y v0.4 ya estaba cerrada, así que la unidad no cita un AC. Los retratos con rasgos reconocibles de creadores reales son provisionales según el propio diseño.
+- Defecto aplicado: se añade la unidad v0.4/10 con criterios locales (retrato por slug, marco por rareza, contenido reducido, invocación, respaldo y contraste de 4,5:1) y sin cambios de servidor, catálogo ni motor. Los retratos son los del diseño tal cual; no se inventan rasgos nuevos. Las capturas a 360 y 390 px quedan para la persona responsable (GAP-004).
+- Estado: abierto (la persona responsable debe confirmar los rasgos de cada retrato y, si quiere ACs, añadirlos a la spec)
