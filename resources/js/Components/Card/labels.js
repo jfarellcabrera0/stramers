@@ -22,9 +22,6 @@ export function filterCards(cards, { category = null, rarity = null } = {}) {
     return cards.filter((card) => (!category || card.category === category) && (!rarity || card.rarity === rarity));
 }
 
-/** Los colores de rareza viven como tokens `--r-<rareza>` (app.css); el rombo y el marco los leen por la clase `rar-<rareza>`. */
-export const RARITIES = ['comun', 'rara', 'epica', 'legendaria'];
-
 /** Épica y legendaria llevan remaches en las esquinas; solo la legendaria brilla (v0.4/10). */
 export const hasRivets = (card) => card.rarity === 'epica' || card.rarity === 'legendaria';
 

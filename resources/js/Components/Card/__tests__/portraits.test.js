@@ -21,6 +21,15 @@ describe('retratos (v0.4/10, GAP-086)', () => {
         }
     });
 
+    it('V0_4_10 retrato: las paletas no repiten color (la ruta se identifica por su color)', () => {
+        for (const [slug, { colors }] of Object.entries(PORTRAITS)) expect(new Set(colors).size, slug).toBe(colors.length);
+        for (const c of cards) {
+            const fills = portraitPaths(c.slug).map((p) => p.fill);
+
+            expect(new Set(fills).size, c.slug).toBe(fills.length);
+        }
+    });
+
     it('V0_4_10 retrato: cartas distintas tienen retratos distintos', () => {
         expect(new Set(Object.values(PORTRAITS).map((r) => r.rows.join(''))).size).toBe(52);
     });

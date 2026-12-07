@@ -70,7 +70,7 @@ describe('Card.vue (v0.4/10, GAP-086)', () => {
         expect(draw(meme).find('.pcard-stats').exists()).toBe(false);
     });
 
-    it('V0_4_10 contenido: la palabra clave inicial del texto va resaltada', () => {
+    it('V0_4_10 contenido: las palabras clave del texto van resaltadas', () => {
         const kws = (slug) => draw(bySlug[slug]).findAll('.pcard-kw').map((k) => k.text());
 
         expect(kws('jagger')).toEqual(['Al entrar:']);
@@ -88,14 +88,50 @@ describe('Card.vue (v0.4/10, GAP-086)', () => {
         expect(draw(firstOf('comun')).classes()).not.toContain('token');
     });
 
-    it('V0_4_10 respaldo: sin retrato usa image_url y, si no hay, el sprite', () => {
+    it('V0_4_10 respaldo: precedencia image_url, luego retrato, luego sprite (CAP02-F02-AC04, GAP-086)', () => {
         const nueva = { slug: 'carta-nueva', name: 'Nueva', category: 'meme', rarity: 'rara', cost: 2, atk: null, hp: null, text: 'Algo.', is_token: false };
-        const conImagen = draw({ ...nueva, image_url: '/storage/nueva.png' });
-        const conSprite = draw(nueva);
+        const canvas = vi.mocked(HTMLCanvasElement.prototype.getContext);
+        canvas.mockClear();
 
+        // Con retrato propio no se genera el sprite.
+        draw(bySlug.ibai);
+        expect(canvas).not.toHaveBeenCalled();
+
+        // image_url gana al retrato (catálogo): una carta del catálogo con imagen subida muestra la imagen.
+        const conImagen = draw({ ...bySlug.ibai, image_url: '/storage/ibai.png' });
         expect(conImagen.find('[data-testid="portrait"]').exists()).toBe(false);
-        expect(conImagen.find('img').attributes('src')).toBe('/storage/nueva.png');
-        expect(conSprite.find('img').attributes('src')).toMatch(/^data:image\//);
+        expect(conImagen.find('img').attributes('src')).toBe('/storage/ibai.png');
+        expect(canvas).not.toHaveBeenCalled();
+
+        // Sin retrato ni imagen se genera el sprite.
+        const conSprite = draw(nueva);
+        expect(conSprite.find('[data-testid="portrait"]').exists()).toBe(false);
+        expect(canvas).toHaveBeenCalledWith('2d');
+        expect(conSprite.find('img').attributes('src')).toBe('data:image/png;base64,AAAA');
+        expect(draw({ ...nueva, image_url: '/storage/nueva.png' }).find('img').attributes('src')).toBe('/storage/nueva.png');
+    });
+
+    it('V0_4_10 marco: la épica lleva doble filo y la legendaria filo dorado en el CSS', () => {
+        const vue = readFileSync(resolve(process.cwd(), 'resources/js/Components/Card/Card.vue'), 'utf8');
+
+        expect(vue).toMatch(/\.rar-epica \{[^}]*inset 0 0 0 2px var\(--card-ink\), inset 0 0 0 4px var\(--r-epica-edge\)/s);
+        expect(vue).toMatch(/\.rar-legendaria \{[^}]*inset 0 0 0 4px var\(--r-legendaria-edge\)/s);
+    });
+
+    it('V0_4_10 contenido: el nombre admite dos líneas y rompe palabras largas', () => {
+        const vue = readFileSync(resolve(process.cwd(), 'resources/js/Components/Card/Card.vue'), 'utf8');
+        const rule = vue.match(/\.pcard-name \{([^}]*)\}/)[1];
+
+        expect(rule).toContain('-webkit-line-clamp: 2');
+        expect(rule).toContain('overflow-wrap: anywhere');
+        expect(rule).not.toContain('nowrap');
+    });
+
+    it('V0_4_10 invocación: el sello INVOCACIÓN mide al menos 9 px (estilo.md)', () => {
+        const vue = readFileSync(resolve(process.cwd(), 'resources/js/Components/Card/Card.vue'), 'utf8');
+        const size = vue.match(/\.pcard-seal \{[^}]*font-size:\s*(\d+)px/s);
+
+        expect(Number(size[1])).toBeGreaterThanOrEqual(9);
     });
 
     it('V0_4_10 respaldo: large mantiene su variante de tamaño', () => {
@@ -112,11 +148,28 @@ describe('UnitCard.vue (mesa, v0.4/10)', () => {
         expect(mountUnit(unit('grefg')).find('[data-testid="portrait"]').exists()).toBe(true);
     });
 
-    it('V0_4_10 respaldo: la mesa usa art o el sprite si no hay retrato', () => {
-        const w = mountUnit({ ...unit('grefg'), id: 'carta-nueva' });
+    it('V0_4_10 respaldo: la mesa usa art, luego el retrato y luego el sprite', () => {
+        const canvas = vi.mocked(HTMLCanvasElement.prototype.getContext);
+        canvas.mockClear();
 
-        expect(w.find('[data-testid="portrait"]').exists()).toBe(false);
-        expect(w.find('img').exists()).toBe(true);
-        expect(mountUnit(unit('grefg'), { art: '/x.png' }).find('img').attributes('src')).toBe('/x.png');
+        const conArt = mountUnit(unit('grefg'), { art: '/x.png' });
+        expect(conArt.find('[data-testid="portrait"]').exists()).toBe(false);
+        expect(conArt.find('img').attributes('src')).toBe('/x.png');
+        expect(canvas).not.toHaveBeenCalled();
+
+        const sinRetrato = mountUnit({ ...unit('grefg'), id: 'otra-carta' });
+        expect(sinRetrato.find('[data-testid="portrait"]').exists()).toBe(false);
+        expect(canvas).toHaveBeenCalledWith('2d');
+        expect(sinRetrato.find('img').attributes('src')).toBe('data:image/png;base64,AAAA');
+    });
+
+    it('V0_4_10 retrato: la clase del retrato de la mesa no la alcanza ningún selector de match.css', () => {
+        const css = readFileSync(resolve(process.cwd(), 'resources/css/match.css'), 'utf8');
+        const svg = mountUnit(unit('grefg')).find('[data-testid="portrait"]');
+        const classes = svg.classes();
+
+        expect(classes.length).toBeGreaterThan(0);
+        expect(classes).not.toContain('portrait');
+        for (const c of classes) expect(css, c).not.toMatch(new RegExp(`\\.${c}(?![\\w-])`));
     });
 });

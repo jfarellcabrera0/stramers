@@ -58,7 +58,7 @@ const title = computed(() => {
     >
         <span class="rar" :class="unit.rarity"></span>
         <div class="art">
-            <svg v-if="paths.length" class="portrait" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true" data-testid="portrait">
+            <svg v-if="paths.length" class="unit-portrait" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true" data-testid="portrait">
                 <path v-for="p in paths" :key="p.fill" :fill="p.fill" :d="p.d" />
             </svg>
             <img v-else :src="src" alt="" draggable="false" />
@@ -77,9 +77,9 @@ const title = computed(() => {
 </template>
 
 <style scoped>
-.card .art .portrait { width: 100%; height: 100%; max-height: 100%; image-rendering: pixelated; }
+.card .art .unit-portrait { width: 100%; height: 100%; max-height: 100%; image-rendering: pixelated; }
 .card.cat-streamer .art { background: radial-gradient(circle at 50% 42%, var(--g-streamer-1) 0, var(--g-streamer-2) 38%, var(--g-streamer-3) 75%); }
 .card.cat-youtuber .art { background: radial-gradient(circle at 50% 42%, var(--g-youtuber-1) 0, var(--g-youtuber-2) 38%, var(--g-youtuber-3) 75%); }
 .card.cat-meme .art { background: radial-gradient(circle at 50% 42%, var(--g-meme-1) 0, var(--g-meme-2) 38%, var(--g-meme-3) 75%); }
-.card.cat-construccion .art { background: radial-gradient(circle at 50% 42%, var(--g-construccion-1) 0, var(--g-construccion-2) 38%, var(--g-construccion-3) 75%); }
+.card.cat-construccion .art { background: radial-gradient(circle at 50% 42%, var(--g-lugar-1) 0, var(--g-lugar-2) 38%, var(--g-lugar-3) 75%); }
 </style>

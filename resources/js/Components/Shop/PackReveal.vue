@@ -83,7 +83,7 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
     display: grid;
     place-items: center;
     width: 136px;
-    min-height: 204px;
+    min-height: 224px; /* como la carta (v0.4/10) para que no salte al girarla */
     background: repeating-linear-gradient(45deg, var(--panel-2), var(--panel-2) 8px, var(--panel) 8px, var(--panel) 16px);
     border: 3px solid var(--line);
     box-shadow: 3px 3px 0 var(--shadow);

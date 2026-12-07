@@ -11,8 +11,8 @@ const props = defineProps({
     large: { type: Boolean, default: false },
 });
 
-// Sin retrato propio (carta nueva del administrador) se usa `image_url` y, si no hay, el sprite de siempre.
-const paths = computed(() => portraitPaths(props.card.slug));
+// Precedencia (CAP02-F02-AC04, GAP-086): `image_url`, luego el retrato propio y, si no hay ninguno, el sprite de siempre.
+const paths = computed(() => (props.card.image_url ? [] : portraitPaths(props.card.slug)));
 const fallback = computed(() => props.card.image_url ?? sprite(props.card.slug, props.card.category));
 const parts = computed(() => highlightText(props.card.text));
 </script>
@@ -73,7 +73,7 @@ const parts = computed(() => highlightText(props.card.text));
 .cat-streamer { --g1: var(--g-streamer-1); --g2: var(--g-streamer-2); --g3: var(--g-streamer-3); }
 .cat-youtuber { --g1: var(--g-youtuber-1); --g2: var(--g-youtuber-2); --g3: var(--g-youtuber-3); }
 .cat-meme { --g1: var(--g-meme-1); --g2: var(--g-meme-2); --g3: var(--g-meme-3); }
-.cat-construccion { --g1: var(--g-construccion-1); --g2: var(--g-construccion-2); --g3: var(--g-construccion-3); }
+.cat-construccion { --g1: var(--g-lugar-1); --g2: var(--g-lugar-2); --g3: var(--g-lugar-3); }
 
 /* Marco por rareza: común y rara, borde liso; épica, doble filo y remaches; legendaria, filo dorado, remaches y brillo */
 .rar-comun { --r: var(--r-comun); }
@@ -115,13 +115,16 @@ const parts = computed(() => highlightText(props.card.text));
     color: var(--card-ink); font-family: 'Press Start 2P', monospace; font-size: 10px;
 }
 .pcard-seal {
-    position: absolute; top: 4px; right: 4px; z-index: 1; padding: 3px 4px;
-    background: var(--card-text); color: var(--card-ink); font-family: 'Press Start 2P', monospace; font-size: 6px;
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 4px 0; text-align: center;
+    background: var(--card-text); color: var(--card-ink); font-family: 'Press Start 2P', monospace; font-size: 9px; line-height: 1;
 }
 
-.pcard-head { display: flex; align-items: center; gap: 6px; padding: 5px 7px 2px; }
-.pcard-name { flex: 1; min-width: 0; overflow: hidden; font-size: 21px; line-height: 1; white-space: nowrap; text-overflow: ellipsis; }
-.large .pcard-name { font-size: 23px; }
+.pcard-head { display: flex; align-items: center; min-height: 28px; gap: 6px; padding: 5px 7px 2px; }
+.pcard-name {
+    flex: 1; min-width: 0; overflow: hidden; font-size: 18px; line-height: 1; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.large .pcard-name { font-size: 20px; }
 .pcard-rar { flex: none; width: 10px; height: 10px; background: var(--r); border: 2px solid var(--card-ink); transform: rotate(45deg); }
 
 .pcard-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 0 7px 7px; }
