@@ -19,7 +19,7 @@ describe('Friends/Index', () => {
         globalThis.route = (n, a) => `/${n}/${a ?? ''}`;
         const w = mount(Index, {
             props: { friends: [{ id: 1, nick: 'luis99' }], pending: [] },
-            global: { mocks: { route: (n, a) => `/${n}/${a ?? ''}` }, stubs: { GameLayout: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } },
+            global: { mocks: { route: (n, a) => `/${n}/${a ?? ''}` }, stubs: { AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } },
         });
 
         await w.get('[data-testid=invite]').trigger('click');
@@ -30,7 +30,7 @@ describe('Friends/Index', () => {
     it('CAP15_F01_AC01 cada amigo enlaza a su perfil público por nick', () => {
         const w = mount(Index, {
             props: { friends: [{ id: 1, nick: 'luis99' }], pending: [] },
-            global: { mocks: { route: (n, a) => `/${n}/${a ?? ''}` }, stubs: { GameLayout: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } },
+            global: { mocks: { route: (n, a) => `/${n}/${a ?? ''}` }, stubs: { AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } },
         });
 
         expect(w.get('[data-testid=profile]').attributes('href')).toBe('/players.show/luis99');

@@ -63,9 +63,23 @@ class MatchController extends Controller
         return redirect()->route('match.show', $match);
     }
 
-    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle, TurnDeadline $deadlines, MatchPresence $presence): Response
+    /**
+     * Consulta de respaldo (CAP18-F02-AC08, GAP-052): `GET /partidas/{match}?seq=1` responde solo el `seq` actual. Sin vista, mano
+     * ni nada del rival, y sin efectos (no cuenta como latido ni limpia ausencias). Solo entre amigos: contra la IA no hace falta.
+     */
+    private function currentSeq(GameMatch $match): JsonResponse
+    {
+        abort_unless($match->isFriend(), 404);
+
+        return response()->json(['seq' => $match->seq]);
+    }
+
+    public function show(Request $request, GameMatch $match, MatchLifecycle $lifecycle, TurnDeadline $deadlines, MatchPresence $presence): Response|JsonResponse
     {
         Gate::forUser($request->user())->authorize('play', $match);
+        if ($request->query->has('seq')) {
+            return $this->currentSeq($match);
+        }
         $lifecycle->abandonIfStale($match);
         // Cada jugador recibe solo la vista de su canal (CAP18-F02-AC01).
         $channel = $match->channelOf($request->user());
@@ -84,14 +98,22 @@ class MatchController extends Controller
             'legalActions' => $last['legalActions'],
             // Los eventos solo se animan al empezar; al recargar se retoma desde el estado visible.
             'events' => $last['seq'] === 0 ? $last['events'] : [],
+            // Si empezó la IA, su primer turno se reproduce paso a paso desde `initialView` (CAP11-F01-AC16, GAP-066).
+            'steps' => $last['seq'] === 0 ? ($last['steps'] ?? []) : [],
+            'initialView' => $last['seq'] === 0 ? ($last['initialView'] ?? null) : null,
             'difficulty' => $match->difficulty,
+            // Solo el tutorial (CAP22-F01-AC02): cuántos pasos de acción lleva hechos, cuántos hay y si ha terminado.
+            'tutorial' => $last['tutorial'] ?? null,
+            // Solo al terminar el tutorial por primera vez: el sobre Normal gratis ya abierto por el servidor (CAP22-F01-AC04, GAP-084).
+            'tutorialPack' => $last['tutorialPack'] ?? null,
             // Tiempo de turno (CAP18-F02-AC04): ms que quedan según la hora del servidor, y los segundos finales con cuenta atrás.
             'turnEndsIn' => $deadlines->remainingMs($match),
             'countdownSeconds' => (int) config('stramers.turn_countdown_seconds'),
             // Mi canal (0 o 1) y, en una partida entre amigos, el nick del rival: la pantalla los usa para «Tú» y «Rival» (CAP18-F02-AC02).
             'channel' => $channel,
             'friend' => $match->isFriend(),
-            'rivalNick' => $match->isFriend() ? ($channel === 0 ? $match->opponent : $match->user)->nick : null,
+            'rivalNick' => $match->isFriend() ? ($match->rivalOf($request->user())?->nick ?? GameMatch::DELETED_RIVAL) : null,
+            'rivalDeleted' => $match->rivalDeleted($request->user()), // su cuenta se borró (CAP18-F03-AC04): sin enlace y en gris
             // El rival desconectado y los segundos que le quedan para volver (CAP18-F02-AC06): «Esperando a <nick>».
             'rivalAway' => $away !== null && $away['channel'] !== $channel ? ['secondsLeft' => $away['secondsLeft']] : null,
             // Si la partida ya terminó (recarga de la pantalla de fin), lo que ganó con ella.

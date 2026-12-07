@@ -21,7 +21,10 @@ class RematchController extends Controller
         Gate::forUser($request->user())->authorize('rematch', $match);
 
         // El rival es el otro jugador de ESTA partida, nunca algo de la petición.
-        $rival = $match->channelOf($request->user()) === 0 ? $match->opponent : $match->user;
+        $rival = $match->rivalOf($request->user());
+        if ($rival === null) { // su cuenta se borró (CAP18-F03-AC04): no hay a quién invitar y se dice por qué
+            throw ValidationException::withMessages(['invitation' => GameMatch::DELETED_RIVAL.': no se puede pedir la revancha']);
+        }
         $response = Gate::forUser($request->user())->inspect('invite-friend', $rival);
         if ($response->denied()) {
             throw ValidationException::withMessages(['invitation' => $response->message()]);

@@ -98,4 +98,16 @@ describe('fin de la partida', () => {
         await wrapper.get('[data-testid=rematch]').trigger('click');
         expect(wrapper.emitted('rematch')).toHaveLength(1);
     });
+
+    it('CAP18_F03_AC04 con el rival eliminado: «Jugador eliminado» en gris, como texto, y sin poder pedir la revancha', () => {
+        const wrapper = show({ result: 'win', friend: true, rivalNick: 'Jugador eliminado', rivalDeleted: true });
+
+        expect(wrapper.get('[data-testid=end-rival]').text()).toBe('Contra Jugador eliminado');
+        expect(wrapper.get('[data-testid=end-rival]').attributes('style')).toContain('--muted');
+        expect(wrapper.find('a').exists()).toBe(false);
+        expect(wrapper.get('[data-testid=rematch]').attributes('disabled')).toBeDefined();
+        expect(wrapper.get('[data-testid=rematch-unavailable]').text()).toBe('Jugador eliminado: no se puede pedir la revancha');
+        expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).find('[data-testid=rematch-unavailable]').exists()).toBe(false);
+        expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).get('[data-testid=end-rival]').attributes('style')).toBeUndefined();
+    });
 });

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { person, viewerVariant } from '@/Game/ui/crowd.js';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import UnitCard from './UnitCard.vue';
 
 // Un canal: su retrato con los viewers (el público), los bits, la mano y el mazo, y su mesa.
@@ -37,7 +38,7 @@ const pips = computed(() => {
 
 <template>
     <div class="side">
-        <div v-if="mine" class="board">
+        <div v-if="mine" class="board" data-tut="board">
             <UnitCard
                 v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
                 :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)"
@@ -48,21 +49,21 @@ const pips = computed(() => {
 
         <div class="bar">
             <div
-                class="portrait" :class="{ target: faceTarget }" :data-key="`face${channel.index}`"
+                class="portrait" :class="{ target: faceTarget }" :data-key="`face${channel.index}`" :data-tut="mine ? 'viewers' : 'rival-viewers'"
                 :data-face="faceTarget ? 1 : undefined" :tabindex="faceTarget ? 0 : undefined" :role="faceTarget ? 'button' : undefined"
             >
                 <div class="avatar">{{ mine ? 'TÚ' : label ? label.slice(0, 2).toUpperCase() : 'IA' }}</div>
                 <div>
                     <div class="who">{{ mine ? 'Tu canal' : label ? `Canal de ${label}` : 'Canal rival' }}</div>
-                    <div class="count"><span class="rec"></span><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
+                    <div class="count"><span class="rec"></span><PixelIcon name="viewers" :size="16" /><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
                     <div class="crowd" aria-hidden="true">
                         <img v-for="v in crowd" :key="v.i" class="viewer" :class="{ leaving: v.leaving, off: !v.on }" :src="v.src" alt="" />
                     </div>
                 </div>
             </div>
             <div class="meta">
-                <span class="chip bits" :title="`Bits: ${channel.bits} de ${channel.maxBits}`">
-                    <b data-testid="bits">{{ channel.bits }}/{{ channel.maxBits }}</b>&nbsp;bits&nbsp;<span v-for="(kind, i) in pips" :key="i" class="pip" :class="kind"></span>
+                <span class="chip bits" :data-tut="mine ? 'bits' : 'rival-bits'" :title="`Bits: ${channel.bits} de ${channel.maxBits}`">
+                    <PixelIcon name="bits" :size="14" /><b data-testid="bits">{{ channel.bits }}/{{ channel.maxBits }}</b>&nbsp;bits&nbsp;<span v-for="(kind, i) in pips" :key="i" class="pip" :class="kind"></span>
                 </span>
                 <span class="chip">Mano <b>{{ channel.handCount }}</b></span>
                 <span class="chip">Mazo <b>{{ channel.deckCount }}</b></span>
@@ -70,7 +71,7 @@ const pips = computed(() => {
             </div>
         </div>
 
-        <div v-if="!mine" class="board">
+        <div v-if="!mine" class="board" data-tut="rival-board">
             <UnitCard
                 v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
                 :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)" :target="targets.has(unit.uid)"

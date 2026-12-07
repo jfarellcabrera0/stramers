@@ -42,14 +42,16 @@ return [
     */
 
     /*
-    | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC03).
+    | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC08, OQ-021). Regla (CAP05-F02-AC09): 5 repetidas
+    | de la rareza más valiosa de un sobre deben valer menos que su precio; si cambias un valor o un precio,
+    | PackEconomyTest comprueba que ningún sobre da beneficio.
     */
 
     'duplicate_coins' => [
-        'comun' => 300,
-        'rara' => 400,
-        'epica' => 1000,
-        'legendaria' => 2000,
+        'comun' => 50,
+        'rara' => 100,
+        'epica' => 300,
+        'legendaria' => 800,
     ],
 
     /*
@@ -116,6 +118,24 @@ return [
 
     'presence_timeout_seconds' => (int) env('STRAMERS_PRESENCE_TIMEOUT', 90),
     'disconnect_grace_seconds' => (int) env('STRAMERS_DISCONNECT_GRACE', 120),
+
+    /*
+    | Tutorial (v0.4/07, CAP22-F01-AC02): semilla y mazos fijos de la partida guiada, contra la IA Normal. La semilla hace que empiece
+    | el jugador (GAP-066) y que las manos y los `uid` de `resources/js/Game/tutorial/steps.js` sean siempre los mismos (GAP-078).
+    | Si cambias el catálogo, un mazo o la IA, TutorialTest y steps.test.js dicen si los pasos siguen valiendo.
+    */
+
+    'tutorial' => [
+        'seed' => '00000000000000000000000000000014',
+        'player_deck' => [
+            'streamer', 'otaku', 'programador', 'tonacho', 'andiamo', 'hottub', 'mldr', 'paracetamor', 'garmy', 'callate',
+            'streamer', 'otaku', 'programador', 'tonacho', 'andiamo', 'hottub', 'mldr', 'paracetamor', 'garmy', 'callate',
+        ],
+        'ai_deck' => [
+            'streamer', 'otaku', 'tonacho', 'andiamo', 'hottub', 'mldr', 'paracetamor', 'garmy', 'programador', 'hottub',
+            'streamer', 'otaku', 'tonacho', 'andiamo', 'hottub', 'mldr', 'paracetamor', 'garmy', 'programador', 'hottub',
+        ],
+    ],
 
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],

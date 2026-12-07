@@ -28,7 +28,9 @@ class FriendMatchHistory
     /**
      * Más recientes primero.
      *
-     * @return array<int, array{played_at: string, rival: string, result: string, turns: int|null}>
+     * `rival` es el nick, o «Jugador eliminado» (con `rival_deleted`) si su cuenta se borró (CAP18-F03-AC04, GAP-061).
+     *
+     * @return array<int, array{played_at: string, rival: string, rival_deleted: bool, result: string, turns: int|null}>
      */
     public function for(User $user, int $limit = 50): array
     {
@@ -36,7 +38,8 @@ class FriendMatchHistory
             ->orderByDesc('finished_at')->orderByDesc('id')->limit($limit)->get()
             ->map(fn (GameMatch $match) => [
                 'played_at' => $match->finished_at->toIso8601String(),
-                'rival' => ($match->channelOf($user) === 0 ? $match->opponent : $match->user)->nick,
+                'rival' => $match->rivalOf($user)?->nick ?? GameMatch::DELETED_RIVAL,
+                'rival_deleted' => $match->rivalOf($user) === null,
                 'result' => $match->resultFor($user),
                 'turns' => $match->turns,
             ])->all();

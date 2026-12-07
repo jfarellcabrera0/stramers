@@ -130,15 +130,17 @@ class AiStepsTest extends TestCase
     {
         $view = ['turn' => 1, 'cards' => ['x' => str_repeat('a', 30000)]];
         $step = fn () => ['events' => [['type' => 'attack', 'channel' => 1]], 'view' => $view];
-        $result = ['events' => [], 'view' => $view, 'legalActions' => [], 'over' => null];
+        $result = ['events' => [], 'view' => $view, 'legalActions' => [], 'over' => null, 'initialView' => ['turn' => 0]];
 
         $big = MatchResponse::build(1, $result + ['steps' => [$step(), $step(), $step()]]);
         $this->assertCount(3, $big['steps']);
         $this->assertSame(['events' => [['type' => 'attack', 'channel' => 1]]], $big['steps'][0]);
         $this->assertSame($view, $big['view'], 'El view final sigue en la raíz.');
+        $this->assertArrayNotHasKey('initialView', $big, 'Sin view en los pasos no hay reproducción: tampoco vista previa (CAP11-F01-AC16).');
         $this->assertLessThan(MatchResponse::MAX_BYTES, strlen(json_encode($big)));
 
         $small = MatchResponse::build(1, $result + ['steps' => [$step()]]);
         $this->assertArrayHasKey('view', $small['steps'][0]);
+        $this->assertSame(['turn' => 0], $small['initialView'], 'En el caso pequeño la vista previa se conserva.');
     }
 }

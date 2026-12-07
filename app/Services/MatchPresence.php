@@ -112,6 +112,9 @@ class MatchPresence
     private function notify(GameMatch $match, int $toChannel, bool $away, int $secondsLeft = 0): void
     {
         $toId = $toChannel === 0 ? $match->user_id : $match->opponent_id;
+        if ($toId === null) { // cuenta borrada (GAP-061): nadie a quien avisar
+            return;
+        }
 
         try {
             RivalPresenceChanged::dispatch($toId, $match->id, $away, $secondsLeft);

@@ -3,9 +3,10 @@
 // El motor ya no corre en el navegador: jugar cartas, atacar y pasar el turno son acciones que el servidor aplica.
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { DONATIONS, reactionsFor } from './chat.js';
-import { logLines, makeNameOf } from './describe.js';
+import { logLines, makeNameOf, turnHint } from './describe.js';
 import { allEvents, hasSteps, playSteps } from './aiSteps.js';
-import { createRivalFeed, listenRival } from './rivalFeed.js';
+import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
+import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
 import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
 import { useStreamChat } from './useStreamChat.js';
@@ -21,9 +22,10 @@ const MAX_VIEWERS = 20;
  *   userId?: number, echo?: object|null, fetchView?: () => Promise<object|null>}} options
  *   `send` devuelve la respuesta del servidor `{seq, events, view, legalActions, over}`; en un 409 lanza el error con `response.data`.
  *   `channel` es mi canal (0 contra la IA; 0 o 1 entre amigos). En una partida entre amigos (`friend`), `echo` escucha la acción
- *   del rival en `private-player.{userId}` y `fetchView` pide el estado visible (`GET /partidas/{match}`) para resincronizar.
+ *   del rival en `private-player.{userId}` y `fetchView` pide el estado visible (`GET /partidas/{match}`) para resincronizar y `fetchSeq` solo el `seq` actual del
+ *   servidor (`GET /partidas/{match}?seq=1`) para la consulta de respaldo cada 10 s (CAP18-F02-AC08).
  */
-export function useMatch({ initial, send, root, layer, channel = 0, friend = false, matchId = null, userId = null, echo = null, fetchView = null }) {
+export function useMatch({ initial, send, root, layer, channel = 0, friend = false, matchId = null, userId = null, echo = null, fetchView = null, fetchSeq = null }) {
     const mq = window.matchMedia('(max-width: 600px)');
     const compact = ref(mq.matches);
     const onMq = () => (compact.value = mq.matches);
@@ -32,8 +34,10 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const cards = {};
     const withCards = (view) => Object.assign(cards, view.cards) && { ...view, cards: { ...cards } };
 
-    const state = shallowRef(withCards(initial.view));
-    const legal = shallowRef(initial.legalActions);
+    // Si empieza la IA (CAP11-F01-AC16) se abre en lo que el jugador veía antes de su turno y sin acciones hasta acabar de reproducirlo.
+    const opening = hasOpening(initial, matchId);
+    const state = shallowRef(withCards(opening ? initial.initialView : initial.view));
+    const legal = shallowRef(opening ? [] : initial.legalActions);
     const me = channel;
     const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS] });
     const sfxOn = ref(sound.on);
@@ -41,37 +45,28 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     let unmounted = false;
     const reward = ref(initial.reward ?? null); // monedas del fin de partida (CAP11-F02): llegan con la respuesta del fin
 
+    const tutorial = ref(initial.tutorial ?? null); // solo en el tutorial: { step, total, done } (CAP22-F01-AC02)
+    const tutorialPack = ref(initial.tutorialPack ?? null); // sobre Normal gratis, solo en la respuesta que cierra el tutorial la primera vez (CAP22-F01-AC04)
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
 
-    // Cuenta atrás del tiempo de turno (CAP18-F02-AC04): solo muestra el plazo del servidor; si vence sin noticias, pide el estado (GAP-052).
-    const turnTime = useTurnTime({
-        countdown: initial.countdownSeconds ?? 15, onTick: () => sound.play('tick'), onStale: () => resyncFromServer(),
-    });
+    // Cuenta atrás del tiempo de turno (CAP18-F02-AC04): solo muestra el plazo del servidor; un aviso perdido lo recoge la consulta de respaldo.
+    const turnTime = useTurnTime({ countdown: initial.countdownSeconds ?? 15, onTick: () => sound.play('tick') });
 
     const s = () => state.value;
-    const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.some((a) => a.type === 'endTurn');
+    // Con el turno y sin nada en vuelo. «Hay acciones legales» y no «hay `endTurn`»: en el tutorial el servidor solo ofrece la acción del
+    // paso (CAP22-F01-AC02), que puede ser jugar una carta o atacar. Fuera del tutorial `endTurn` siempre está si es mi turno: no cambia.
+    const myTurn = () => s().cur === me && !ui.busy && !s().over && !ui.anim && legal.value.length > 0;
+    const canEndTurn = () => myTurn() && legal.value.some((a) => a.type === 'endTurn');
 
     const input = useTableInput({ state, legal, ui, compact, myTurn, dispatch, root, channel: me });
     const viewers = computed(() => s().channels.map((ch) => Math.max(0, ch.viewers)));
-    const hint = computed(() => {
-        const st = s();
-        if (st.over) return '';
-        if (st.cur !== me || ui.busy) return friend ? 'El rival está jugando…' : 'La IA está jugando…';
-        const cancel = compact.value ? 'Toca la carta otra vez para cancelar.' : 'Esc para cancelar.';
-        if (ui.sel?.type === 'hand') {
-            const n = input.picksFor(ui.sel.idx);
-
-            return n > 1 ? `Elige objetivo ${ui.sel.picks.length + 1} de ${n}, marcado en rojo. ${cancel}` : `Elige un objetivo marcado en rojo. ${cancel}`;
-        }
-        if (ui.sel?.type === 'unit') return `Elige a quién atacar. ${compact.value ? 'Toca otra vez a tu creador para cancelar.' : 'Esc para cancelar.'}`;
-        if (legal.value.some((a) => a.type !== 'endTurn')) {
-            return compact.value ? 'Toca una carta verde para jugarla o un creador listo para atacar.' : 'Juega cartas con borde verde o ataca con tus creadores listos.';
-        }
-
-        return 'No te quedan acciones. Pasa el turno.';
-    });
+    // Pista corta del turno (CAP21-F02-AC02); el texto vive en describe.js.
+    const hint = computed(() => turnHint({
+        over: !!s().over, mine: s().cur === me, busy: ui.busy, friend, sel: ui.sel,
+        needed: ui.sel?.type === 'hand' ? input.picksFor(ui.sel.idx) : 1, hasActions: legal.value.some((a) => a.type !== 'endTurn'),
+    }));
 
     const flash = (set, uids) => {
         set.clear();
@@ -113,6 +108,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         seq = response.seq;
         if (response.view.over) turnTime.set(null);
         else if (response.turnEndsIn !== undefined) turnTime.set(response.turnEndsIn);
+        if (response.tutorial) tutorial.value = response.tutorial;
+        if (response.tutorialPack) tutorialPack.value = response.tutorialPack;
         if (response.reward) reward.value = response.reward;
         if (response.xp != null) xp.value = response.xp;
         if (response.levelUp) levelUp.value = response.levelUp;
@@ -190,6 +187,17 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         }
     }
 
+    /** Reproduce el primer turno de la IA sobre la vista previa; al acabar queda el estado visible real (CAP11-F01-AC16). */
+    async function playOpening() {
+        markOpeningPlayed(matchId);
+        ui.busy = true;
+        try {
+            await apply({ seq: initial.seq, events: [], steps: initial.steps, view: initial.view, legalActions: initial.legalActions, over: initial.over, turnEndsIn: initial.turnEndsIn }, {});
+        } finally {
+            ui.busy = false;
+        }
+    }
+
     /** Recarga el estado visible del servidor y lo deja como único estado (sin animar): hueco de `seq`, reconexión o recarga. */
     async function resyncFromServer() {
         const data = await fetchView?.();
@@ -199,8 +207,9 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
     const feed = createRivalFeed({ seq: () => seq, play: playRival, resync: resyncFromServer });
     let stopListening = () => {};
+    const poll = createSeqPoll({ fetchSeq: () => fetchSeq(), seq: () => seq, resync: () => feed.resync(), active: () => !s().over, busy: () => ui.busy });
 
-    const endTurn = () => myTurn() && dispatch({ type: 'endTurn' });
+    const endTurn = () => canEndTurn() && dispatch({ type: 'endTurn' });
 
     const toggleSound = () => (sfxOn.value = sound.toggle());
 
@@ -210,20 +219,23 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         const first = s().firstChannel;
         pushChat({ sys: true, text: first === me ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
         fake(pick(['empieza el directo POG', 'VAMOOOS', 'llego justo', 'a por la W']));
-        present(s(), s(), initial.events, {});
-        if (!s().over) turnTime.set(initial.turnEndsIn ?? null);
+        present(s(), s(), opening ? initial.events : allEvents(initial), {});
+        if (opening) playOpening();
+        else if (!s().over) turnTime.set(initial.turnEndsIn ?? null);
         if (friend) stopListening = listenRival({ echo, userId, matchId, feed });
+        if (friend && fetchSeq) poll.start();
     });
     onBeforeUnmount(() => {
         unmounted = true;
         stopListening();
+        poll.stop();
         mq.removeEventListener?.('change', onMq);
         document.removeEventListener('keydown', input.onKey);
         input.cancelPress();
     });
 
     return {
-        state, ui, turnTime, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, endTurn, sendChat, toggleSound,
+        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, endTurn, sendChat, toggleSound,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,

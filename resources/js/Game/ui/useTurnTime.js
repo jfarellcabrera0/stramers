@@ -1,30 +1,24 @@
 // Cuenta atrás del tiempo de turno (CAP18-F02-AC04, GAP-053). El navegador NO decide nada: el plazo y el pasar turno son del
 // servidor. Aquí solo se muestra lo que queda, a partir de los milisegundos restantes que el servidor manda con cada respuesta
 // (según SU hora, no la del navegador) anclados al temporizador monotónico `performance.now()`: sin deriva por cambios de hora.
-// Si vence y no llega nada (un `MatchAdvanced` perdido, GAP-052), pide el estado visible al servidor un poco después del plazo.
+// Si vence y no llega nada (un `MatchAdvanced` perdido), lo recoge la consulta de respaldo del `seq` (CAP18-F02-AC08), no este módulo.
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 const TICK_MS = 250;
-/** Segundos tras el plazo en los que se vuelve a pedir el estado visible (el trabajo en cola tarda ~2 s; la barrida, hasta ~65 s). */
-const STALE_CHECKS = [3, 10, 30, 65];
 
 /**
- * @param {{countdown?: number, onTick?: (second: number) => void, onStale?: () => void, now?: () => number}} options
- *   `countdown`: segundos finales en los que se ve; `onTick`: cada segundo entero de esa cuenta; `onStale`: el plazo venció y
- *   no ha llegado nada nuevo.
+ * @param {{countdown?: number, onTick?: (second: number) => void, now?: () => number}} options
+ *   `countdown`: segundos finales en los que se ve; `onTick`: cada segundo entero de esa cuenta.
  */
-export function useTurnTime({ countdown = 15, onTick = () => {}, onStale = () => {}, now = () => performance.now() } = {}) {
+export function useTurnTime({ countdown = 15, onTick = () => {}, now = () => performance.now() } = {}) {
     const left = ref(null); // ms que quedan, o null si no hay plazo
     let deadline = null;
     let interval = null;
-    let timers = [];
     let lastSecond = null;
 
     const clearTimers = () => {
         clearInterval(interval);
         interval = null;
-        timers.forEach(clearTimeout);
-        timers = [];
     };
 
     function tick() {
@@ -35,8 +29,6 @@ export function useTurnTime({ countdown = 15, onTick = () => {}, onStale = () =>
         if (left.value === 0) {
             clearInterval(interval);
             interval = null;
-            const mine = deadline;
-            timers = STALE_CHECKS.map((s) => setTimeout(() => deadline === mine && onStale(), s * 1000));
         }
     }
 

@@ -33,6 +33,9 @@ class RivalNotifier
     {
         $view = $response['channels'][$to];
         $toId = $to === 0 ? $match->user_id : $match->opponent_id;
+        if ($toId === null) { // cuenta borrada (GAP-061): nadie a quien avisar
+            return;
+        }
 
         try {
             MatchAdvanced::dispatch($toId, $match->id, $seq, [['events' => $view['events'], 'view' => $view['view']]], $view['legalActions'], $turnEndsAt?->getTimestampMs());

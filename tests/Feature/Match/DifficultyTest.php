@@ -172,9 +172,10 @@ class DifficultyTest extends TestCase
         $legacy->seed = 98;
         $legacy->save();
 
-        $this->actingAs($user)->get('/menu')->assertInertia(fn ($page) => $page
-            ->where('recordByDifficulty.easy', ['wins' => 2, 'losses' => 1])
-            ->where('recordByDifficulty.normal', ['wins' => 0, 'losses' => 0])
-            ->where('recordByDifficulty.hard', ['wins' => 0, 'losses' => 1]));
+        // Desde v0.4/02 las V/D por dificultad se ven en «Mi perfil», no en Inicio (CAP20-F01-AC02).
+        $this->actingAs($user)->get('/jugadores/'.$user->nick)->assertInertia(fn ($page) => $page
+            ->where('profile.record.easy', ['wins' => 2, 'losses' => 1])
+            ->where('profile.record.normal', ['wins' => 0, 'losses' => 0])
+            ->where('profile.record.hard', ['wins' => 0, 'losses' => 1]));
     }
 }

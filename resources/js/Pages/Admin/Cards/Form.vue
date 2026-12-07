@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Card from '@/Components/Card/Card.vue';
@@ -56,7 +56,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
 </script>
 
 <template>
-    <GameLayout :title="editing ? 'Editar carta' : 'Nueva carta'">
+    <AppShell :back="route('admin.cards.index')" :title="editing ? 'Editar carta' : 'Nueva carta'">
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">{{ editing ? 'Editar carta' : 'Nueva carta' }}</h1>
             <p v-if="!editing" class="mt-2 text-muted">Nace no obtenible: no sale en sobres hasta que se marque como obtenible.</p>
@@ -148,5 +148,5 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
             </button>
             <PixelButton :href="route('admin.cards.index')">Cancelar</PixelButton>
         </form>
-    </GameLayout>
+    </AppShell>
 </template>

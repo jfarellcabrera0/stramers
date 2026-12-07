@@ -8,7 +8,7 @@ export default defineConfig({
     plugins: [vue()],
     resolve: { alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) } },
     test: {
-        include: ['resources/js/**/__tests__/**/*.test.js'],
+        include: ['resources/js/**/__tests__/**/*.test.js', 'resources/css/__tests__/**/*.test.js'],
         environment: 'node',
     },
 });

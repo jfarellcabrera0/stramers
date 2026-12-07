@@ -82,3 +82,9 @@ Ficheros que tocan muchas unidades y que conviene modificar con cambios pequeño
   | `createMatch` y los canales humanos | La IA, la simulación de equilibrio y las partidas grabadas |
   | La imagen o `deploy/` | La CI, el despliegue de la persona responsable y la guía `deploy/README.md` |
 
+
+## v0.5 (experimento)
+- **CMB** es dueño del escenario (`state.stage`, las reglas y los efectos de los lugares) y del interruptor `experiments.stage`.
+- **CAT** cambia la categoría `construccion` a `lugar` y añade el campo `stage` a `cartas.json`.
+- **TND** solo filtra en el sorteo los lugares nuevos cuando el experimento está apagado.
+- **Matriz de impacto:** si cambias un efecto o el coste de un escenario, revisa el informe de equilibrio con `--stage on` y la IA (valoración de escenarios).

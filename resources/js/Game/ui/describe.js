@@ -36,6 +36,22 @@ const effectText = (e, nameOf, cards, me) => {
     }
 };
 
+/**
+ * Pista del turno (CAP21-F02-AC02): una frase de 8 palabras como máximo.
+ * `needed` son los objetivos que pide la carta elegida; `sel.picks` los ya elegidos.
+ */
+export function turnHint({ over, mine, busy, friend, sel, needed, hasActions }) {
+    if (over) return '';
+    if (!mine || busy) return friend ? 'El rival está jugando…' : 'La IA está jugando…';
+    if (sel?.type === 'hand') {
+        return needed > 1 ? `Elige objetivo ${sel.picks.length + 1} de ${needed}` : 'Elige un objetivo marcado en rojo';
+    }
+    if (sel?.type === 'unit') return 'Elige a quién atacar';
+    if (hasActions) return 'Juega una carta o ataca';
+
+    return 'No hay acciones. Pasa el turno';
+}
+
 /** Líneas del registro para los eventos de una acción. */
 export function logLines(events, nameOf, cards, me = 0) {
     const lines = [];

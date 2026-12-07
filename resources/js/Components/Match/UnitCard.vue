@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import { sprite } from '@/Components/Card/sprite.js';
 import { CATEGORY_LABEL, RARITY_LABEL } from '@/Components/Card/labels.js';
 
@@ -61,8 +62,8 @@ const title = computed(() => {
             </div>
         </div>
         <div class="stats">
-            <span class="stat atk" :class="{ buffed: unit.atk > unit.baseAtk }">{{ unit.atk }}</span>
-            <span class="stat hp" :class="{ hurt: unit.hp < unit.maxHp, buffed: unit.maxHp > unit.baseHp }">{{ unit.hp }}</span>
+            <span class="stat atk" :class="{ buffed: unit.atk > unit.baseAtk }"><PixelIcon name="atk" :size="10" />{{ unit.atk }}</span>
+            <span class="stat hp" :class="{ hurt: unit.hp < unit.maxHp, buffed: unit.maxHp > unit.baseHp }"><PixelIcon name="hp" :size="10" />{{ unit.hp }}</span>
         </div>
     </div>
 </template>

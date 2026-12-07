@@ -1,7 +1,7 @@
 <script setup>
 import { router, useForm } from '@inertiajs/vue3';
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 
@@ -53,7 +53,7 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
 </script>
 
 <template>
-    <GameLayout :title="`Mensajes con ${friend.nick}`">
+    <AppShell :back="route('friends.index')" :title="`Mensajes con ${friend.nick}`">
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]" data-testid="conversation-title">{{ friend.nick }}</h1>
         </Panel>
@@ -102,5 +102,5 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
         <div class="mt-4">
             <PixelButton :href="route('friends.index')">Volver a amigos</PixelButton>
         </div>
-    </GameLayout>
+    </AppShell>
 </template>

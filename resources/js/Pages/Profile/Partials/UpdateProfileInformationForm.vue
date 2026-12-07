@@ -79,11 +79,11 @@ const clearPhotoFileInput = () => {
 <template>
     <FormSection @submitted="updateProfileInformation">
         <template #title>
-            Datos del perfil
+            Datos de la cuenta
         </template>
 
         <template #description>
-            Actualiza los datos de tu perfil y tu correo electrónico.
+            Actualiza los datos de tu cuenta y tu correo electrónico.
         </template>
 
         <template #form>

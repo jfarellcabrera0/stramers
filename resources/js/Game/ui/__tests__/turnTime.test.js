@@ -67,43 +67,6 @@ describe('la cuenta atrás del tiempo de turno (CAP18-F02-AC04)', () => {
         expect(onTick.mock.calls.map(([s]) => s)).toEqual([3, 2, 1]);
         wrapper.unmount();
     });
-
-    it('GAP-052 si no llega nada vuelve a pedir el estado a los 3, 10, 30 y 65 s del plazo, y ni uno más', async () => {
-        vi.useFakeTimers();
-        const onStale = vi.fn();
-        const { api, wrapper } = mountTurnTime({ onStale });
-        api.set(1000);
-        await vi.advanceTimersByTimeAsync(1000); // vence el plazo
-
-        const calls = [];
-        for (const second of [3, 10, 30, 65]) {
-            await vi.advanceTimersByTimeAsync((second - (calls.at(-1) ?? 0)) * 1000 - 1);
-            expect(onStale).toHaveBeenCalledTimes(calls.length);
-            await vi.advanceTimersByTimeAsync(1);
-            calls.push(second);
-            expect(onStale).toHaveBeenCalledTimes(calls.length);
-        }
-        await vi.advanceTimersByTimeAsync(600000);
-        expect(onStale).toHaveBeenCalledTimes(4);
-        wrapper.unmount();
-    });
-
-    it('GAP-052 si vence y no llega nada, pide el estado al servidor un poco después; un plazo nuevo lo cancela', async () => {
-        vi.useFakeTimers();
-        const onStale = vi.fn();
-        const { api, wrapper } = mountTurnTime({ onStale });
-        api.set(2000);
-
-        await vi.advanceTimersByTimeAsync(2000 + 2999);
-        expect(onStale).not.toHaveBeenCalled();
-        await vi.advanceTimersByTimeAsync(1);
-        expect(onStale).toHaveBeenCalledTimes(1);
-
-        api.set(75000); // llegó el turno nuevo: no se piden más
-        await vi.advanceTimersByTimeAsync(70000);
-        expect(onStale).toHaveBeenCalledTimes(1);
-        wrapper.unmount();
-    });
 });
 
 /** Monta la pantalla del canal 1 con el turno en el canal 0 y 12 s de plazo según el servidor. */

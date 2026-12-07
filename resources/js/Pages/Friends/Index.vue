@@ -1,7 +1,7 @@
 <script setup>
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 
@@ -41,7 +41,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
 </script>
 
 <template>
-    <GameLayout title="Amigos">
+    <AppShell title="Amigos">
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Amigos</h1>
         </Panel>
@@ -109,5 +109,5 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
         <div class="mt-4">
             <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
-    </GameLayout>
+    </AppShell>
 </template>

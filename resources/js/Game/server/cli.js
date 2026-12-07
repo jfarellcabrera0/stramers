@@ -1,9 +1,12 @@
 // Motor de combate en el servidor (ADR-0006, OT-008): lee un JSON por la entrada estándar y escribe otro por
 // la salida estándar. Laravel lo lanza en cada acción. Sin Vite: solo importa `engine/` y `ai/`.
 //
-//   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, steps: [], view, legalActions, over }
+//   { op: 'create', snapshot, playerDeck, difficulty, seed }  -> { state, events, steps, view, legalActions, over, initialView? }
+//   Si empieza la IA: `events` son los de montar la mesa, `initialView` el estado visible antes de su turno y `steps` sus acciones (CAP11-F01-AC16).
 //   { op: 'act', snapshot, state, action, difficulty }        -> { state, events, steps, view, legalActions, over, stats? }
 //                                                              | { error: 'illegal_action' | 'match_over' | 'not_your_turn' }
+// Tutorial (v0.4/07): `create` con `tutorial: true` y `aiDeck` (mazos y semilla fijos; empieza el jugador) guarda `state.tutorialStep`; `act` solo
+// acepta la acción del paso (si no, `illegal_action`), `legalActions` solo ofrece esa y la respuesta lleva `tutorial: { step, total, done }`.
 //   { op: 'forfeit', snapshot, state, channel }               -> como `act` de una partida entre dos personas, con la derrota por abandono de `channel` (v0.3/09)
 //   { op: 'view', snapshot, state }                         -> { state, events: [], steps: [], view, legalActions, over, stats? }
 // Partida entre dos personas (ADR-0008, CAP18-F02): `create` con `decks: [mazo0, mazo1]` (los dos canales son humanos) en lugar de
@@ -22,6 +25,7 @@ import {
     applyAction, applyActionAs, buildCardIndex, buildRandomDeck, createMatch, deriveSeed, eventSlugs, filterEvents, forfeitMatch, legalActionsFor, mirrorResult, NotYourTurn, unprogrammedSlugs, viewFor,
 } from '../engine/index.js';
 import { newTally, statsOf, track } from '../engine/stats.js';
+import { advance, gateActions, isTutorial, stepAllows, tutorialInfo } from './tutorial.js';
 
 const PLAYER = 0;
 const MAX_AI_ACTIONS = 200;
@@ -51,7 +55,7 @@ function side(state, events, viewer, steps = []) {
         steps,
         // `cards` cubre también las cartas citadas por los pasos: sin `view` en ellos (más de 64 KB) el navegador las necesita.
         view: viewFor(state, viewer, [...eventSlugs(visible), ...steps.flatMap((step) => eventSlugs(step.events))]),
-        legalActions: state.over ? [] : legalActionsFor(state, viewer),
+        legalActions: state.over ? [] : isTutorial(state) ? gateActions(state, legalActionsFor(state, viewer)) : legalActionsFor(state, viewer),
         over: mirrorResult(state.over, viewer),
     };
 }
@@ -61,6 +65,7 @@ function respond(state, events, tally, steps = [], viewer = PLAYER) {
         state: { ...dehydrate(state), tally },
         ...side(state, events, viewer, steps),
         ...(state.over && !isFriendMatch(state) ? { stats: statsOf(tally, state) } : {}),
+        ...(isTutorial(state) ? { tutorial: tutorialInfo(state) } : {}),
     };
     if (isFriendMatch(state)) {
         const { events: rivalEvents, view: rivalView, legalActions, over } = side(state, events, 1 - viewer);
@@ -96,15 +101,29 @@ function createFriend({ snapshot, decks, seed }) {
     return respond(state, state.initialEvents, null, [], PLAYER);
 }
 
-function create({ snapshot, playerDeck, decks, difficulty, seed }) {
+/** Tutorial: mazos y semilla fijos del servidor. Si no empieza el jugador, la semilla configurada no sirve (GAP-066): falla. */
+function createTutorial({ snapshot, playerDeck, aiDeck, seed }) {
+    const state = createMatch({ cards: snapshot, playerDeck, aiDeck, seed });
+    if (state.cur !== PLAYER) throw new Error('La semilla del tutorial debe hacer empezar al jugador.');
+
+    return respond({ ...state, tutorialStep: 0 }, state.initialEvents, newTally(state));
+}
+
+function create({ snapshot, playerDeck, aiDeck, decks, difficulty, seed, tutorial }) {
+    if (tutorial) return createTutorial({ snapshot, playerDeck, aiDeck, seed });
     if (decks) return createFriend({ snapshot, decks, seed });
     // `seed` es la cadena hexadecimal de 128 bits del servidor (CAP11-F01-AC14); el mazo de la IA sale de ella.
     const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2)), seed });
-    const events = [...state.initialEvents];
     const ai = playAiTurn(state, difficulty, newTally(state));
+    if (ai.steps.length === 0) return respond(ai.state, state.initialEvents, ai.tally);
 
-    // La partida nueva no reproduce el primer turno de la IA paso a paso (GAP-034): llega junto, en `events`.
-    return respond(ai.state, [...events, ...ai.events], ai.tally);
+    // Empieza la IA (CAP11-F01-AC16, GAP-034): `events` son los de montar la mesa, `initialView` lo que el jugador ve antes de
+    // su turno y `steps` sus acciones, como en cualquier respuesta. Todo filtrado para el jugador (nada de la mano ni el mazo de la IA).
+    const opening = filterEvents(state.initialEvents, PLAYER);
+    const response = respond(ai.state, state.initialEvents, ai.tally, ai.steps);
+    response.initialView = viewFor(state, PLAYER, eventSlugs(opening));
+
+    return response;
 }
 
 function act({ snapshot, state: stored, action, difficulty, channel = PLAYER }) {
@@ -113,6 +132,9 @@ function act({ snapshot, state: stored, action, difficulty, channel = PLAYER }) 
     if (state.over) return { error: 'match_over' };
     // Solo actúa quien tiene el turno (CAP18-F02-AC03): la partida no cambia.
     if (state.cur !== channel) return { error: 'not_your_turn' };
+
+    // Tutorial: solo la acción del paso actual, también aquí y no solo en lo que Laravel ofreció (CAP22-F01-AC02).
+    if (isTutorial(state) && !stepAllows(state, action)) return { error: 'illegal_action' };
 
     // Solo se aplica lo que el motor ofrece como legal: nada de objetivos de más ni claves que el motor ignoraría.
     if (!legalActionsFor(state, channel).some((legal) => isDeepStrictEqual(legal, action))) return { error: 'illegal_action' };
@@ -129,7 +151,7 @@ function act({ snapshot, state: stored, action, difficulty, channel = PLAYER }) 
     if (friend) return respond(result.state, result.events, null, [], channel);
     const ai = playAiTurn(result.state, difficulty, track(before, result.state, result.events));
 
-    return respond(ai.state, result.events, ai.tally, ai.steps);
+    return respond(isTutorial(state) ? advance(ai.state) : ai.state, result.events, ai.tally, ai.steps);
 }
 
 /** Estado visible y acciones legales de un estado guardado, sin aplicar nada (los tests montan mesas con ella). */

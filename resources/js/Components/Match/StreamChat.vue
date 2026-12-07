@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue';
 import { badgeOf, splitEmotes } from '@/Game/ui/chat.js';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 
 // Chat del directo simulado: reacciona a la partida. No es mensajería entre jugadores.
 const props = defineProps({
@@ -34,7 +35,7 @@ const submit = () => {
     <aside class="chat" aria-label="Chat del directo">
         <div class="chat-head">
             <b>Chat del directo</b>
-            <span class="viewers">{{ viewers }} {{ viewers === 1 ? 'viewer' : 'viewers' }}</span>
+            <span class="viewers"><PixelIcon name="viewers" :size="14" />{{ viewers }} {{ viewers === 1 ? 'viewer' : 'viewers' }}</span>
         </div>
         <div ref="list" class="chat-list" aria-live="polite" data-testid="chat-list">
             <template v-for="(m, i) in messages" :key="i">

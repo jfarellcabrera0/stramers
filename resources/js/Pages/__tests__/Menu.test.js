@@ -30,21 +30,34 @@ const mountMenu = (extra = {}) => {
         currentMatch: null,
         record: { wins: 0, losses: 0 },
         suggestedDifficulty: 'normal',
-        recordByDifficulty: { easy: { wins: 2, losses: 1 }, normal: { wins: 0, losses: 0 }, hard: { wins: 0, losses: 0 } },
         ...extra,
     };
 
     return mount(Menu, {
         global: {
             mocks: { route: fakeRoute },
-            stubs: { GameLayout: Stub(), Bell: true },
+            stubs: { AppShell: Stub() },
         },
     });
 };
 
-describe('Menu: dificultad', () => {
+describe('Inicio', () => {
     beforeEach(() => {
         globalThis.route = fakeRoute;
+    });
+
+    it('CAP22_F01_AC01 ofrece «Empezar tutorial» y «Saltar» (POST) encima de «Jugar» solo si el servidor lo ofrece', () => {
+        const offered = mountMenu({ tutorialOffer: true });
+        const html = offered.html();
+        expect(offered.get('[data-testid=tutorial-start]').text()).toBe('Empezar tutorial');
+        expect(offered.get('[data-testid=tutorial-start]').attributes('href')).toBe('/tutorial.store');
+        expect(offered.get('[data-testid=tutorial-start]').attributes('data-method')).toBe('post');
+        expect(offered.get('[data-testid=tutorial-skip-offer]').text()).toBe('Saltar');
+        expect(offered.get('[data-testid=tutorial-skip-offer]').attributes('href')).toBe('/tutorial.skip');
+        expect(offered.get('[data-testid=tutorial-skip-offer]').attributes('data-method')).toBe('post');
+        expect(html.indexOf('tutorial-card')).toBeLessThan(html.indexOf('play-card'));
+
+        expect(mountMenu({ tutorialOffer: false }).find('[data-testid=tutorial-card]').exists()).toBe(false);
     });
 
     it('CAP12_F01_AC01 muestra Fácil, Normal y Difícil y marca la propuesta', () => {
@@ -64,10 +77,6 @@ describe('Menu: dificultad', () => {
         expect(wrapper.get('[data-testid=entry-play]').attributes('data-method')).toBe('post');
     });
 
-    it('CAP12_F01_AC04 muestra las victorias y derrotas por dificultad', () => {
-        expect(mountMenu().get('[data-testid=record-by-difficulty]').text()).toContain('Fácil V 2 · D 1');
-    });
-
     it('CAP13_F01_AC02 muestra el nivel y una barra de 10 segmentos', () => {
         const wrapper = mountMenu({ progress: { level: 2, xp: 150, into: 50, needed: 200, ratio: 0.25, max: false } });
 
@@ -84,7 +93,49 @@ describe('Menu: dificultad', () => {
         expect(wrapper.get('[data-testid=xp-text]').text()).toBe('Nivel máximo');
     });
 
-    it('CAP15_F01_AC01 «Mi perfil» enlaza al perfil público con el nick propio', () => {
-        expect(mountMenu().get('[data-testid=entry-my-profile]').attributes('href')).toBe('/players.show/ana');
+    it('CAP20_F01_AC01 la tarjeta Jugar tiene dificultad, Jugar y Jugar contra un amigo', () => {
+        const wrapper = mountMenu();
+
+        expect(wrapper.get('[data-testid=play-card]').exists()).toBe(true);
+        expect(wrapper.findAll('[data-testid^=difficulty-]')).toHaveLength(3);
+        expect(wrapper.get('[data-testid=entry-play]').text()).toBe('Jugar');
+        expect(wrapper.get('[data-testid=entry-friend]').text()).toBe('Jugar contra un amigo');
+        expect(wrapper.get('[data-testid=entry-friend]').attributes('href')).toBe('/friends.index');
+    });
+
+    it('CAP20_F01_AC01 el resumen muestra nick, nivel, monedas y mazo seleccionado', () => {
+        const wrapper = mountMenu({ coins: 120 });
+
+        expect(wrapper.get('[data-testid=player-name]').text()).toBe('ana');
+        expect(wrapper.get('[data-testid=level-chip]').text()).toBe('Nv. 1');
+        expect(wrapper.get('[data-testid=coins]').text()).toContain('120');
+        expect(wrapper.get('[data-testid=selected-deck]').text()).toBe('Mazo: Mi mazo');
+    });
+
+    it('CAP20_F01_AC01 sin mazo seleccionado «Jugar» pide elegir un mazo', () => {
+        const wrapper = mountMenu({ selectedDeck: null });
+
+        expect(wrapper.get('[data-testid=play-disabled]').text()).toBe('Elige un mazo');
+        expect(wrapper.find('[data-testid=entry-play]').exists()).toBe(false);
+    });
+
+    it('CAP20_F01_AC02 Inicio no muestra las victorias y derrotas por dificultad', () => {
+        const wrapper = mountMenu();
+
+        expect(wrapper.find('[data-testid=record-by-difficulty]').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('Fácil V');
+    });
+
+    it('CAP20_F01_AC02 con partida en curso dice Continuar partida', () => {
+        const wrapper = mountMenu({ currentMatch: 7 });
+
+        expect(wrapper.get('[data-testid=entry-continue]').text()).toBe('Continuar partida');
+        expect(wrapper.get('[data-testid=entry-continue]').attributes('href')).toBe('/match.show/7');
+        expect(wrapper.find('[data-testid=entry-play]').exists()).toBe(false);
+    });
+
+    it('CAP08_F02_AC01 el resumen muestra el récord total de victorias y derrotas', () => {
+        const wrapper = mountMenu({ record: { wins: 7, losses: 3 } });
+        expect(wrapper.get('[data-testid=record]').text()).toBe('V 7 · D 3');
     });
 });

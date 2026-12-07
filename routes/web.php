@@ -14,9 +14,11 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RematchController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\TutorialController;
 use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
 use App\Services\Progression;
+use App\Services\TutorialOffer;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -46,12 +48,16 @@ Route::middleware([
             ->valid()
             ->selectRaw("coalesce(sum(case when result = 'win' then 1 else 0 end), 0) as wins, coalesce(sum(case when result = 'lose' then 1 else 0 end), 0) as losses")
             ->first()->only(['wins', 'losses']),
-        // Dificultad propuesta y V/D por dificultad (CAP12-F01-AC01, AC04).
+        // Dificultad propuesta (CAP12-F01-AC01). Las V/D por dificultad viven en «Mi perfil» (CAP20-F01-AC02).
         'suggestedDifficulty' => app(DifficultyRecord::class)->suggested($request->user()),
-        'recordByDifficulty' => app(DifficultyRecord::class)->for($request->user()),
         // Nivel y barra de experiencia (CAP13-F01-AC02).
         'progress' => app(Progression::class)->progressFor((int) $request->user()->xp),
+        // Se ofrece el tutorial a quien no lo ha completado ni saltado, salvo con una partida en curso que no sea la suya (CAP22-F01-AC01, GAP-082).
+        'tutorialOffer' => app(TutorialOffer::class)->shouldOffer($request->user()),
     ]))->name('menu');
+
+    // «Más» de la barra inferior (CAP20-F02-AC01): lista de enlaces; el servidor no le pasa datos propios.
+    Route::get('/mas', fn () => Inertia::render('More'))->name('more');
 
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
     Route::redirect('/dashboard', '/menu')->name('dashboard');
@@ -73,8 +79,11 @@ Route::middleware([
     Route::delete('/mazos/{deck}', [DeckController::class, 'destroy'])->name('decks.destroy');
     Route::post('/mazos/{deck}/seleccionar', [DeckController::class, 'select'])->name('decks.select');
 
+    // Empezar o repetir (siempre una partida nueva) y saltar el tutorial (CAP22-F01-AC03). «Más» lo muestra si existe `tutorial.store` (GAP-071, GAP-082).
+    Route::post('/tutorial', [TutorialController::class, 'store'])->middleware('throttle:match')->name('tutorial.store');
+    Route::post('/tutorial/saltar', [TutorialController::class, 'skip'])->middleware('throttle:match')->name('tutorial.skip');
     Route::post('/partidas', [MatchController::class, 'store'])->middleware('throttle:match')->name('match.store');
-    Route::get('/partidas/{match}', [MatchController::class, 'show'])->name('match.show');
+    Route::get('/partidas/{match}', [MatchController::class, 'show'])->middleware('throttle:match-poll')->name('match.show');
     Route::post('/partidas/{match}/revancha', [RematchController::class, 'store'])->middleware('throttle:invitations')->name('match.rematch');
     Route::post('/partidas/{match}/acciones', [MatchController::class, 'act'])->middleware('throttle:match-actions')->name('match.act');
     Route::post('/partidas/{match}/latido', MatchHeartbeatController::class)->middleware('throttle:match-heartbeat')->name('match.heartbeat');

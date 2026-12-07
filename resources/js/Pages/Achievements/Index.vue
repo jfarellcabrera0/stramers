@@ -1,5 +1,5 @@
 <script setup>
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -14,7 +14,7 @@ const formatDate = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'nu
 </script>
 
 <template>
-    <GameLayout title="Logros">
+    <AppShell :back="route('more')" title="Logros">
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Logros</h1>
             <p class="mt-2">
@@ -43,5 +43,5 @@ const formatDate = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'nu
         </ul>
 
         <PixelButton :href="route('menu')">Volver al menú</PixelButton>
-    </GameLayout>
+    </AppShell>
 </template>

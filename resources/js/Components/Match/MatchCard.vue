@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import { sprite } from '@/Components/Card/sprite.js';
 import { CATEGORY_LABEL, RARITY_LABEL } from '@/Components/Card/labels.js';
 
@@ -28,8 +29,8 @@ const tag = computed(() => `${props.card.token ? 'Invocación' : CATEGORY_LABEL[
             <div class="tag">{{ tag }}</div>
             <div class="txt">{{ text ?? card.text }}</div>
             <div v-if="card.isUnit" class="stats">
-                <span class="stat atk">{{ atk ?? card.atk }}</span>
-                <span class="stat hp">{{ hp ?? card.hp }}</span>
+                <span class="stat atk"><PixelIcon name="atk" :size="12" />{{ atk ?? card.atk }}</span>
+                <span class="stat hp"><PixelIcon name="hp" :size="12" />{{ hp ?? card.hp }}</span>
             </div>
         </div>
     </div>

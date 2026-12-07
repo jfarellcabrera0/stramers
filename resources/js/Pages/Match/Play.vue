@@ -1,18 +1,22 @@
 <script setup>
 import '../../../css/match.css';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { getEcho } from '@/echo';
+import { coachFor } from '@/Game/tutorial/coach.js';
 import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
 import { clock, usePresence } from '@/Game/ui/usePresence.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
+import Coachmark from '@/Components/Tutorial/Coachmark.vue';
+import TutorialDone from '@/Components/Tutorial/TutorialDone.vue';
 import EndOverlay from '@/Components/Match/EndOverlay.vue';
 import InvitationNotice from '@/Components/Invitations/InvitationNotice.vue';
 import { syncFromProps } from '@/Components/Invitations/useInvitations.js';
@@ -25,13 +29,18 @@ const props = defineProps({
     view: { type: Object, required: true },
     legalActions: { type: Array, required: true },
     events: { type: Array, default: () => [] },
+    steps: { type: Array, default: () => [] }, // primer turno de la IA, paso a paso (CAP11-F01-AC16)
+    initialView: { type: Object, default: null }, // lo que se veía antes de ese turno
     difficulty: { type: String, default: 'normal' },
+    tutorial: { type: Object, default: null }, // solo el tutorial: { step, total, done } (CAP22-F01-AC02, v0.4/07)
+    tutorialPack: { type: Object, default: null }, // sobre Normal gratis ya abierto por el servidor al terminar el tutorial la primera vez (CAP22-F01-AC04)
     turnEndsIn: { type: Number, default: null }, // ms que quedan del turno según la hora del servidor (entre amigos; CAP18-F02-AC04)
     countdownSeconds: { type: Number, default: 15 }, // segundos finales con cuenta atrás
     channel: { type: Number, default: 0 }, // mi canal: 0 contra la IA; 0 o 1 entre amigos
     friend: { type: Boolean, default: false }, // partida entre amigos (dos personas)
     rivalAway: { type: Object, default: null }, // { secondsLeft } si el rival está desconectado (CAP18-F02-AC06)
     rivalNick: { type: String, default: null }, // nick del rival en una partida entre amigos
+    rivalDeleted: { type: Boolean, default: false }, // su cuenta se borró: «Jugador eliminado», sin revancha (CAP18-F03-AC04)
     reward: { type: Object, default: null }, // { coins, dailyCapReached } si la partida ya terminó
     xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
     levelUp: { type: Object, default: null }, // niveles cruzados con la partida si ya terminó (CAP13-F01-AC03)
@@ -45,12 +54,18 @@ const send = async (seq, action) => (await window.axios.post(route('match.act', 
 const m = useMatch({
     initial: props, send, root, layer, channel: props.channel, friend: props.friend, matchId: props.matchId,
     userId: usePage().props.auth?.user?.id ?? null, echo: props.friend ? getEcho() : null, fetchView: () => reloadView(router),
+    fetchSeq: async () => (await window.axios.get(route('match.show', props.matchId), { params: { seq: 1 }, headers: { Accept: 'application/json' } })).data.seq,
 });
 const userId = usePage().props.auth?.user?.id ?? null;
 const presence = usePresence({
     beat: async () => (await window.axios.post(route('match.heartbeat', props.matchId))).data, echo: props.friend ? getEcho() : null, userId,
     matchId: props.matchId, initialAway: props.rivalAway, resync: m.resync, enabled: props.friend,
 });
+// Tutorial: los avisos informativos del paso se pasan con «Siguiente»; el paso de acción lo impone el servidor, no el aviso.
+const introSeen = ref(0);
+watch(() => m.tutorial.value?.step, () => (introSeen.value = 0));
+// Sin aviso mientras algo se mueve o la hoja de carta está abierta (en móvil tocar una carta la abre y el aviso la oscurecería).
+const coach = computed(() => (m.ui.busy || m.ui.anim || m.ui.peek ? null : coachFor(m.tutorial.value, introSeen.value, !!m.ui.sel)));
 const me = props.channel;
 const st = computed(() => m.state.value);
 const arts = props.arts;
@@ -108,6 +123,10 @@ const askRematch = () => {
     });
 };
 const back = () => router.visit(route('menu'));
+const skipTutorial = () => router.post(route('tutorial.skip'));
+// «Salir» (CAP21-F02-AC01): con la partida en curso pide confirmar; salir no la termina, queda `started` y se retoma (CAP11-F01-AC10).
+const confirmExit = ref(false);
+const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmExit.value = true));
 </script>
 
 <template>
@@ -116,17 +135,26 @@ const back = () => router.visit(route('menu'));
     <div v-if="st" class="match" data-testid="match">
         <div ref="root" class="wrap">
             <header class="top">
-                <div>
+                <button class="btn exit" data-testid="exit" @click="exit"><PixelIcon name="exit" :size="16" />Salir</button>
+                <div class="top-title">
                     <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
-                    <div class="sub">{{ friend ? `Tú contra ${rivalLabel}` : 'Tú contra la IA' }}</div>
+                    <div class="sub">{{ tutorial ? 'Tutorial' : friend ? `Tú contra ${rivalLabel}` : 'Tú contra la IA' }}</div>
                 </div>
-                <div class="top-actions">
-                    <button class="btn" :aria-pressed="m.sfxOn.value" data-testid="sound" @click="m.toggleSound">
-                        Sonido: {{ m.sfxOn.value ? 'sí' : 'no' }}
-                    </button>
-                    <button v-if="!friend" class="btn" data-testid="new-game" @click="again">Nueva<span class="lg-only"> partida</span></button>
-                </div>
+                <button class="btn sound" :aria-pressed="m.sfxOn.value" aria-label="Sonido" :title="m.sfxOn.value ? 'Sonido activado' : 'Sonido desactivado'" data-testid="sound" @click="m.toggleSound">
+                    <PixelIcon :name="m.sfxOn.value ? 'sound' : 'mute'" :size="20" />
+                </button>
             </header>
+
+            <!-- «Saltar tutorial» visible mientras dura, salvo con la hoja de carta abierta (CAP22-F01-AC03, GAP-082): el servidor abandona la partida y lo marca saltado. -->
+            <div v-if="tutorial && !m.tutorial.value?.done && !m.ui.peek" class="skip-tutorial">
+                <button class="btn" data-testid="tutorial-skip" @click="skipTutorial">Saltar tutorial</button>
+            </div>
+
+            <div v-if="confirmExit && !st.over" class="exit-confirm" role="alertdialog" aria-label="Salir de la partida" data-testid="exit-confirm">
+                <p>La partida sigue en curso. Podrás retomarla desde el menú.</p>
+                <button class="btn primary" data-testid="exit-ok" @click="back">Salir</button>
+                <button class="btn" data-testid="exit-stay" @click="confirmExit = false">Seguir jugando</button>
+            </div>
 
             <p v-if="presence.away.value && !st.over" class="away" role="status" data-testid="away">
                 Esperando a {{ rivalLabel }}… {{ clock(presence.away.value.secondsLeft) }}
@@ -156,7 +184,7 @@ const back = () => router.visit(route('menu'));
                             <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
                             <TurnCountdown v-if="m.turnTime.visible.value" :seconds="m.turnTime.seconds.value" :mine="st.cur === me" />
-                            <div><button id="endTurn" class="btn primary" :disabled="!m.myTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
+                            <div><button id="endTurn" class="btn primary" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
                         </div>
                         <div class="inspect" aria-live="polite">
                             <template v-if="inspectUnit">
@@ -192,9 +220,6 @@ const back = () => router.visit(route('menu'));
                 <StreamChat :messages="m.chat.value" :viewers="m.viewers.value[me]" @send="m.sendChat" />
             </div>
 
-            <div class="foot">
-                <button class="btn" data-testid="menu" @click="back">Volver al menú</button>
-            </div>
         </div>
 
         <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
@@ -213,7 +238,9 @@ const back = () => router.visit(route('menu'));
             </div>
         </CardPeek>
 
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
+        <Coachmark v-if="coach" :highlight="coach.highlight" :text="coach.text" :next="coach.next" @next="introSeen++" />
+        <TutorialDone v-if="m.tutorial.value?.done" :pack="m.tutorialPack.value" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :rival-deleted="rivalDeleted" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
         <InvitationNotice v-if="friend && st.over" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>

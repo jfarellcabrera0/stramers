@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -47,7 +47,7 @@ const submit = () => {
 </script>
 
 <template>
-    <GameLayout :title="editing ? 'Editar mazo' : 'Nuevo mazo'">
+    <AppShell :back="route('decks.index')" :title="editing ? 'Editar mazo' : 'Nuevo mazo'">
         <form novalidate @submit.prevent="submit">
             <Panel class="mb-4">
                 <h1 class="font-display text-[12px]">{{ editing ? 'Editar mazo' : 'Nuevo mazo' }}</h1>
@@ -114,7 +114,7 @@ const submit = () => {
         </form>
 
         <CardSheet v-if="opened" :card="opened" @close="opened = null" />
-    </GameLayout>
+    </AppShell>
 </template>
 
 <style scoped>

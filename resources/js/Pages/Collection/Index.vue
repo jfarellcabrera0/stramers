@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
-import GameLayout from '@/Layouts/GameLayout.vue';
+import AppShell from '@/Layouts/AppShell.vue';
+import SubTabs from '@/Components/Nav/SubTabs.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
@@ -22,7 +23,8 @@ const open = (card) => {
 </script>
 
 <template>
-    <GameLayout title="Colección">
+    <AppShell title="Colección">
+        <SubTabs active="cards" />
         <Panel class="mb-4">
             <h1 class="font-display text-[12px]">Colección</h1>
             <p class="mt-2">
@@ -50,7 +52,7 @@ const open = (card) => {
         </div>
 
         <CardSheet v-if="opened" :card="opened" @close="opened = null" />
-    </GameLayout>
+    </AppShell>
 </template>
 
 <style scoped>

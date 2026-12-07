@@ -24,7 +24,7 @@ const profile = {
 };
 
 const mountPublic = () =>
-    mount(Public, { props: { profile }, global: { mocks: { route: (n) => `/${n}` }, stubs: { GameLayout: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } } });
+    mount(Public, { props: { profile }, global: { mocks: { route: (n) => `/${n}` }, stubs: { AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } } });
 
 describe('Profile/Public', () => {
     it('CAP15_F01_AC01 muestra «X de N cartas», V/D de las tres dificultades y la fecha de cada logro', () => {

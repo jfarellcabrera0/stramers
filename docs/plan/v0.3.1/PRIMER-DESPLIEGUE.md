@@ -29,6 +29,7 @@
   - jugar unos turnos y ver la jugada del rival paso a paso;
   - dejar que se agote un turno (75 s, con cuenta atrás);
   - cerrar una pestaña y volver antes de 2 minutos.
+- [ ] **CAP18-F02-AC08 y GAP-065:** a mitad de una partida entre amigos, para Reverb (`kubectl scale deploy/reverb --replicas=0 -n stramers`), juega una acción con uno y comprueba que el otro se pone al día en 10 s como máximo. Después vuelve a poner `--replicas=1`.
 - [ ] **CAP17-F01-AC06:** borra el pod `web` (`kubectl delete pod -l app=web -n stramers`) y comprueba que vuelve solo. Repítelo con `reverb`.
 - [ ] **CAP17-F01-AC05 y GAP-044:** ensayo de migración rota en el namespace de prueba (sección 11). La migración debe fallar y la versión anterior debe seguir sirviendo.
 - [ ] **CAP17-F01-AC04:** al día siguiente hay una copia `stramers-AAAAMMDD.sql.gz`, y una restauración en una base nueva funciona (secciones 12.1 y 12.3).
