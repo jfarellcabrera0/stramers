@@ -50,6 +50,12 @@ spec:
                 secretKeyRef:
                   name: stramers-app
                   key: DB_PASSWORD
+            # Hoy una migración arranca el broadcaster de Reverb; sin el secreto el Job falla (v0.4).
+            - name: REVERB_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: stramers-reverb
+                  key: REVERB_APP_SECRET
           resources:
             requests:
               cpu: 100m
