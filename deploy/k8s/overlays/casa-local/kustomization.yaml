@@ -12,7 +12,7 @@ resources:
 images:
   - name: ghcr.io/jfarellcabrera0/stramers
     newName: stramers
-    newTag: 5c189f3
+    newTag: c3e3da4
 
 patches:
   - path: dominio.yaml
