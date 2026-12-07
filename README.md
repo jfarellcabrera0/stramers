@@ -92,7 +92,9 @@ php artisan stramers:reiniciar-cartas --todos --dry-run
 php artisan stramers:reiniciar-cartas --todos         # pide escribir REINICIAR (o --force sin terminal)
 ```
 
-Hay que dar exactamente una de las dos formas (nick o `--todos`). Un jugador con una partida en curso se reinicia igual y la partida sigue; el comando lo avisa. Solo lo ejecuta la persona responsable, nunca una sesión (GAP-089).
+Hay que dar exactamente una de las dos formas (nick o `--todos`). Por nick no pide confirmación (por defecto) y `--force` con nick no cambia nada. El nick se busca exacto, con las mayúsculas tal cual.
+
+El reinicio real se hace con la aplicación en mantenimiento, sobre todo con `--todos`: `php artisan down` antes y `php artisan up` después. Si alguien guarda un mazo o inicia una partida durante el reinicio, puede quedar un mazo con cartas ya no poseídas o darse un error 500 puntual; no se pierden datos. Un jugador con una partida en curso se reinicia igual y la partida sigue; el comando lo avisa. Solo lo ejecuta la persona responsable, nunca una sesión (GAP-089).
 
 ## Tests
 

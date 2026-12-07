@@ -32,26 +32,30 @@ class ResetCards extends Command
             return self::FAILURE;
         }
 
-        if ($all) {
-            $users = User::orderBy('id')->get();
-        } else {
-            $user = User::where('nick', $nick)->first();
+        $user = null;
+        if (! $all) {
+            // Nick exacto: «ANA» no es «ana» aunque la base de datos no distinga mayúsculas.
+            $user = User::where('nick', $nick)->get()->first(fn (User $u) => $u->nick === $nick);
             if (! $user) {
-                $this->error("No existe ningún jugador con el nick «{$nick}».");
+                $similar = User::whereRaw('lower(nick) = ?', [mb_strtolower($nick)])->value('nick');
+                $this->error("No existe ningún jugador con el nick «{$nick}»".($similar ? ". ¿Quizá «{$similar}»?" : '.'));
 
                 return self::FAILURE;
             }
-            $users = collect([$user]);
         }
 
+        $total = $all ? User::count() : 1;
         $dryRun = (bool) $this->option('dry-run');
-        $this->info(($dryRun ? 'Simulacro: ' : '').'afecta a '.$users->count().' jugador(es).');
+        $this->info(($dryRun ? 'Simulacro: ' : '').'afecta a '.$total.' jugador(es).');
 
+        // Reiniciar a un solo jugador por su nick no pide confirmación; --force con nick no cambia nada.
         if ($all && ! $dryRun && ! $this->option('force') && $this->ask('Escribe REINICIAR para confirmar') !== 'REINICIAR') {
             $this->error('No confirmado. No se ha cambiado nada.');
 
             return self::FAILURE;
         }
+
+        $users = $all ? User::lazyById() : [$user];
 
         $cards = 0;
         $decks = 0;
@@ -75,7 +79,7 @@ class ResetCards extends Command
             }
         }
 
-        $done = $users->count() - $failed;
+        $done = $total - $failed;
         $this->info(($dryRun ? 'Simulacro: se reiniciarían' : 'Reiniciados').": {$done} jugador(es), {$cards} cartas antes, {$decks} mazos borrados, {$failed} con error.");
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;

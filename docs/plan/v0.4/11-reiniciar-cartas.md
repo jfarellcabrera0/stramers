@@ -1,5 +1,5 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.4/11", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 11, "tier": "M", "dependencies": [], "domains": ["COL", "MAZ", "PLT"], "paths": ["app/Console/Commands/ResetCards.php", "app/Services/CardReset.php", "tests/Feature/Collection/CardResetTest.php"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.4/11", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 11, "tier": "M", "dependencies": [], "domains": ["COL", "MAZ", "PLT"], "paths": ["app/Console/Commands/ResetCards.php", "app/Services/CardReset.php", "README.md", "tests/Feature/Collection/CardResetTest.php"], "hotspots": []}}
 ---
 # Unidad v0.4/11: Reiniciar las cartas de un jugador o de todos
 

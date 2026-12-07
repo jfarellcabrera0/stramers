@@ -4,6 +4,7 @@ namespace Tests\Feature\Collection;
 
 use App\Enums\MatchStatus;
 use App\Models\Card;
+use App\Models\Friendship;
 use App\Models\GameMatch;
 use App\Models\Message;
 use App\Models\User;
@@ -12,6 +13,7 @@ use App\Services\DeckSelector;
 use App\Services\StarterKit;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -106,13 +108,15 @@ class CardResetTest extends TestCase
         $this->assertNotSame($antes, $this->snapshot($ana->fresh()));
     }
 
-    public function test_v0_4_11_se_conserva_monedas_xp_nivel_logros_mensajes_historial_tutorial_y_rol(): void
+    public function test_v0_4_11_se_conserva_monedas_xp_nivel_logros_amistades_mensajes_historial_tutorial_y_rol(): void
     {
         $ana = $this->playerWithExtras('ana');
         $beto = User::factory()->create(['nick' => 'beto']);
         $ana->forceFill(['coins' => 777, 'xp' => 340, 'level' => 4, 'is_admin' => true, 'tutorial_status' => 'completed'])->save();
         DB::table('achievement_user')->insert(['user_id' => $ana->id, 'achievement_slug' => 'primera_victoria']);
         Message::create(['sender_id' => $ana->id, 'recipient_id' => $beto->id, 'body' => 'hola']);
+        Friendship::create(['user_id' => $ana->id, 'friend_id' => $beto->id]);
+        Friendship::create(['user_id' => $beto->id, 'friend_id' => $ana->id]);
         $finished = $this->match($ana, MatchStatus::Finished);
         $before = $ana->fresh()->only(['coins', 'xp', 'level', 'is_admin', 'tutorial_status']);
 
@@ -121,6 +125,7 @@ class CardResetTest extends TestCase
         $this->assertEquals($before, $ana->fresh()->only(['coins', 'xp', 'level', 'is_admin', 'tutorial_status']));
         $this->assertSame(1, DB::table('achievement_user')->where('user_id', $ana->id)->count());
         $this->assertSame(1, Message::where('sender_id', $ana->id)->count());
+        $this->assertSame(2, Friendship::where('user_id', $ana->id)->orWhere('friend_id', $ana->id)->count());
         $this->assertNull($finished->fresh()->deck_id); // la partida se conserva; su mazo ya no existe
         $this->assertSame(MatchStatus::Finished, $finished->fresh()->status);
     }
@@ -145,7 +150,63 @@ class CardResetTest extends TestCase
 
         $this->artisan('stramers:reiniciar-cartas', ['--todos' => true, '--force' => true])->assertExitCode(0);
 
-        $this->assertCount(20, $user->cards()->get());
+        $this->assertCount(count($this->kitSlugs()), $user->cards()->get());
+        $this->assertNotNull($user->fresh()->selected_deck_id);
+    }
+
+    public function test_v0_4_11_todos_con_respuesta_en_minusculas_no_toca_nada(): void
+    {
+        $user = $this->playerWithExtras('ana');
+        $antes = $this->snapshot($user);
+
+        $this->artisan('stramers:reiniciar-cartas', ['--todos' => true])
+            ->expectsQuestion('Escribe REINICIAR para confirmar', 'reiniciar')
+            ->assertFailed();
+
+        $this->assertSame($antes, $this->snapshot($user->fresh()));
+    }
+
+    public function test_v0_4_11_todos_con_no_interaction_y_sin_force_no_toca_nada(): void
+    {
+        $user = $this->playerWithExtras('ana');
+        $antes = $this->snapshot($user);
+
+        // Sin el mock de $this->artisan: salida real, como en una ejecución sin terminal.
+        $this->assertSame(1, Artisan::call('stramers:reiniciar-cartas', ['--todos' => true, '--no-interaction' => true]));
+
+        $this->assertSame($antes, $this->snapshot($user->fresh()));
+    }
+
+    public function test_v0_4_11_simulacro_con_catalogo_sin_sembrar_falla_sin_cambios(): void
+    {
+        $user = $this->playerWithExtras('ana');
+        $antes = $this->snapshot($user);
+        Card::where('slug', $this->kitSlugs()[0])->update(['is_token' => true]);
+
+        $this->artisan('stramers:reiniciar-cartas', ['nick' => 'ana', '--dry-run' => true])->assertFailed();
+
+        $this->assertSame($antes, $this->snapshot($user->fresh()));
+    }
+
+    public function test_v0_4_11_nick_con_otras_mayusculas_es_error_sin_cambios_y_sugiere_el_nick(): void
+    {
+        $user = $this->playerWithExtras('ana');
+        $antes = $this->snapshot($user);
+
+        $this->artisan('stramers:reiniciar-cartas', ['nick' => 'ANA'])
+            ->expectsOutputToContain('¿Quizá «ana»?')
+            ->assertFailed();
+
+        $this->assertSame($antes, $this->snapshot($user->fresh()));
+    }
+
+    public function test_v0_4_11_nick_con_force_se_reinicia_igual_sin_preguntar(): void
+    {
+        $user = $this->playerWithExtras('ana');
+
+        $this->artisan('stramers:reiniciar-cartas', ['nick' => 'ana', '--force' => true])->assertExitCode(0);
+
+        $this->assertCount(count($this->kitSlugs()), $user->cards()->get());
     }
 
     public function test_v0_4_11_todos_sin_confirmar_no_toca_nada(): void
@@ -263,5 +324,20 @@ class CardResetTest extends TestCase
 
         $this->assertSame(MatchStatus::Started, $match->fresh()->status);
         $this->assertSame(1, $user->decks()->count());
+    }
+
+    public function test_v0_4_11_partida_en_curso_de_amigos_avisa_tambien_al_rival(): void
+    {
+        $ana = $this->playerWithExtras('ana');
+        $beto = $this->playerWithExtras('beto');
+        $match = $this->match($ana, MatchStatus::Started);
+        $match->opponent_id = $beto->id;
+        $match->save();
+
+        $this->artisan('stramers:reiniciar-cartas', ['nick' => 'beto'])
+            ->expectsOutputToContain('beto: tiene una partida en curso')
+            ->assertExitCode(0);
+
+        $this->assertSame(MatchStatus::Started, $match->fresh()->status);
     }
 }

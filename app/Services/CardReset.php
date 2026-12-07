@@ -22,9 +22,13 @@ class CardReset
      * Qué cambiaría el reinicio, sin escribir nada.
      *
      * @return array{nick: string, cards_before: int, cards_after: int, decks_deleted: int, active_match: bool}
+     *
+     * @throws RuntimeException si el catálogo no tiene el kit inicial.
      */
     public function preview(User $user): array
     {
+        $this->kit->catalogIds(); // el simulacro falla igual que fallaría el reinicio
+
         return [
             'nick' => $user->nick,
             'cards_before' => $user->cards()->count(),
@@ -48,8 +52,7 @@ class CardReset
             $report = $this->preview($locked);
 
             // La partida en curso sigue: su mazo se fotografió al empezar. El mazo seleccionado pasa a null por la clave foránea.
-            $deckIds = $locked->decks()->pluck('id');
-            DB::table('card_deck')->whereIn('deck_id', $deckIds)->delete();
+            // Las filas de card_deck se van por la cascada de la clave foránea.
             $locked->decks()->delete();
             $locked->cards()->detach();
 
