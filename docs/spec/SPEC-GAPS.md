@@ -689,3 +689,10 @@ Formato:
 - Hueco: la mano, el inspector y la hoja de la partida usan `MatchCard.vue` con el CSS de `match.css`, no `Card.vue`. Quedan fuera de las rutas de v0.4/10 y conservan el sprite y el aspecto anterior.
 - Defecto aplicado: v0.4/10 rediseña `Card.vue` y `UnitCard.vue`; `MatchCard.vue` no se toca. Hace falta una unidad aparte para llevar el diseño a la partida.
 - Estado: abierto (la persona responsable decide si se crea esa unidad)
+
+## GAP-089: Reinicio de las cartas de un jugador o de todos, sin AC de spec
+- Ref: CAP04-F01-AC03, CAP01-F03-AC03, OQ-003
+- Detectado en: v0.4/11 / `app/Console/Commands/ResetCards.php`, `app/Services/CardReset.php`
+- Hueco: la persona responsable pidió (2026-12-07, en sesión) «un reinicio de las cartas para todos, o mejor solo para un usuario indicando su nick». La spec no define qué es reiniciar (qué se conserva), quién lo hace ni cómo se protege una operación destructiva.
+- Defecto aplicado: comando de consola, no web (como CAP01-F03-AC03), `stramers:reiniciar-cartas {nick}` o `--todos` con confirmación y `--dry-run`. Reiniciar deja la colección como el kit inicial de OQ-003 y un único «Mazo inicial» seleccionado; no toca monedas, XP, logros, amistades, mensajes, historial ni tutorial. Si la persona responsable quiere reiniciar también monedas u otras cosas, es otra decisión. La sesión no ejecuta el comando en ningún entorno desplegado. Por nick no pide confirmación; el nick es exacto (distingue mayúsculas). El reinicio real debe hacerse con la aplicación en mantenimiento (`php artisan down` antes y `php artisan up` después, sobre todo con `--todos`): un mazo guardado o una partida iniciada durante el reinicio puede dejar un mazo con cartas ya no poseídas o dar un error 500 puntual; no se pierden datos.
+- Estado: abierto (la persona responsable debe confirmar qué se conserva)

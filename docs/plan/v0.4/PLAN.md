@@ -16,6 +16,7 @@ v0.4 empieza después de cerrar v0.3.1. El experimento de escenarios pasa a v0.5
 | [v0.4/08](08-ofrecer-saltar-y-repetir.md) | El tutorial se ofrece al empezar, se puede saltar y se repite desde «Más» | S | PLT, IDN | CAP22-F01-AC01, CAP22-F01-AC03 | 07 (s), 02 (s) |
 | [v0.4/09](09-sobre-del-tutorial.md) | Completar el tutorial por primera vez regala un sobre Normal | M | TND, COL, CMB | CAP22-F01-AC04 | 07 (s) |
 | [v0.4/10](10-rediseno-de-cartas.md) | Las cartas tienen retrato propio, marco por rareza y menos ruido (diseño de Design) | M | CAT, PLT | sin AC de spec (GAP-086) | 04 (s) |
+| [v0.4/11](11-reiniciar-cartas.md) | Reiniciar las cartas de un jugador por su nick, o de todos, con confirmación y simulacro | M | COL, MAZ, PLT | sin AC de spec (GAP-089) | — |
 
 ## Orden
 ```
