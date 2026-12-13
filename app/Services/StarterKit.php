@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Card;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -27,12 +28,7 @@ class StarterKit
      */
     public function grant(User $user): void
     {
-        $slugs = config('stramers.starter_kit');
-        $ids = Card::whereIn('slug', $slugs)->where('is_token', false)->pluck('id');
-
-        if ($ids->count() !== count($slugs)) {
-            throw new RuntimeException('El catálogo no contiene todas las cartas del kit inicial. ¿Se ha ejecutado la siembra?');
-        }
+        $ids = $this->catalogIds();
 
         DB::transaction(function () use ($user, $ids) {
             $user->cards()->syncWithoutDetaching($ids->all());
@@ -43,5 +39,24 @@ class StarterKit
                 $this->selector->select($user, $deck);
             }
         });
+    }
+
+    /**
+     * Ids de las cartas del kit en el catálogo. Comprobación compartida con el reinicio (v0.4/11), también en su simulacro.
+     *
+     * @return Collection<int, int>
+     *
+     * @throws RuntimeException si algún slug del kit no está en el catálogo (catálogo sin sembrar).
+     */
+    public function catalogIds(): Collection
+    {
+        $slugs = config('stramers.starter_kit');
+        $ids = Card::whereIn('slug', $slugs)->where('is_token', false)->pluck('id');
+
+        if ($ids->count() !== count($slugs)) {
+            throw new RuntimeException('El catálogo no contiene todas las cartas del kit inicial. ¿Se ha ejecutado la siembra?');
+        }
+
+        return $ids;
     }
 }

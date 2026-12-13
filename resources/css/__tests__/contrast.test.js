@@ -29,7 +29,27 @@ const pairs = [
     ['white', 'live'], // botón primario «Jugar»
 ];
 
+// Pares de la carta (v0.4/10, GAP-086): nombre, texto, palabra clave, coste, daño, vida y sello sobre sus fondos.
+const cardPairs = [
+    ['card-text', 'card-bg'],
+    ['card-effect', 'card-bg'],
+    ['card-key', 'card-bg'],
+    ['card-ink', 'card-bits'],
+    ['card-ink', 'card-atk'],
+    ['card-ink', 'card-hp'],
+    ['card-ink', 'card-text'], // sello INVOCACIÓN
+];
+
 describe('contraste de los tokens', () => {
+    it('V0_4_10 contraste de los pares de texto de la carta, 4,5:1', () => {
+        const fails = cardPairs
+            .map(([fg, bg]) => ({ fg, bg, ratio: contrast(tokens[fg], tokens[bg]) }))
+            .filter((p) => !(p.ratio >= 4.5))
+            .map((p) => `${p.fg} sobre ${p.bg}: ${p.ratio.toFixed(2)}`);
+
+        expect(fails).toEqual([]);
+    });
+
     it('CAP21_F01_AC01 contraste de los pares de tokens', () => {
         const fails = pairs
             .map(([fg, bg]) => ({ fg, bg, ratio: contrast(tokens[fg], tokens[bg]) }))

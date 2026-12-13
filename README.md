@@ -83,6 +83,19 @@ Para dar el rol de administrador a un jugador (permite crear y editar cartas):
 php artisan stramers:admin test@example.com
 ```
 
+Para reiniciar las cartas de un jugador (su colección vuelve al kit inicial y se queda con un único «Mazo inicial» seleccionado; no toca monedas, XP, logros, amistades, mensajes, historial ni tutorial). Es destructivo: prueba siempre antes con `--dry-run`, que no escribe nada y cuenta lo que se perdería:
+
+```bash
+php artisan stramers:reiniciar-cartas ana --dry-run   # simulacro: no cambia nada
+php artisan stramers:reiniciar-cartas ana             # reinicia al jugador con nick «ana» (nick exacto)
+php artisan stramers:reiniciar-cartas --todos --dry-run
+php artisan stramers:reiniciar-cartas --todos         # pide escribir REINICIAR (o --force sin terminal)
+```
+
+Hay que dar exactamente una de las dos formas (nick o `--todos`). Por nick no pide confirmación (por defecto) y `--force` con nick no cambia nada. El nick se busca exacto, con las mayúsculas tal cual.
+
+El reinicio real se hace con la aplicación en mantenimiento, sobre todo con `--todos`: `php artisan down` antes y `php artisan up` después. Si alguien guarda un mazo o inicia una partida durante el reinicio, puede quedar un mazo con cartas ya no poseídas o darse un error 500 puntual; no se pierden datos. Un jugador con una partida en curso se reinicia igual y la partida sigue; el comando lo avisa. Solo lo ejecuta la persona responsable, nunca una sesión (GAP-089).
+
 ## Tests
 
 ```bash
