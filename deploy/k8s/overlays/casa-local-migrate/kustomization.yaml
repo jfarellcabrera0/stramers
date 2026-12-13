@@ -8,7 +8,7 @@ resources:
 images:
   - name: ghcr.io/jfarellcabrera0/stramers
     newName: stramers
-    newTag: c3e3da4
+    newTag: 5d1e145
 
 patches:
   - target:
