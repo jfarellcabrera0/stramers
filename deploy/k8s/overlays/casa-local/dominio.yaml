@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stramers-config
+data:
+  APP_URL: https://stramers.forgelabs.digital
+  REVERB_ALLOWED_ORIGINS: stramers.forgelabs.digital

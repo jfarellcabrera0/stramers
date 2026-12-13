@@ -84,6 +84,18 @@ trap 'rm -f -- "$tmp"' EXIT INT TERM
 # Temporales de ejecuciones muertas (más de un día).
 find "$BACKUP_DIR" -maxdepth 1 -type f -name '.stramers-*.tmp.*' -mmin +1440 -exec rm -f -- {} + 2>/dev/null || true
 
+# Un pod recién creado tarda unos segundos en poder llegar a la base (la NetworkPolicy se programa un instante después
+# de arrancar y hasta entonces rechaza la conexión). Sin esta espera todas las copias programadas fallaban con
+# «Connection refused». Hasta 60 s; si no responde, falla con un mensaje claro.
+if command -v pg_isready >/dev/null 2>&1; then
+    tries=0
+    until pg_isready -q -h "$PGHOST" -p "${PGPORT:-5432}"; do
+        tries=$((tries + 1))
+        [ "$tries" -le 30 ] || die "la base de datos no responde en $PGHOST:${PGPORT:-5432} tras 60 s"
+        sleep 2
+    done
+fi
+
 log "volcando $PGDATABASE de $PGHOST en $final"
 # SQL comprimido con gzip por el propio pg_dump (sin tuberías: si pg_dump falla, el script falla).
 pg_dump --no-owner --no-privileges --compress=gzip:6 --file="$tmp" \

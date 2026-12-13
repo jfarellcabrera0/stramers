@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# El Job de migraciones con la imagen local de ../casa-local (misma etiqueta). Ver deploy/README.md, paso 7.
+resources:
+  - ../../migrate
+
+images:
+  - name: ghcr.io/jfarellcabrera0/stramers
+    newName: stramers
+    newTag: 5d1e145
+
+patches:
+  - target:
+      kind: Job
+      name: migrate
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
