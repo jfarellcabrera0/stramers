@@ -48,7 +48,17 @@ jobs:
           done
           auth="Authorization: Bearer ${COOLIFY_TOKEN}"
 
-          resp="$(curl -fsS --max-time 30 -H "$auth" "${COOLIFY_URL}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=false")"
+          # Las versiones recientes de Coolify solo aceptan POST en /deploy (GET da 405); las antiguas, GET. Se prueba POST y,
+          # si el servidor contesta 405, GET.
+          url="${COOLIFY_URL}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=false"
+          code="$(curl -sS --max-time 30 -o /tmp/resp.json -w '%{http_code}' -X POST -H "$auth" "$url")"
+          if [ "$code" = "405" ]; then
+            code="$(curl -sS --max-time 30 -o /tmp/resp.json -w '%{http_code}' -H "$auth" "$url")"
+          fi
+          if [ "${code:0:1}" != "2" ]; then
+            echo "::error::Coolify contestó ${code} al pedir el despliegue: $(head -c 300 /tmp/resp.json)"; exit 1
+          fi
+          resp="$(cat /tmp/resp.json)"
           echo "Coolify: $(echo "$resp" | jq -c '.deployments[0] | {message, deployment_uuid}')"
           dep="$(echo "$resp" | jq -r '.deployments[0].deployment_uuid // empty')"
           [ -n "$dep" ] || { echo "::error::Coolify no devolvió un deployment_uuid"; exit 1; }
