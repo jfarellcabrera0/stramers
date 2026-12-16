@@ -34,7 +34,7 @@ Red (GAP-038): tanto la entrada como la **salida** de todos los pods están dene
 - k3s **1.27 o superior** (el `CronJob` usa `timeZone`, que versiones anteriores ignoran sin avisar y lanzarían la copia a las 04:00 UTC) con `kubectl` apuntando a él, y una clase de almacenamiento por defecto (k3s trae `local-path`).
 - Espacio en disco del servidor: 10 GiB para Postgres y 1 GiB para las imágenes de carta (editables en `deploy/k8s/base/postgres.yaml` y `web.yaml`); 5 GiB más para las copias diarias (`deploy/k8s/base/backup-cronjob.yaml`; ver paso 12).
 - Un dominio gestionado en Cloudflare y una cuenta de Cloudflare Zero Trust (el plan gratuito basta para un grupo de amigos).
-- Arquitectura del servidor: la CI construye **linux/amd64**. Si tu servidor es ARM (por ejemplo, una Raspberry Pi), avísalo: hay que añadir `platforms: linux/arm64` al flujo de la imagen.
+- Arquitectura del servidor: la CI publica una imagen multiarquitectura **linux/amd64 + linux/arm64**, así que sirve tanto en x86 como en ARM (Raspberry Pi, Oracle Ampere). La prueba de humo de la CI solo ejecuta la variante amd64; la arm64 se compila con QEMU y no se arranca en la CI.
 
 ## 1. La imagen
 Cada fusión en `main` con la CI en verde publica `ghcr.io/jfarellcabrera0/stramers:<sha-completo-del-commit>` (flujo `Imagen`). También puedes lanzarlo a mano desde la pestaña Actions (`Imagen` > Run workflow) una vez el flujo exista en `main`.

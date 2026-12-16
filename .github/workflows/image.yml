@@ -46,6 +46,9 @@ jobs:
       - name: Nombre de la imagen (GHCR exige minúsculas)
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
+      # QEMU para construir también linux/arm64 (servidores ARM, p. ej. Oracle Ampere o Raspberry Pi).
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       # 1) Construir sin publicar y comprobar que arranca y que /up responde 200.
@@ -61,7 +64,8 @@ jobs:
 
       - run: deploy/scripts/smoke-image.sh "${IMAGE}:${COMMIT}"
 
-      # 2) Solo si arrancó: iniciar sesión en GHCR y publicar (reutiliza las capas ya construidas).
+      # 2) Solo si arrancó (la prueba de humo corre la variante amd64): iniciar sesión en GHCR y publicar
+      #    la imagen multiarquitectura amd64 + arm64 (reutiliza las capas amd64 ya construidas).
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
@@ -73,6 +77,7 @@ jobs:
           context: .
           file: deploy/Dockerfile
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: ${{ env.IMAGE }}:${{ env.COMMIT }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
