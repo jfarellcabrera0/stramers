@@ -6,6 +6,7 @@ import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 import PixelIcon from '@/Components/Icons/PixelIcon.vue';
+import PackSleeve from '@/Components/Shop/PackSleeve.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
 
@@ -75,6 +76,9 @@ const closeReveal = () => {
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="font-display text-[11px]">Sobre {{ pack.name }}</h2>
                     <Chip class="!text-coin" data-testid="price"><PixelIcon name="coins" :size="16" />{{ pack.price }} monedas</Chip>
+                </div>
+                <div class="mt-3 flex justify-center">
+                    <PackSleeve :rarity="pack.rarities[pack.rarities.length - 1]" />
                 </div>
                 <p class="mt-2 text-muted">5 cartas. Pueden salir:</p>
                 <p class="mt-1 flex flex-wrap gap-2">

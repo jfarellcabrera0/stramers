@@ -1,0 +1,41 @@
+// @vitest-environment happy-dom
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+import PackSleeve from '../PackSleeve.vue';
+import { BASE_EXPANSION } from '@/data/expansions/index.js';
+
+describe('PackSleeve (v0.6/04)', () => {
+    it('Datos: usa colores, emblema, patrón y partículas del archivo', () => {
+        const e = { ...BASE_EXPANSION, id: 'x', patron: 'glitch', particulas: 'brasas', colores: ['#111111', '#222222', '#333333'], emblema: 'M0 0h24v24z' };
+        const w = mount(PackSleeve, { props: { expansion: e } });
+        const root = w.get('[data-testid=pack-sleeve]');
+
+        expect(root.classes()).toContain('patron-glitch');
+        expect(root.classes()).toContain('part-brasas');
+        expect(root.attributes('style')).toContain('--c2: #222222');
+        expect(w.get('[data-testid=pack-emblem] path').attributes('d')).toBe('M0 0h24v24z');
+        expect(w.get('[data-testid=pack-name]').text()).toBe(e.nombre);
+    });
+
+    it('Datos: el pie dice «5 CARTAS» con el color de la mejor rareza', () => {
+        const w = mount(PackSleeve, { props: { rarity: 'legendaria' } });
+
+        expect(w.get('[data-testid=pack-foot]').text()).toBe('5 CARTAS');
+        expect(w.get('[data-testid=pack-sleeve]').attributes('style')).toContain('--rar: #f5a742');
+    });
+
+    it('Estados: la etiqueta NUEVO es opcional', () => {
+        expect(mount(PackSleeve).find('[data-testid=pack-new]').exists()).toBe(false);
+        expect(mount(PackSleeve, { props: { isNew: true } }).get('[data-testid=pack-new]').text()).toBe('NUEVO');
+    });
+
+    it('Estados: hover escala 1,07 e inclina 2,5°, pulsado aplasta a 0,97 en 80 ms, reposo flota y respeta reduced-motion', () => {
+        const src = import.meta.glob('../PackSleeve.vue', { query: '?raw', import: 'default', eager: true });
+        const css = Object.values(src)[0];
+
+        expect(css).toMatch(/:hover[^}]*scale\(1\.07\) rotate\(2\.5deg\)/);
+        expect(css).toMatch(/:active[^}]*scale\(0\.97\)[^}]*80ms/);
+        expect(css).toMatch(/animation: float 3s/);
+        expect(css).toMatch(/prefers-reduced-motion: reduce[^}]*\{[^}]*animation: none/);
+    });
+});
