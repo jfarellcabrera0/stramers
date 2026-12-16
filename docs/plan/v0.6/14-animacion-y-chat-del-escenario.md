@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.5/04", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 4, "tier": "S", "dependencies": [{"task": "v0.5/01", "gate": "start"}], "domains": ["CMB", "PLT"], "paths": ["resources/js/Game/ui/effects.js", "resources/js/Game/ui/sound.js", "resources/js/Game/ui/chat.js"], "hotspots": ["resources/js/Game/"]}}
+{"scheduling": {"version": 1, "id": "v0.6/14", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 14, "tier": "S", "dependencies": [{"task": "v0.6/11", "gate": "start"}], "domains": ["CMB", "PLT"], "paths": ["resources/js/Game/ui/effects.js", "resources/js/Game/ui/sound.js", "resources/js/Game/ui/chat.js"], "hotspots": ["resources/js/Game/"]}}
 ---
-# Unidad v0.5/04: Echar un escenario se anima, suena y el chat reacciona
+# Unidad v0.6/14: Echar un escenario se anima, suena y el chat reacciona
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.5-04-animacion-y-chat-del-escenario`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-14-animacion-y-chat-del-escenario`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.5/01](01-tracer-escenario.md) (start).
+- **Depende de:** [v0.6/11](11-tracer-escenario.md) (start).
 
 ## Qué construir
 El evento `stageSet` con `replaced` tiene animación (la ficha antigua sale y la nueva entra), sonido y reacción del chat, como el resto de efectos del prototipo.

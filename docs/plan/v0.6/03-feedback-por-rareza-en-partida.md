@@ -57,4 +57,4 @@ El primer test del DoD falla; el camino mínimo que lo pasa es el punto 1 de «Q
 Tier S.
 
 ## Fuera de alcance
-Expansiones nuevas con cartas nuevas, «Próximamente», sobres gratis o de bienvenida y cualquier cambio de precios, recompensas o equilibrio (decisiones de producto, P2).
+Expansiones nuevas con cartas nuevas, «Próximamente», el regalo de 2 sobres al salir una expansión (P2: va con la primera expansión) y cualquier cambio de precios, recompensas o equilibrio.
