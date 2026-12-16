@@ -710,3 +710,8 @@ Formato:
 - Hueco: la persona responsable decidió (2026-12-16, en sesión) pasar al desarrollo de v0.6 y llevar a v0.6 la funcionalidad de v0.5. El PRD y OPEN-QUESTIONS siguen hablando de v0.5 y de unidades `v0.5/NN`.
 - Defecto aplicado: las unidades v0.5/01 a v0.5/06 pasan a ser v0.6/11 a v0.6/16 con los mismos ACs de CAP19; `docs/plan/v0.5` se elimina. La spec no se toca.
 - Estado: abierto (un PR de documentación renombra v0.5 en el PRD y en OPEN-QUESTIONS si la persona responsable lo quiere)
+
+## GAP (v0.6/12): valores de los escenarios nuevos en el catálogo
+- **Hueco:** OQ-022 da coste, rareza y efecto, pero no daño ni vida de la carta, que la siembra exige a todo lo que no es un meme.
+- **Defecto aplicado:** los 4 escenarios nuevos llevan daño 0 y vida 10 (como Andorra), y el campo `stage.scope` vive en `STAGE_CARDS` de `mechanics.js`, no en `cartas.json` (la tabla `cards` no tiene esa columna). Con el interruptor apagado se juegan como memes sin efecto; los mazos aleatorios, el sorteo y el informe de equilibrio los excluyen.
+- **Pendiente de la persona responsable:** confirmar esos valores y si Andorra debe cambiar su texto para decir «escenario de su dueño» (CAP19-F01-AC05).

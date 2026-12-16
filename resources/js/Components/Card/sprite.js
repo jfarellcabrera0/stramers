@@ -11,8 +11,7 @@ const PALETTES = {
 const W = 8;
 const H = 8;
 
-// El prototipo llama «lugar» a lo que el catálogo llama «construccion».
-const paletteKey = (category) => (category === 'construccion' ? 'lugar' : category);
+const paletteKey = (category) => category;
 
 /** Cuadrícula 8x8 de valores 0 (vacío), 1 a 3 (colores) y 4 (ojos). Pura y sin DOM. */
 export function spriteGrid(slug, category) {

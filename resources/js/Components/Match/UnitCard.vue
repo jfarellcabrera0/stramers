@@ -24,7 +24,7 @@ const src = computed(() => props.art ?? sprite(props.unit.id, props.unit.categor
 const keywords = computed(() => {
     const u = props.unit;
     const out = [];
-    if (u.building) out.push(['Construcción', '']);
+    if (u.building) out.push(['Lugar', '']);
     if (u.immune > 0) out.push(['Inmune', 'good']);
     if (u.evade) out.push([`Evasión ${u.evade}%`, '']);
     if (u.stun || u.stunned) out.push(['Aturdido', 'bad']);
@@ -81,5 +81,5 @@ const title = computed(() => {
 .card.cat-streamer .art { background: radial-gradient(circle at 50% 42%, var(--g-streamer-1) 0, var(--g-streamer-2) 38%, var(--g-streamer-3) 75%); }
 .card.cat-youtuber .art { background: radial-gradient(circle at 50% 42%, var(--g-youtuber-1) 0, var(--g-youtuber-2) 38%, var(--g-youtuber-3) 75%); }
 .card.cat-meme .art { background: radial-gradient(circle at 50% 42%, var(--g-meme-1) 0, var(--g-meme-2) 38%, var(--g-meme-3) 75%); }
-.card.cat-construccion .art { background: radial-gradient(circle at 50% 42%, var(--g-lugar-1) 0, var(--g-lugar-2) 38%, var(--g-lugar-3) 75%); }
+.card.cat-lugar .art { background: radial-gradient(circle at 50% 42%, var(--g-lugar-1) 0, var(--g-lugar-2) 38%, var(--g-lugar-3) 75%); }
 </style>

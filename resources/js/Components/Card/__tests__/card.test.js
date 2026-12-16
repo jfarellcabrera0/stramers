@@ -7,8 +7,8 @@ const catalog = cards.filter((c) => !c.is_token);
 
 describe('catálogo: filtros', () => {
     it('CAP02_F02_AC03 sin filtros se ven todas las cartas', () => {
-        expect(filterCards(catalog, {})).toHaveLength(48);
-        expect(filterCards(catalog)).toHaveLength(48);
+        expect(filterCards(catalog, {})).toHaveLength(52);
+        expect(filterCards(catalog)).toHaveLength(52);
     });
 
     it('CAP02_F02_AC03 filtrar por categoría', () => {
@@ -29,13 +29,13 @@ describe('catálogo: filtros', () => {
 
         expect(result).toHaveLength(9);
         expect(result.every((c) => c.category === 'meme' && c.rarity === 'rara')).toBe(true);
-        expect(filterCards(catalog, { category: 'construccion', rarity: 'comun' })).toEqual([]);
+        expect(filterCards(catalog, { category: 'lugar', rarity: 'comun' })).toEqual([]);
     });
 
     it('CAP02_F02_AC02 los memes no tienen daño ni vida; los creadores y construcciones sí', () => {
         expect(catalog.filter((c) => !hasStats(c)).every((c) => c.category === 'meme')).toBe(true);
         expect(hasStats({ category: 'streamer' })).toBe(true);
-        expect(hasStats({ category: 'construccion' })).toBe(true);
+        expect(hasStats({ category: 'lugar' })).toBe(true);
     });
 });
 
@@ -64,6 +64,6 @@ describe('catálogo: sprite', () => {
 
     it('CAP02_F02_AC04 una construcción usa la misma paleta que el «lugar» del prototipo', () => {
         // El prototipo la llamaba «lugar»; el sprite no debe cambiar por el nombre de la categoría.
-        expect(spriteGrid('andorra', 'construccion')).toEqual(spriteGrid('andorra', 'construccion'));
+        expect(spriteGrid('andorra', 'lugar')).toEqual(spriteGrid('andorra', 'lugar'));
     });
 });

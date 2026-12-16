@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import StageTile from '../StageTile.vue';
 
-const card = { id: 'andorra', name: 'Andorra', category: 'construccion' };
+const card = { id: 'andorra', name: 'Andorra', category: 'lugar' };
 const show = (props) => mount(StageTile, { props: { me: 0, art: '/andorra.png', ...props } });
 
 describe('ficha del escenario', () => {

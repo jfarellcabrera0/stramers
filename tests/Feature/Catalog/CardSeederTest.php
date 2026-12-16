@@ -17,7 +17,7 @@ class CardSeederTest extends TestCase
     {
         $this->seed(CardSeeder::class);
 
-        $this->assertSame(52, Card::count());
+        $this->assertSame(56, Card::count());
 
         $raid = Card::where('slug', 'raid')->firstOrFail();
         $this->assertSame(4, $raid->cost);
@@ -36,7 +36,7 @@ class CardSeederTest extends TestCase
         $this->assertSame([10, 12, 12], [$jagger->cost, $jagger->atk, $jagger->hp]);
 
         $andorra = Card::where('slug', 'andorra')->firstOrFail();
-        $this->assertSame('construccion', $andorra->category);
+        $this->assertSame('lugar', $andorra->category);
         $this->assertSame(10, $andorra->hp);
     }
 
@@ -44,10 +44,10 @@ class CardSeederTest extends TestCase
     {
         $this->seed(CardSeeder::class);
 
-        $this->assertSame(52, Card::distinct()->count('slug'));
-        $this->assertSame(52, Card::distinct()->count('name'));
+        $this->assertSame(56, Card::distinct()->count('slug'));
+        $this->assertSame(56, Card::distinct()->count('name'));
 
-        $categories = ['streamer', 'youtuber', 'meme', 'construccion'];
+        $categories = ['streamer', 'youtuber', 'meme', 'lugar'];
         $rarities = ['comun', 'rara', 'epica', 'legendaria'];
 
         foreach (Card::all() as $card) {
@@ -81,13 +81,13 @@ class CardSeederTest extends TestCase
 
         $this->seed(CardSeeder::class);
 
-        $this->assertSame(52, Card::count());
+        $this->assertSame(56, Card::count());
         // OT-005: por defecto la siembra solo crea las que faltan.
         $this->assertSame('Cambiado desde administración', Card::where('slug', 'raid')->value('text'));
 
         Card::where('slug', 'raid')->delete();
         $this->seed(CardSeeder::class);
-        $this->assertSame(52, Card::count());
+        $this->assertSame(56, Card::count());
     }
 
     public function test_ca_p02_f01_a_c04_siembra_completa_es_repetible(): void
@@ -95,7 +95,7 @@ class CardSeederTest extends TestCase
         $this->seed();
         $this->seed();
 
-        $this->assertSame(52, Card::count());
+        $this->assertSame(56, Card::count());
         $this->assertSame(1, User::where('email', 'test@example.com')->count());
     }
 
@@ -110,7 +110,7 @@ class CardSeederTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Catalog/Index')
-                ->has('cards', 48)
+                ->has('cards', 52)
                 ->has('cards.0', fn ($card) => $card->has('name')->etc()));
     }
 }
