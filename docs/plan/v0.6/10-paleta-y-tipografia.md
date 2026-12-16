@@ -12,7 +12,7 @@
 ## Qué construir
 Tokens nuevos de suelo, panel, elevado, línea, texto y texto suave (violeta profundo), acción lima `#9BFF5B` y neón magenta `#FF4FD8`; se mantienen los colores semánticos de carta. Press Start 2P mínimo 10 px en mayúsculas con interlineado 1,4; VT323 mínimo 18 px en menús y 20 px en las cartas del móvil.
 
-**Aparcada:** el diseño se contradice. La dirección propone el violeta, pero «Partida · estética clásica», «Partida · móvil» y «Menú · móvil» dicen «misma estética de siempre (azul marino y turquesa)». No se empieza hasta que la persona responsable elija (pregunta P1 del PLAN).
+**Decidido (P1, 2026-12-16):** se usa la paleta violeta de la dirección en todas las pantallas, también en el móvil, aunque los artboards «Partida · estética clásica», «Partida · móvil» y «Menú · móvil» enseñen la clásica. Los colores semánticos de carta no cambian.
 
 ## Alcance y camino
 Interfaz (Vue) salvo que se diga lo contrario. Sin cambios de reglas del motor, de catálogo ni de economía.
@@ -56,4 +56,4 @@ El primer test del DoD falla; el camino mínimo que lo pasa es el punto 1 de «Q
 Tier S.
 
 ## Fuera de alcance
-Expansiones nuevas con cartas nuevas, «Próximamente», sobres gratis o de bienvenida y cualquier cambio de precios, recompensas o equilibrio (decisiones de producto, P2).
+Expansiones nuevas con cartas nuevas, «Próximamente», el regalo de 2 sobres al salir una expansión (P2: va con la primera expansión) y cualquier cambio de precios, recompensas o equilibrio.
