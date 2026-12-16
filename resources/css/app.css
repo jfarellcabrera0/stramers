@@ -8,16 +8,19 @@
 
 /* Tema retro pixel (docs/design/estilo.md): colores planos, bordes duros y sombras en escalón. */
 :root {
-    --ink: #14121c;
-    --panel: #221e2c;
-    --panel-2: #2f2a3b;
-    --line: #4a4258;
-    --text: #ece3cc;
-    --muted: #a397b0;
+    /* Paleta «Noche de directo» (v0.6/10, GAP-090): violeta profundo, acción lima y neón magenta. */
+    --ink: #120c24; /* suelo */
+    --panel: #1d1536; /* panel */
+    --panel-2: #2a1f4a; /* elevado */
+    --line: #4b3c7a;
+    --text: #f1ecff;
+    --muted: #b7aad9; /* texto suave */
     --live: #c93a3a; /* fondo: lleva texto blanco a 5,06:1 */
     --live-text: #f26d6d; /* texto sobre los paneles oscuros */
     --ok: #7ac74f;
     --coin: #4fb8a8;
+    --action: #9bff5b; /* acción lima: lleva texto --ink */
+    --neon: #ff4fd8; /* neón magenta */
     --shadow: #07060a;
     --c-streamer: #8a5cc7;
     --c-youtuber: #c94b4b;
@@ -69,6 +72,12 @@ body {
     line-height: 1.15;
     min-height: 100vh;
     touch-action: manipulation;
+}
+
+/* Press Start 2P: mínimo 10 px, en mayúsculas y con interlineado 1,4 (v0.6/10). Las utilidades de Tailwind lo pueden afinar. */
+.font-display {
+    line-height: 1.4;
+    text-transform: uppercase;
 }
 
 .game-root *,

@@ -74,7 +74,7 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
                         :class="message.mine ? 'border-[#f07a6a] bg-live text-white' : 'border-line bg-panel-2 text-text'"
                     >
                         <p class="whitespace-pre-wrap break-words" data-testid="message-body">{{ message.body }}</p>
-                        <p class="text-right text-[14px] opacity-70">{{ time(message.created_at) }}</p>
+                        <p class="text-right text-[18px] opacity-70">{{ time(message.created_at) }}</p>
                     </div>
                 </li>
             </ul>
@@ -85,7 +85,7 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
                 <label class="block text-muted">
                     Tu mensaje
                     <textarea v-model="form.body" :maxlength="MAX" :class="field" data-testid="message-input" />
-                    <span class="block text-right text-[14px]" data-testid="message-count">{{ form.body.length }}/{{ MAX }}</span>
+                    <span class="block text-right text-[18px]" data-testid="message-count">{{ form.body.length }}/{{ MAX }}</span>
                     <span v-if="form.errors.body" class="block text-live" data-error="body">{{ form.errors.body }}</span>
                 </label>
                 <button

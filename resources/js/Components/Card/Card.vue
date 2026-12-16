@@ -116,7 +116,7 @@ const parts = computed(() => highlightText(props.card.text));
 }
 .pcard-seal {
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 4px 0; text-align: center;
-    background: var(--card-text); color: var(--card-ink); font-family: 'Press Start 2P', monospace; font-size: 9px; line-height: 1;
+    background: var(--card-text); color: var(--card-ink); font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 1;
 }
 
 .pcard-head { display: flex; align-items: center; min-height: 28px; gap: 6px; padding: 5px 7px 2px; }
@@ -128,8 +128,8 @@ const parts = computed(() => highlightText(props.card.text));
 .pcard-rar { flex: none; width: 10px; height: 10px; background: var(--r); border: 2px solid var(--card-ink); transform: rotate(45deg); }
 
 .pcard-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 0 7px 7px; }
-.pcard-txt { color: var(--card-effect); font-size: 16px; line-height: 1.05; }
-.large .pcard-txt { font-size: 17px; }
+.pcard-txt { color: var(--card-effect); font-size: 18px; line-height: 1.05; }
+.large .pcard-txt { font-size: 18px; }
 .pcard-kw { color: var(--card-key); font-weight: 400; }
 .pcard-stats { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
 .pcard-stat {

@@ -4,7 +4,8 @@ La referencia es el prototipo (`prototipo/index.html`, v0.10): un estilo retro d
 
 ## Fundamentos
 - **Fuentes:** «Press Start 2P» para títulos, botones y números, y «VT323» para el texto (Google Fonts).
-- **Colores:** los tokens del bloque «Tema retro pixel» del prototipo (`--ink`, `--panel`, `--panel-2`, `--line`, `--text`, `--muted`, `--live`, `--ok`, `--coin`, `--shadow`).
+- **Colores:** tokens de `resources/css/app.css`: `--ink`, `--panel`, `--panel-2`, `--line`, `--text`, `--muted`, `--live`, `--ok`, `--coin`, `--shadow`.
+  - **Paleta «Noche de directo» (v0.6/10, GAP-090):** violeta profundo para suelo (`--ink`), panel, elevado (`--panel-2`), línea, texto y texto suave (`--muted`); acción lima `--action` (`#9BFF5B`, con texto `--ink`) y neón magenta `--neon` (`#FF4FD8`). Se usa en todas las pantallas, también en el móvil (decisión P1). Los colores semánticos de carta no cambian.
   - Colores por categoría: `--c-streamer`, `--c-youtuber`, `--c-meme` y `--c-lugar` (lugar).
   - Rombo y marco de rareza: tokens `--r-comun` (`#7a82a6`), `--r-rara` (`#4a9be8`), `--r-epica` (`#b56cff`) y `--r-legendaria` (`#ffa62b`). Ver «Cartas».
 - **Formas:** radio de borde 0, bordes de 3 px y sombras `3px 3px 0 var(--shadow)`. Los botones se hunden 2 px al pulsarse.
@@ -52,7 +53,7 @@ Concreta CAP20 a CAP22. Mantiene el estilo retro; lo que cambia es el orden, los
   - tarjeta «Jugar» grande: selector de dificultad en tres segmentos, botón rojo «Jugar» de 56 px y enlace «Jugar contra un amigo».
 
 ### Tamaños y contraste
-- Texto de lectura con VT323 a un mínimo de 16 px en móvil (18 px recomendado); rótulos con Press Start 2P a un mínimo de 9 px y solo en mayúsculas cortas.
+- VT323 a un mínimo de 18 px (20 px en las cartas del móvil); Press Start 2P a un mínimo de 10 px, en mayúsculas y con interlineado 1,4 (v0.6/10). Lo comprueba `resources/css/__tests__/palette.test.js`.
 - Zona de toque mínima de 44×44 px (CAP21-F01-AC02). Los chips que se pueden tocar crecen con relleno, no con fuente más grande.
 - Contraste mínimo de 4,5:1. `--muted` sobre `--panel` debe comprobarse y oscurecer el fondo si no llega.
 

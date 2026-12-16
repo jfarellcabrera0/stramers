@@ -23,7 +23,7 @@ const active = computed(() => activeTab(props.url));
                     :aria-current="active === tab.key ? 'page' : undefined"
                     :data-testid="`tab-${tab.key}`"
                     :class="[
-                        'flex min-h-[56px] flex-col items-center justify-center gap-1 border-t-[3px] px-1 text-[14px] leading-none',
+                        'flex min-h-[56px] flex-col items-center justify-center gap-1 border-t-[3px] px-1 text-[18px] leading-none',
                         active === tab.key ? 'border-live bg-panel-2 text-text' : 'border-transparent text-muted',
                     ]"
                 >

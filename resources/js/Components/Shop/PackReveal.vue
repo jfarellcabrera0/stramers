@@ -48,7 +48,7 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
                 <div v-if="i < revealed" class="flip" data-testid="face-up">
                     <Card :card="item.card" />
                     <p
-                        class="mt-1 font-display text-[9px]"
+                        class="mt-1 font-display text-[10px]"
                         :class="item.isNew ? 'text-ok' : 'text-coin'"
                         data-testid="label"
                     >

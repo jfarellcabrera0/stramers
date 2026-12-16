@@ -85,7 +85,7 @@ async function toggle() {
             <span aria-hidden="true" class="font-display text-[14px]">🔔</span>
             <span
                 v-if="count > 0"
-                class="absolute -right-2 -top-2 min-w-[22px] border-2 border-ink bg-live px-1 text-center font-display text-[9px] leading-[18px] text-white"
+                class="absolute -right-2 -top-2 min-w-[22px] border-2 border-ink bg-live px-1 text-center font-display text-[10px] leading-[18px] text-white"
                 data-testid="bell-count"
             >{{ count }}</span>
         </button>

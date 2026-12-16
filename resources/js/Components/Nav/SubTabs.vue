@@ -22,7 +22,7 @@ const SUBTABS = [
             :aria-current="active === tab.key ? 'page' : undefined"
             :data-testid="`subtab-${tab.key}`"
             :class="[
-                'flex min-h-[44px] items-center justify-center border-[3px] px-1 text-center text-[16px] leading-none',
+                'flex min-h-[44px] items-center justify-center border-[3px] px-1 text-center text-[18px] leading-none',
                 active === tab.key ? 'border-live bg-panel-2 text-text' : 'border-line bg-panel text-muted',
             ]"
         >
