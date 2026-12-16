@@ -3,8 +3,8 @@
 // prefers-reduced-motion.
 import { useAnimations } from './useAnimations.js';
 import { playRarity } from './rarityFx.js';
-
-const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// «Reducir movimiento» (v0.6/09) parte de prefers-reduced-motion, pero la persona puede cambiarlo.
+import { attackScale, reducedMotion } from '@/composables/useComfort.js';
 
 export const keyEl = (root, key) => root.querySelector(`[data-key="${key}"]`);
 
@@ -72,6 +72,24 @@ function pixelDeath(layer, rect) {
     }
 }
 
+/**
+ * Echar un escenario: la ficha antigua (un fantasma en su sitio) sale hacia la izquierda y la nueva entra desde la derecha,
+ * ambas en pasos. Con prefers-reduced-motion no se anima nada. No bloquea.
+ */
+function stageSwap(root, layer, oldRect) {
+    if (reducedMotion()) return;
+    const tile = root.querySelector('[data-key="stage"]');
+    if (oldRect && layer) {
+        const ghost = document.createElement('div');
+        ghost.className = 'stage-tile stage-ghost';
+        ghost.style.cssText = `position:absolute;left:${oldRect.left}px;top:${oldRect.top}px;width:${oldRect.width}px;height:${oldRect.height}px`;
+        layer.appendChild(ghost);
+        const out = ghost.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: 280, easing: 'steps(4)', fill: 'both' });
+        out.onfinish = () => ghost.remove();
+    }
+    tile?.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 280, delay: 140, easing: 'steps(4)', fill: 'backwards' });
+}
+
 /** Dibuja los efectos de una acción. `oldRects` son las posiciones antes de aplicarla. */
 export function playVisuals(root, layer, visuals, oldRects) {
     const rects = captureRects(root);
@@ -87,6 +105,7 @@ export function playVisuals(root, layer, visuals, oldRects) {
         spawnFloat(layer, r, f.text, f.kind, perKey[f.key]);
     });
     (visuals.played ?? []).forEach((p) => playRarity(root, layer, p.rarity, rects[p.key] ?? oldRects[p.key], p.key));
+    if (visuals.stageSwap) stageSwap(root, layer, oldRects.stage);
     if (visuals.shake && !reducedMotion()) {
         const table = root.querySelector('.table');
         if (table) {
@@ -124,6 +143,7 @@ export const ATTACK_RECOIL_MS = 200;
 export async function lunge(root, attackerKey, targetKey) {
     const anim = useAnimations();
     if (anim.reducedMotion) return;
+    const k = attackScale(); // «animaciones rápidas»: el ataque dura 0,3 s en vez de 0,36 s
     const a = keyEl(root, attackerKey);
     const b = keyEl(root, targetKey);
     if (!a || !b) return;
@@ -135,18 +155,18 @@ export async function lunge(root, attackerKey, targetKey) {
     const arrow = aimArrow(root, ra, rb);
     const epoch = anim.epoch;
     try {
-        await anim.play('pop', a, { duration: ATTACK_ANTICIPATION_MS, frames: [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }] });
+        await anim.play('pop', a, { duration: ATTACK_ANTICIPATION_MS * k, frames: [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }] });
         arrow.remove();
         if (anim.epoch !== epoch) return;
         const table = root.querySelector('.table');
-        if (table) anim.play('shake', table, { duration: ATTACK_HITSTOP_MS, px: 4, parallel: true });
+        if (table) anim.play('shake', table, { duration: ATTACK_HITSTOP_MS * k, px: 4, parallel: true });
         anim.play('hitstop', b, { parallel: true });
-        await anim.play('hitstop', a, { duration: ATTACK_HITSTOP_MS, frames: [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy}px)` }] });
+        await anim.play('hitstop', a, { duration: ATTACK_HITSTOP_MS * k, frames: [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy}px)` }] });
     } finally {
         arrow.remove();
         if (anim.epoch !== epoch) a.style.zIndex = '';
     }
     if (anim.epoch !== epoch) return;
-    anim.play('slide', a, { duration: ATTACK_RECOIL_MS, parallel: true, easing: 'steps(6)', frames: [{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }] })
+    anim.play('slide', a, { duration: ATTACK_RECOIL_MS * k, parallel: true, easing: 'steps(6)', frames: [{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }] })
         .then(() => (a.style.zIndex = ''));
 }

@@ -15,10 +15,57 @@ x-app: &app
   depends_on:
     postgres:
       condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
   networks:
     - stramers
 
 services:
+  # En cada despliegue, antes de arrancar la app: copia de seguridad y migraciones. Si cualquiera de las dos falla,
+  # web, worker, scheduler y reverb no arrancan y Coolify da el despliegue por fallido (siguen los contenedores anteriores
+  # hasta que Coolify los sustituye). La copia queda en /srv/apps/stramers/backups con las diarias.
+  predeploy-backup:
+    image: postgres:17.12-alpine
+    restart: "no"
+    user: "70:70"
+    env_file:
+      - /srv/apps/stramers/secrets.env
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: stramers
+      PGDATABASE: stramers
+      BACKUP_DIR: /backups
+      BACKUP_REQUIRE_MOUNT: "1"
+      BACKUP_RETENTION_DAYS: "14"
+    entrypoint: ["sh", "/scripts/backup.sh"]
+    volumes:
+      - /srv/apps/stramers/backup.sh:/scripts/backup.sh:ro
+      - /srv/apps/stramers/backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - stramers
+    mem_limit: 128m
+
+  migrate:
+    image: stramers:coolify
+    pull_policy: never
+    restart: "no"
+    env_file:
+      - /srv/apps/stramers/app.env
+      - /srv/apps/stramers/secrets.env
+    command: ["php", "artisan", "migrate", "--force"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      predeploy-backup:
+        condition: service_completed_successfully
+    networks:
+      - stramers
+    mem_limit: 512m
+
   # La CI ya probó la imagen; aquí se compila una vez y el resto de servicios la reutilizan (misma imagen, otro comando).
   web:
     <<: *app

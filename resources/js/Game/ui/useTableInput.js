@@ -3,6 +3,7 @@
 import { findUnit, ownerOf } from '../engine/index.js';
 import { lunge } from './effects.js';
 import { sound } from './sound.js';
+import { useCardDrag } from './useCardDrag.js';
 
 /**
  * @param {{state: {value: object}, legal: {value: Array}, ui: object, compact: {value: boolean}, myTurn: () => boolean,
@@ -16,6 +17,8 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     const plays = (idx) => legal.value.filter((a) => a.type === 'play' && a.handIndex === idx);
     const attacksBy = (uid) => legal.value.filter((a) => a.type === 'attack' && a.attacker === uid);
     const canPlayCard = (idx) => myTurn() && plays(idx).length > 0;
+    /** Sin ninguna jugada posible (ni jugar ni atacar): solo queda acabar el turno (v0.6/02). */
+    const noMoves = () => myTurn() && legal.value.length > 0 && legal.value.every((a) => a.type === 'endTurn');
     const canAttackUnit = (unit) => attacksBy(unit.uid).length > 0;
     const needsPick = (idx) => !plays(idx).some((a) => a.targets.length === 0);
     const picksFor = (idx) => Math.max(...plays(idx).map((a) => a.targets.length));
@@ -41,6 +44,8 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
         if (needsPick(idx)) ui.sel = { type: 'hand', idx, picks: [] };
         else dispatch({ type: 'play', handIndex: idx, targets: [] });
     }
+
+    const drag = useCardDrag({ ui, cardAt: (idx) => s().cards[me().hand[idx]?.id], canPlayCard, play: playFromHand });
 
     function pickTarget(target) {
         ui.sel.picks.push(target);
@@ -69,6 +74,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     /** Pulsación larga sobre una carta de la mano o de la mesa: la abre en grande (móvil y tableta). */
     function onPointerDown(e) {
         pressFired = false;
+        drag.onDown(e);
         if (e.pointerType === 'mouse') return;
         const el = e.target.closest?.('[data-unit], [data-hand]');
         if (!el) return;
@@ -84,6 +90,8 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
         };
     }
     const onPointerMove = (e) => {
+        drag.onMove(e);
+        if (ui.drag) cancelPress();
         if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress();
     };
 
@@ -119,7 +127,18 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
         }
     }
 
+    const onPointerUp = () => {
+        cancelPress();
+        drag.onUp();
+    };
+
+    const onPointerCancel = () => {
+        cancelPress();
+        drag.onCancel();
+    };
+
     function onTableClick(e) {
+        if (drag.consumeDrop()) return;
         if (pressFired) {
             pressFired = false;
 
@@ -163,7 +182,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     };
 
     return {
-        canPlayCard, canAttackUnit, picksFor, validTargets, playPeeked, closePeek, onKey,
-        onTableClick, onPointerDown, onPointerMove, cancelPress,
+        canPlayCard, canAttackUnit, noMoves, picksFor, validTargets, playPeeked, closePeek, onKey,
+        onTableClick, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, cancelPress,
     };
 }

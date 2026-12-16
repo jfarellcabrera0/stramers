@@ -8,7 +8,7 @@ name: Despliegue
 # Configuración en GitHub (Settings > Secrets and variables > Actions):
 #   secreto  COOLIFY_TOKEN     token de la API de Coolify con permisos Read + Deploy (sin Write ni Root)
 #   variable COOLIFY_URL       https://infra.forgelabs.digital
-#   variable COOLIFY_APP_UUID  UUID de la aplicación en Coolify
+#   variable COOLIFY_APP_UUID  UUID de la aplicación en Coolify (opcional: por defecto, hwg7at6ftqijjr6flhmleipc)
 on:
   workflow_run:
     workflows: [CI]
@@ -39,7 +39,7 @@ jobs:
       - name: Pedir el despliegue a Coolify y esperar el resultado
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID || 'hwg7at6ftqijjr6flhmleipc' }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
           set -euo pipefail

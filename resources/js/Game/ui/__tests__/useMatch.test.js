@@ -275,4 +275,27 @@ describe('cliente fino de la partida', () => {
         expect(api.myTurn()).toBe(true);
         wrapper.unmount();
     });
+
+    it('v0.6/02 la siguiente carta se puede jugar en cuanto llega la respuesta de la anterior, sin esperar a su animación', async () => {
+        const prepare = (state) => {
+            giveTurn(state, 0);
+            setHand(state, 0, ['streamer', 'streamer']);
+        };
+        const first = newMatch(9);
+        prepare(first);
+        const { state: after, events } = applyAction(first, { type: 'play', handIndex: 0, targets: [] });
+        const send = vi.fn().mockResolvedValue(respond(after, 1, events));
+        const { api, wrapper } = mountMatch(send, prepare);
+        expect(api.canPlayCard(0)).toBe(true);
+
+        api.ui.peek = { type: 'hand', idx: 0 };
+        api.playPeeked();
+        await flushPromises();
+
+        expect(send).toHaveBeenCalledTimes(1);
+        expect(api.ui.busy).toBe(false);
+        expect(api.ui.anim).toBe(false);
+        expect(api.canPlayCard(0)).toBe(true);
+        wrapper.unmount();
+    });
 });
