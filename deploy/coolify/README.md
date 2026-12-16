@@ -5,10 +5,12 @@ Sustituye al k3s de casa (`deploy/k8s`, que sigue en el repo como referencia). C
 ## Pipeline
 `CI` (pruebas) → si termina en verde sobre `main`, el flujo `Despliegue` pide el despliegue a Coolify por su API y espera el resultado. También se puede lanzar a mano (Actions > Despliegue > Run workflow).
 
-Hacen falta en GitHub el secreto `COOLIFY_TOKEN` (permisos Read + Deploy) y las variables `COOLIFY_URL` y `COOLIFY_APP_UUID`.
+Hacen falta en GitHub el secreto `COOLIFY_TOKEN` (permisos Read + Deploy) y la variable `COOLIFY_URL`. `COOLIFY_APP_UUID` es opcional: por defecto se usa el de la aplicación de producción.
+
+## Qué hace antes de arrancar
+- **Las migraciones son automáticas.** En cada despliegue, antes de arrancar la app, `predeploy-backup` hace una copia con `backup.sh` y `migrate` ejecuta `php artisan migrate --force`. Si falla cualquiera de los dos, la app nueva no arranca y el despliegue queda en fallido: mira los logs de esos dos servicios en Coolify. Una migración que no se pueda deshacer sigue necesitando revisión antes de fusionar.
 
 ## Qué NO hace el despliegue
-- **No aplica migraciones.** Antes de fusionar una unidad que traiga migraciones: copia de seguridad a mano y, tras el despliegue, `php artisan migrate --force` dentro del contenedor `web` (ver `deploy/README.md`, paso 7).
 - No cambia secretos ni variables: viven en `/srv/apps/stramers/*.env` del servidor.
 
 ## Servidor (`/srv/apps/stramers/`)
