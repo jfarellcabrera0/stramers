@@ -13,6 +13,7 @@ import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
+import StageTile from '@/Components/Match/StageTile.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
 import Coachmark from '@/Components/Tutorial/Coachmark.vue';
@@ -109,6 +110,10 @@ const peekHand = computed(() => {
     return { card, ok, label, cost: bits(card.cost), have: bits(mine.value.bits) };
 });
 
+const stage = computed(() => st.value.stage ?? null);
+const stageCard = computed(() => (stage.value ? st.value.cards[stage.value.slug] : null));
+const peekStage = ref(false);
+
 const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
 // Revancha (CAP18-F03-AC03, GAP-060): el servidor decide a quién invita; aquí solo se pide y se muestra el motivo si no se pudo.
 const rematch = ref({ busy: false, error: '' });
@@ -179,6 +184,10 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                         :face-target="targets.has('face')" :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :can-attack="m.canAttackUnit"
                     />
 
+                    <div v-if="st.experiments?.stage || stage" class="stage-strip">
+                        <StageTile :stage="stage" :card="stageCard" :art="stage ? arts[stage.slug] : null" :me="me" @open="peekStage = true" />
+                    </div>
+
                     <div class="mid">
                         <div class="status">
                             <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
@@ -222,7 +231,13 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
 
         </div>
 
-        <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
+        <CardPeek v-if="peekStage && stageCard" @close="peekStage = false">
+            <MatchCard :card="stageCard" :art="arts[stageCard.id]" />
+            <div class="inspect-info">
+                <span class="chip">Escenario {{ stage.owner === me ? 'tuyo' : 'del rival' }}</span>
+            </div>
+        </CardPeek>
+        <CardPeek v-else-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
             <MatchCard :card="peekHand.card" :art="arts[peekHand.card.id]" />
             <div class="inspect-info">
                 <span class="chip">Coste <b>{{ peekHand.cost }}</b></span>

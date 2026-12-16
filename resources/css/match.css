@@ -101,6 +101,7 @@
 .match .board .empty { color: var(--muted); font-size: 12px; }
 
 .match .mid { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.match .stage-strip { display: flex; justify-content: center; min-width: 0; }
 
 .match .status { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
 

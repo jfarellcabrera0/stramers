@@ -20,13 +20,20 @@ export const MECHANICS = {
     piromancia: { target: 'enemyAny', picks: 2 },
 };
 
+// Escenarios del experimento (CAP19, OQ-022). Con el interruptor encendido estas cartas se juegan en la zona de escenario
+// compartida, no en la mesa, y sustituyen su coste y su efecto. `stage.heal`: viewers que cura a un aliado herido al azar.
+const STAGE_CARDS = {
+    andorra: { cost: 2, isUnit: false, building: false, stage: { scope: 'owner', heal: 2 } },
+};
+
 /**
  * Convierte la lista de cartas del catálogo en el índice por slug que usa el motor.
- * Una carta sin mecánica propia (por ejemplo, una creada desde administración) es una carta sin efecto.
+ * `experiments.stage` activa los escenarios (CAP19). Una carta sin mecánica propia (por ejemplo, una creada desde administración) es una carta sin efecto.
  */
-export function buildCardIndex(cards) {
+export function buildCardIndex(cards, experiments = {}) {
     const index = {};
     for (const card of cards) {
+        const stage = experiments.stage ? STAGE_CARDS[card.slug] : null;
         index[card.slug] = Object.freeze({
             id: card.slug,
             name: card.name,
@@ -40,6 +47,7 @@ export function buildCardIndex(cards) {
             isUnit: card.category !== 'meme', // creadores y construcciones se quedan en la mesa
             building: card.category === 'construccion',
             ...MECHANICS[card.slug],
+            ...stage,
         });
     }
 
