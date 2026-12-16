@@ -710,3 +710,10 @@ Formato:
 - Hueco: la persona responsable decidió (2026-12-16, en sesión) pasar al desarrollo de v0.6 y llevar a v0.6 la funcionalidad de v0.5. El PRD y OPEN-QUESTIONS siguen hablando de v0.5 y de unidades `v0.5/NN`.
 - Defecto aplicado: las unidades v0.5/01 a v0.5/06 pasan a ser v0.6/11 a v0.6/16 con los mismos ACs de CAP19; `docs/plan/v0.5` se elimina. La spec no se toca.
 - Estado: abierto (un PR de documentación renombra v0.5 en el PRD y en OPEN-QUESTIONS si la persona responsable lo quiere)
+
+## GAP-092: Sobres sin abrir y barra de 4 pestañas del menú nuevo
+- Ref: CAP05-F02, CAP20-F02-AC01, GAP-090
+- Detectado en: v0.6/07 / `app/Services/PackOpener.php`, `resources/js/Components/Nav/tabs.js`
+- Hueco: el diseño del menú da por hecho un inventario de sobres sin abrir, que no existía. La persona responsable decidió (2026-12-16) que existe y que solo se llena con regalos. El diseño muestra además una barra inferior de 4 pestañas, y CAP20-F02-AC01 fija 5.
+- Defecto aplicado: nueva unidad v0.6/17 (inventario y abrir sin cobrar, sin cambiar la compra) de la que depende v0.6/07. La barra conserva las 5 pestañas de la spec.
+- Estado: abierto (la persona responsable decide las pestañas; si cambian, PR de documentación sobre CAP20-F02-AC01)

@@ -16,6 +16,7 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/08](08-partida-movil-pulgar.md) | La partida en el móvil se juega con una mano: tocar y tocar | M | CMB, PLT | 02 (s) |
 | [v0.6/09](09-ajustes-de-comodidad.md) | Ajustes de comodidad: vibración, animaciones rápidas, reducir movimiento, sonido, mano izquierda y texto grande | M | PLT | 01 (s), 06 (s) |
 | [v0.6/10](10-paleta-y-tipografia.md) | Paleta «Noche de directo» y tamaños mínimos de tipografía | S | PLT | — |
+| [v0.6/17](17-sobres-regalados.md) | Sobres regalados que se guardan sin abrir y se abren cuando quiere el jugador | L | TND, COL | — |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
@@ -30,6 +31,7 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
                         ├─ 06 audio (i) ─ 09 ajustes de comodidad
                         └─ 05 apertura ─┐
 04 sobre por datos ─────┴───────────────┴─ 07 menú principal
+17 sobres regalados ──────────────────────┘
 10 paleta y tipografía
 
 Escenarios (antes v0.5, CAP19, detrás de STRAMERS_ESCENARIOS):
@@ -48,6 +50,7 @@ Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y 
 ## Decisiones de la persona responsable (2026-12-16)
 - **P1 · Paleta:** la violeta «Noche de directo» (opción A), también en el móvil. v0.6/10 deja de estar aparcada.
 - **P2 · Expansiones:** habrá expansiones en el futuro; al salir una nueva se regalan 2 sobres. No hay unidad todavía: el regalo se planifica con la primera expansión.
+- **Sobres sin abrir (2026-12-16):** existe un inventario de sobres sin abrir y solo se llenan con regalos; comprar sigue abriendo al momento. Lo crea v0.6/17 y lo usa v0.6/07. La barra inferior del móvil sigue con 5 pestañas mientras no se decidan las 4 del diseño (GAP-092).
 - **P3 · Música:** solo «C · lo-fi» y «D · sombría» (v0.6/06).
 - **P4 · Versión:** se desarrolla v0.6 ya. Las unidades de v0.5 (escenarios, CAP19) pasan a v0.6 como v0.6/11 a v0.6/16; `docs/plan/v0.5` desaparece. La spec sigue llamando v0.5 a CAP19 hasta un PR de documentación (GAP-091).
 
