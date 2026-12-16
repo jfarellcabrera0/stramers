@@ -9,6 +9,7 @@ import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
 import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
 import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
+import { vibrate } from '@/composables/useComfort.js';
 import { useAnimations } from './useAnimations.js';
 import { useStreamChat } from './useStreamChat.js';
 import { useTableInput } from './useTableInput.js';
@@ -91,11 +92,9 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
             if (!root.value || !layer.value) return;
             playVisuals(root.value, layer.value, visuals, oldRects);
             visuals.sounds.slice(0, 3).forEach((name, i) => later(() => sound.play(name), i * 70));
-            if (sound.on && navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                if (visuals.sounds.includes('win')) navigator.vibrate([40, 60, 40, 60, 120]);
-                else if (visuals.sounds.includes('lose')) navigator.vibrate(250);
-                else if (events.some((e) => e.type === 'damage' && e.target === 'face' && e.channel === me)) navigator.vibrate(visuals.shake ? 90 : 40);
-            }
+            if (visuals.sounds.includes('win')) vibrate([40, 60, 40, 60, 120]);
+            else if (visuals.sounds.includes('lose')) vibrate(250);
+            else if (events.some((e) => e.type === 'damage' && e.target === 'face' && e.channel === me)) vibrate(visuals.shake ? 90 : 40);
         });
     }
 
