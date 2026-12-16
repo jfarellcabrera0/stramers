@@ -40,7 +40,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const state = shallowRef(withCards(opening ? initial.initialView : initial.view));
     const legal = shallowRef(opening ? [] : initial.legalActions);
     const me = channel;
-    const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS] });
+    const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS], drag: null });
     const sfxOn = ref(sound.on);
     let seq = initial.seq;
     let unmounted = false;
@@ -238,9 +238,9 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, endTurn, sendChat, toggleSound, skipAnimation,
+        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound, skipAnimation,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
-        onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,
+        onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, onPointerUp: input.onPointerUp, onPointerCancel: input.onPointerCancel, cancelPress: input.cancelPress,
     };
 }
