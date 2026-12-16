@@ -650,3 +650,8 @@
 .match .aim-arrow { background: repeating-linear-gradient(90deg, var(--live) 0 8px, transparent 8px 12px); pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) { .match .aim-arrow { display: none; } }
+
+/* Brillo de la legendaria en el tablero (v0.6/03): se queda mientras la carta está en mesa; quieto con prefers-reduced-motion. */
+.match .table .card.rar-legendaria { box-shadow: 0 0 12px 2px #ffa62b; animation: legend-glow 1.6s steps(4) infinite alternate; }
+@keyframes legend-glow { from { box-shadow: 0 0 6px 1px #ffa62b; } to { box-shadow: 0 0 16px 4px #ffe680; } }
+@media (prefers-reduced-motion: reduce) { .match .table .card.rar-legendaria { animation: none; } }
