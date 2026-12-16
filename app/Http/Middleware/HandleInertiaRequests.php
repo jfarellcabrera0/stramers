@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\Invitations;
+use App\Services\PackGifts;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -44,6 +45,8 @@ class HandleInertiaRequests extends Middleware
             // Invitaciones pendientes recibidas y enviada, para que el aviso salga también al cargar la página (GAP-039).
             'invitations' => fn () => $request->user() ? app(Invitations::class)->pendingFor($request->user()) : null,
             // Saldo de monedas del jugador, siempre leído de la base (CAP04-F02-AC01).
+            // Sobres regalados sin abrir: recuento y lista por tipo (v0.6/17).
+            'unopenedPacks' => fn () => $request->user() ? app(PackGifts::class)->unopenedFor($request->user()) : null,
             'coins' => fn () => $request->user()?->fresh()?->coins,
         ]);
     }

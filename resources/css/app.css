@@ -107,3 +107,19 @@ body {
 .game-root svg {
     max-width: 100%;
 }
+
+/* Ajustes de comodidad (v0.6/09). Las clases las pone useComfort.js en <html>. */
+html.comfort-reduce-motion .game-root *,
+html.comfort-reduce-motion .game-root *::before,
+html.comfort-reduce-motion .game-root *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+html.comfort-large-text .game-root { font-size: 118%; }
+html.comfort-large-text .match .card { font-size: 125%; }
+
+/* Mano izquierda: FIN DE TURNO pasa a la izquierda. */
+html.comfort-left-handed .match .status > div:last-child { align-self: flex-start; }
+html.comfort-left-handed .match .status { direction: rtl; }
+html.comfort-left-handed .match .status > * { direction: ltr; }

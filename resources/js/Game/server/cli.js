@@ -40,7 +40,7 @@ function dehydrate(state) {
     return rest;
 }
 
-const hydrate = (stored, snapshot) => ({ ...stored, cards: buildCardIndex(snapshot), unprogrammed: unprogrammedSlugs(snapshot), initialEvents: [] });
+const hydrate = (stored, snapshot) => ({ ...stored, cards: buildCardIndex(snapshot, stored.experiments ?? {}), unprogrammed: unprogrammedSlugs(snapshot), initialEvents: [] });
 
 /**
  * `tally` es el acumulador de estadísticas (engine/stats.js): se guarda dentro del estado, en el servidor, y nunca sale
@@ -94,9 +94,9 @@ function playAiTurn(state, difficulty, previous) {
     return { state: current, events, steps, tally };
 }
 
-function createFriend({ snapshot, decks, seed }) {
+function createFriend({ snapshot, decks, seed, experiments }) {
     // Dos personas: ningún canal es IA y los dos mazos son los de cada jugador.
-    const state = createMatch({ cards: snapshot, decks, humans: [0, 1], seed });
+    const state = createMatch({ cards: snapshot, decks, humans: [0, 1], seed, experiments });
 
     return respond(state, state.initialEvents, null, [], PLAYER);
 }
@@ -109,11 +109,11 @@ function createTutorial({ snapshot, playerDeck, aiDeck, seed }) {
     return respond({ ...state, tutorialStep: 0 }, state.initialEvents, newTally(state));
 }
 
-function create({ snapshot, playerDeck, aiDeck, decks, difficulty, seed, tutorial }) {
+function create({ snapshot, playerDeck, aiDeck, decks, difficulty, seed, tutorial, experiments }) {
     if (tutorial) return createTutorial({ snapshot, playerDeck, aiDeck, seed });
-    if (decks) return createFriend({ snapshot, decks, seed });
+    if (decks) return createFriend({ snapshot, decks, seed, experiments });
     // `seed` es la cadena hexadecimal de 128 bits del servidor (CAP11-F01-AC14); el mazo de la IA sale de ella.
-    const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2)), seed });
+    const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2)), seed, experiments });
     const ai = playAiTurn(state, difficulty, newTally(state));
     if (ai.steps.length === 0) return respond(ai.state, state.initialEvents, ai.tally);
 

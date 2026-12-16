@@ -10,6 +10,7 @@ const seq = (freqs, d, type, vol, gap) => freqs.map((f, i) => n(f, d, type, vol,
 export const SOUNDS = {
     // interfaz
     clic: [n(660, 0.04, 'square', 0.03)],
+    escenario: seq([330, 247, 392, 523], 0.08, 'square', 0.045, 0.06),
     tick: [n(880, 0.05, 'square', 0.03)],
     turno: seq([523, 659], 0.06, 'square', 0.03, 0.07),
     // combate
@@ -37,7 +38,7 @@ export const SOUNDS = {
 };
 
 // Nombres antiguos de visuals.js
-export const ALIASES = { play: 'elegir', hit: 'golpe', face: 'golpeCara', ko: 'muerte', heal: 'curar', buff: 'mejora', win: 'victoria', lose: 'derrota' };
+export const ALIASES = { play: 'elegir', hit: 'golpe', face: 'golpeCara', ko: 'muerte', heal: 'curar', buff: 'mejora', turn: 'turno', stage: 'escenario', win: 'victoria', lose: 'derrota' };
 
 /** Sintetiza una nota en `ctx` a partir de `t0`. */
 export function voice(ctx, dest, note, t0, pitch = 1) {

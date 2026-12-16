@@ -6,6 +6,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\DeckController;
 use App\Http\Controllers\FriendController;
+use App\Http\Controllers\GiftedPackController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MatchHeartbeatController;
@@ -58,6 +59,7 @@ Route::middleware([
 
     // «Más» de la barra inferior (CAP20-F02-AC01): lista de enlaces; el servidor no le pasa datos propios.
     Route::get('/mas', fn () => Inertia::render('More'))->name('more');
+    Route::get('/ajustes', fn () => Inertia::render('Settings/Index'))->name('settings.index'); // v0.6/09
 
     // El dashboard de Jetstream se sustituye por el menú principal (CAP07-F01-AC01).
     Route::redirect('/dashboard', '/menu')->name('dashboard');
@@ -106,6 +108,7 @@ Route::middleware([
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
+    Route::post('/sobres/{pack}/abrir', [GiftedPackController::class, 'open'])->whereNumber('pack')->name('packs.open');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
 

@@ -80,6 +80,8 @@ Depende de: v0.6/01 (start), v0.6/06 (start)
 Definición: docs/plan/v0.6/10-paleta-y-tipografia.md
 Tier: S · Dominios: PLT
 Depende de: nada
-Aparcada hasta que se responda P1 (paleta).
 ```
 
+## Escenarios (antes v0.5)
+
+Issues #131 a #136, con milestone v0.6 y `agent:todo`. Definición en `docs/plan/v0.6/11-…` a `16-…`.

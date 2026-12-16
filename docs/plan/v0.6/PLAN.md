@@ -1,4 +1,4 @@
-# Plan v0.6: Noche de directo (game feel, sobres, menú y sonido)
+# Plan v0.6: Noche de directo (game feel, sobres, menú y sonido) y escenarios
 
 Borrador para revisión humana, del 2026-12-16. Sale del diseño «Stramers · Rediseño de cartas», página «Rediseño total» (Design, https://claude.ai/code/artifact/af5c2e0d-dd76-45ae-b950-8eb7d22655b4), que la persona responsable pidió preparar como issues. No hay capacidad en el PRD: las unidades usan criterios locales (GAP-090). La definición vive en estos ficheros; el estado vive en el Project. Los issues los crea la persona responsable (borradores en [ISSUES.md](ISSUES.md) y `scripts/crear-issues-v0.6.sh`).
 
@@ -16,6 +16,13 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/08](08-partida-movil-pulgar.md) | La partida en el móvil se juega con una mano: tocar y tocar | M | CMB, PLT | 02 (s) |
 | [v0.6/09](09-ajustes-de-comodidad.md) | Ajustes de comodidad: vibración, animaciones rápidas, reducir movimiento, sonido, mano izquierda y texto grande | M | PLT | 01 (s), 06 (s) |
 | [v0.6/10](10-paleta-y-tipografia.md) | Paleta «Noche de directo» y tamaños mínimos de tipografía | S | PLT | — |
+| [v0.6/17](17-sobres-regalados.md) | Sobres regalados que se guardan sin abrir y se abren cuando quiere el jugador | L | TND, COL | — |
+| [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
+| [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
+| [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
+| [v0.6/14](14-animacion-y-chat-del-escenario.md) | Echar un escenario se anima, suena y el chat reacciona | S | CMB, PLT | 11 (s) |
+| [v0.6/15](15-escenario-entre-amigos.md) | El escenario funciona igual en las partidas entre amigos | M | CMB | 12 (s) |
+| [v0.6/16](16-informe-con-y-sin-escenarios.md) | El informe de equilibrio compara la partida con y sin escenarios | S | CMB, CAT | 13 (s) |
 
 ## Orden
 ```
@@ -24,15 +31,29 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
                         ├─ 06 audio (i) ─ 09 ajustes de comodidad
                         └─ 05 apertura ─┐
 04 sobre por datos ─────┴───────────────┴─ 07 menú principal
-10 paleta y tipografía (aparcada, P1)
+17 sobres regalados ──────────────────────┘
+10 paleta y tipografía
+
+Escenarios (antes v0.5, CAP19, detrás de STRAMERS_ESCENARIOS):
+11 tracer escenario ─┬─ 12 lugares y escenarios ─┬─ 13 IA juega escenarios ─ 16 informe con y sin
+                     │                           └─ 15 escenario entre amigos
+                     └─ 14 animación y chat
 ```
 
-## Preguntas para la persona responsable (no se inventan respuestas)
-- **P1 · Paleta:** ¿violeta «Noche de directo» (Dirección §02) o la estética clásica azul marino y turquesa de los artboards «Partida · estética clásica» y móviles? Bloquea v0.6/10.
-- **P2 · Expansiones:** «Maratón nocturno», «Subs en llamas», «Glitch» y la 05 «Próximamente» traen cartas nuevas, sobres gratis y un sobre de bienvenida por entrar. Son decisiones de producto: no hay unidad hasta que se decidan. v0.6/04 deja el sobre listo solo con el set base.
-- **P3 · Música:** ¿qué pistas de partida se quedan? v0.6/06 porta solo «A · épica».
-- **P4 · Versión:** ¿va como v0.6 tras v0.5, o adelantas algo (por ejemplo 01–03) antes?
+## Escenarios: cómo se decide si se quedan (OQ-026)
+1. El informe de v0.6/16 con escenarios sigue dentro de los rangos de equilibrio.
+2. En al menos el 60 % de las partidas se juega algún escenario.
+3. Tras al menos 10 partidas entre amigos en el despliegue de casa, se prefiere jugar con escenarios.
+
+Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y quita el interruptor. Si no, se apaga y se retira en una versión posterior.
+
+## Decisiones de la persona responsable (2026-12-16)
+- **P1 · Paleta:** la violeta «Noche de directo» (opción A), también en el móvil. v0.6/10 deja de estar aparcada.
+- **P2 · Expansiones:** habrá expansiones en el futuro; al salir una nueva se regalan 2 sobres. No hay unidad todavía: el regalo se planifica con la primera expansión.
+- **Sobres sin abrir (2026-12-16):** existe un inventario de sobres sin abrir y solo se llenan con regalos; comprar sigue abriendo al momento. Lo crea v0.6/17 y lo usa v0.6/07. La barra inferior del móvil sigue con 5 pestañas mientras no se decidan las 4 del diseño (GAP-092).
+- **P3 · Música:** solo «C · lo-fi» y «D · sombría» (v0.6/06).
+- **P4 · Versión:** se desarrolla v0.6 ya. Las unidades de v0.5 (escenarios, CAP19) pasan a v0.6 como v0.6/11 a v0.6/16; `docs/plan/v0.5` desaparece. La spec sigue llamando v0.5 a CAP19 hasta un PR de documentación (GAP-091).
 
 ## Revisión
 - El revisor A revisa todas las unidades.
-- El revisor B revisa además la 01 (contrato compartido) y la 04 (formato de datos de expansión).
+- El revisor B revisa además la 01 (contrato compartido), la 04 (formato de datos de expansión), la 11 (cambia el estado guardado de las partidas) y la 15 (lo que ve cada canal).

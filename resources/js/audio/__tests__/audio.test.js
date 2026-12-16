@@ -54,6 +54,14 @@ describe('audio', () => {
         expect(sfx.play('inexistente')).toBe(false);
     });
 
+    it('alias antiguos de visuals.js (stage, turn) suenan', async () => {
+        const { sfx, setEnabled } = await load();
+        setEnabled(true);
+        window.dispatchEvent(new Event('pointerdown'));
+        expect(sfx.play('stage')).toBe(true);
+        expect(sfx.play('turn')).toBe(true);
+    });
+
     it('Variación: dos disparos difieren en tono dentro de ±3 %', async () => {
         const { sfx, setEnabled } = await load();
         setEnabled(true);

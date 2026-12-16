@@ -74,6 +74,7 @@ describe('pantalla del tutorial', () => {
 
         expect(wrapper.get('[data-testid="tutorial-gift"]').text()).toContain('sobre Normal gratis');
         expect(wrapper.find('[data-testid="reveal"]').exists()).toBe(true);
+        await wrapper.get('[data-testid="sealed"]').trigger('click'); // v0.6/05: «PULSA PARA ABRIR»
         await vi.advanceTimersByTimeAsync(2000); // el revelado automático gira la carta
         expect(wrapper.find('[data-testid="face-up"]').exists()).toBe(true);
         expect(wrapper.find('[data-testid="final"]').exists()).toBe(true);
