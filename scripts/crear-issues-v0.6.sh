@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Crea el milestone v0.6 y un issue por unidad de docs/plan/v0.6. Lo ejecuta la persona responsable.
+set -euo pipefail
+R=jfarellcabrera0/stramers
+M=$(gh api "repos/$R/milestones?state=all&per_page=100" --jq '.[]|select(.title=="v0.6").number')
+[ -n "$M" ] || M=$(gh api repos/$R/milestones -f title=v0.6 --jq .number)
+gh api repos/$R/issues -f title="v0.6/01: Tracer: el ataque se siente (tres tiempos, hit-stop, números de daño, muerte en píxeles) y se salta con un clic" -f body="$(printf 'Definición: docs/plan/v0.6/01-tracer-cola-de-animaciones.md\nTier: L · Dominios: CMB, PLT\nDepende de: nada')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/02: Se ve qué carta se puede jugar, dónde soltarla y cuándo acabar el turno" -f body="$(printf 'Definición: docs/plan/v0.6/02-jugable-y-zona-de-soltado.md\nTier: S · Dominios: CMB\nDepende de: v0.6/01 (start)')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/03: Jugar una carta responde más fuerte cuanto más rara es" -f body="$(printf 'Definición: docs/plan/v0.6/03-feedback-por-rareza-en-partida.md\nTier: S · Dominios: CMB, CAT\nDepende de: v0.6/01 (start)')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/04: El sobre es un componente que se dibuja a partir de un archivo de datos" -f body="$(printf 'Definición: docs/plan/v0.6/04-sobre-por-datos.md\nTier: M · Dominios: TND, PLT\nDepende de: nada')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/05: Abrir un sobre es un momento: se agita, se rompe y las cartas se giran con fuerza según su rareza" -f body="$(printf 'Definición: docs/plan/v0.6/05-apertura-de-sobre.md\nTier: M · Dominios: TND, PLT\nDepende de: v0.6/01 (start), v0.6/04 (start)')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/06: Stramers suena: efectos y música sintetizados en el navegador" -f body="$(printf 'Definición: docs/plan/v0.6/06-audio-sintetizado.md\nTier: M · Dominios: PLT, CMB\nDepende de: v0.6/01 (integration)')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/07: Menú principal nuevo: JUGAR grande, sobres sin abrir a la vista y pestañas abajo en el móvil" -f body="$(printf 'Definición: docs/plan/v0.6/07-menu-principal.md\nTier: M · Dominios: PLT, TND\nDepende de: v0.6/04 (start), v0.6/05 (integration)')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/08: La partida en el móvil se juega con una mano: tocar y tocar" -f body="$(printf 'Definición: docs/plan/v0.6/08-partida-movil-pulgar.md\nTier: M · Dominios: CMB, PLT\nDepende de: v0.6/02 (start)')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/09: Ajustes de comodidad: vibración, animaciones rápidas, reducir movimiento, sonido, mano izquierda y texto grande" -f body="$(printf 'Definición: docs/plan/v0.6/09-ajustes-de-comodidad.md\nTier: M · Dominios: PLT\nDepende de: v0.6/01 (start), v0.6/06 (start)')" -F milestone="$M" --jq .html_url
+gh api repos/$R/issues -f title="v0.6/10: Paleta «Noche de directo» y tamaños mínimos de tipografía" -f body="$(printf 'Definición: docs/plan/v0.6/10-paleta-y-tipografia.md\nTier: S · Dominios: PLT\nDepende de: nada')" -F milestone="$M" --jq .html_url
