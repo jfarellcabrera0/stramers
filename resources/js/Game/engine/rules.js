@@ -47,7 +47,12 @@ export function playCard(c, ch, idx, picks = []) {
     if (!ch.played.includes(def.id)) ch.played.push(def.id);
     emit(c, 'play', { channel: ch.index, card: def.id, category: def.category });
 
-    if (def.isUnit) {
+    if (def.stage && s.experiments?.stage) {
+        // Escenario (CAP19-F01-AC02): ocupa la zona compartida y echa al anterior, sea de quien sea.
+        const replaced = s.stage?.slug ?? null;
+        s.stage = { slug: def.id, owner: ch.index };
+        emit(c, 'stageSet', { channel: ch.index, card: def.id, replaced });
+    } else if (def.isUnit) {
         const unit = summon(c, ch, def.id);
         battlecry(c, ch, unit, picks[0]);
     } else {
@@ -110,6 +115,13 @@ export function startTurn(c) {
         unit.stunned = unit.stun;
         unit.stun = false;
         if (unit.immune > 0) unit.immune--;
+    }
+
+    // Escenario de Andorra (CAP19, OQ-022): cura al empezar el turno de su dueño.
+    const staged = s.stage ? s.cards[s.stage.slug]?.stage : null;
+    if (staged?.heal && s.stage.owner === ch.index) {
+        const hurt = ch.board.filter((x) => !x.building && x.hp < x.maxHp);
+        if (hurt.length) healUnit(c, pickOne(s, hurt), staged.heal);
     }
 
     // Andorra cura 4 a un aliado herido al azar al empezar tu turno.

@@ -41,7 +41,9 @@ export const eventSlugs = (events) => events.flatMap((e) => [e.card, e.source].f
  * `extraSlugs` añade las definiciones de cartas citadas por los eventos que acompañan al estado.
  */
 export function viewFor(state, channel = 0, extraSlugs = []) {
+    const stage = state.stage ?? null;
     const visible = state.channels.flatMap((ch) => [...slugsIn(ch.board), ...ch.fallen, ...(ch.index === channel ? slugsIn(ch.hand) : [])]);
+    if (stage) visible.push(stage.slug);
 
     return {
         turn: state.turn,
@@ -49,6 +51,8 @@ export function viewFor(state, channel = 0, extraSlugs = []) {
         firstChannel: state.firstChannel,
         over: mirrorResult(state.over, channel),
         overReason: state.overReason,
+        experiments: { stage: !!state.experiments?.stage },
+        stage,
         channels: state.channels.map((ch) => channelView(ch, channel)),
         cards: cardDefsFor(state, [...visible, ...extraSlugs]),
     };
