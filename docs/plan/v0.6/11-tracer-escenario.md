@@ -35,7 +35,7 @@ CMB (Combate), CAT (Catálogo), PLT (Plataforma). Antes de tocar algo compartido
 - **CAP19-F03-AC01:** Dado un escenario en juego, entonces se ve en el centro de la mesa, entre las dos mesas, con el color de su dueño y la indicación «tuyo» o «del rival». Al tocarlo se abre en grande. En pantallas de 600 px o menos no aparece desplazamiento horizontal.
 
 ## Contratos de implementación
-Según docs/tech/arquitectura.md (sección v0.6). El interruptor se fija al crear la partida y viaja en el estado. Las partidas grabadas y el informe de equilibrio con el interruptor apagado no cambian (CAP19-F01-AC06).
+Según docs/tech/arquitectura.md (sección «v0.5: escenario compartido»). El interruptor se fija al crear la partida y viaja en el estado. Las partidas grabadas y el informe de equilibrio con el interruptor apagado no cambian (CAP19-F01-AC06).
 
 ## Ajustes y glosario
 Escenario, Lugar, Echar un escenario.
