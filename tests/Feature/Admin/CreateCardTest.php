@@ -64,10 +64,10 @@ class CreateCardTest extends TestCase
         $this->assertNull($card->image_path);
 
         $this->actingAs($admin)->get('/admin/cartas')
-            ->assertInertia(fn ($page) => $page->has('cards', 53)->where('cards', fn ($cards) => $cards->contains('slug', 'rubius')));
+            ->assertInertia(fn ($page) => $page->has('cards', 57)->where('cards', fn ($cards) => $cards->contains('slug', 'rubius')));
 
         $this->actingAs($admin)->get('/catalogo')
-            ->assertInertia(fn ($page) => $page->has('cards', 49));
+            ->assertInertia(fn ($page) => $page->has('cards', 53));
     }
 
     public function test_ca_p03_f01_a_c01_meme_se_guarda_sin_dano_ni_vida(): void
