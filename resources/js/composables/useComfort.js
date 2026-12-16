@@ -28,6 +28,7 @@ const load = () => {
 };
 
 export const comfort = reactive(load());
+let reduceChosen = (() => { try { return typeof JSON.parse(localStorage.getItem(KEY) ?? '{}')?.reduceMotion === 'boolean'; } catch (e) { return false; } })();
 
 const CLASSES = { reduceMotion: 'comfort-reduce-motion', leftHanded: 'comfort-left-handed', largeText: 'comfort-large-text', fastAnimations: 'comfort-fast' };
 
@@ -59,14 +60,18 @@ export function setComfort(name, value) {
 
         return;
     }
+    if (name === 'reduceMotion') reduceChosen = true;
     comfort[name] = value;
 }
 
 /** ¿Hay que quitar temblor y destellos? */
-export const reducedMotion = () => comfort.reduceMotion;
+export const reducedMotion = () => (reduceChosen ? comfort.reduceMotion : prefersReduced());
 
 /** Duración de la animación de ataque (0,3 s con «animaciones rápidas»). */
 export const attackMs = () => (comfort.fastAnimations ? FAST_ATTACK_MS : NORMAL_ATTACK_MS);
+
+/** Factor de tiempo de los ataques: 300/360 con «animaciones rápidas». */
+export const attackScale = () => attackMs() / NORMAL_ATTACK_MS;
 
 /** Vibra (al elegir, impactar y morir) si el ajuste está activo y el dispositivo puede. Devuelve si vibró. */
 export function vibrate(pattern) {
@@ -75,4 +80,4 @@ export function vibrate(pattern) {
     return globalThis.navigator.vibrate(pattern) !== false;
 }
 
-export const useComfort = () => ({ comfort, setComfort, vibrate, attackMs, reducedMotion });
+export const useComfort = () => ({ comfort, setComfort, vibrate, attackMs, attackScale, reducedMotion });

@@ -74,3 +74,31 @@ describe('useComfort (v0.6/09, GAP-090)', () => {
         expect(c.comfort.sound).toBe(true);
     });
 });
+
+describe('useComfort sobre la cola de animaciones (v0.6/01)', () => {
+    beforeEach(() => {
+        localStorage.clear();
+        window.matchMedia = () => ({ matches: false });
+    });
+
+    it('v0.6_09 Efecto: «reducir movimiento» apaga la cola y sigue a prefers-reduced-motion por defecto', async () => {
+        const c = await fresh();
+        const { useAnimations } = await import('@/Game/ui/useAnimations.js');
+        expect(useAnimations().reducedMotion).toBe(false);
+        window.matchMedia = () => ({ matches: true });
+        expect(useAnimations().reducedMotion).toBe(true);
+        c.setComfort('reduceMotion', false); // la persona lo cambia: manda su elección
+        expect(useAnimations().reducedMotion).toBe(false);
+        c.setComfort('reduceMotion', true);
+        window.matchMedia = () => ({ matches: false });
+        expect(useAnimations().reducedMotion).toBe(true);
+        await expect(useAnimations().play('pop', null)).resolves.toBeUndefined();
+    });
+
+    it('v0.6_09 Efecto: «animaciones rápidas» escala los tiempos del ataque', async () => {
+        const c = await fresh();
+        expect(c.attackScale()).toBe(1);
+        c.setComfort('fastAnimations', true);
+        expect(c.attackScale()).toBeCloseTo(300 / 360);
+    });
+});

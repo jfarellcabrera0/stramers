@@ -703,3 +703,10 @@ Formato:
 - Hueco: la persona responsable pidió (2026-12-16, en sesión) preparar los issues del diseño «Stramers · Rediseño de cartas», página «Rediseño total» (game feel, sobres por datos, apertura, menú, partida móvil, ajustes y sonido). La spec no tiene capacidad ni ACs para ello. El diseño se contradice en la paleta (violeta nuevo frente a la estética clásica en los artboards móviles) y anuncia expansiones con cartas nuevas y sobres gratis, que son decisiones de producto.
 - Defecto aplicado: borrador de plan v0.6 con criterios locales sin referencia `CAP`, sin cambios de motor, catálogo ni economía. La unidad de paleta (v0.6/10) queda aparcada y las expansiones fuera del plan hasta que se decidan.
 - Estado: abierto (la persona responsable responde P1–P4 de `docs/plan/v0.6/PLAN.md` y, si quiere ACs, añade la capacidad a la spec)
+
+## GAP-091: CAP19 (escenarios) se desarrolla en v0.6, la spec lo sitúa en v0.5
+- Ref: CAP19, OQ-026, OQ-029, GAP-090
+- Detectado en: docs/plan/v0.6
+- Hueco: la persona responsable decidió (2026-12-16, en sesión) pasar al desarrollo de v0.6 y llevar a v0.6 la funcionalidad de v0.5. El PRD y OPEN-QUESTIONS siguen hablando de v0.5 y de unidades `v0.5/NN`.
+- Defecto aplicado: las unidades v0.5/01 a v0.5/06 pasan a ser v0.6/11 a v0.6/16 con los mismos ACs de CAP19; `docs/plan/v0.5` se elimina. La spec no se toca.
+- Estado: abierto (un PR de documentación renombra v0.5 en el PRD y en OPEN-QUESTIONS si la persona responsable lo quiere)

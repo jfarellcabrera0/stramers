@@ -6,10 +6,11 @@ import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 import PixelIcon from '@/Components/Icons/PixelIcon.vue';
+import PackSleeve from '@/Components/Shop/PackSleeve.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
 
-defineProps({
+const props = defineProps({
     packs: Array,
     coins: Number,
 });
@@ -32,7 +33,7 @@ const buy = async (pack) => {
     try {
         const { data } = await window.axios.post(route('shop.packs.open', pack.type));
         // El saldo de la cabecera se actualiza al terminar el revelado, para no adelantar el resultado.
-        result.value = { id: Date.now(), pack: pack.name, cards: data.cards, balance: data.balance };
+        result.value = { id: Date.now(), type: pack.type, price: pack.price, pack: pack.name, cards: data.cards, balance: data.balance };
     } catch (e) {
         result.value = null;
         error.value = ERRORS[e.response?.data?.error] ?? 'No se ha podido abrir el sobre. No se ha cobrado nada.';
@@ -40,6 +41,13 @@ const buy = async (pack) => {
     } finally {
         opening.value = false;
     }
+};
+
+// «ABRIR OTRO SOBRE»: solo si el saldo da para otro del mismo tipo (el servidor lo vuelve a comprobar al comprar).
+const again = () => {
+    const pack = props.packs.find((p) => p.type === result.value?.type);
+    closeReveal();
+    if (pack) buy(pack);
 };
 
 const closeReveal = () => {
@@ -67,7 +75,9 @@ const closeReveal = () => {
             :pack="result.pack"
             :cards="result.cards"
             :balance="result.balance"
+            :can-open-another="result.balance >= result.price"
             @close="closeReveal"
+            @again="again"
         />
 
         <div class="grid gap-4">
@@ -75,6 +85,9 @@ const closeReveal = () => {
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="font-display text-[11px]">Sobre {{ pack.name }}</h2>
                     <Chip class="!text-coin" data-testid="price"><PixelIcon name="coins" :size="16" />{{ pack.price }} monedas</Chip>
+                </div>
+                <div class="mt-3 flex justify-center">
+                    <PackSleeve :rarity="pack.rarities[pack.rarities.length - 1]" />
                 </div>
                 <p class="mt-2 text-muted">5 cartas. Pueden salir:</p>
                 <p class="mt-1 flex flex-wrap gap-2">

@@ -12,7 +12,7 @@
 ## Qué construir
 Módulo `@/audio` con `sfx.play(nombre, opciones)`, `sfx.setExpansion(id)` y `music.play(pista, { tension })`, todo con Web Audio, sin archivos:
 1. Efectos de interfaz, combate (elegir, embestida, golpe, muerte), sobres (temblor, rasgado, destello), revelado por rareza (plop, ding, acorde, fanfarria) y resultado.
-2. Música: menú (96 bpm) y una pista de partida, con capa de tensión cuando queda poca vida.
+2. Música: solo las pistas de partida «C · lo-fi» (80 bpm) y «D · sombría» (76 bpm), con capa de tensión cuando queda poca vida. El menú va sin música.
 3. Cada sonido se dispara en el mismo fotograma que su animación; el tono varía ±3 % por disparo.
 4. En móvil el audio se activa con el primer toque. Sustituye a `Game/ui/sound.js`.
 
@@ -34,7 +34,7 @@ La spec no tiene ACs para este rediseño. Criterios locales (GAP-090), sin refer
 - **Silencio:** con el sonido desactivado (v0.6/09) no se crea ningún nodo.
 
 ## Contratos de implementación
-De las cinco pistas del banco se porta solo una de partida (la «A · épica») como defecto reversible; elegir cuáles se quedan es decisión de producto (P3).
+Decidido (P3, 2026-12-16): solo se portan «C · lo-fi» y «D · sombría»; «Menú», «A · épica» y «B · ritmo» no. Defecto reversible: el menú queda sin música y la partida elige C o D al azar al empezar.
 
 ## Ajustes y glosario
 Términos de `GLOSSARY.md` (bits, viewers, sobre, mesa, invocación…). «Expansión» no está en el glosario: si se usa en la interfaz, hay que añadirlo antes con un PR de documentación.
@@ -61,4 +61,4 @@ El primer test del DoD falla; el camino mínimo que lo pasa es el punto 1 de «Q
 Tier M.
 
 ## Fuera de alcance
-Expansiones nuevas con cartas nuevas, «Próximamente», sobres gratis o de bienvenida y cualquier cambio de precios, recompensas o equilibrio (decisiones de producto, P2).
+Expansiones nuevas con cartas nuevas, «Próximamente», el regalo de 2 sobres al salir una expansión (P2: va con la primera expansión) y cualquier cambio de precios, recompensas o equilibrio.
