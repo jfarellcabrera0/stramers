@@ -2,6 +2,7 @@
 // La lógica de qué mostrar está en visuals.js; aquí solo se dibuja. Todo se desactiva con
 // prefers-reduced-motion.
 import { useAnimations } from './useAnimations.js';
+import { playRarity } from './rarityFx.js';
 
 const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -85,6 +86,7 @@ export function playVisuals(root, layer, visuals, oldRects) {
         perKey[f.key] = (perKey[f.key] ?? -1) + 1;
         spawnFloat(layer, r, f.text, f.kind, perKey[f.key]);
     });
+    (visuals.played ?? []).forEach((p) => playRarity(root, layer, p.rarity, rects[p.key] ?? oldRects[p.key], p.key));
     if (visuals.shake && !reducedMotion()) {
         const table = root.querySelector('.table');
         if (table) {
