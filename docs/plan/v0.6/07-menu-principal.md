@@ -6,7 +6,7 @@
 ## Identidad y resultado
 - **Tipo:** feat. **Rama:** `feat/v0.6-07-menu-principal`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** [v0.6/17](17-sobres-regalados.md) (start, el inventario de sobres sin abrir); [v0.6/04](04-sobre-por-datos.md) (start); [v0.6/05](05-apertura-de-sobre.md) (integration).
+- **Depende de:** [v0.6/17](17-sobres-regalados.md) (start, el inventario de sobres sin abrir); [v0.6/04](04-sobre-por-datos.md) (start); [v0.6/05](05-apertura-de-sobre.md) (start, ya en `main`).
 - **Origen:** «Stramers · Rediseño de cartas», página «Rediseño total» (Design, https://claude.ai/code/artifact/af5c2e0d-dd76-45ae-b950-8eb7d22655b4); artboards: Menú principal; Menú · móvil (1 · Inicio y 2 · Sobres). Petición de la persona responsable del 2026-12-16 (GAP-090).
 
 ## Qué construir
