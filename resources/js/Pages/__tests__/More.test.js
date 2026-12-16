@@ -42,13 +42,13 @@ describe('CAP20-F02 «Más»', () => {
     beforeEach(() => localStorage.clear());
 
     it('CAP20_F02_AC03 Más muestra sus accesos y Administrar cartas solo a administradores', () => {
-        expect(labels(mountMore())).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Sonido', 'Cerrar sesión']);
-        expect(labels(mountMore({ isAdmin: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Sonido', 'Administrar cartas', 'Cerrar sesión']);
+        expect(labels(mountMore())).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Ajustes', 'Sonido', 'Cerrar sesión']);
+        expect(labels(mountMore({ isAdmin: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Ajustes', 'Sonido', 'Administrar cartas', 'Cerrar sesión']);
     });
 
     it('CAP20_F02_AC03 CAP22_F01_AC03 Tutorial (repetir) aparece cuando existe su ruta y es un POST', () => {
         expect(labels(mountMore())).not.toContain('Tutorial');
-        expect(labels(mountMore({ hasTutorial: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Sonido', 'Tutorial', 'Cerrar sesión']);
+        expect(labels(mountMore({ hasTutorial: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Ajustes', 'Sonido', 'Tutorial', 'Cerrar sesión']);
         const link = mountMore({ hasTutorial: true }).get('[data-testid=more-tutorial]');
         expect(link.attributes('href')).toBe('/tutorial.store');
         expect(link.attributes('data-method')).toBe('post');

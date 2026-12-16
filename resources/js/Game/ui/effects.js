@@ -1,7 +1,8 @@
 // Efectos visuales de la partida sobre el DOM: números flotantes, estallidos y el ataque que se lanza.
 // La lógica de qué mostrar está en visuals.js; aquí solo se dibuja. Todo se desactiva con
 // prefers-reduced-motion.
-const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// «Reducir movimiento» (v0.6/09) ya parte de prefers-reduced-motion, pero la persona puede cambiarlo.
+import { attackMs, reducedMotion } from '@/composables/useComfort.js';
 
 export const keyEl = (root, key) => root.querySelector(`[data-key="${key}"]`);
 
@@ -99,7 +100,7 @@ export function lunge(root, attackerKey, targetKey) {
     const dx = (rb.left + rb.width / 2 - ra.left - ra.width / 2) * 0.75;
     const dy = (rb.top + rb.height / 2 - ra.top - ra.height / 2) * 0.75;
     a.style.zIndex = 5;
-    a.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.55 }, { transform: 'translate(0,0)' }], { duration: 360, easing: 'steps(8)' });
+    a.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.55 }, { transform: 'translate(0,0)' }], { duration: attackMs(), easing: 'steps(8)' });
 
-    return new Promise((resolve) => setTimeout(resolve, 200));
+    return new Promise((resolve) => setTimeout(resolve, attackMs() === 360 ? 200 : 170));
 }
