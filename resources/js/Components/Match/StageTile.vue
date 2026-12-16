@@ -18,7 +18,7 @@ const src = computed(() => props.art ?? (props.card ? sprite(props.card.id, prop
 
 <template>
     <button
-        v-if="stage && card" type="button" class="stage-tile" :class="mine ? 'is-mine' : 'is-rival'" data-testid="stage"
+        v-if="stage && card" type="button" class="stage-tile" :class="mine ? 'is-mine' : 'is-rival'" data-testid="stage" data-key="stage"
         :aria-label="`Escenario: ${card.name}, ${mine ? 'tuyo' : 'del rival'}`" @click.stop="$emit('open')"
     >
         <img :src="src" alt="" draggable="false" />
