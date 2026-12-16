@@ -133,7 +133,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
     <Head title="Partida" />
 
     <div v-if="st" class="match" data-testid="match">
-        <div ref="root" class="wrap">
+        <div ref="root" class="wrap" @pointerdown.capture="m.skipAnimation">
             <header class="top">
                 <button class="btn exit" data-testid="exit" @click="exit"><PixelIcon name="exit" :size="16" />Salir</button>
                 <div class="top-title">
