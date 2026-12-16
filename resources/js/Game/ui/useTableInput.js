@@ -1,7 +1,7 @@
 // Lo que el jugador toca en la mesa: qué cartas y creadores puede usar, a qué objetivos y cómo se convierte en una acción.
 // Todo sale de `legalActions` (lo que el servidor dice que es legal), nunca de reglas copiadas en el navegador.
 import { findUnit, ownerOf } from '../engine/index.js';
-import { lunge } from './effects.js';
+import { lunge, skipLunge } from './effects.js';
 import { sound } from './sound.js';
 
 /**
@@ -36,6 +36,9 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
         return out;
     }
 
+    /** Hay una carta de la mano elegida que se juega sin objetivo: el hueco de la mesa la recibe (móvil, GAP-090). */
+    const canDrop = () => ui.sel?.type === 'hand' && myTurn() && plays(ui.sel.idx).some((a) => a.targets.length === 0);
+
     function playFromHand(idx) {
         if (!canPlayCard(idx)) return;
         if (needsPick(idx)) ui.sel = { type: 'hand', idx, picks: [] };
@@ -61,10 +64,37 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     };
     let press = null;
     let pressFired = false;
+    let hold = null; // pulsación larga en curso: la carta entera se ve mientras el dedo siga puesto
+    const SWIPE_UP = 60; // px hacia arriba con la carta entera para jugarla
     const cancelPress = () => {
         if (press) clearTimeout(press.timer);
         press = null;
     };
+    function endHold() {
+        if (!hold) return;
+        window.removeEventListener('pointermove', onHoldMove);
+        window.removeEventListener('pointerup', onHoldEnd);
+        window.removeEventListener('pointercancel', onHoldEnd);
+        hold = null;
+    }
+    function onHoldMove(e) {
+        if (!hold || hold.idx === undefined || hold.y - e.clientY < SWIPE_UP) return;
+        const idx = hold.idx;
+        endHold();
+        ui.peek = null;
+        playFromHand(idx);
+    }
+    function onHoldEnd() {
+        if (hold) ui.peek = null; // soltar cierra sin jugar
+        endHold();
+    }
+    function startHold(el, y) {
+        endHold();
+        hold = { y, idx: el.dataset.hand !== undefined ? +el.dataset.hand : undefined };
+        window.addEventListener('pointermove', onHoldMove);
+        window.addEventListener('pointerup', onHoldEnd);
+        window.addEventListener('pointercancel', onHoldEnd);
+    }
 
     /** Pulsación larga sobre una carta de la mano o de la mesa: la abre en grande (móvil y tableta). */
     function onPointerDown(e) {
@@ -80,6 +110,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
                 pressFired = true;
                 if (navigator.vibrate && sound.on) navigator.vibrate(12);
                 openPeek(el);
+                startHold(el, e.clientY);
             }, 430),
         };
     }
@@ -125,12 +156,26 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
 
             return;
         }
+        if (ui.anim) {
+            skipLunge(); // un toque salta el golpe (GAP-090)
+
+            return;
+        }
+        // Tocar y tocar: con una carta sin objetivo elegida, el hueco de la mesa la juega.
+        if (canDrop() && e.target.closest('[data-drop]')) {
+            playFromHand(ui.sel.idx);
+
+            return;
+        }
         const unitEl = e.target.closest('[data-unit]');
         if (unitEl) ui.inspect = +unitEl.dataset.unit;
         if (compact.value) {
             const handEl = e.target.closest('[data-hand]');
-            if (handEl && !(ui.sel?.type === 'hand' && ui.sel.idx === +handEl.dataset.hand)) {
-                openPeek(handEl);
+            if (handEl) {
+                const idx = +handEl.dataset.hand;
+                // Jugable: se sube (o se baja si ya estaba) y se juega tocando el hueco o el objetivo. Si no, se abre entera para ver por qué.
+                if (!canPlayCard(idx)) openPeek(handEl);
+                else ui.sel = ui.sel?.type === 'hand' && ui.sel.idx === idx ? null : { type: 'hand', idx, picks: [] };
 
                 return;
             }
@@ -163,7 +208,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     };
 
     return {
-        canPlayCard, canAttackUnit, picksFor, validTargets, playPeeked, closePeek, onKey,
-        onTableClick, onPointerDown, onPointerMove, cancelPress,
+        canPlayCard, canAttackUnit, canDrop, picksFor, validTargets, playPeeked, closePeek, onKey,
+        onTableClick, onPointerDown, onPointerMove, cancelPress, endHold,
     };
 }

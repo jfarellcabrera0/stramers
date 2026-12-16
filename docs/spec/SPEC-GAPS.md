@@ -688,7 +688,7 @@ Formato:
 - Detectado en: v0.4/10 / `resources/js/Components/Match/MatchCard.vue`, `resources/css/match.css`
 - Hueco: la mano, el inspector y la hoja de la partida usan `MatchCard.vue` con el CSS de `match.css`, no `Card.vue`. Quedan fuera de las rutas de v0.4/10 y conservan el sprite y el aspecto anterior.
 - Defecto aplicado: v0.4/10 rediseña `Card.vue` y `UnitCard.vue`; `MatchCard.vue` no se toca. Hace falta una unidad aparte para llevar el diseño a la partida.
-- Estado: abierto (la persona responsable decide si se crea esa unidad)
+- Estado: cerrado por v0.6/08: `MatchCard.vue` usa el retrato de píxel de v0.4/10 en versión compacta (mano, inspector y hoja).
 
 ## GAP-089: Reinicio de las cartas de un jugador o de todos, sin AC de spec
 - Ref: CAP04-F01-AC03, CAP01-F03-AC03, OQ-003

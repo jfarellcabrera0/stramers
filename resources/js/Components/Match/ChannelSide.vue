@@ -19,6 +19,7 @@ const props = defineProps({
     selectedUnit: { type: Number, default: null },
     canAttack: { type: Function, required: true },
     interactive: { type: Boolean, default: false },
+    drop: { type: Boolean, default: false }, // hay una carta elegida que se juega tocando la mesa (móvil)
     label: { type: String, default: null }, // nick del rival en una partida entre amigos
 });
 
@@ -38,7 +39,7 @@ const pips = computed(() => {
 
 <template>
     <div class="side">
-        <div v-if="mine" class="board" data-tut="board">
+        <div v-if="mine" class="board" :class="{ 'drop-active': drop }" data-tut="board" data-drop :aria-label="drop ? 'Toca la mesa para jugar la carta' : undefined">
             <UnitCard
                 v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
                 :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)"

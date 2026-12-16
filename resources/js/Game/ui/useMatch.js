@@ -232,11 +232,12 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         mq.removeEventListener?.('change', onMq);
         document.removeEventListener('keydown', input.onKey);
         input.cancelPress();
+        input.endHold();
     });
 
     return {
         state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, endTurn, sendChat, toggleSound,
-        validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
+        validTargets: input.validTargets, canPlayCard: input.canPlayCard, canDrop: input.canDrop, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, cancelPress: input.cancelPress,
     };

@@ -157,7 +157,7 @@ describe('pantalla del tutorial', () => {
         end.unmount();
     });
 
-    it('CAP22_F01_AC06 en móvil, con la hoja de la carta abierta no hay aviso encima y se juega desde ella', async () => {
+    it('CAP22_F01_AC06 en móvil se juega tocando la carta y luego la mesa, y el aviso vuelve al terminar', async () => {
         const original = window.matchMedia;
         window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
         window.axios = { post: vi.fn().mockResolvedValue(reply({ step: 1, total: 5, done: false })), get: vi.fn() };
@@ -166,15 +166,13 @@ describe('pantalla del tutorial', () => {
         expect(wrapper.find('[data-testid="coachmark"]').exists()).toBe(true);
 
         await wrapper.get(`[data-hand="${stepAction.handIndex}"]`).trigger('click');
-        expect(wrapper.find('[data-testid="peek"]').exists()).toBe(true);
-        expect(wrapper.find('[data-testid="coachmark"]').exists()).toBe(false); // la hoja (z-25) no queda a oscuras
-        expect(wrapper.find('[data-testid="tutorial-skip"]').exists()).toBe(false); // «Saltar tutorial» tampoco tapa la hoja (CAP22_F01_AC03)
-        expect(wrapper.get('[data-testid="peek-play"]').attributes('disabled')).toBeUndefined();
+        expect(wrapper.find('[data-testid="peek"]').exists()).toBe(false); // GAP-090: tocar sube la carta, no abre la hoja
+        expect(wrapper.get('[data-drop]').classes()).toContain('drop-active');
 
-        await wrapper.get('[data-testid="peek-play"]').trigger('click');
+        await wrapper.get('[data-drop]').trigger('click');
         await flushPromises();
         expect(window.axios.post).toHaveBeenCalledTimes(1);
-        expect(wrapper.find('[data-testid="coachmark"]').exists()).toBe(true); // cerrada la hoja vuelve el aviso
+        expect(wrapper.find('[data-testid="coachmark"]').exists()).toBe(true);
         wrapper.unmount();
         window.matchMedia = original;
     });

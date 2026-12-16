@@ -89,6 +89,10 @@ export function playVisuals(root, layer, visuals, oldRects) {
 }
 
 /** El atacante se lanza hacia su objetivo; el golpe se aplica a mitad del movimiento. */
+let skipPending = null;
+/** Un toque salta el golpe en curso. */
+export const skipLunge = () => skipPending?.();
+
 export function lunge(root, attackerKey, targetKey) {
     if (reducedMotion()) return Promise.resolve();
     const a = keyEl(root, attackerKey);
@@ -99,7 +103,17 @@ export function lunge(root, attackerKey, targetKey) {
     const dx = (rb.left + rb.width / 2 - ra.left - ra.width / 2) * 0.75;
     const dy = (rb.top + rb.height / 2 - ra.top - ra.height / 2) * 0.75;
     a.style.zIndex = 5;
-    a.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.55 }, { transform: 'translate(0,0)' }], { duration: 360, easing: 'steps(8)' });
+    // El golpe dura 0,6 s (GAP-090).
+    const anim = a.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.55 }, { transform: 'translate(0,0)' }], { duration: 600, easing: 'steps(8)' });
 
-    return new Promise((resolve) => setTimeout(resolve, 200));
+    return new Promise((resolve) => {
+        const done = () => {
+            clearTimeout(timer);
+            skipPending = null;
+            anim.cancel?.();
+            resolve();
+        };
+        const timer = setTimeout(done, 600);
+        skipPending = done;
+    });
 }
