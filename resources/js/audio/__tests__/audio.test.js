@@ -82,9 +82,28 @@ describe('audio', () => {
         const { sfx, music } = await load();
         window.dispatchEvent(new Event('pointerdown'));
         sfx.play('golpe');
-        music.play('menu');
+        music.play('partida');
         expect(created.contexts).toBe(0);
         expect(created.nodes).toBe(0);
+    });
+
+    it('música: no hay pista de menú y la partida elige lofi o sombria al azar', async () => {
+        const { music } = await load();
+        const { TRACKS } = await import('../music.js');
+        expect(Object.keys(TRACKS).sort()).toEqual(['lofi', 'sombria']);
+        expect(TRACKS.lofi.bpm).toBe(80);
+        expect(TRACKS.sombria.bpm).toBe(76);
+        expect(music.play('menu')).toBe(false);
+        const rnd = vi.spyOn(Math, 'random');
+        rnd.mockReturnValueOnce(0.1);
+        music.play('partida');
+        expect(music.playing).toBe('lofi');
+        music.stop();
+        rnd.mockReturnValueOnce(0.9);
+        music.play('partida');
+        expect(music.playing).toBe('sombria');
+        music.stop();
+        rnd.mockRestore();
     });
 
     it('música: programa notas y se para al silenciar', async () => {
