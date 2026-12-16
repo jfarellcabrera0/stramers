@@ -37,13 +37,15 @@ function makeChannel(index, ai, deckIds, cards, s) {
  * (ADR-0008). Por omisión solo el canal 0 es humano: es la partida contra la IA, compatible con `{ playerDeck, aiDeck }`.
  * Devuelve el estado inicial. Los eventos del primer turno están en `state.initialEvents`.
  *
- * @param {{cards: Array, decks?: string[][], humans?: number[], playerDeck?: string[], aiDeck?: string[], seed: number|string|number[]}} options
+ * @param {{cards: Array, experiments?: {stage?: boolean}, decks?: string[][], humans?: number[], playerDeck?: string[], aiDeck?: string[], seed: number|string|number[]}} options
  */
-export function createMatch({ cards, decks, humans = [0], playerDeck, aiDeck, seed }) {
+export function createMatch({ cards, decks, humans = [0], playerDeck, aiDeck, seed, experiments = {} }) {
     const [deck0, deck1] = decks ?? [playerDeck, aiDeck];
     if (!Array.isArray(deck0) || !Array.isArray(deck1)) throw new Error('Hacen falta los dos mazos: `decks` o `playerDeck` y `aiDeck`.');
     if (!Array.isArray(humans) || humans.some((h) => h !== 0 && h !== 1)) throw new Error('`humans` es una lista de canales (0 y/o 1).');
-    const index = buildCardIndex(cards);
+    // El interruptor se fija aquí y viaja en el estado (CAP19-F01-AC06).
+    const flags = { stage: !!experiments.stage };
+    const index = buildCardIndex(cards, flags);
     const s = {
         cards: index,
         rng: toSeed(seed),
@@ -58,6 +60,8 @@ export function createMatch({ cards, decks, humans = [0], playerDeck, aiDeck, se
         channels: [],
         unprogrammed: unprogrammedSlugs(cards),
         initialEvents: [],
+        experiments: flags,
+        stage: null,
     };
     s.channels = [makeChannel(0, !humans.includes(0), deck0, index, s), makeChannel(1, !humans.includes(1), deck1, index, s)];
 

@@ -9,6 +9,7 @@ import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
 import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
 import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
+import { useAnimations } from './useAnimations.js';
 import { useStreamChat } from './useStreamChat.js';
 import { useTableInput } from './useTableInput.js';
 import { useTurnTime } from './useTurnTime.js';
@@ -211,6 +212,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
     const endTurn = () => canEndTurn() && dispatch({ type: 'endTurn' });
 
+    // Un clic en cualquier sitio salta la animación en curso (v0.6/01).
+    const skipAnimation = () => useAnimations().skip();
     const toggleSound = () => (sfxOn.value = sound.toggle());
 
     onMounted(() => {
@@ -235,7 +238,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound,
+        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound, skipAnimation,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, onPointerUp: input.onPointerUp, onPointerCancel: input.onPointerCancel, cancelPress: input.cancelPress,

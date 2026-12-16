@@ -1,0 +1,117 @@
+<script setup>
+import { computed } from 'vue';
+import { BASE_EXPANSION } from '@/data/expansions/index.js';
+import { RARITY_LABEL } from '@/Components/Card/labels.js';
+
+// Sobre de 240×344 dibujado a partir de un archivo de expansión (v0.6/04).
+const props = defineProps({
+    expansion: { type: Object, default: () => BASE_EXPANSION },
+    rarity: { type: String, default: 'comun' }, // mejor rareza garantizada: colorea el pie
+    cards: { type: Number, default: 5 },
+    isNew: { type: Boolean, default: false },
+});
+
+const RARITY_COLOR = { comun: '#b8c0cc', rara: '#4fa3ff', epica: '#b56cff', legendaria: '#f5a742' };
+
+const style = computed(() => ({
+    '--c1': props.expansion.colores[0],
+    '--c2': props.expansion.colores[1],
+    '--c3': props.expansion.colores[2],
+    '--acento': props.expansion.acento,
+    '--explosion': props.expansion.explosion,
+    '--rar': RARITY_COLOR[props.rarity] ?? RARITY_COLOR.comun,
+}));
+
+// Posiciones fijas: el dibujo no depende del azar.
+const PARTICLE_COUNT = 8;
+const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8 + i * 12}%`, delay: `${(i % 4) * 0.6}s` }));
+</script>
+
+<template>
+    <div
+        class="pack-sleeve"
+        :class="[`patron-${expansion.patron}`, `part-${expansion.particulas}`]"
+        :style="style"
+        :data-expansion="expansion.id"
+        :data-pattern="expansion.patron"
+        :data-particles="expansion.particulas"
+        data-testid="pack-sleeve"
+    >
+        <div class="staple top" aria-hidden="true"></div>
+        <div class="body">
+            <span v-for="(p, i) in particles" :key="i" class="particle" :style="{ left: p.left, animationDelay: p.delay }" aria-hidden="true"></span>
+            <span v-if="isNew" class="new" data-testid="pack-new">NUEVO</span>
+            <div class="medal" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" data-testid="pack-emblem"><path :d="expansion.emblema" fill="currentColor" fill-rule="evenodd" /></svg>
+            </div>
+            <p class="name" data-testid="pack-name">{{ expansion.nombre }}</p>
+            <p class="num">Nº {{ expansion.numero }}</p>
+            <p class="foot" data-testid="pack-foot" :title="RARITY_LABEL[rarity]">{{ cards }} CARTAS</p>
+        </div>
+        <div class="staple bottom" aria-hidden="true"></div>
+    </div>
+</template>
+
+<style scoped>
+.pack-sleeve {
+    position: relative;
+    width: 240px;
+    max-width: 100%;
+    height: 344px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.5));
+    animation: float 3s ease-in-out infinite, breathe 3s ease-in-out infinite;
+    transition: transform 120ms ease-out;
+}
+.pack-sleeve:hover { animation-play-state: paused; transform: scale(1.07) rotate(2.5deg); }
+.pack-sleeve:active { transform: scale(0.97); transition-duration: 80ms; }
+.body {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    border: 3px solid var(--acento);
+    background: linear-gradient(160deg, var(--c1), var(--c2) 60%, var(--c3));
+    color: var(--acento);
+    text-align: center;
+    animation: shine 3s linear infinite;
+}
+.staple {
+    height: 10px;
+    background: var(--acento);
+    /* onda cuadrada */
+    --w: 12px;
+    mask: repeating-linear-gradient(90deg, #000 0 var(--w), transparent var(--w) calc(var(--w) * 2));
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--w), transparent var(--w) calc(var(--w) * 2));
+}
+.patron-scan .body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 6px); }
+.patron-cielo .body::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0, rgb(255 255 255 / 0.25), transparent 60%); }
+.patron-calor .body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgb(255 120 0 / 0.2) 0 6px, transparent 6px 14px); }
+.patron-glitch .body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(255 0 120 / 0.2) 0 4px, rgb(0 255 255 / 0.2) 4px 8px, transparent 8px 20px); }
+.particle { position: absolute; bottom: 0; width: 4px; height: 4px; background: var(--acento); opacity: 0.8; animation: rise 3.6s linear infinite; }
+.part-brasas .particle { background: var(--explosion); }
+.part-barras .particle { width: 3px; height: 12px; }
+.medal {
+    position: relative;
+    margin: 56px auto 0;
+    width: 88px;
+    height: 88px;
+    display: grid;
+    place-items: center;
+    background: var(--c1);
+    border: 3px solid var(--acento);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+.name { position: relative; margin-top: 20px; font-family: var(--font-display, inherit); font-size: 18px; }
+.num { position: relative; margin-top: 4px; font-size: 12px; opacity: 0.8; }
+.foot { position: absolute; left: 0; right: 0; bottom: 14px; font-size: 12px; color: var(--rar); }
+.new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 10px; background: var(--c3); color: #fff; }
+@keyframes float { 50% { translate: 0 -6px; } }
+@keyframes breathe { 50% { filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.35)); } }
+@keyframes shine { 0%, 80% { filter: brightness(1); } 90% { filter: brightness(1.3); } 100% { filter: brightness(1); } }
+@keyframes rise { to { transform: translateY(-340px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .pack-sleeve, .body, .particle { animation: none; transition: none; }
+}
+</style>

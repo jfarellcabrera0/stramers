@@ -13,6 +13,7 @@ import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
+import StageTile from '@/Components/Match/StageTile.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
 import Coachmark from '@/Components/Tutorial/Coachmark.vue';
@@ -117,6 +118,9 @@ const ghost = computed(() => {
     return d?.over && d.zone === 'board' ? st.value.cards[mine.value.hand[d.idx]?.id] ?? null : null;
 });
 const dragStyle = (i) => (m.ui.drag?.idx === i ? { transform: `translate(${m.ui.drag.dx}px, ${m.ui.drag.dy}px) rotate(${m.ui.drag.tilt}deg)` } : null);
+const stage = computed(() => st.value.stage ?? null);
+const stageCard = computed(() => (stage.value ? st.value.cards[stage.value.slug] : null));
+const peekStage = ref(false);
 
 const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
 // Revancha (CAP18-F03-AC03, GAP-060): el servidor decide a quién invita; aquí solo se pide y se muestra el motivo si no se pudo.
@@ -142,7 +146,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
     <Head title="Partida" />
 
     <div v-if="st" class="match" data-testid="match">
-        <div ref="root" class="wrap">
+        <div ref="root" class="wrap" @pointerdown.capture="m.skipAnimation">
             <header class="top">
                 <button class="btn exit" data-testid="exit" @click="exit"><PixelIcon name="exit" :size="16" />Salir</button>
                 <div class="top-title">
@@ -187,6 +191,10 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                         :channel="rival" :cards="st.cards" :arts="arts" :viewers="m.viewers.value[1 - me]" :prev-viewers="m.ui.prevViewers[1 - me]" :label="friend ? rivalLabel : null"
                         :face-target="targets.has('face')" :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :can-attack="m.canAttackUnit"
                     />
+
+                    <div v-if="st.experiments?.stage || stage" class="stage-strip">
+                        <StageTile :stage="stage" :card="stageCard" :art="stage ? arts[stage.slug] : null" :me="me" @open="peekStage = true" />
+                    </div>
 
                     <div class="mid" :class="dropClass('mid')" data-drop="mid">
                         <div class="status">
@@ -233,7 +241,13 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
 
         </div>
 
-        <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
+        <CardPeek v-if="peekStage && stageCard" @close="peekStage = false">
+            <MatchCard :card="stageCard" :art="arts[stageCard.id]" />
+            <div class="inspect-info">
+                <span class="chip">Escenario {{ stage.owner === me ? 'tuyo' : 'del rival' }}</span>
+            </div>
+        </CardPeek>
+        <CardPeek v-else-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
             <MatchCard :card="peekHand.card" :art="arts[peekHand.card.id]" />
             <div class="inspect-info">
                 <span class="chip">Coste <b>{{ peekHand.cost }}</b></span>
