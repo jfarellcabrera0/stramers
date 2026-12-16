@@ -28,12 +28,13 @@ export const LINES = {
     ambient: ['hola chat', 'primera vez por aquí', 'qué juego es este?', 'saludos desde Murcia', 'alguien más viendo en clase?', 'quién va ganando?',
         'tremendo directo', 'pon música', 'lurkeando un rato', 'buenas buenas', 'cuándo sale el juego?', 'el chat está on fire', 'llevo 3 horas aquí XD',
         'ese mazo está roto', 'mod banea al manco', 'IlloJuan cuándo??', 'Knekro tira la gacha ya'],
+    stageReplaced: { me: ['{card} se lo lleva todo, fuera el otro escenario', 'cambio de escenario: {card} POG', 'nuevo plató: {card} W'], rival: ['nos han cambiado el escenario a {card} NOOO', 'el rival echa el escenario, {card} L', 'mi plató!! ahora {card} XD'] },
     combo: ['COMBOOOO', 'ILLOJUAN EN LA MESA', 'CLIP CLIP CLIP', 'Q HA PASADOOO', 'esto es ilegal XD', 'POG POG POG'],
 };
 
 export const DONATIONS = ['no te rindas', 'aún se puede', 'el chat está contigo', 'que empiece la remontada', 'confío en ti crack', 'esto se gira, ya verás', 'no me hagas perder la apuesta XD'];
 
-const BIG = ['win', 'lose', 'bigHit', 'meLow', 'rivalLow', 'combo'];
+const BIG = ['stageReplaced', 'win', 'lose', 'bigHit', 'meLow', 'rivalLow', 'combo'];
 
 export const fillTemplate = (template, ctx) => template.replace('{card}', ctx.card || '').replace('{n}', ctx.n || '');
 
@@ -57,6 +58,9 @@ export function reactionsFor(events, nameOf, cards, me = 0) {
                 if (e.target !== 'face') break;
                 if (e.channel !== me) out.push({ type: attacked && e.amount >= 5 ? 'bigHit' : 'hit', ctx: { n: e.amount } });
                 else out.push({ type: 'gotHit', ctx: { n: e.amount } });
+                break;
+            case 'stageSet':
+                if (e.replaced) out.push({ type: 'stageReplaced', ctx: { card: cards[e.card]?.name, mine: e.channel === me } });
                 break;
             case 'lowViewers':
                 out.push({ type: e.channel !== me ? 'rivalLow' : 'meLow', ctx: {} });

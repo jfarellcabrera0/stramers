@@ -72,6 +72,24 @@ function pixelDeath(layer, rect) {
     }
 }
 
+/**
+ * Echar un escenario: la ficha antigua (un fantasma en su sitio) sale hacia la izquierda y la nueva entra desde la derecha,
+ * ambas en pasos. Con prefers-reduced-motion no se anima nada. No bloquea.
+ */
+function stageSwap(root, layer, oldRect) {
+    if (reducedMotion()) return;
+    const tile = root.querySelector('[data-key="stage"]');
+    if (oldRect && layer) {
+        const ghost = document.createElement('div');
+        ghost.className = 'stage-tile stage-ghost';
+        ghost.style.cssText = `position:absolute;left:${oldRect.left}px;top:${oldRect.top}px;width:${oldRect.width}px;height:${oldRect.height}px`;
+        layer.appendChild(ghost);
+        const out = ghost.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: 280, easing: 'steps(4)', fill: 'both' });
+        out.onfinish = () => ghost.remove();
+    }
+    tile?.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 280, delay: 140, easing: 'steps(4)', fill: 'backwards' });
+}
+
 /** Dibuja los efectos de una acción. `oldRects` son las posiciones antes de aplicarla. */
 export function playVisuals(root, layer, visuals, oldRects) {
     const rects = captureRects(root);
@@ -87,6 +105,7 @@ export function playVisuals(root, layer, visuals, oldRects) {
         spawnFloat(layer, r, f.text, f.kind, perKey[f.key]);
     });
     (visuals.played ?? []).forEach((p) => playRarity(root, layer, p.rarity, rects[p.key] ?? oldRects[p.key], p.key));
+    if (visuals.stageSwap) stageSwap(root, layer, oldRects.stage);
     if (visuals.shake && !reducedMotion()) {
         const table = root.querySelector('.table');
         if (table) {
