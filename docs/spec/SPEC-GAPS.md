@@ -674,14 +674,14 @@ Formato:
 - Hueco: la persona responsable pidió (2026-12-07, en sesión) aplicar a v0.4 el diseño «Stramers · Rediseño de cartas». La spec no tiene ACs del aspecto de la carta y v0.4 ya estaba cerrada, así que la unidad no cita un AC. Los retratos con rasgos reconocibles de creadores reales son provisionales según el propio diseño.
 - Defecto aplicado: se añade la unidad v0.4/10 con criterios locales (retrato por slug, marco por rareza, contenido reducido, invocación, respaldo y contraste de 4,5:1) y sin cambios de servidor, catálogo ni motor. Los retratos son los del diseño tal cual; no se inventan rasgos nuevos. Las capturas a 360 y 390 px quedan para la persona responsable (GAP-004).
 - Contradicciones con la spec: el diseño contradice CAP02-F02-AC02 (la carta muestra categoría y rareza: ahora no hay fila de categoría y la rareza se ve solo por el rombo, con `title`) y CAP02-F02-AC04 (una carta sin imagen se ve con el sprite: ahora se ve el retrato; el sprite queda como último respaldo). Defecto: mantener el diseño; la persona responsable lo confirma o ajusta la spec.
-- Estado: abierto (la persona responsable debe confirmar los rasgos de cada retrato y, si quiere ACs, añadirlos a la spec)
+- Estado: cerrado (2026-12-17): la persona responsable confirma los retratos como datos provisionales, que cambiarán en el futuro.
 
 ## GAP-087: Texto de la vida en la carta rediseñada, de blanco a tinta para llegar a 4,5:1
 - Ref: CAP21-F01-AC01, GAP-086
 - Detectado en: v0.4/10 / `resources/js/Components/Card/Card.vue`
 - Hueco: el diseño «Rediseño de cartas» pone la vida en blanco sobre `#ff3b5c`, que da 3,5:1 y no llega al 4,5:1 que exige la unidad.
 - Defecto aplicado: el daño y la vida llevan texto `--card-ink` sobre `--card-atk` y `--card-hp` (los colores del diseño no cambian). Todos los pares de la carta se comprueban en `resources/css/__tests__/contrast.test.js`.
-- Estado: abierto (la persona responsable puede preferir oscurecer el fondo de la vida y mantener el texto blanco)
+- Estado: resuelto (2026-12-17): la persona responsable prefiere oscurecer el fondo de la vida y mantener el texto blanco. Lo hace v0.6/21.
 
 ## GAP-088: La carta de la partida (MatchCard.vue) queda con el diseño anterior
 - Ref: GAP-086
@@ -695,21 +695,21 @@ Formato:
 - Detectado en: v0.4/11 / `app/Console/Commands/ResetCards.php`, `app/Services/CardReset.php`
 - Hueco: la persona responsable pidió (2026-12-07, en sesión) «un reinicio de las cartas para todos, o mejor solo para un usuario indicando su nick». La spec no define qué es reiniciar (qué se conserva), quién lo hace ni cómo se protege una operación destructiva.
 - Defecto aplicado: comando de consola, no web (como CAP01-F03-AC03), `stramers:reiniciar-cartas {nick}` o `--todos` con confirmación y `--dry-run`. Reiniciar deja la colección como el kit inicial de OQ-003 y un único «Mazo inicial» seleccionado; no toca monedas, XP, logros, amistades, mensajes, historial ni tutorial. Si la persona responsable quiere reiniciar también monedas u otras cosas, es otra decisión. La sesión no ejecuta el comando en ningún entorno desplegado. Por nick no pide confirmación; el nick es exacto (distingue mayúsculas). El reinicio real debe hacerse con la aplicación en mantenimiento (`php artisan down` antes y `php artisan up` después, sobre todo con `--todos`): un mazo guardado o una partida iniciada durante el reinicio puede dejar un mazo con cartas ya no poseídas o dar un error 500 puntual; no se pierden datos.
-- Estado: abierto (la persona responsable debe confirmar qué se conserva)
+- Estado: cerrado (2026-12-17): la persona responsable confirma que el reinicio conserva lo que conserva hoy (monedas, XP, logros, amistades, mensajes, historial y tutorial).
 
 ## GAP-090: Rediseño total «Noche de directo» sin capacidad en la spec
 - Ref: CAP21-F01-AC01, GAP-086, GAP-088
 - Detectado en: docs/plan/v0.6
 - Hueco: la persona responsable pidió (2026-12-16, en sesión) preparar los issues del diseño «Stramers · Rediseño de cartas», página «Rediseño total» (game feel, sobres por datos, apertura, menú, partida móvil, ajustes y sonido). La spec no tiene capacidad ni ACs para ello. El diseño se contradice en la paleta (violeta nuevo frente a la estética clásica en los artboards móviles) y anuncia expansiones con cartas nuevas y sobres gratis, que son decisiones de producto.
 - Defecto aplicado: borrador de plan v0.6 con criterios locales sin referencia `CAP`, sin cambios de motor, catálogo ni economía. La unidad de paleta (v0.6/10) queda aparcada y las expansiones fuera del plan hasta que se decidan.
-- Estado: abierto (la persona responsable responde P1–P4 de `docs/plan/v0.6/PLAN.md` y, si quiere ACs, añade la capacidad a la spec)
+- Estado: cerrado (2026-12-17): P1–P4 respondidas y el rediseño entra en el PRD como CAP23.
 
 ## GAP-091: CAP19 (escenarios) se desarrolla en v0.6, la spec lo sitúa en v0.5
 - Ref: CAP19, OQ-026, OQ-029, GAP-090
 - Detectado en: docs/plan/v0.6
 - Hueco: la persona responsable decidió (2026-12-16, en sesión) pasar al desarrollo de v0.6 y llevar a v0.6 la funcionalidad de v0.5. El PRD y OPEN-QUESTIONS siguen hablando de v0.5 y de unidades `v0.5/NN`.
 - Defecto aplicado: las unidades v0.5/01 a v0.5/06 pasan a ser v0.6/11 a v0.6/16 con los mismos ACs de CAP19; `docs/plan/v0.5` se elimina. La spec no se toca.
-- Estado: abierto (un PR de documentación renombra v0.5 en el PRD y en OPEN-QUESTIONS si la persona responsable lo quiere)
+- Estado: cerrado (2026-12-17): el PRD llama v0.6 a la versión de CAP19 y CAP23.
 
 ## GAP-092: Sobres sin abrir y barra de 4 pestañas del menú nuevo
 - Ref: CAP05-F02, CAP20-F02-AC01, GAP-090
@@ -721,8 +721,8 @@ Formato:
 ## GAP-093: valores de los escenarios nuevos en el catálogo
 - **Hueco:** OQ-022 da coste, rareza y efecto, pero no daño ni vida de la carta, que la siembra exige a todo lo que no es un meme.
 - **Defecto aplicado:** los 4 escenarios nuevos llevan daño 0 y vida 10 (como Andorra), y el campo `stage.scope` vive en `STAGE_CARDS` de `mechanics.js`, no en `cartas.json` (la tabla `cards` no tiene esa columna). Con el interruptor apagado se juegan como memes sin efecto; los mazos aleatorios, el sorteo y el informe de equilibrio los excluyen.
-- **Pendiente de la persona responsable:** confirmar esos valores y si Andorra debe cambiar su texto para decir «escenario de su dueño» (CAP19-F01-AC05).
-
+- **Pendiente (resuelto 2026-12-17):** confirmar esos valores y si Andorra debe cambiar su texto para decir «escenario de su dueño» (CAP19-F01-AC05).
+- Estado: cerrado (2026-12-17): la persona responsable acepta los valores como datos provisionales. El texto de Andorra no cambia.
 
 ## GAP-094: Barra de 4 pestañas y hueco «Próximamente»
 - Ref: CAP20-F02-AC01, CAP20-F02-AC03, GAP-092

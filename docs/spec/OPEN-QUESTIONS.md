@@ -367,7 +367,7 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
 ## OQ-026: Cómo se decide si el experimento se queda
-- **Contexto / ref:** objetivo de v0.5.
+- **Contexto / ref:** objetivo de v0.5 (desarrollado en v0.6, GAP-091).
 - **Defecto propuesto:** se queda si se cumplen las tres condiciones:
   1. con escenarios, el informe de equilibrio sigue dentro de los rangos de OQ-013;
   2. en al menos el 60 % de las partidas se juega algún escenario;
@@ -376,6 +376,7 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
   Si se queda, se escribe en el PRD como capacidad normal y se quita el interruptor; si no, se apaga y se retira en una versión posterior.
 - **Decisión:** el experimento se queda si se cumplen las tres condiciones: equilibrio dentro de los rangos de OQ-013 con escenarios, algún escenario jugado en al menos el 60 % de las partidas, y preferencia por jugar con escenarios tras al menos 10 partidas entre amigos.
 - **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
+- **Resultado (2026-12-17):** el experimento se queda. Con escenarios, quien empieza gana el 52,1 % y se juega algún escenario en el 72,8 % de las partidas; la persona responsable da por bueno que ElMillor quede en el 56,1 % y decide que los escenarios se quedan. CAP19 pasa a capacidad normal y el interruptor se retira (v0.6/20).
 
 ---
 

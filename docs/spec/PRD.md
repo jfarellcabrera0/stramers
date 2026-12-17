@@ -1,4 +1,4 @@
-# PRD: Stramers (v0.1 a v0.5)
+# PRD: Stramers (v0.1 a v0.6)
 
 ## Objetivo de v0.1
 
@@ -37,16 +37,20 @@ Que el juego se vea mejor en el teléfono, se entienda a la primera y sea cómod
 - **navegación nueva:** una pantalla de inicio con «Jugar» como protagonista, una cabecera común y una barra inferior de 5 pestañas;
 - **tutorial de iniciación:** una partida guiada que regala un sobre Normal al completarla.
 
-Las capacidades de v0.4 son CAP20, CAP21 y CAP22. En la interfaz, el menú principal pasa a llamarse «Inicio» (OQ-031). El experimento de escenarios pasa a v0.5 (OQ-029).
+Las capacidades de v0.4 son CAP20, CAP21 y CAP22. En la interfaz, el menú principal pasa a llamarse «Inicio» (OQ-031). El experimento de escenarios pasa a v0.5 (OQ-029) y se desarrolla en v0.6 (GAP-091).
 
-## Objetivo de v0.5 (experimento)
+## Objetivo de v0.6: «Noche de directo» y escenario compartido
 
 Comprobar si un **escenario compartido** hace el combate más divertido. Es la idea del prototipo de que un lugar se quede siempre en la partida, aparte de la mesa.
 - Es una zona única para los dos canales: quien juega un escenario echa el que hubiera, sea de quien sea.
 - Andorra pasa a ser un escenario y se añaden 4 nuevos.
 - Todo va detrás de un **interruptor**: apagado, el juego es exactamente v0.3.
 
-Al terminar se decide, con el informe de equilibrio y con partidas entre amigos, si se queda (y se fija en la spec), se cambia o se retira (OQ-026). Las capacidades de v0.5 son CAP19.
+Al terminar se decide, con el informe de equilibrio y con partidas entre amigos, si se queda (y se fija en la spec), se cambia o se retira (OQ-026). **Resultado (2026-12-17):** se queda. CAP19 es una capacidad normal y el interruptor se retira (v0.6/20).
+
+v0.6 añade además el rediseño «Noche de directo»: game feel, sobres por datos y su apertura, sonido, menú y partida para el móvil, ajustes de comodidad y paleta nueva (CAP23).
+
+Las capacidades de v0.6 son CAP19 y CAP23. El plan estaba como v0.5 y se desarrolló en v0.6 (GAP-091): las referencias a «v0.5» en OPEN-QUESTIONS se refieren a esta versión.
 
 ## Reglas de este documento
 - **Jerarquía:** `## CAPnn` (capacidad), luego `### CAPnn-Fnn` (feature), luego `CAPnn-Fnn-ACnn` (criterio de aceptación).
@@ -417,34 +421,57 @@ Dominios: CMB, PLT, TND, IDN. Origen: revisión de la persona responsable el 202
 
 ---
 
-# v0.5 (experimento)
+# v0.6
 
 ## CAP19: Escenario compartido
-Dominios: CMB, CAT, PLT. Origen: idea del prototipo de combate (un lugar que queda en la partida, aparte de la mesa) y decisión de la persona responsable el 2026-12-02 (variante B: escenario compartido; efecto según la carta; dura hasta que lo pisan; Andorra pasa a escenario).
+Dominios: CMB, CAT, PLT. Se queda tras el experimento (OQ-026, 2026-12-17). Origen: idea del prototipo de combate (un lugar que queda en la partida, aparte de la mesa) y decisión de la persona responsable el 2026-12-02 (variante B: escenario compartido; efecto según la carta; dura hasta que lo pisan; Andorra pasa a escenario).
 
 ### CAP19-F01: Reglas del escenario
-- **CAP19-F01-AC01:** Dado el experimento activado, entonces cada partida tiene una zona de escenario compartida por los dos canales, que empieza vacía y que los dos jugadores ven.
+- **CAP19-F01-AC01:** Dada cualquier partida, entonces tiene una zona de escenario compartida por los dos canales, que empieza vacía y que los dos jugadores ven.
 - **CAP19-F01-AC02:** Dado un escenario en la mano, cuando un jugador lo juega pagando su coste, entonces queda en la zona de escenario como suyo. Si ya había otro escenario, de cualquiera de los dos, el anterior se descarta.
 - **CAP19-F01-AC03:** Dado un escenario en juego, entonces no ocupa ningún hueco de la mesa, no ataca y no puede ser objetivo de ataques, daño, silencio ni destrucción.
 - **CAP19-F01-AC04:** Dado un escenario en juego, entonces permanece hasta que alguien juegue otro escenario.
 - **CAP19-F01-AC05:** Dado un escenario, entonces su texto dice si su efecto favorece solo a su dueño o es una regla para los dos canales, y el motor lo aplica exactamente así.
-- **CAP19-F01-AC06:** Dado el experimento desactivado, entonces el juego es igual que en v0.3: Andorra se juega en la mesa, los escenarios nuevos no son obtenibles y las partidas grabadas dan el mismo resultado.
-- **CAP19-F01-AC07:** Dada una partida entre amigos con el experimento activado, entonces el escenario funciona igual y cada jugador ve su dueño y su efecto.
+- **CAP19-F01-AC06:** (retirado en v0.6: el experimento se queda y el interruptor se quita, OQ-026) Dado el experimento desactivado, entonces el juego es igual que en v0.3: Andorra se juega en la mesa, los escenarios nuevos no son obtenibles y las partidas grabadas dan el mismo resultado.
+- **CAP19-F01-AC07:** Dada una partida entre amigos, entonces el escenario funciona igual y cada jugador ve su dueño y su efecto.
 
 ### CAP19-F02: Cartas de lugar
 - **CAP19-F02-AC01:** Dado el catálogo, entonces la categoría «Construcción» pasa a llamarse «Lugar», sin cambiar ningún slug.
-- **CAP19-F02-AC02:** Dado el experimento activado, entonces existen 5 escenarios de categoría «Lugar» (Andorra convertida y 4 nuevos, con los valores de OQ-022), obtenibles en sobres según su rareza y válidos en los mazos como cualquier otra carta.
-- **CAP19-F02-AC03:** Dado un mazo con escenarios, cuando se apaga el experimento, entonces el mazo sigue siendo válido: los escenarios nuevos que contenga se juegan como memes sin efecto hasta que se vuelva a encender, y el jugador ve un aviso en «Mis mazos».
+- **CAP19-F02-AC02:** Dado el catálogo, entonces existen 5 escenarios de categoría «Lugar» (Andorra convertida y 4 nuevos, con los valores de OQ-022), obtenibles en sobres según su rareza y válidos en los mazos como cualquier otra carta.
+- **CAP19-F02-AC03:** (retirado en v0.6: ya no hay interruptor, OQ-026) Dado un mazo con escenarios, cuando se apaga el experimento, entonces el mazo sigue siendo válido: los escenarios nuevos que contenga se juegan como memes sin efecto hasta que se vuelva a encender, y el jugador ve un aviso en «Mis mazos».
 
 ### CAP19-F03: Interfaz
 - **CAP19-F03-AC01:** Dado un escenario en juego, entonces se ve en el centro de la mesa, entre las dos mesas, con el color de su dueño y la indicación «tuyo» o «del rival». Al tocarlo se abre en grande. En pantallas de 600 px o menos no aparece desplazamiento horizontal.
 - **CAP19-F03-AC02:** Dado un escenario que echa a otro, entonces el cambio se anima, suena y el chat del directo reacciona.
 
 ### CAP19-F04: IA y medición
-- **CAP19-F04-AC01:** Dado el experimento activado, entonces la IA en sus tres dificultades sabe jugar escenarios y decide cuándo echar el del rival.
-- **CAP19-F04-AC02:** Dado el informe de equilibrio, cuando se ejecuta con y sin el experimento, entonces muestra para las dos versiones:
+- **CAP19-F04-AC01:** Dada cualquiera de las tres dificultades, entonces la IA sabe jugar escenarios y decide cuándo echar el del rival.
+- **CAP19-F04-AC02:** Dado el informe de equilibrio, cuando se ejecuta con y sin escenarios (opción del simulador), entonces muestra para las dos versiones:
   - la tasa de victorias de quien empieza y la de cada carta;
   - la duración media de la partida;
   - el porcentaje de partidas en que se juega algún escenario;
   - el número medio de veces que se echa un escenario por partida.
 
+## CAP23: Noche de directo
+Dominios: CMB, TND, PLT. Origen: diseño «Stramers · Rediseño de cartas», página «Rediseño total», pedido por la persona responsable el 2026-12-16 (GAP-090). Los criterios detallados están en las unidades `docs/plan/v0.6/01` a `10`, `17`, `18` y `19`.
+
+### CAP23-F01: Game feel
+- **CAP23-F01-AC01:** Dado un ataque, entonces tiene tres tiempos (anticipación de 80 ms, golpe con hit-stop de 70 ms y retroceso de 200 ms), números de daño y muerte en píxeles. Ninguna animación bloquea al jugador más de 250 ms y un toque la salta.
+- **CAP23-F01-AC02:** Dada una carta en la mano, entonces se ve si se puede jugar (borde lima si llegan los bits) y, al arrastrarla, se ilumina dónde se puede soltar.
+- **CAP23-F01-AC03:** Dada una carta que entra en juego o se revela en un sobre, entonces el efecto crece con su rareza (común, rara, épica, legendaria), con su sonido.
+- **CAP23-F01-AC04:** Dado «reducir movimiento» (del sistema o de los ajustes), entonces se quitan sacudidas, rayos y flotaciones, y los cambios de estado siguen igual de claros.
+
+### CAP23-F02: Sobres y expansiones
+- **CAP23-F02-AC01:** Dada una expansión, entonces su sobre se dibuja a partir de un archivo de datos (colores, emblema de 24×24, patrón y partículas), sin código propio.
+- **CAP23-F02-AC02:** Dado un sobre que se abre, entonces se agita, se rompe y revela las cartas una a una, y «Revelar todas» las enseña de golpe.
+- **CAP23-F02-AC03:** Dado un sobre regalado, entonces se guarda sin abrir hasta que el jugador lo abre; comprar un sobre lo sigue abriendo al momento.
+- **CAP23-F02-AC04:** Dada una expansión anunciada en sus datos como próxima, entonces aparece como «Próximamente» al final del carrusel y no se puede abrir.
+
+### CAP23-F03: Sonido, menú, partida móvil y ajustes
+- **CAP23-F03-AC01:** Dado el juego, entonces tiene efectos y música sintetizados en el navegador, con las músicas «lo-fi» y «sombría».
+- **CAP23-F03-AC02:** Dado el menú, entonces JUGAR es el botón principal y el carrusel muestra los sobres sin abrir con ABRIR SOBRE abajo.
+- **CAP23-F03-AC03:** Dada una partida en el móvil, entonces se juega tocando la carta y luego el hueco, una pulsación larga la abre entera, FIN DE TURNO mide al menos 160×64 px y cada objetivo al menos 84×116 px.
+- **CAP23-F03-AC04:** Dada la pantalla de ajustes, entonces tiene vibración, animaciones rápidas, reducir movimiento, sonido, mano izquierda y texto grande, y se guardan en el dispositivo.
+
+### CAP23-F04: Paleta y tipografía
+- **CAP23-F04-AC01:** Dada cualquier pantalla, entonces usa la paleta «Noche de directo» (suelo #150F33, acción lima #9BFF5B, neón magenta #FF4FD8) con contraste de al menos 4,5:1, Press Start 2P a 10 px como mínimo y VT323 a 18 px como mínimo.
