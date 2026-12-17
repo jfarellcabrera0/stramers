@@ -40,6 +40,8 @@
     --card-atk-bevel: #c45a1a;
     --card-hp: #d42a4a;
     --card-hp-bevel: #8f1630;
+    --card-silhouette: #0b0d18; /* carta que no se tiene */
+    --card-silhouette-mark: #8a90b0;
     --r-comun: #7a82a6;
     --r-rara: #4a9be8;
     --r-epica: #b56cff;

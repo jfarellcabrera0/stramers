@@ -38,12 +38,11 @@ const open = (card) => {
                 :key="card.slug"
                 type="button"
                 class="text-left"
-                :class="{ 'not-owned': !card.owned }"
                 :data-owned="card.owned"
                 :aria-label="card.owned ? card.name : `${card.name} (no la tienes)`"
                 @click="open(card)"
             >
-                <Card :card="card" />
+                <Card :card="card" :locked="!card.owned" />
             </button>
         </div>
 
@@ -54,10 +53,3 @@ const open = (card) => {
         <CardSheet v-if="opened" :card="opened" @close="opened = null" />
     </AppShell>
 </template>
-
-<style scoped>
-/* Cartas que el jugador no posee: atenuadas, como .unplayable del prototipo. */
-.not-owned {
-    filter: grayscale(0.7) brightness(0.7);
-}
-</style>

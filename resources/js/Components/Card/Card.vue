@@ -9,6 +9,8 @@ import { RARITY_LABEL, hasRivets, hasStats, highlightText } from './labels.js';
 const props = defineProps({
     card: { type: Object, required: true },
     large: { type: Boolean, default: false },
+    // Carta que no se tiene: silueta oscura con «?» (v0.6/26, GAP-095). Sin nombre ni texto.
+    locked: { type: Boolean, default: false },
 });
 
 // Precedencia (CAP02-F02-AC04, GAP-086): `image_url`, luego el retrato propio y, si no hay ninguno, el sprite de siempre.
@@ -19,8 +21,17 @@ const parts = computed(() => highlightText(props.card.text));
 
 <template>
     <div
+        v-if="locked"
+        class="pcard locked"
+        :class="[`rar-${card.rarity}`, { large }]"
+        :data-slug="card.slug"
+    >
+        <div class="pcard-art"><span class="pcard-mark" data-testid="silhouette">?</span></div>
+    </div>
+    <div
+        v-else
         class="pcard"
-        :class="[`cat-${card.category}`, `rar-${card.rarity}`, { large, token: card.is_token }]"
+        :class="[`cat-${card.category}`, `rar-${card.rarity}`, { large, locked, token: card.is_token }]"
         :data-slug="card.slug"
     >
         <div class="pcard-art">
@@ -51,6 +62,10 @@ const parts = computed(() => highlightText(props.card.text));
 </template>
 
 <style scoped>
+.pcard.locked { background: var(--card-silhouette); }
+.pcard.locked .pcard-art { align-items: center; background: var(--card-silhouette); }
+.pcard.locked { min-height: 0; }
+.pcard-mark { color: var(--card-silhouette-mark); font-family: 'Press Start 2P', monospace; font-size: 32px; }
 .pcard {
     --r: var(--r-comun);
     --g1: var(--g-streamer-1); --g2: var(--g-streamer-2); --g3: var(--g-streamer-3);
