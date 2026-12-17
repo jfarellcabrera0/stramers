@@ -1,5 +1,6 @@
 <script setup>
 import '../../../css/match.css';
+import '../../../css/match-design.css';
 import { computed, ref, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { getEcho } from '@/echo';
@@ -11,6 +12,7 @@ import { clock, usePresence } from '@/Game/ui/usePresence.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
 import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import MatchCard from '@/Components/Match/MatchCard.vue';
+import BitsGems from '@/Components/Match/BitsGems.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
 import StageTile from '@/Components/Match/StageTile.vue';
@@ -219,7 +221,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                         :channel="mine" mine :cards="st.cards" :arts="arts" :viewers="m.viewers.value[me]" :prev-viewers="m.ui.prevViewers[me]"
                         :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :selected-unit="selectedUnit"
                         :can-attack="m.canAttackUnit" :interactive="interactive" :drop="m.canDrop()"
-                        :drop-class="dropClass('board')" :ghost="ghost"
+                        :drop-class="dropClass('board')" :ghost="ghost" bits-in-dock
                     />
 
                     <div class="hand-wrap">
@@ -236,7 +238,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
 
                     <!-- Mano, fin de turno y bits juntos, al alcance del pulgar (GAP-090). -->
                     <div class="dock">
-                        <span class="dock-bits" aria-hidden="true"><PixelIcon name="bits" :size="16" />{{ mine.bits }}/{{ mine.maxBits }} bits</span>
+                        <BitsGems :bits="mine.bits" :max-bits="mine.maxBits" tut="bits" />
                         <button id="endTurn" class="btn primary" :class="{ pulse: m.noMoves() }" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button>
                     </div>
                 </section>
