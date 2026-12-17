@@ -40,7 +40,7 @@ describe('iconos pixelados únicos', () => {
     it('CAP21_F02_AC04 la mesa usa viewers y bits, y la cabecera usa monedas', () => {
         const channel = { index: 0, bits: 2, maxBits: 3, handCount: 1, deckCount: 5, fallen: [], hand: [], board: [], ai: false };
         const side = mount(ChannelSide, { props: { channel, cards: {}, viewers: 20, prevViewers: 20, canAttack: () => false, mine: true } });
-        const top = mount(TopBar, { props: { title: 'Inicio', coins: 5 } });
+        const top = mount(TopBar, { props: { title: 'Inicio', coins: 5 }, global: { mocks: { route: (n) => `/${n}` } } });
 
         expect(icons(side)).toEqual(expect.arrayContaining(['viewers', 'bits']));
         expect(icons(top)).toEqual(['coins']);

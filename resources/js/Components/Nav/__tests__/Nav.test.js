@@ -18,7 +18,7 @@ import { activeTab, TABS } from '../tabs.js';
 import TabBar from '../TabBar.vue';
 import TopBar from '../TopBar.vue';
 
-const urls = { menu: '/menu', 'collection.index': '/coleccion', 'shop.index': '/tienda', 'friends.index': '/amigos', more: '/mas' };
+const urls = { menu: '/menu', 'collection.index': '/coleccion', 'shop.index': '/tienda', 'decks.index': '/mazos', 'settings.index': '/ajustes' };
 const fakeRoute = (name) => urls[name] ?? `/${name}`;
 
 beforeEach(() => {
@@ -26,34 +26,34 @@ beforeEach(() => {
 });
 
 describe('CAP20-F02 barra inferior', () => {
-    it('CAP20_F02_AC01 tiene 5 pestañas: Inicio, Colección, Tienda, Amigos y Más', () => {
+    it('GAP094_TAB_AC01 la barra tiene Sobres, Colección, Mazos y Ajustes', () => {
         const wrapper = mount(TabBar, { props: { url: '/menu' }, global: { mocks: { route: fakeRoute } } });
 
-        expect(wrapper.findAll('[data-testid^=tab-]').map((t) => t.text())).toEqual(['Inicio', 'Colección', 'Tienda', 'Amigos', 'Más']);
-        expect(TABS).toHaveLength(5);
+        expect(wrapper.findAll('[data-testid^=tab-]').map((t) => t.text())).toEqual(['Sobres', 'Colección', 'Mazos', 'Ajustes']);
+        expect(TABS).toHaveLength(4);
     });
 
     it.each([
-        ['/menu', 'menu'],
+        ['/tienda', 'packs'],
+        ['/tienda?x=1', 'packs'],
         ['/coleccion', 'collection'],
-        ['/mazos', 'collection'],
-        ['/mazos/3/editar', 'collection'],
         ['/catalogo', 'collection'],
-        ['/tienda', 'shop'],
-        ['/amigos', 'friends'],
-        ['/mensajes/ana', 'friends'],
-        ['/mas', 'more'],
-        ['/logros', 'more'],
-        ['/jugadores/ana', 'more'],
-        ['/user/profile', 'more'],
-        ['/admin/cartas', 'more'],
-        ['/tienda?x=1', 'shop'],
+        ['/mazos', 'decks'],
+        ['/mazos/3/editar', 'decks'],
+        ['/ajustes', 'settings'],
+        ['/mas', 'settings'],
+        ['/amigos', 'settings'],
+        ['/mensajes/ana', 'settings'],
+        ['/logros', 'settings'],
+        ['/jugadores/ana', 'settings'],
+        ['/user/profile', 'settings'],
+        ['/admin/cartas', 'settings'],
     ])('CAP20_F02_AC01 la pestaña activa sale de la ruta: %s -> %s', (url, key) => {
         expect(activeTab(url)).toBe(key);
     });
 
     it('CAP20_F02_AC01 no confunde prefijos parecidos', () => {
-        expect(activeTab('/tiendas-falsas')).toBe('more');
+        expect(activeTab('/tiendas-falsas')).toBe('settings');
     });
 
     it('CAP20_F02_AC01 solo la pestaña activa está resaltada, marcada con aria-current', () => {
@@ -61,16 +61,17 @@ describe('CAP20-F02 barra inferior', () => {
         const active = wrapper.findAll('[aria-current=page]');
 
         expect(active).toHaveLength(1);
-        expect(active[0].attributes('data-testid')).toBe('tab-shop');
+        expect(active[0].attributes('data-testid')).toBe('tab-packs');
         expect(active[0].classes()).toContain('bg-panel-2');
-        expect(wrapper.get('[data-testid=tab-menu]').classes()).not.toContain('bg-panel-2');
+        expect(wrapper.get('[data-testid=tab-settings]').classes()).not.toContain('bg-panel-2');
     });
 
     it('CAP20_F02_AC01 cada pestaña mide al menos 44 px y la barra respeta la zona segura', () => {
         const wrapper = mount(TabBar, { props: { url: '/menu' }, global: { mocks: { route: fakeRoute } } });
 
         for (const tab of wrapper.findAll('[data-testid^=tab-]')) {
-            expect(tab.classes()).toContain('min-h-[56px]');
+            expect(tab.classes()).toContain('min-h-[64px]');
+            expect(tab.classes()).toContain('min-w-[88px]');
         }
         expect(wrapper.get('nav').classes()).toContain('safe-bottom');
         expect(readFileSync(resolve(__dirname, '../../../../css/app.css'), 'utf8')).toMatch(/\.safe-bottom\s*\{[^}]*env\(safe-area-inset-bottom\)/);
@@ -80,7 +81,7 @@ describe('CAP20-F02 barra inferior', () => {
 
 describe('CAP20-F03 cabecera común', () => {
     const bell = { props: ['unread'], template: '<span data-testid="bell">{{ unread }}</span>' };
-    const mountTop = (props = {}) => mount(TopBar, { props: { title: 'Tienda', coins: 120, unread: 3, ...props }, global: { stubs: { Bell: bell } } });
+    const mountTop = (props = {}) => mount(TopBar, { props: { title: 'Tienda', coins: 120, unread: 3, ...props }, global: { mocks: { route: fakeRoute }, stubs: { Bell: bell } } });
 
     it('CAP20_F03_AC01 muestra el título, el saldo de monedas y la campana con su contador', () => {
         const wrapper = mountTop();
@@ -89,6 +90,13 @@ describe('CAP20-F03 cabecera común', () => {
         expect(wrapper.get('[data-testid=top-coins]').text()).toContain('120');
         expect(wrapper.get('[data-testid=bell]').text()).toBe('3');
         expect(wrapper.get('header').classes()).toContain('fixed');
+    });
+
+    it('GAP094_TAB_AC01 el logo lleva al menú', () => {
+        globalThis.route = fakeRoute;
+        const wrapper = mountTop();
+
+        expect(wrapper.get('[data-testid=top-logo]').attributes('href')).toBe('/menu');
     });
 
     it('CAP20_F03_AC01 el título no es un h1 (el contenido de la página lleva el suyo)', () => {
