@@ -173,3 +173,42 @@ describe('UnitCard.vue (mesa, v0.4/10)', () => {
         for (const c of classes) expect(css, c).not.toMatch(new RegExp(`\\.${c}(?![\\w-])`));
     });
 });
+
+describe('Card.vue fondo vivo (v0.6/26, GAP-095)', () => {
+    const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
+
+    it('CAP23 Fondo vivo: una carta que se tiene lleva el fondo de su categoría y ningún filtro', () => {
+        const vue = read('resources/js/Components/Card/Card.vue');
+        const col = read('resources/js/Pages/Collection/Index.vue');
+        const w = draw(bySlug.grefg);
+
+        expect(w.classes()).toContain(`cat-${bySlug.grefg.category}`);
+        expect(w.classes()).not.toContain('locked');
+        expect(vue).toMatch(/\.pcard-art \{[^}]*radial-gradient\(circle at 50% 42%, var\(--g1\)/s);
+        expect(col).not.toMatch(/grayscale|brightness/);
+        expect(col).not.toContain('not-owned');
+    });
+
+    it('CAP23 Fondo vivo: la carta que no se tiene es una silueta oscura con «?» sin nombre ni texto', () => {
+        const c = bySlug.grefg;
+        const w = draw(c, { locked: true });
+
+        expect(w.classes()).toContain('locked');
+        expect(w.find('[data-testid="silhouette"]').text()).toBe('?');
+        expect(w.find('[data-testid="portrait"]').exists()).toBe(false);
+        expect(w.text()).not.toContain(c.name);
+        expect(w.text()).not.toContain(c.text);
+    });
+
+    it('CAP21_F01_AC01 Contraste: el «?» de la silueta tiene al menos 4,5:1 sobre su fondo', () => {
+        const css = read('resources/css/app.css');
+        const hex = (n) => css.match(new RegExp(`--${n}: (#[0-9a-fA-F]{6});`))[1];
+        const lum = (h) => {
+            const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const [a, b] = [lum(hex('card-silhouette-mark')), lum(hex('card-silhouette'))].sort((x, y) => y - x);
+
+        expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(4.5);
+    });
+});
