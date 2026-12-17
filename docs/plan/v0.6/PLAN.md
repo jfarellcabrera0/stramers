@@ -34,6 +34,7 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/32](32-resultado-de-partida.md) | Pantalla de resultado de partida: victoria o derrota con estadísticas y recompensas | M | CMB, PRG, PLT | — |
 | [v0.6/33](33-perfil-tarjeta.md) | Perfil como tarjeta de jugador: estadísticas, cartas favoritas e insignias | M | PRG, COL, PLT | 22 |
 | [v0.6/34](34-amigos-y-chat.md) | Amigos y chat como en el diseño: retar en un toque, respuestas rápidas y cartas compartidas | L | SOC, PLT | 22 |
+| [v0.6/35](35-conectar-musica-y-sonidos.md) | Conectar la música y los sonidos que ya existen: música de partida, interfaz, sobres y resultado | M | PLT, CMB, TND | — |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
