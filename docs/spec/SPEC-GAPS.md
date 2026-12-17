@@ -723,3 +723,10 @@ Formato:
 - **Defecto aplicado:** los 4 escenarios nuevos llevan daño 0 y vida 10 (como Andorra), y el campo `stage.scope` vive en `STAGE_CARDS` de `mechanics.js`, no en `cartas.json` (la tabla `cards` no tiene esa columna). Con el interruptor apagado se juegan como memes sin efecto; los mazos aleatorios, el sorteo y el informe de equilibrio los excluyen.
 - **Pendiente de la persona responsable:** confirmar esos valores y si Andorra debe cambiar su texto para decir «escenario de su dueño» (CAP19-F01-AC05).
 
+
+## GAP-094: Barra de 4 pestañas y hueco «Próximamente»
+- Ref: CAP20-F02-AC01, CAP20-F02-AC03, GAP-092
+- Detectado en: revisión del rediseño, 2026-12-17
+- Hueco: la persona responsable decidió (2026-12-17, en sesión) hacer la barra de 4 pestañas del diseño (Sobres, Colección, Mazos, Ajustes) y el hueco «Próximamente». La spec fija 5 pestañas (Inicio, Colección, Tienda, Amigos, Más) y no dice dónde van Inicio, Amigos ni lo que agrupa «Más».
+- Defecto aplicado: v0.6/18 lleva la Tienda a Sobres, «Mis mazos» a Mazos, y Amigos y lo de «Más» bajo Ajustes; Inicio se abre con el logo. v0.6/19 muestra «Próximamente» solo si hay una expansión con `estado: "proximamente"` en sus datos.
+- Estado: abierto (la persona responsable confirma el reparto antes de poner v0.6/18 en agent:todo; al fusionarla, PR de documentación sobre CAP20-F02-AC01 y AC03)
