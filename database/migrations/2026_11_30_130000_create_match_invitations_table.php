@@ -21,6 +21,11 @@ return new class extends Migration
 
     public function down(): void
     {
+        // v0.6/34: `messages.invitation_id` apunta a esta tabla; hay que soltarla antes (Postgres no deja borrar con dependientes).
+        if (Schema::hasColumn('messages', 'invitation_id')) {
+            Schema::table('messages', fn (Blueprint $table) => $table->dropConstrainedForeignId('invitation_id'));
+        }
+
         Schema::dropIfExists('match_invitations');
     }
 };

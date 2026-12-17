@@ -14,7 +14,7 @@ vi.mock('@inertiajs/vue3', () => ({
 import Index from '../Index.vue';
 
 describe('Friends/Index', () => {
-    it('CAP18_F01_AC01 «Invitar» envía POST a la ruta de invitar del amigo, sin datos del cliente', async () => {
+    it('CAP18_F01_AC01 «Retar» envía POST a la ruta de invitar del amigo, sin datos del cliente', async () => {
         const { router } = await import('@inertiajs/vue3');
         globalThis.route = (n, a) => `/${n}/${a ?? ''}`;
         const w = mount(Index, {
