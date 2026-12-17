@@ -41,6 +41,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Social (1 · Perfil) y SocialPC. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/social.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

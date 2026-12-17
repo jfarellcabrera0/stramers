@@ -40,6 +40,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Menú principal y Menú · móvil (1 · Inicio). Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/menu.png` `docs/design/rediseno/menu-movil.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.
