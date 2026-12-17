@@ -36,7 +36,6 @@ class FriendStageTest extends TestCase
     /** @return array{0: GameMatch, 1: User, 2: User} partida con el escenario activo, quien juega y quien espera */
     private function stagedFriendMatch(): array
     {
-        config(['stramers.experiments.stage' => true]);
         [$a, $b] = [$this->player(), $this->player()];
         $match = app(FriendMatchStarter::class)->start($a, $a->selectedDeck, $b, $b->selectedDeck, $this->invitationBetween($a, $b))->fresh();
         $this->assertTrue($match->state['experiments']['stage']);
