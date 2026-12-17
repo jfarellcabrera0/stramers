@@ -98,7 +98,7 @@ describe('Inicio', () => {
 
         expect(wrapper.get('[data-testid=play-card]').exists()).toBe(true);
         expect(wrapper.findAll('[data-testid^=difficulty-]')).toHaveLength(3);
-        expect(wrapper.get('[data-testid=entry-play]').text()).toBe('Jugar');
+        expect(wrapper.get('[data-testid=entry-play]').text()).toBe('Partida rápida');
         expect(wrapper.get('[data-testid=entry-friend]').text()).toBe('Jugar contra un amigo');
         expect(wrapper.get('[data-testid=entry-friend]').attributes('href')).toBe('/friends.index');
     });
@@ -184,5 +184,53 @@ describe('Menú nuevo (v0.6/07, GAP-090)', () => {
         expect(dock.find('[data-testid=entry-play]').exists()).toBe(true);
         expect(w.html()).not.toContain('overflow-x-scroll');
         expect(w.get('[data-testid=link-settings]').attributes('href')).toBe('/settings.index');
+    });
+});
+
+describe('Inicio como el diseño (v0.6/25, GAP-095)', () => {
+    const unopened = (n) => ({ count: n, byType: { normal: n }, packs: Array.from({ length: n }, (_, i) => ({ id: 10 + i, type: 'normal', name: 'Normal' })) });
+    const mountWith = (extra) => {
+        mountMenu(extra);
+        return mount(Menu, { global: { mocks: { route: fakeRoute }, stubs: { AppShell: Stub() } } });
+    };
+
+    it('CAP23_Cabecera se ve el logo en neón, el lema y el nick', () => {
+        const w = mountWith({});
+        const brand = w.get('[data-testid=brand]');
+        expect(brand.find('[data-testid=brand-logo]').exists()).toBe(true);
+        expect(brand.get('h1').text()).toBe('STRAMERS');
+        expect(brand.get('h1').classes().join(' ')).toContain('neon');
+        expect(brand.text()).toContain('El juego de cartas del directo');
+        expect(brand.get('[data-testid=brand-nick]').text()).toBe('ana');
+    });
+
+    it('CAP23_Sobre destacado: con sobres, el primero va destacado con foco, NUEVO y contador', () => {
+        const w = mountWith({ unopenedPacks: unopened(3) });
+        expect(w.get('[data-testid=featured-spotlight]').exists()).toBe(true);
+        expect(w.get('[data-testid=featured-pack]').exists()).toBe(true);
+        expect(w.get('[data-testid=pack-new]').text()).toBe('NUEVO');
+        expect(w.get('[data-testid=featured-count]').text()).toContain('3');
+    });
+
+    it('CAP23_Sobre destacado: sin sobres no aparece', () => {
+        const w = mountWith({ unopenedPacks: unopened(0) });
+        expect(w.find('[data-testid=featured-spotlight]').exists()).toBe(false);
+        expect(w.find('[data-testid=featured-pack]').exists()).toBe(false);
+    });
+
+    it('CAP23_JUGAR mide al menos 358×76 px y dice «Partida rápida»', () => {
+        const w = mountWith({});
+        const play = w.get('[data-testid=entry-play]');
+        expect(play.text()).toBe('Partida rápida');
+        const cls = play.classes().join(' ');
+        expect(cls).toContain('min-h-[76px]');
+        expect(cls).toContain('min-w-[min(358px,100%)]');
+    });
+
+    it('CAP23_Sin desplazamiento horizontal: nada fuerza un ancho mayor que 360 px', () => {
+        const w = mountWith({ unopenedPacks: unopened(2) });
+        expect(w.html()).not.toMatch(/overflow-x-(scroll|auto)/);
+        expect(w.html()).not.toMatch(/(?<![-\w])w-\[(3[6-9]\d|[4-9]\d\d)px\]/);
+        expect(w.get('[data-testid=home-layout]').classes().join(' ')).toContain('min-w-0');
     });
 });

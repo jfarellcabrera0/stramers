@@ -7,6 +7,7 @@ import PlayerSummary from '@/Components/Home/PlayerSummary.vue';
 import TutorialCard from '@/Components/Home/TutorialCard.vue';
 import PlayCard from '@/Components/Home/PlayCard.vue';
 import HomeLinks from '@/Components/Home/HomeLinks.vue';
+import HomeHeader from '@/Components/Home/HomeHeader.vue';
 import FeaturedPack from '@/Components/Home/FeaturedPack.vue';
 import PacksView from '@/Components/Home/PacksView.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
@@ -63,33 +64,36 @@ const closeReveal = () => {
         <PacksView v-if="view === 'packs'" :packs="packs" :busy="opening || result !== null" @open="openPack" @back="view = 'home'" />
 
         <template v-else>
-            <header class="mb-4 text-center" data-testid="brand">
-                <h1 class="font-display uppercase text-[22px] tracking-widest text-text">STRAMERS</h1>
-                <p class="mt-1 text-muted">Colecciona streamers y gana el directo</p>
-            </header>
+            <div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" data-testid="home-layout">
+                <div class="grid min-w-0 content-start gap-3 lg:order-1">
+                    <HomeHeader :nick="page.props.auth.user.nick" />
 
-            <PlayerSummary class="mb-3" :nick="page.props.auth.user.nick" :coins="page.props.coins" :selected-deck="page.props.selectedDeck" :record="page.props.record" :progress="progress" />
+                    <PlayerSummary :nick="page.props.auth.user.nick" :coins="page.props.coins" :selected-deck="page.props.selectedDeck" :record="page.props.record" :progress="progress" />
 
-            <Panel v-if="warning" class="mb-3" data-testid="warning">
-                <p class="text-live">{{ warning }}</p>
-            </Panel>
+                    <Panel v-if="warning" data-testid="warning">
+                        <p class="text-live">{{ warning }}</p>
+                    </Panel>
 
-            <!-- Solo a quien no ha completado ni saltado el tutorial (CAP22-F01-AC01). -->
-            <TutorialCard v-if="page.props.tutorialOffer" class="mb-3" :start-href="route('tutorial.store')" :skip-href="route('tutorial.skip')" />
+                    <!-- Solo a quien no ha completado ni saltado el tutorial (CAP22-F01-AC01). -->
+                    <TutorialCard v-if="page.props.tutorialOffer" :start-href="route('tutorial.store')" :skip-href="route('tutorial.skip')" />
 
-            <FeaturedPack v-if="packs.length" class="mb-4" :pack="packs[0]" :disabled="opening || result !== null" @open="openPack" />
+                    <HomeLinks
+                        :unopened="unopened"
+                        :collection-href="route('collection.index')"
+                        :decks-href="route('decks.index')"
+                        :settings-href="route('settings.index')"
+                        @packs="view = 'packs'"
+                    />
+                </div>
 
-            <HomeLinks
-                class="mb-4"
-                :unopened="unopened"
-                :collection-href="route('collection.index')"
-                :decks-href="route('decks.index')"
-                :settings-href="route('settings.index')"
-                @packs="view = 'packs'"
-            />
+                <!-- En escritorio los sobres quedan a la derecha de la lista de secciones (v0.6/25). -->
+                <div v-if="packs.length" class="min-w-0 lg:order-2 lg:self-center">
+                    <FeaturedPack :pack="packs[0]" :count="unopened" :disabled="opening || result !== null" @open="openPack" />
+                </div>
+            </div>
 
             <!-- En móvil JUGAR queda pegado justo sobre la barra de 5 pestañas (tercio inferior). -->
-            <div class="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10" data-testid="play-dock">
+            <div class="sticky mt-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-10" data-testid="play-dock">
                 <PlayCard
                     :has-deck="!!page.props.selectedDeck"
                     :current-match="currentMatch"
