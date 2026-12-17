@@ -12,7 +12,7 @@ use App\Models\User;
  */
 class Progression
 {
-    public function __construct(private readonly Wallet $wallet) {}
+    public function __construct(private readonly Wallet $wallet, private readonly PackGifts $packs) {}
 
     /**
      * Da la recompensa de una partida recién terminada por el servidor y guarda `reward_coins`.
@@ -27,14 +27,33 @@ class Progression
      *
      * Y, si esa XP cruza uno o varios niveles, abona la recompensa de CADA nivel nuevo (CAP13-F01-AC03, OQ-014, GAP-027).
      *
-     * @return array{coins: int, dailyCapReached: bool, xp: int, levelUp: array{from: int, level: int, levels: list<int>, coins: int}|null}
+     * @return array{coins: int, dailyCapReached: bool, pack: string|null, xp: int, levelUp: array{from: int, level: int, levels: list<int>, coins: int}|null}
      */
     public function rewardMatch(GameMatch $match): array
     {
         $user = User::query()->whereKey($match->user_id)->lockForUpdate()->firstOrFail();
         [$xp, $levelUp] = $this->awardXp($user, $match);
 
-        return ['xp' => $xp, 'levelUp' => $levelUp] + $this->rewardCoins($user, $match);
+        $rewardCoins = $this->rewardCoins($user, $match);
+        $rewardCoins['pack'] = $this->rewardPack($user, $match);
+
+        return ['xp' => $xp, 'levelUp' => $levelUp] + $rewardCoins;
+    }
+
+    /**
+     * Sobre sin abrir de una victoria válida (GAP-095), idempotente por partida. Va por `PackGifts`; no depende del tope diario de monedas.
+     *
+     * @return string|null tipo del sobre ganado (`normal`…), o null si no hay
+     */
+    private function rewardPack(User $user, GameMatch $match): ?string
+    {
+        $type = (string) config('stramers.rewards.won_pack.type', 'normal');
+        $count = (int) config('stramers.rewards.won_pack.count', 0);
+        if ($match->result !== 'win' || $count < 1) {
+            return null;
+        }
+
+        return $this->packs->grant($user, $type, "match_win:{$match->id}", $count) > 0 ? $type : null;
     }
 
     /** XP de un resultado (`win`, `draw` o `lose`) a una dificultad: la base por el multiplicador, hacia abajo. */

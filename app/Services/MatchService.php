@@ -223,7 +223,7 @@ class MatchService
                     $response['achievements'] = $this->matchAchievements->evaluate(User::findOrFail($match->user_id), GameMatch::findOrFail($match->id));
                     $response['xp'] = $reward['xp'];
                     $response['levelUp'] = $reward['levelUp'];
-                    $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached']];
+                    $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached'], 'pack' => $reward['pack']];
                     // Pantalla de resultado (CAP23, GAP-095): cifras de la partida y barra de nivel con la XP ya sumada.
                     $stats = $values['stats'] === null ? [] : (json_decode($values['stats'], true) ?? []);
                     $response['summary'] = [

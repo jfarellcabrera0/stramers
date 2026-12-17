@@ -64,6 +64,8 @@ return [
         'coins' => ['easy' => 50, 'normal' => 100, 'hard' => 200],
         'daily_cap' => 5,
         'timezone' => 'Europe/Madrid',
+        // Sobre sin abrir por cada victoria válida (GAP-095, cifras provisionales). Sin tope diario. `count` 0 = ninguno.
+        'won_pack' => ['type' => 'normal', 'count' => 1],
     ],
 
     /*
