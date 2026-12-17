@@ -37,7 +37,7 @@ const openPack = async (pack) => {
     error.value = '';
     try {
         const { data } = await window.axios.post(route('packs.open', pack.id));
-        result.value = { id: Date.now(), pack: pack.name, cards: data.cards, balance: data.balance };
+        result.value = { id: Date.now(), packId: pack.id, pack: pack.name, cards: data.cards, balance: data.balance };
     } catch (e) {
         result.value = null;
         error.value = e.response?.data?.error === 'empty_pool' ? 'Ahora mismo no hay cartas para este sobre.' : 'No se ha podido abrir el sobre.';
@@ -47,6 +47,16 @@ const openPack = async (pack) => {
     }
 };
 
+// Tras abrir uno, los que quedan sin abrir (v0.6/28): «ABRIR OTRO SOBRE (te quedan n)» y «A LA COLECCIÓN».
+const remaining = computed(() => (result.value ? Math.max(0, unopened.value - 1) : 0));
+const openAnother = () => {
+    const next = packs.value.find((p) => p.id !== result.value?.packId);
+    result.value = null;
+    refresh();
+    if (next) openPack(next);
+};
+const toCollection = () => router.visit(route('collection.index'));
+
 const closeReveal = () => {
     result.value = null;
     refresh();
@@ -55,7 +65,7 @@ const closeReveal = () => {
 
 <template>
     <AppShell title="Inicio">
-        <PackReveal v-if="result" :key="result.id" :pack="result.pack" :cards="result.cards" :balance="result.balance" @close="closeReveal" />
+        <PackReveal v-if="result" :key="result.id" :pack="result.pack" :cards="result.cards" :balance="result.balance" :can-open-another="remaining > 0" :remaining="remaining" @again="openAnother" @collection="toCollection" @close="closeReveal" />
 
         <Panel v-if="error" class="mb-3" data-testid="error">
             <p class="text-live">{{ error }}</p>
