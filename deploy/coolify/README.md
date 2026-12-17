@@ -18,3 +18,15 @@ Hacen falta en GitHub el secreto `COOLIFY_TOKEN` (permisos Read + Deploy) y la v
 
 ## Vuelta atrás
 Despliega de nuevo el commit anterior: en Coolify (aplicación > Git) fija el commit, o revierte el merge en `main` y deja que corra la pipeline.
+
+## Paso desde el servicio manual
+En Coolify puede convivir un **servicio** `stramers` creado a mano (imagen fija, sin `predeploy-backup` ni `migrate`) con la **aplicación** `stramers-app` que despliega esta pipeline. Los dos montan `/srv/apps/stramers/pgdata` y usan el mismo `tunnel.env`: **nunca deben estar en marcha a la vez**, porque dos PostgreSQL sobre el mismo directorio de datos pueden corromperlo.
+
+Para pasar de uno a otro:
+1. Comprueba que hay una copia reciente en `/srv/apps/stramers/backups` y guarda otra fuera del servidor.
+2. Para el servicio `stramers` y su túnel `stramers-tunnel` en Coolify y confirma con `docker ps` que no queda ningún contenedor de `postgres`, `backup` ni `cloudflared` suyo.
+3. Despliega `stramers-app` (Actions > Despliegue o desde Coolify) y revisa los logs de `predeploy-backup` y `migrate`.
+4. Si falla, para `stramers-app` antes de volver a arrancar el servicio.
+5. Con `stramers-app` estable, borra el servicio y el túnel antiguos para que no se puedan arrancar por error.
+
+En la aplicación, el puerto expuesto (`ports_exposes`) no se usa porque no hay dominio, pero si se pone, que sea 80 (el de `web`).
