@@ -69,3 +69,4 @@ Términos canónicos de Stramers:
 | Solicitud de amistad | `FriendRequest` | Petición pendiente de amistad, que se acepta o se rechaza. | invitación |
 | Mensaje | `Message` | Texto privado entre dos amigos. | chat, DM (en la interfaz), whisper |
 | Notificación | `Notification` | Aviso dentro del juego (solicitud de amistad, mensaje nuevo). | alerta (en código), noti |
+| Cosmético | `Cosmetic` | Reverso de carta, marco de perfil o avatar que se compra con monedas o se desbloquea por nivel. No da ventaja en partida. | skin, aspecto |

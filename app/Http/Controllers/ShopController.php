@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\PackType;
 use App\Exceptions\EmptyPool;
 use App\Exceptions\InsufficientCoins;
+use App\Services\Cosmetics;
 use App\Services\PackOpener;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,11 +14,12 @@ use Inertia\Response;
 
 class ShopController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, Cosmetics $cosmetics): Response
     {
         $coins = $request->user()->fresh()->coins;
 
         return Inertia::render('Shop/Index', [
+            'cosmetics' => $cosmetics->catalog($request->user()->fresh()),
             'packs' => collect(PackType::cases())->map(fn (PackType $pack) => [
                 'type' => $pack->value,
                 'name' => $pack->label(),

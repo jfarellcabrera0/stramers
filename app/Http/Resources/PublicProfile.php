@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Card;
 use App\Models\User;
 use App\Services\Achievements;
+use App\Services\Cosmetics;
 use App\Services\DifficultyRecord;
 use App\Services\FavoriteCards;
 use App\Services\FriendMatchHistory;
@@ -26,6 +27,7 @@ class PublicProfile
         private readonly Progression $progression,
         private readonly PlayerStats $stats,
         private readonly FavoriteCards $favorites,
+        private readonly Cosmetics $cosmetics,
     ) {}
 
     /** @return array<string, mixed> */
@@ -61,6 +63,8 @@ class PublicProfile
             'level_ratio' => $this->progression->progressFor($xp)['ratio'],
             'stats' => $this->stats->for($player),
             'favorites' => $this->favorites->for($player),
+            // Reverso, marco y avatar equipados (v0.6/46): solo cosmética.
+            'equipped' => $this->cosmetics->equipped($player),
             'badges' => $badges,
             // Para elegir favoritas: solo quien mira su propio perfil recibe sus cartas.
             'owned_cards' => $own ? $player->cards()->where('cards.is_token', false)->get()->map->toCatalogArray()->all() : [],
