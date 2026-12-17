@@ -137,15 +137,6 @@ return [
         ],
     ],
 
-    /*
-    | Experimentos (v0.5, OQ-023): interruptores globales. Se leen al crear la partida y se quedan en su estado.
-    | `stage`: escenario compartido (CAP19). Apagado, el juego es igual que en v0.3.
-    */
-
-    'experiments' => [
-        'stage' => (bool) env('STRAMERS_ESCENARIOS', false),
-    ],
-
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],

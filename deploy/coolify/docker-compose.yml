@@ -16,8 +16,6 @@ x-app: &app
   # alias «postgres». Se fuerza el alias propio, que tiene prioridad sobre el DB_HOST de app.env.
   environment:
     DB_HOST: stramers-postgres
-    # Interruptor de los escenarios (CAP19): variable del servicio en Coolify; la pipeline la añade también al compose vivo.
-    STRAMERS_ESCENARIOS: ${STRAMERS_ESCENARIOS:-false}
   depends_on:
     postgres:
       condition: service_healthy

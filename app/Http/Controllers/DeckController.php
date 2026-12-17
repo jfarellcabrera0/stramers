@@ -18,16 +18,12 @@ class DeckController extends Controller
 {
     public function index(Request $request): Response
     {
-        // Con el experimento apagado, los escenarios nuevos se juegan como memes sin efecto: el mazo avisa (CAP19-F02-AC03).
-        $stageOff = ! config('stramers.experiments.stage');
         $decks = $request->user()->decks()->withCount('cards')
-            ->withExists(['cards as has_stage' => fn ($query) => $query->stageOnly()])
             ->orderBy('id')->get()
             ->map(fn ($deck) => [
                 'id' => $deck->id,
                 'name' => $deck->name,
                 'cards_count' => $deck->cards_count,
-                'stage_warning' => $stageOff && (bool) $deck->has_stage,
             ]);
 
         return Inertia::render('Decks/Index', [

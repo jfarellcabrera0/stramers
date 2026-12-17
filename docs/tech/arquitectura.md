@@ -189,17 +189,17 @@ deploy/
 
 ## v0.5: escenario compartido (experimento)
 
-Implementa CAP19. Todo va detrás de `config('stramers.experiments.stage')` (`STRAMERS_ESCENARIOS`, OQ-023).
+Implementa CAP19. El experimento se queda (OQ-026): las partidas nuevas llevan siempre escenario y no hay interruptor de configuración.
 
 - **Datos:**
   - la categoría `construccion` pasa a `lugar` con una migración de datos (los slugs no cambian);
   - los escenarios nuevos van en `database/data/cartas.json` con `category: "lugar"` y un campo nuevo `stage: { scope: "owner" | "both" }`;
-  - con el interruptor apagado, `obtainable` se fuerza a falso para los lugares que no son Andorra (a nivel de consulta del sorteo, sin tocar los datos).
+  - los escenarios salen en los sobres y valen en los mazos sin configuración.
 - **Motor:**
   - `state.stage = { slug, owner } | null`, fuera de los canales, para que `viewFor` lo muestre a los dos tal cual (no es información oculta);
-  - jugar un lugar con el experimento activo es una acción `play` sin objetivo que sustituye `state.stage` y emite `stageSet { slug, owner, replaced }`;
+  - jugar un lugar en una partida con escenarios es una acción `play` sin objetivo que sustituye `state.stage` y emite `stageSet { slug, owner, replaced }`;
   - los efectos se enganchan donde ya existen: el inicio de turno (Andorra, Colaboración con gran marca y La caída de los influencers), el daño de un ataque entre creadores (La Velada del Año) y el momento de jugar un meme (Reddit, con un contador por turno en el estado);
-  - `createMatch({ ..., experiments: { stage: true } })`. El interruptor viaja en el estado, así que una partida empezada con un valor lo mantiene aunque se cambie la configuración a mitad de partida.
+  - `MatchEngine` crea siempre las partidas con `experiments: { stage: true }`. El motor JS conserva `experiments.stage` como parámetro interno: lo mantienen las partidas guardadas que se crearon sin escenarios y lo usa el simulador (`--stage on|off`).
 - **IA:** un escenario puntúa por su efecto esperado para la IA; echar el del rival suma el valor que le quita. Normal, Fácil y Difícil usan la misma valoración (GAP-024).
 - **Interfaz:** una ficha de escenario entre las dos mesas, en la franja del turno, que abre la hoja de carta al tocarla.
 - **Informe de equilibrio:** `npm run sim:report -- --stage on|off` añade las métricas de CAP19-F04-AC02.

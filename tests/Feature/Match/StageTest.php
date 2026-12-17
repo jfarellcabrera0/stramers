@@ -21,19 +21,25 @@ class StageTest extends TestCase
         $this->seed(CardSeeder::class);
     }
 
-    private function playAndorra(User $user, bool $stage)
+    private function playAndorra(User $user, bool $stage = true)
     {
-        config(['stramers.experiments.stage' => $stage]);
         $match = $this->start($user);
-        $this->assertSame($stage, $match->state['experiments']['stage']);
+        $this->assertTrue($match->state['experiments']['stage']);
+        if (! $stage) {
+            // Partida guardada, creada antes de que los escenarios se quedaran.
+            $state = $match->state;
+            $state['experiments']['stage'] = false;
+            $match->state = $state;
+            $match->save();
+            $match = $match->fresh();
+        }
         $match = $this->setUpTable($match, ['andorra'], 5);
 
         return [$match, $this->act($user, $match, $match->seq + 1, ['type' => 'play', 'handIndex' => 0, 'targets' => []])];
     }
 
-    public function test_ca_p19_f01_a_c01_zona_de_escenario_vacia_y_visible_para_los_dos(): void
+    public function test_CAP19_F01_AC01_toda_partida_nueva_tiene_escenario_sin_configuracion(): void
     {
-        config(['stramers.experiments.stage' => true]);
         $match = $this->start($this->player());
 
         $this->assertNull($match->state['stage']);
@@ -71,7 +77,7 @@ class StageTest extends TestCase
         $this->assertSame([], $match->fresh()->state['channels'][1]['board']);
     }
 
-    public function test_ca_p19_f01_a_c06_con_el_interruptor_apagado_andorra_va_a_la_mesa(): void
+    public function test_partidas_guardadas_sin_escenarios_terminan_como_empezaron(): void
     {
         [$match, $response] = $this->playAndorra($this->player(), false);
 
