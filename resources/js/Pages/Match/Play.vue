@@ -48,6 +48,8 @@ const props = defineProps({
     xp: { type: Number, default: null }, // XP ganada si la partida ya terminó (CAP13-F01-AC01)
     levelUp: { type: Object, default: null }, // niveles cruzados con la partida si ya terminó (CAP13-F01-AC03)
     achievements: { type: Array, default: () => [] }, // logros desbloqueados con la partida si ya terminó (CAP14-F01-AC05)
+    summary: { type: Object, default: null }, // cifras de la partida si ya terminó (CAP23, v0.6/32)
+    progress: { type: Object, default: null }, // barra de nivel si ya terminó
     arts: { type: Object, default: () => ({}) },
 });
 
@@ -124,6 +126,7 @@ const stage = computed(() => st.value.stage ?? null);
 const stageCard = computed(() => (stage.value ? st.value.cards[stage.value.slug] : null));
 const peekStage = ref(false);
 
+const topCardName = computed(() => (m.summary.value?.topDamageSource ? st.value.cards[m.summary.value.topDamageSource]?.name ?? null : null));
 const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
 // Revancha (CAP18-F03-AC03, GAP-060): el servidor decide a quién invita; aquí solo se pide y se muestra el motivo si no se pudo.
 const rematch = ref({ busy: false, error: '' });
@@ -272,7 +275,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
 
         <Coachmark v-if="coach" :highlight="coach.highlight" :text="coach.text" :next="coach.next" @next="introSeen++" />
         <TutorialDone v-if="m.tutorial.value?.done" :pack="m.tutorialPack.value" @back="back" />
-        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :friend="friend" :rival-nick="rivalNick" :rival-deleted="rivalDeleted" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
+        <EndOverlay v-if="st.over" :result="st.over" :reason="st.overReason" :reward="m.reward.value" :xp="m.xp.value" :level-up="m.levelUp.value" :achievements="m.achievements.value" :summary="m.summary.value" :progress="m.progress.value" :rival-viewers="Math.max(0, rival.viewers)" :top-card-name="topCardName" :friend="friend" :rival-nick="rivalNick" :rival-deleted="rivalDeleted" :busy="rematch.busy" :error="rematch.error" @again="again" @rematch="askRematch" @back="back" />
         <InvitationNotice v-if="friend && st.over" />
         <div id="fxLayer" ref="layer" aria-hidden="true"></div>
     </div>

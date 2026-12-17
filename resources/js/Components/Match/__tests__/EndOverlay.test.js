@@ -110,4 +110,48 @@ describe('fin de la partida', () => {
         expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).find('[data-testid=rematch-unavailable]').exists()).toBe(false);
         expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).get('[data-testid=end-rival]').attributes('style')).toBeUndefined();
     });
+
+    it('CAP23_F01_AC01 cifras: muestra turnos, daño y cartas jugadas', () => {
+        const wrapper = show({ result: 'win', summary: { turns: 7, damage: 22, cardsPlayed: 9, topDamageSource: null } });
+
+        expect(wrapper.findAll('[data-testid=end-stats] li').map((li) => li.text())).toEqual(['7 turnos', '22 daño', '9 cartas jugadas']);
+        expect(show({ result: 'win' }).find('[data-testid=end-stats]').exists()).toBe(false);
+    });
+
+    it('CAP23_F01_AC02 recompensas: monedas, XP y barra de nivel', () => {
+        const wrapper = show({ result: 'win', xp: 45, reward: { coins: 100, dailyCapReached: false }, progress: { level: 2, into: 50, needed: 200, ratio: 0.25, max: false } });
+
+        expect(wrapper.get('[data-testid=reward-coins]').text()).toBe('+100 monedas');
+        expect(wrapper.get('[data-testid=reward-xp]').text()).toBe('+45 XP');
+        expect(wrapper.get('[data-testid=end-level]').text()).toContain('Nivel 2');
+        expect(wrapper.get('[data-testid=end-level-xp]').text()).toBe('50/200 XP');
+        expect(wrapper.get('[role=progressbar]').attributes('aria-valuenow')).toBe('25');
+    });
+
+    it('CAP23_F01_AC03 la derrota es amable y dice qué carta hizo más daño', () => {
+        const wrapper = show({ result: 'lose', rivalViewers: 3, topCardName: 'Xokas' });
+
+        expect(wrapper.get('[data-testid=end-message]').text()).toBe('Casi. Al rival le quedaban 3 viewers.');
+        expect(wrapper.get('[data-testid=end-top-damage]').text()).toBe('La carta que más daño te hizo: Xokas');
+        expect(show({ result: 'win', topCardName: 'Xokas' }).find('[data-testid=end-top-damage]').exists()).toBe(false);
+    });
+
+    it('CAP23_F01_AC04 otra partida: «Otra partida» avisa para repetir mazo y dificultad', async () => {
+        const wrapper = show({ result: 'lose' });
+
+        await wrapper.get('[data-testid=again]').trigger('click');
+        expect(wrapper.emitted('again')).toHaveLength(1);
+    });
+
+    it('CAP23_F01_AC05 movimiento reducido: sin rebote ni brillo', () => {
+        const original = window.matchMedia;
+        try {
+            window.matchMedia = () => ({ matches: true });
+            expect(show({ result: 'win' }).get('[data-testid=end-box]').classes()).not.toContain('res-fx');
+            window.matchMedia = () => ({ matches: false });
+            expect(show({ result: 'win' }).get('[data-testid=end-box]').classes()).toContain('res-fx');
+        } finally {
+            window.matchMedia = original;
+        }
+    });
 });

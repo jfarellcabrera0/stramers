@@ -51,6 +51,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const tutorialPack = ref(initial.tutorialPack ?? null); // sobre Normal gratis, solo en la respuesta que cierra el tutorial la primera vez (CAP22-F01-AC04)
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
+    const summary = ref(initial.summary ?? null); // cifras de la partida (CAP23, v0.6/32)
+    const progress = ref(initial.progress ?? null); // barra de nivel con la XP ya sumada
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
 
     // Cuenta atrás del tiempo de turno (CAP18-F02-AC04): solo muestra el plazo del servidor; un aviso perdido lo recoge la consulta de respaldo.
@@ -113,6 +115,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         if (response.reward) reward.value = response.reward;
         if (response.xp != null) xp.value = response.xp;
         if (response.levelUp) levelUp.value = response.levelUp;
+        if (response.summary) summary.value = response.summary;
+        if (response.progress) progress.value = response.progress;
         if (response.achievements?.length) achievements.value = response.achievements;
         ui.sel = null;
         if (response.view.over) ui.peek = null;
@@ -238,7 +242,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound, skipAnimation,
+        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, summary, progress, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound, skipAnimation,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canDrop: input.canDrop, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, onPointerUp: input.onPointerUp, onPointerCancel: input.onPointerCancel, cancelPress: input.cancelPress,
