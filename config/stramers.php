@@ -11,6 +11,20 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Código de amigo
+    |--------------------------------------------------------------------------
+    |
+    | Prefijo y caracteres del código de amigo (GAP-095). Cifras provisionales del diseño.
+    |
+    */
+
+    'friend_code' => [
+        'prefix' => 'ST-',
+        'length' => 4,
+    ],
+
     'starting_coins' => (int) env('STRAMERS_STARTING_COINS', 2000),
 
     /*

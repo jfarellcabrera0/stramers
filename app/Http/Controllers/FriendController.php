@@ -19,12 +19,16 @@ class FriendController extends Controller
         return Inertia::render('Friends/Index', [
             'friends' => $friends->friendsOf($request->user()),
             'pending' => $friends->pendingFor($request->user()),
+            'friendCode' => $request->user()->friend_code,
         ]);
     }
 
     public function storeRequest(StoreFriendRequestRequest $request, Friends $friends): RedirectResponse
     {
-        $friends->request($request->user(), $request->validated('nick'));
+        $code = $request->validated('code');
+        $code !== null && $code !== ''
+            ? $friends->requestByCode($request->user(), $code)
+            : $friends->request($request->user(), (string) $request->validated('nick'));
 
         return redirect()->route('friends.index')->with('status', 'Solicitud enviada');
     }
