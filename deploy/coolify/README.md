@@ -3,9 +3,9 @@
 Sustituye al k3s de casa (`deploy/k8s`, que sigue en el repo como referencia). Coolify (https://infra.forgelabs.digital) clona este repo con una _deploy key_ de solo lectura, compila `deploy/Dockerfile` en el servidor (ARM64) y levanta `docker-compose.yml`: `web`, `worker`, `scheduler`, `reverb`, `postgres`, `backup` y `cloudflared`. El tráfico sigue entrando por el túnel de Cloudflare (y Cloudflare Access); no hay puertos publicados.
 
 ## Pipeline
-`CI` (pruebas) → si termina en verde sobre `main`, el flujo `Despliegue` pide el despliegue a Coolify por su API y espera el resultado. También se puede lanzar a mano (Actions > Despliegue > Run workflow).
+Producción es el **servicio** `stramers` de Coolify (no la aplicación `stramers-app`, que queda parada y puede borrarse). `CI` en verde sobre `main` → `Imagen` publica `ghcr.io/jfarellcabrera0/stramers:<commit>` para amd64 y arm64 → `Despliegue` cambia la imagen de `web`, `worker`, `scheduler`, `reverb` y `migrate` en el compose del servicio y lo reinicia. `migrate` aplica las migraciones y el resto solo arranca si terminan bien. Si el servicio no arranca con la imagen nueva, el flujo restaura el compose anterior. También se puede lanzar a mano (Actions > Despliegue > Run workflow, con un commit cuya imagen ya esté publicada).
 
-Hacen falta en GitHub el secreto `COOLIFY_TOKEN` (permisos Read + Deploy) y la variable `COOLIFY_URL`. `COOLIFY_APP_UUID` es opcional: por defecto se usa el de la aplicación de producción.
+Hacen falta en GitHub el secreto `COOLIFY_TOKEN` (permisos Read + Write + Deploy: el flujo cambia el compose del servicio) y la variable `COOLIFY_URL`. `COOLIFY_SERVICE_UUID` es opcional: por defecto se usa el del servicio de producción. El paquete de GHCR es público, así que el servidor descarga la imagen sin credenciales.
 
 ## Qué hace antes de arrancar
 - **Las migraciones son automáticas.** En cada despliegue, antes de arrancar la app, `predeploy-backup` hace una copia con `backup.sh` y `migrate` ejecuta `php artisan migrate --force`. Si falla cualquiera de los dos, la app nueva no arranca y el despliegue queda en fallido: mira los logs de esos dos servicios en Coolify. Una migración que no se pueda deshacer sigue necesitando revisión antes de fusionar.
