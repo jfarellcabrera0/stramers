@@ -95,3 +95,28 @@ describe('Constructor (v0.6/31)', () => {
         expect(w.get('[data-testid=save]').attributes('disabled')).toBeDefined();
     });
 });
+
+describe('Copias por carta (v0.6/43)', () => {
+    const withCopies = cards.map((c) => ({ ...c, copies: c.id === 1 ? 2 : 1, max_copies: c.id === 1 ? 2 : 1 }));
+    const mountBuilder = (deck) => mount(Builder, { props: { cards: withCopies, deck }, global: { stubs, mocks: { route: (n) => `/${n}` } } });
+
+    it('GAP095_AC01 una carta con 2 copias entra dos veces y una con 1 solo una', async () => {
+        const w = mountBuilder({ id: 1, name: 'M', cards: [] });
+        const buttons = w.findAll('[data-testid=collection] button');
+
+        await buttons[0].trigger('click');
+        await buttons[0].trigger('click');
+        expect(w.get('[data-testid=counter]').text()).toBe('2/20');
+        expect(buttons[0].get('[data-testid=copies]').text()).toBe('2/2');
+
+        await buttons[1].trigger('click');
+        expect(w.get('[data-testid=counter]').text()).toBe('3/20');
+        expect(buttons[1].find('[data-testid=copies]').exists()).toBe(false);
+    });
+
+    it('GAP095_AC01 con todas las copias puestas, tocar la carta quita una', async () => {
+        const w = mountBuilder({ id: 1, name: 'M', cards: [1, 1] });
+        await w.findAll('[data-testid=collection] button')[0].trigger('click');
+        expect(w.get('[data-testid=counter]').text()).toBe('1/20');
+    });
+});

@@ -25,21 +25,28 @@ const opened = ref(null);
 // En el móvil el mazo empieza plegado para dejar sitio a la colección; el contador X/20 sigue visible.
 const deckOpen = ref(!window.matchMedia('(max-width: 600px)').matches);
 
-const selected = computed(() => props.cards.filter((card) => form.cards.includes(card.id)));
+// Copias de una carta en el mazo y máximo que admite: lo que tiene, con tope por rareza (GAP-095).
+const count = (card) => form.cards.filter((id) => id === card.id).length;
+const limit = (card) => Math.min(card.copies ?? 1, card.max_copies ?? 1);
+const selected = computed(() => props.cards.filter((card) => form.cards.includes(card.id)).flatMap((card) => Array(count(card)).fill(card)));
 const costFilter = ref(null);
 const shown = computed(() => (costFilter.value === null ? selected.value : selected.value.filter((c) => bucket(c.cost) === costFilter.value)));
 const complete = computed(() => form.cards.length === DECK_SIZE);
 
-const toggle = (card) => {
-    const i = form.cards.indexOf(card.id);
-    if (i >= 0) form.cards.splice(i, 1);
-    else if (form.cards.length < DECK_SIZE) form.cards.push(card.id);
+// Tocar añade una copia mientras queden; con todas las copias puestas, tocar las quita (quitar una desde el mazo).
+const add = (card) => {
+    if (form.cards.length < DECK_SIZE && count(card) < limit(card)) form.cards.push(card.id);
 };
+const remove = (card) => {
+    const i = form.cards.lastIndexOf(card.id);
+    if (i >= 0) form.cards.splice(i, 1);
+};
+const toggle = (card) => (count(card) >= limit(card) ? remove(card) : add(card));
 
 // En escritorio se arrastra una carta de la colección al mazo.
 const drop = (e) => {
     const card = props.cards.find((c) => String(c.id) === e.dataTransfer?.getData('text/plain'));
-    if (card && !form.cards.includes(card.id)) toggle(card);
+    if (card) add(card);
 };
 
 // En pantallas de 600 px o menos, una pulsación larga abre la carta en grande.
@@ -84,7 +91,7 @@ const submit = () => {
                     <DeckCurve :cards="selected" :active="costFilter" @pick="costFilter = $event" />
                     <ul class="mt-3 space-y-1" data-testid="deck-list">
                         <li v-if="selected.length === 0" class="text-muted">Toca cartas de tu colección para añadirlas.</li>
-                        <DeckRow v-for="card in shown" :key="card.id" :card="card" @remove="toggle" />
+                        <DeckRow v-for="(card, i) in shown" :key="`${card.id}-${i}`" :card="card" @remove="remove" />
                     </ul>
                 </div>
             </details>
@@ -108,6 +115,7 @@ const submit = () => {
                     @dragstart="$event.dataTransfer?.setData('text/plain', String(card.id))"
                 >
                     <Card :card="card" />
+                    <span v-if="limit(card) > 1" class="block text-center text-muted" data-testid="copies">{{ count(card) }}/{{ limit(card) }}</span>
                 </button>
             </div>
 

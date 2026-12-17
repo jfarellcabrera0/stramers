@@ -87,9 +87,9 @@ class User extends Authenticatable
         return $this->hasMany(Deck::class);
     }
 
-    /** Colección del jugador: como máximo una copia de cada carta. */
+    /** Colección del jugador: hasta `stramers.max_copies` copias de cada carta (pivote `copies`). */
     public function cards(): BelongsToMany
     {
-        return $this->belongsToMany(Card::class)->withPivot('created_at');
+        return $this->belongsToMany(Card::class)->withPivot('created_at', 'copies');
     }
 }

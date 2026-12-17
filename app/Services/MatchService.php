@@ -90,7 +90,9 @@ class MatchService
     /** @return array<int, string> */
     public function slugsOf(Deck $deck): array
     {
-        return $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
+        return $deck->cards()->orderBy('cards.id')->get()
+            ->flatMap(fn ($card) => array_fill(0, (int) $card->pivot->copies, $card->slug))
+            ->values()->all();
     }
 
     /**
