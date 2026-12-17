@@ -38,7 +38,7 @@ class StageTest extends TestCase
         return [$match, $this->act($user, $match, $match->seq + 1, ['type' => 'play', 'handIndex' => 0, 'targets' => []])];
     }
 
-    public function test_CAP19_F01_AC01_toda_partida_nueva_tiene_escenario_sin_configuracion(): void
+    public function test_ca_p19_f01_a_c01_toda_partida_nueva_tiene_escenario_sin_configuracion(): void
     {
         $match = $this->start($this->player());
 

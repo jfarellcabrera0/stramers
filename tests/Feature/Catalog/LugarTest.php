@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Services\PackOpener;
 use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 use Tests\TestCase;
@@ -37,7 +36,7 @@ class LugarTest extends TestCase
         $this->assertNotContains('construccion', Card::CATEGORIES);
     }
 
-    public function test_CAP19_F02_AC02_los_escenarios_salen_en_sobres_y_valen_en_mazos_sin_configuracion(): void
+    public function test_ca_p19_f02_a_c02_los_escenarios_salen_en_sobres_y_valen_en_mazos_sin_configuracion(): void
     {
         $this->seed(CardSeeder::class);
 
