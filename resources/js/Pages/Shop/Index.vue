@@ -76,6 +76,8 @@ const closeReveal = () => {
             :cards="result.cards"
             :balance="result.balance"
             :can-open-another="result.balance >= result.price"
+            :remaining="Math.floor(result.balance / result.price)"
+            @collection="router.visit(route('collection.index'))"
             @close="closeReveal"
             @again="again"
         />
