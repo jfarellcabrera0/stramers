@@ -13,7 +13,7 @@ Términos canónicos de Stramers:
 | Carta | `Card` | Definición de una carta del juego (nombre, coste, estadísticas, texto). | cromo |
 | Slug de carta | `slug` | Identificador estable de una carta, en minúsculas y sin espacios (p. ej. `grefg`). Lo usan el motor de combate y la siembra. | código de carta |
 | Catálogo | `catalog` | Conjunto de todas las cartas del juego. | base de cartas, cartas totales |
-| Categoría | `category` | Tipo de carta: `streamer`, `youtuber`, `meme` o `construccion`. | type, tipo (para esto), esbirro, hechizo |
+| Categoría | `category` | Tipo de carta: `streamer`, `youtuber`, `meme` o `lugar`. | type, tipo (para esto), esbirro, hechizo |
 | Rareza | `rarity` | `comun`, `rara`, `epica` o `legendaria`. | category (para esto), pocoComun, legend, nivel |
 | Creador | `creator` | Carta de categoría streamer o youtuber: se queda en la mesa y ataca. | esbirro, minion, unidad (en la interfaz) |
 | Meme | `meme` | Carta de efecto instantáneo que se descarta al usarse. | hechizo, spell |

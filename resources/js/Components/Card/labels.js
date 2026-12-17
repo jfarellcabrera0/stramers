@@ -4,7 +4,7 @@ export const CATEGORY_LABEL = {
     streamer: 'Streamer',
     youtuber: 'YouTuber',
     meme: 'Meme',
-    construccion: 'Construcción',
+    lugar: 'Lugar',
 };
 
 export const RARITY_LABEL = {
@@ -14,7 +14,7 @@ export const RARITY_LABEL = {
     legendaria: 'Legendaria',
 };
 
-/** Creadores y construcciones tienen daño y vida; los memes no. */
+/** Creadores y lugares tienen daño y vida; los memes no. */
 export const hasStats = (card) => card.category !== 'meme';
 
 /** Filtros combinables: una carta pasa si cumple todos los filtros elegidos (null = sin filtro). */

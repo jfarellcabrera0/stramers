@@ -73,7 +73,7 @@ const parts = computed(() => highlightText(props.card.text));
 .cat-streamer { --g1: var(--g-streamer-1); --g2: var(--g-streamer-2); --g3: var(--g-streamer-3); }
 .cat-youtuber { --g1: var(--g-youtuber-1); --g2: var(--g-youtuber-2); --g3: var(--g-youtuber-3); }
 .cat-meme { --g1: var(--g-meme-1); --g2: var(--g-meme-2); --g3: var(--g-meme-3); }
-.cat-construccion { --g1: var(--g-lugar-1); --g2: var(--g-lugar-2); --g3: var(--g-lugar-3); }
+.cat-lugar { --g1: var(--g-lugar-1); --g2: var(--g-lugar-2); --g3: var(--g-lugar-3); }
 
 /* Marco por rareza: común y rara, borde liso; épica, doble filo y remaches; legendaria, filo dorado, remaches y brillo */
 .rar-comun { --r: var(--r-comun); }

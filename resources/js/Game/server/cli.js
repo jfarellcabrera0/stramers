@@ -113,7 +113,7 @@ function create({ snapshot, playerDeck, aiDeck, decks, difficulty, seed, tutoria
     if (tutorial) return createTutorial({ snapshot, playerDeck, aiDeck, seed });
     if (decks) return createFriend({ snapshot, decks, seed, experiments });
     // `seed` es la cadena hexadecimal de 128 bits del servidor (CAP11-F01-AC14); el mazo de la IA sale de ella.
-    const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2)), seed, experiments });
+    const state = createMatch({ cards: snapshot, playerDeck, aiDeck: buildRandomDeck(snapshot, deriveSeed(seed, 2), experiments), seed, experiments });
     const ai = playAiTurn(state, difficulty, newTally(state));
     if (ai.steps.length === 0) return respond(ai.state, state.initialEvents, ai.tally);
 

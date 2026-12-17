@@ -15,7 +15,7 @@ export const LINES = {
     streamer: { me: ['vamooos {card}', '{card} es mi streamer fav', 'QUÉ FICHAJE', '{card} POR FIN', 'ese {card} viene a liarla POG'], rival: ['uff {card} del rival', 'cuidado con {card}', '{card} es un vendehumo', 'odio a {card} XD'] },
     youtuber: { me: ['suscrito a {card} desde 2015', '{card} sube vídeo, todos a verlo', 'like y campanita para {card}', 'el vídeo de {card} es top'], rival: ['ese {card} hace clickbait', 'no le des visitas a {card}', '{card} otra vez?? ???'] },
     meme: { me: ['JAJAJAJA {card}', '{card} XD', 'clip de eso CLIP', 'el {card} más limpio que he visto', 'ME MEO JAJA'], rival: ['nooo el {card}', '{card} a ti?? NOOO', 'te han hecho {card} JAJA', 'qué falta de respeto XD'] },
-    construccion: { me: ['qué setup más bonito', 'tour por {card} cuándo?', 'me mudo a {card}'], rival: ['el rival tiene mejor setup L', '{card} del rival da envidia'] },
+    lugar: { me: ['qué setup más bonito', 'tour por {card} cuándo?', 'me mudo a {card}'], rival: ['el rival tiene mejor setup L', '{card} del rival da envidia'] },
     kill: { me: ['F', 'F en el chat', 'F por {card}', 'descansa {card} F', 'se le cayó el wifi a {card} XD'], rival: ['ADIÓS {card}', 'chao {card} JAJA', 'baneado {card}', 'EZ', 'fuera {card} W'] },
     hit: ['buen golpe', 'directo a los viewers', '+1', 'así se hace'],
     bigHit: ['ESO DOLIÓ', 'Q HA PASADOOO', 'CLIP CLIP CLIP', 'menuda paliza POG', '-{n} de golpe NOOO'],

@@ -110,7 +110,7 @@ export function healUnit(c, unit, n) {
     if (unit.hp > before) emit(c, 'heal', { target: unit.uid, amount: unit.hp - before });
 }
 
-/** Daña a un creador o construcción. Devuelve el daño que llega de verdad (0 si es inmune o lo esquiva). */
+/** Daña a un creador o lugar. Devuelve el daño que llega de verdad (0 si es inmune o lo esquiva). */
 export function damageUnit(c, unit, n, source = null) {
     if (n <= 0) return 0;
     if (unit.immune > 0) {

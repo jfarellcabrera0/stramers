@@ -52,7 +52,7 @@ class AdminAccessTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Cards/Index')
-                ->has('cards', 52));
+                ->has('cards', 56));
     }
 
     public function test_ca_p01_f03_a_c02_menu_muestra_acceso_solo_a_admin(): void

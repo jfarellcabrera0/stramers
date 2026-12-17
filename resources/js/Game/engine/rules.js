@@ -59,6 +59,13 @@ export function playCard(c, ch, idx, picks = []) {
         emit(c, 'cast', { channel: ch.index, card: def.id });
         spell(c, ch, def, picks);
         ch.board.forEach((u) => { if (hasEffect(u, 'pionera')) buff(c, u, 1, 1); });
+        // Reddit (CAP19, OQ-022): la primera vez en cada turno que su dueño juega un meme, roba.
+        const staged = s.stage ? s.cards[s.stage.slug]?.stage : null;
+        if (staged?.memeDraw && s.stage.owner === ch.index && def.category === 'meme' && s.stage.drawnTurn !== s.turn) {
+            s.stage.drawnTurn = s.turn;
+            emit(c, 'effect', { channel: ch.index, card: s.stage.slug });
+            draw(c, ch, staged.memeDraw);
+        }
     }
     cleanup(c);
 
@@ -80,8 +87,10 @@ export function attack(c, unit, target) {
         rival.viewers -= dealt;
         emit(c, 'damage', { target: 'face', channel: rival.index, amount: dealt, source: unit.id, attacker: unit.uid });
     } else {
-        dealt = damageUnit(c, target, unit.atk, unit.id);
-        damageUnit(c, unit, target.atk, target.id);
+        // La Velada del Año (CAP19, OQ-022): regla para los dos, +1 de daño a los dos creadores que se pegan.
+        const bonus = (s.stage ? s.cards[s.stage.slug]?.stage?.duelBonus : 0) || 0;
+        dealt = damageUnit(c, target, unit.atk + bonus, unit.id);
+        damageUnit(c, unit, target.atk > 0 ? target.atk + bonus : 0, target.id);
         if (hasEffect(target, 'tonachot')) {
             destroy(c, unit);
             emit(c, 'effect', { channel: rival.index, card: 'tonachot', uid: target.uid });
@@ -122,6 +131,22 @@ export function startTurn(c) {
     if (staged?.heal && s.stage.owner === ch.index) {
         const hurt = ch.board.filter((x) => !x.building && x.hp < x.maxHp);
         if (hurt.length) healUnit(c, pickOne(s, hurt), staged.heal);
+    }
+
+    // Escenarios de Colaboración con gran marca y La caída de los influencers (CAP19, OQ-022).
+    if (staged?.bonusBits && s.stage.owner === ch.index) {
+        ch.bits += staged.bonusBits;
+        emit(c, 'effect', { channel: ch.index, card: s.stage.slug });
+    }
+    if (staged?.topAtkDamage) {
+        const creators = ch.board.filter((x) => !x.building);
+        const top = Math.max(0, ...creators.map((x) => x.atk));
+        const biggest = creators.filter((x) => x.atk === top);
+        if (biggest.length) {
+            emit(c, 'effect', { channel: ch.index, card: s.stage.slug });
+            damageUnit(c, pickOne(s, biggest), staged.topAtkDamage, s.stage.slug);
+            cleanup(c);
+        }
     }
 
     // Andorra cura 4 a un aliado herido al azar al empezar tu turno.

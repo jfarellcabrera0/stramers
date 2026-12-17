@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cards } from '../../engine/__tests__/helpers.js';
+import { STAGE_ONLY } from '../../engine/mechanics.js';
 import { playOut, simulate } from '../simulate.js';
 
 describe('simulación de equilibrio', () => {
@@ -26,7 +27,7 @@ describe('simulación de equilibrio', () => {
 
     it('cada carta del catálogo se juega alguna vez en 2000 partidas', () => {
         const { stats } = simulate(cards, { games: 2000, seed: 11 });
-        const never = cards.filter((c) => !c.is_token).filter((c) => !stats[c.slug]?.playG).map((c) => c.slug);
+        const never = cards.filter((c) => !c.is_token && !STAGE_ONLY.has(c.slug)).filter((c) => !stats[c.slug]?.playG).map((c) => c.slug);
 
         // Con la composición del prototipo hay cartas que casi nunca están en un mazo; se exige la inmensa mayoría.
         expect(never.length).toBeLessThanOrEqual(3);
