@@ -5,7 +5,10 @@ import { defineComponent, h } from 'vue';
 
 let pageProps;
 
+const router = vi.hoisted(() => ({ reload: vi.fn(), visit: vi.fn() }));
+
 vi.mock('@inertiajs/vue3', () => ({
+    router,
     usePage: () => ({ props: pageProps }),
     Head: defineComponent({ setup: () => () => null }),
     // El enlace deja visible a dónde va y con qué datos, que es lo que comprueba el test.
@@ -142,7 +145,18 @@ describe('Inicio', () => {
 
 describe('Menú nuevo (v0.6/07, GAP-090)', () => {
     const unopened = (n) => ({ count: n, byType: { normal: n }, packs: Array.from({ length: n }, (_, i) => ({ id: 10 + i, type: 'normal', name: 'Normal' })) });
-    const stubs = { AppShell: Stub(), PackReveal: defineComponent({ props: ['pack', 'cards'], setup: (p) => () => h('div', { 'data-testid': 'reveal' }, p.pack) }) };
+    const stubs = {
+        AppShell: Stub(),
+        PackReveal: defineComponent({
+            props: ['pack', 'cards', 'canOpenAnother', 'remaining'],
+            emits: ['again', 'collection', 'close'],
+            setup: (p, { emit }) => () => h('div', { 'data-testid': 'reveal', 'data-remaining': p.remaining, 'data-another': String(!!p.canOpenAnother) }, [
+                p.pack,
+                h('button', { 'data-testid': 'again', onClick: () => emit('again') }),
+                h('button', { 'data-testid': 'collection', onClick: () => emit('collection') }),
+            ]),
+        }),
+    };
     const mountWith = (extra) => {
         mountMenu(extra);
         return mount(Menu, { global: { mocks: { route: fakeRoute }, stubs } });
@@ -164,6 +178,27 @@ describe('Menú nuevo (v0.6/07, GAP-090)', () => {
         await w.get('[data-testid=featured-pack]').trigger('click');
         await vi.waitFor(() => expect(w.find('[data-testid=reveal]').exists()).toBe(true));
         expect(window.axios.post).toHaveBeenCalledWith('/packs.open/10');
+    });
+
+    it('V06_28 Otro sobre: tras abrir uno en Inicio dice cuántos quedan y ABRIR OTRO SOBRE abre el siguiente', async () => {
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { cards: [], balance: 5 } }) };
+        const w = mountWith({ unopenedPacks: unopened(3) });
+        await w.get('[data-testid=featured-pack]').trigger('click');
+        await vi.waitFor(() => expect(w.find('[data-testid=reveal]').exists()).toBe(true));
+        expect(w.get('[data-testid=reveal]').attributes('data-remaining')).toBe('2');
+        expect(w.get('[data-testid=reveal]').attributes('data-another')).toBe('true');
+        await w.get('[data-testid=again]').trigger('click');
+        await vi.waitFor(() => expect(window.axios.post).toHaveBeenLastCalledWith('/packs.open/11'));
+    });
+
+    it('V06_28 Con el último sobre no se ofrece otro y A LA COLECCIÓN lleva a la colección', async () => {
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { cards: [], balance: 5 } }) };
+        const w = mountWith({ unopenedPacks: unopened(1) });
+        await w.get('[data-testid=featured-pack]').trigger('click');
+        await vi.waitFor(() => expect(w.find('[data-testid=reveal]').exists()).toBe(true));
+        expect(w.get('[data-testid=reveal]').attributes('data-another')).toBe('false');
+        await w.get('[data-testid=collection]').trigger('click');
+        expect(router.visit).toHaveBeenCalledWith('/collection.index');
     });
 
     it('Sobres: el carrusel lista los sobres y ABRIR SOBRE abre el elegido', async () => {
