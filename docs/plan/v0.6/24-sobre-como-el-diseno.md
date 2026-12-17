@@ -38,6 +38,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Sobres y expansiones, Apertura de sobre. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/sobres.png` `docs/design/rediseno/apertura.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

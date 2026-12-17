@@ -41,6 +41,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Partida y game feel, Partida · estética clásica y Partida · móvil. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/partida.png` `docs/design/rediseno/partida-clasica.png` `docs/design/rediseno/partida-movil.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

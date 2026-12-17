@@ -38,6 +38,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Apertura · móvil. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/apertura-movil.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

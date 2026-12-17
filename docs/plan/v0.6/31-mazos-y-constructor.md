@@ -38,6 +38,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Mazos (1 · Mazos y 2 · Constructor) y MazosPC. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/mazos.png` `docs/design/rediseno/mazos-pc.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

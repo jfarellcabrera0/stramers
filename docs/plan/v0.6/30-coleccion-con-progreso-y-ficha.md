@@ -40,6 +40,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Economía (2 · Colección y 3 · Detalle de carta) y ColeccionPC. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/economia.png` `docs/design/rediseno/coleccion-pc.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

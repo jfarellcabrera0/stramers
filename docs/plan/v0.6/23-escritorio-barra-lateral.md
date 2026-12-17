@@ -37,6 +37,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 TiendaPC, ColeccionPC, MazosPC, ResultadoPC y SocialPC. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/tienda-pc.png` `docs/design/rediseno/coleccion-pc.png` `docs/design/rediseno/mazos-pc.png` `docs/design/rediseno/resultado-pc.png` `docs/design/rediseno/social-pc.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.
