@@ -19,6 +19,8 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/17](17-sobres-regalados.md) | Sobres regalados que se guardan sin abrir y se abren cuando quiere el jugador | L | TND, COL | — |
 | [v0.6/18](18-barra-de-4-pestanas.md) | La barra inferior pasa a 4 pestañas: Sobres, Colección, Mazos y Ajustes | M | PLT | 07, 09 |
 | [v0.6/19](19-hueco-proximamente.md) | Una expansión anunciada se ve como «Próximamente» en el menú y al final del carrusel | S | TND, PLT | 04, 07 |
+| [v0.6/20](20-escenarios-sin-interruptor.md) | Los escenarios se quedan: se retira el interruptor STRAMERS_ESCENARIOS | M | CMB, CAT, TND, PLT | 16 |
+| [v0.6/21](21-vida-texto-blanco.md) | La vida de la carta vuelve a texto blanco sobre un rojo más oscuro | S | PLT | — |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
@@ -54,6 +56,7 @@ Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y 
 - **P2 · Expansiones:** habrá expansiones en el futuro; al salir una nueva se regalan 2 sobres. No hay unidad todavía: el regalo se planifica con la primera expansión.
 - **Sobres sin abrir (2026-12-16):** existe un inventario de sobres sin abrir y solo se llenan con regalos; comprar sigue abriendo al momento. Lo crea v0.6/17 y lo usa v0.6/07. La barra inferior del móvil sigue con 5 pestañas mientras no se decidan las 4 del diseño (GAP-092).
 - **Barra y «Próximamente» (2026-12-17):** se hacen la barra de 4 pestañas (v0.6/18) y el hueco «Próximamente» (v0.6/19). El reparto de pestañas es el defecto de GAP-094.
+- **Cierre (2026-12-17):** los escenarios se quedan (OQ-026) y se quita el interruptor (v0.6/20). Los valores de los escenarios nuevos (GAP-093) y los retratos (GAP-086) son provisionales. ElMillor al 56,1 % se da por bueno. La vida vuelve a texto blanco sobre un rojo más oscuro (v0.6/21, GAP-087). El reinicio de cartas conserva lo de hoy (GAP-089). El kit inicial (OQ-003) se queda como está.
 - **P3 · Música:** solo «C · lo-fi» y «D · sombría» (v0.6/06).
 - **P4 · Versión:** se desarrolla v0.6 ya. Las unidades de v0.5 (escenarios, CAP19) pasan a v0.6 como v0.6/11 a v0.6/16; `docs/plan/v0.5` desaparece. La spec sigue llamando v0.5 a CAP19 hasta un PR de documentación (GAP-091).
 
