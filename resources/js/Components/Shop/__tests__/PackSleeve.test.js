@@ -40,6 +40,30 @@ describe('PackSleeve (v0.6/04)', () => {
     });
 });
 
+describe('PackSleeve como el diseño (v0.6/24)', () => {
+    it('CAP23 Emblema: el sobre Directo dibuja el monitor, no un círculo', () => {
+        const w = mount(PackSleeve);
+        const d = w.get('[data-testid=pack-emblem] path').attributes('d');
+
+        expect(d).toBe('M2 3h20v14H2z M4 5v10h16V5z M10 8h4v4h-4z M10 17h4v3h-4z M7 20h10v2H7z');
+        expect(d).not.toMatch(/[aA]/); // sin arcos: nada de círculos
+    });
+
+    it('CAP23 Aspecto: 240×344, grapado arriba y abajo, contorno de 3 px, medallón octogonal y pie', () => {
+        const src = import.meta.glob('../PackSleeve.vue', { query: '?raw', import: 'default', eager: true });
+        const css = Object.values(src)[0];
+        const w = mount(PackSleeve);
+
+        expect(css).toMatch(/width: 240px/);
+        expect(css).toMatch(/height: 344px/);
+        expect(css).toMatch(/border: 3px solid var\(--acento\)/);
+        expect(css).toMatch(/\.medal \{[^}]*clip-path: polygon/);
+        expect(w.findAll('.staple')).toHaveLength(2);
+        expect(w.get('.staple.top').exists() && w.get('.staple.bottom').exists()).toBe(true);
+        expect(w.get('[data-testid=pack-foot]').text()).toBe('5 CARTAS');
+    });
+});
+
 describe('PackSleeve próximamente (v0.6/19)', () => {
     const e = { ...BASE_EXPANSION, id: 'prueba', numero: 5, estado: 'proximamente' };
 
