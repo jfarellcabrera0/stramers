@@ -716,7 +716,7 @@ Formato:
 - Detectado en: v0.6/07 / `app/Services/PackOpener.php`, `resources/js/Components/Nav/tabs.js`
 - Hueco: el diseño del menú da por hecho un inventario de sobres sin abrir, que no existía. La persona responsable decidió (2026-12-16) que existe y que solo se llena con regalos. El diseño muestra además una barra inferior de 4 pestañas, y CAP20-F02-AC01 fija 5.
 - Defecto aplicado: nueva unidad v0.6/17 (inventario y abrir sin cobrar, sin cambiar la compra) de la que depende v0.6/07. La barra conserva las 5 pestañas de la spec.
-- Estado: abierto (la persona responsable decide las pestañas; si cambian, PR de documentación sobre CAP20-F02-AC01)
+- Estado: cerrado: la barra de 4 pestañas la decidió la persona responsable (2026-12-17) y CAP20-F02-AC01 ya la recoge (GAP-094). El inventario de sobres sin abrir lo hizo v0.6/17.
 
 ## GAP-093: valores de los escenarios nuevos en el catálogo
 - **Hueco:** OQ-022 da coste, rareza y efecto, pero no daño ni vida de la carta, que la siembra exige a todo lo que no es un meme.
@@ -729,4 +729,4 @@ Formato:
 - Detectado en: revisión del rediseño, 2026-12-17
 - Hueco: la persona responsable decidió (2026-12-17, en sesión) hacer la barra de 4 pestañas del diseño (Sobres, Colección, Mazos, Ajustes) y el hueco «Próximamente». La spec fija 5 pestañas (Inicio, Colección, Tienda, Amigos, Más) y no dice dónde van Inicio, Amigos ni lo que agrupa «Más».
 - Defecto aplicado: v0.6/18 lleva la Tienda a Sobres, «Mis mazos» a Mazos, y Amigos y lo de «Más» bajo Ajustes; Inicio se abre con el logo. v0.6/19 muestra «Próximamente» solo si hay una expansión con `estado: "proximamente"` en sus datos.
-- Estado: abierto (la persona responsable confirma el reparto antes de poner v0.6/18 en agent:todo; al fusionarla, PR de documentación sobre CAP20-F02-AC01 y AC03)
+- Estado: cerrado: la persona responsable confirmó el reparto (2026-12-17), v0.6/18 y v0.6/19 están hechas y CAP20-F02-AC01 y AC03 lo recogen.
