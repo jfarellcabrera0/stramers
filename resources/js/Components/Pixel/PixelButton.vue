@@ -1,5 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import { sound } from '@/Game/ui/sound.js';
 
 defineProps({
     href: { type: String, default: null },
@@ -20,6 +21,7 @@ const base =
         :method="method"
         :as="method === 'get' ? 'a' : 'button'"
         :class="[base, primary ? 'border-action bg-action text-ink' : 'border-line bg-panel-2 text-text']"
+        @click="sound.play('clic')"
     >
         <slot />
     </Link>
@@ -28,6 +30,7 @@ const base =
         type="button"
         :disabled="disabled"
         :class="[base, primary ? 'border-action bg-action text-ink' : 'border-line bg-panel-2 text-text']"
+        @click="sound.play('clic')"
     >
         <slot />
     </button>

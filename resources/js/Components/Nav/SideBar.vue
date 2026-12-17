@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { sound } from '@/Game/ui/sound.js';
 import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import NavIcon from './NavIcon.vue';
 import { activeTab, TABS } from './tabs.js';
@@ -53,6 +54,7 @@ const settingsActive = computed(() => String(props.url).split(/[?#]/)[0].startsW
                         :href="route(tab.route)"
                         :aria-current="active === tab.key && !settingsActive ? 'page' : undefined"
                         :data-testid="`side-${tab.key}`"
+                        @click="sound.play('clic')"
                         :class="[
                             'flex min-h-[48px] items-center gap-3 border-l-[3px] px-3 text-[18px] leading-none',
                             active === tab.key && !settingsActive ? 'border-live bg-panel-2 text-text' : 'border-transparent text-muted hover:text-text',
