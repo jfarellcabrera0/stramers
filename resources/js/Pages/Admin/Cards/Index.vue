@@ -33,9 +33,5 @@ defineProps({
                 </div>
             </li>
         </ul>
-
-        <div class="mt-4">
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
-        </div>
     </AppShell>
 </template>

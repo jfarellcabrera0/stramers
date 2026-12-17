@@ -105,9 +105,5 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
                 </li>
             </ul>
         </Panel>
-
-        <div class="mt-4">
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
-        </div>
     </AppShell>
 </template>

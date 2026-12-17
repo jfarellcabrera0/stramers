@@ -138,6 +138,6 @@ const saveFavorites = () => router.put(route('profile.favorites.update'), { card
             </ul>
         </Panel>
 
-        <PixelButton :href="route(profile.own ? 'menu' : 'friends.index')">{{ profile.own ? 'Volver al menú' : 'Volver a amigos' }}</PixelButton>
+        <PixelButton v-if="!profile.own" :href="route('friends.index')">Volver a amigos</PixelButton>
     </AppShell>
 </template>
