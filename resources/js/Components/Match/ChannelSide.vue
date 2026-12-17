@@ -19,6 +19,8 @@ const props = defineProps({
     selectedUnit: { type: Number, default: null },
     canAttack: { type: Function, required: true },
     interactive: { type: Boolean, default: false },
+    dropClass: { type: [Array, Object], default: () => [] }, // zona de soltado de la mesa propia (v0.6/02)
+    ghost: { type: Object, default: null }, // carta que quedaría en la mesa si se suelta ahora
     label: { type: String, default: null }, // nick del rival en una partida entre amigos
 });
 
@@ -38,13 +40,14 @@ const pips = computed(() => {
 
 <template>
     <div class="side">
-        <div v-if="mine" class="board" data-tut="board">
+        <div v-if="mine" class="board" :class="dropClass" data-drop="board" data-tut="board">
             <UnitCard
                 v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
                 :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)"
                 :ready="interactive && canAttack(unit)" :selected="selectedUnit === unit.uid" :target="targets.has(unit.uid)"
             />
-            <span v-if="!channel.board.length" class="empty">Tu mesa está vacía</span>
+            <div v-if="ghost" class="drop-ghost" data-testid="drop-ghost" aria-hidden="true">{{ ghost.name }}</div>
+            <span v-else-if="!channel.board.length" class="empty">Tu mesa está vacía</span>
         </div>
 
         <div class="bar">

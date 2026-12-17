@@ -9,9 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Card extends Model
 {
-    public const CATEGORIES = ['streamer', 'youtuber', 'meme', 'construccion'];
+    public const CATEGORIES = ['streamer', 'youtuber', 'meme', 'lugar'];
 
     public const RARITIES = ['comun', 'rara', 'epica', 'legendaria'];
+
+    /** Lugar que se juega siempre en la mesa, también con el experimento de escenarios apagado (CAP19-F02-AC03). */
+    public const BOARD_PLACE = 'andorra';
 
     protected $fillable = [
         'slug', 'name', 'category', 'rarity', 'cost', 'atk', 'hp',
@@ -33,6 +36,12 @@ class Card extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::get(fn () => $this->image_path ? asset('storage/'.$this->image_path) : null);
+    }
+
+    /** Escenarios nuevos: los lugares que no son Andorra. Solo existen como tales con el experimento encendido (CAP19-F02-AC03). */
+    public function scopeStageOnly(Builder $query): void
+    {
+        $query->where('category', 'lugar')->where('slug', '!=', self::BOARD_PLACE);
     }
 
     /** Catálogo para jugadores: sin invocaciones, por rareza (legendaria primero) y coste ascendente (GAP-003). */

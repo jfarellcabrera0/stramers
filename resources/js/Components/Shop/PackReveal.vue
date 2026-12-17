@@ -1,52 +1,131 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onUnmounted, reactive, ref } from 'vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Card from '@/Components/Card/Card.vue';
+import PackSleeve from '@/Components/Shop/PackSleeve.vue';
+import RevealFx from '@/Components/Shop/RevealFx.vue';
+import { useAnimations } from '@/Game/ui/useAnimations.js';
+import { flipDuration, visibleEffect } from '@/Components/Shop/revealEffects.js';
 
-// Revelado del sobre: las cartas se giran una a una, al tocarlas o a los 600 ms (CAP05-F02-AC07).
-// Consume la respuesta de POST /tienda/sobres/{type} sin cambiarla.
+// Apertura del sobre (v0.6/05, sobre v0.1/12): el sobre tiembla, se rasga y deja las cartas boca abajo; cada una se gira
+// al pulsarla con un efecto según su rareza. Consume la respuesta de POST /tienda/sobres/{type} sin cambiarla:
+// el reparto lo hace el servidor y aquí solo se presenta (CAP05-F02).
 const props = defineProps({
     pack: { type: String, required: true },
     cards: { type: Array, required: true },
     balance: { type: Number, required: true },
     closable: { type: Boolean, default: true }, // sin «Continuar» cuando lo cierra quien lo aloja (el tutorial, CAP22-F01-AC04)
+    canOpenAnother: { type: Boolean, default: false }, // quedan monedas para otro sobre del mismo tipo
 });
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'again']);
 
+const anim = useAnimations();
+const TEAR_MS = 700; // temblor + rasgado + destello
+
+const phase = ref('sealed'); // sealed → tearing → open
+const revealed = reactive(new Set());
+const fxBySlot = reactive({}); // i → efecto visible mientras dura
+const flash = ref(false);
+const slots = ref([]);
+const timers = new Set();
+
+const finished = computed(() => revealed.size >= props.cards.length);
+const later = (fn, ms) => {
+    const t = setTimeout(() => { timers.delete(t); fn(); }, ms);
+    timers.add(t);
+};
+
+// Las cartas también se giran solas a los 600 ms de la anterior (CAP05-F02-AC07); el temporizador es aparte para que un clic
+// que salta la animación no lo cancele.
 const AUTO_REVEAL_MS = 600;
+let autoTimer = null;
+const scheduleAuto = () => {
+    clearTimeout(autoTimer);
+    if (phase.value === 'open' && !finished.value) {
+        autoTimer = setTimeout(() => reveal(props.cards.findIndex((_, i) => !revealed.has(i))), AUTO_REVEAL_MS);
+    }
+};
+onUnmounted(() => { timers.forEach(clearTimeout); clearTimeout(autoTimer); });
 
-const revealed = ref(0);
-const finished = computed(() => revealed.value >= props.cards.length);
-let timer = null;
-
-const schedule = () => {
-    clearTimeout(timer);
-    if (!finished.value) timer = setTimeout(reveal, AUTO_REVEAL_MS);
+const openPack = () => {
+    if (phase.value !== 'sealed') return;
+    if (anim.reducedMotion) { phase.value = 'open'; scheduleAuto(); return; }
+    phase.value = 'tearing';
+    later(() => { phase.value = 'open'; scheduleAuto(); }, TEAR_MS);
 };
 
-const reveal = () => {
-    if (finished.value) return;
-    revealed.value += 1;
+const clearFx = () => {
+    Object.keys(fxBySlot).forEach((k) => delete fxBySlot[k]);
+    flash.value = false;
 };
 
-// Cada carta revelada (a mano o sola) reinicia la cuenta atrás de la siguiente.
-watch(revealed, schedule);
-onMounted(schedule);
-onUnmounted(() => clearTimeout(timer));
+// Un clic en cualquier sitio salta la animación en curso: el estado final (cartas giradas) ya está puesto.
+const skipAnimation = () => {
+    anim.skip();
+    timers.forEach(clearTimeout);
+    timers.clear();
+    if (phase.value === 'tearing') { phase.value = 'open'; scheduleAuto(); }
+    clearFx();
+};
+
+const reveal = (i) => {
+    if (phase.value !== 'open' || revealed.has(i)) return;
+    revealed.add(i);
+    scheduleAuto();
+    const rarity = props.cards[i].card.rarity;
+    const fx = visibleEffect(rarity, anim.reducedMotion);
+    if (fx.pop || fx.halo || fx.ring || fx.wave || fx.particles || fx.rays) fxBySlot[i] = { rarity, fx };
+    if (fx.flash) flash.value = true;
+    if (anim.reducedMotion) return;
+    const el = slots.value[i];
+    anim.play('flip', el, {
+        frames: [{ transform: 'rotateY(90deg)' }, { transform: 'rotateY(0)' }],
+        duration: flipDuration(rarity),
+        parallel: true,
+    }).then(async () => {
+        if (fx.shake) anim.play('shake', el, { px: fx.shake, parallel: true });
+        if (fx.hitstop) await anim.play('hitstop', el, { duration: fx.hitstop });
+    });
+    later(() => { delete fxBySlot[i]; flash.value = false; }, 900);
+};
+
+const revealAll = () => props.cards.forEach((_, i) => reveal(i));
 
 const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} monedas`);
 </script>
 
 <template>
-    <Panel class="mb-4" data-testid="reveal">
+    <Panel class="mb-4" data-testid="reveal" @click.capture="skipAnimation">
         <h2 class="font-display text-[11px]">Sobre {{ pack }}</h2>
 
-        <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] items-start justify-items-center gap-3">
-            <div v-for="(item, i) in cards" :key="i" class="text-center" :data-testid="`slot-${i}`">
-                <div v-if="i < revealed" class="flip" data-testid="face-up">
+        <div v-if="phase !== 'open'" class="mt-3 flex flex-col items-center gap-2">
+            <button
+                type="button"
+                class="sealed"
+                :class="{ tearing: phase === 'tearing' }"
+                data-testid="sealed"
+                aria-label="Abrir el sobre"
+                @click="openPack"
+            >
+                <PackSleeve />
+            </button>
+            <p class="font-display text-[10px]">PULSA PARA ABRIR</p>
+        </div>
+
+        <template v-else>
+            <p class="mt-2 text-muted">Pulsa cada carta para darle la vuelta</p>
+            <div v-if="!finished" class="mt-2">
+                <PixelButton data-testid="reveal-all" @click="revealAll">REVELAR TODAS</PixelButton>
+            </div>
+        </template>
+
+        <div v-show="phase === 'open'" class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] items-start justify-items-center gap-3">
+            <div v-for="(item, i) in cards" :key="i" class="slot text-center" :data-testid="`slot-${i}`">
+                <div v-if="revealed.has(i)" :ref="(el) => (slots[i] = el)" class="face relative" data-testid="face-up" :class="{ pop: fxBySlot[i]?.fx.pop }">
                     <Card :card="item.card" />
+                    <RevealFx v-if="fxBySlot[i] && !fxBySlot[i].fx.pop" :rarity="fxBySlot[i].rarity" :fx="fxBySlot[i].fx" />
                     <p
                         class="mt-1 font-display text-[10px]"
                         :class="item.isNew ? 'text-ok' : 'text-coin'"
@@ -61,24 +140,28 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
                     class="card-back"
                     :aria-label="`Girar la carta ${i + 1}`"
                     data-testid="face-down"
-                    :disabled="i !== revealed"
-                    @click="reveal"
+                    @click="reveal(i)"
                 >
                     ?
                 </button>
             </div>
         </div>
 
+        <div v-if="flash" class="flash" data-testid="flash" aria-hidden="true"></div>
+
         <div v-if="finished" class="mt-4" data-testid="final">
             <p class="text-muted">Saldo: <span class="text-coin" data-testid="balance">{{ balance }}</span> monedas</p>
-            <div v-if="closable" class="mt-3">
-                <PixelButton primary @click="emit('close')">Continuar</PixelButton>
+            <div v-if="closable" class="mt-3 flex flex-wrap gap-2">
+                <PixelButton v-if="canOpenAnother" primary data-testid="open-another" @click="emit('again')">ABRIR OTRO SOBRE</PixelButton>
+                <PixelButton :primary="!canOpenAnother" @click="emit('close')">Continuar</PixelButton>
             </div>
         </div>
     </Panel>
 </template>
 
 <style scoped>
+.sealed { background: none; border: 0; padding: 0; touch-action: manipulation; max-width: 100%; }
+.sealed.tearing { animation: tremble 0.4s steps(4), tear 0.3s 0.4s steps(3) forwards; }
 .card-back {
     display: grid;
     place-items: center;
@@ -92,17 +175,13 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
     font-size: 20px;
     touch-action: manipulation;
 }
-.card-back:disabled {
-    opacity: 0.6;
-}
-.flip {
-    animation: flip 0.4s steps(4);
-}
-@keyframes flip {
-    0% { transform: scaleX(0); }
-    100% { transform: scaleX(1); }
-}
+.pop { animation: pop 0.14s steps(3); }
+.flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: #ffd86b; animation: flash 0.6s steps(5) forwards; }
+@keyframes tremble { 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }
+@keyframes tear { to { transform: scale(1.3); opacity: 0; filter: brightness(2.5); } }
+@keyframes pop { 50% { transform: scale(1.15); } }
+@keyframes flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-    .flip { animation: none; }
+    .sealed.tearing, .pop, .flash { animation: none; }
 }
 </style>

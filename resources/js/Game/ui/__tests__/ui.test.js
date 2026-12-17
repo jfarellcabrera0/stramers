@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, } from 'vitest';
 import { applyAction } from '../../engine/index.js';
 import { giveTurn, newMatch, setBoard, setHand } from '../../engine/__tests__/helpers.js';
 import { messagesFor, reactionsFor, replyPool, splitEmotes } from '../chat.js';
@@ -179,5 +179,25 @@ describe('registro de la partida', () => {
         const { events, nameOf, cards } = run(state, { type: 'play', handIndex: 0, targets: [] });
 
         expect(logLines(events, nameOf, cards)).toContain('Mr. Jagger arrasa la mesa.');
+    });
+});
+
+describe('echar un escenario (CAP19-F03)', () => {
+    const cards = { andorra: { name: 'Andorra', rarity: 'comun' } };
+    const nameOf = () => '';
+    const swap = [{ type: 'stageSet', channel: 0, card: 'andorra', replaced: 'otro' }];
+    const first = [{ type: 'stageSet', channel: 0, card: 'andorra', replaced: null }];
+
+    it('CAP19_F03_AC02 el chat reacciona con una frase del escenario', () => {
+        const [reaction] = reactionsFor(swap, nameOf, cards);
+
+        expect(reaction).toEqual({ type: 'stageReplaced', ctx: { card: 'Andorra', mine: true } });
+        expect(messagesFor(reaction, () => 0)[0]).toContain('Andorra');
+        expect(reactionsFor(first, nameOf, cards)).toEqual([]);
+    });
+
+    it('CAP19_F03_AC02 el cambio se anima y suena; poner el primero no', () => {
+        expect(visualsFor(swap, cards)).toMatchObject({ stageSwap: { out: 'otro', in: 'andorra' }, sounds: ['stage'] });
+        expect(visualsFor(first, cards).stageSwap).toBeNull();
     });
 });

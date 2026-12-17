@@ -1,0 +1,175 @@
+# Despliegue de producción en Coolify (VM ARM64 de Oracle). Coolify clona el repo con una deploy key de solo lectura,
+# compila deploy/Dockerfile en el propio servidor y levanta estos servicios. Los datos y los secretos viven fuera del repo:
+#   /srv/apps/stramers/app.env       configuración sin secretos (la que antes era el ConfigMap)
+#   /srv/apps/stramers/secrets.env   APP_KEY, DB_PASSWORD, POSTGRES_PASSWORD y REVERB_APP_SECRET (permisos 600)
+#   /srv/apps/stramers/tunnel.env    TUNNEL_TOKEN de Cloudflare (permisos 600)
+#   /srv/apps/stramers/{pgdata,storage,backups}   datos de PostgreSQL, imágenes de carta y copias
+# No hay puertos publicados ni dominio en Coolify: el tráfico entra por el túnel de Cloudflare (con Cloudflare Access).
+x-app: &app
+  image: stramers:coolify
+  pull_policy: never
+  restart: unless-stopped
+  env_file:
+    - /srv/apps/stramers/app.env
+    - /srv/apps/stramers/secrets.env
+  # Coolify también conecta los contenedores a su red compartida, donde otros proyectos tienen un Postgres con el
+  # alias «postgres». Se fuerza el alias propio, que tiene prioridad sobre el DB_HOST de app.env.
+  environment:
+    DB_HOST: stramers-postgres
+  depends_on:
+    postgres:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+  networks:
+    - stramers
+
+services:
+  # En cada despliegue, antes de arrancar la app: copia de seguridad y migraciones. Si cualquiera de las dos falla,
+  # web, worker, scheduler y reverb no arrancan y Coolify da el despliegue por fallido (siguen los contenedores anteriores
+  # hasta que Coolify los sustituye). La copia queda en /srv/apps/stramers/backups con las diarias.
+  predeploy-backup:
+    image: postgres:17.12-alpine
+    restart: "no"
+    user: "70:70"
+    env_file:
+      - /srv/apps/stramers/secrets.env
+    environment:
+      PGHOST: stramers-postgres
+      PGPORT: "5432"
+      PGUSER: stramers
+      PGDATABASE: stramers
+      BACKUP_DIR: /backups
+      BACKUP_REQUIRE_MOUNT: "1"
+      BACKUP_RETENTION_DAYS: "14"
+    # pg_dump lee la contraseña de PGPASSWORD, no de DB_PASSWORD (igual que el CronJob de deploy/k8s).
+    entrypoint: ["sh", "-c", "export PGPASSWORD=\"$$DB_PASSWORD\"; exec sh /scripts/backup.sh"]
+    volumes:
+      - /srv/apps/stramers/backup.sh:/scripts/backup.sh:ro
+      - /srv/apps/stramers/backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - stramers
+    mem_limit: 128m
+
+  migrate:
+    image: stramers:coolify
+    pull_policy: never
+    restart: "no"
+    env_file:
+      - /srv/apps/stramers/app.env
+      - /srv/apps/stramers/secrets.env
+    environment:
+      DB_HOST: stramers-postgres
+    command: ["php", "artisan", "migrate", "--force"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      predeploy-backup:
+        condition: service_completed_successfully
+    networks:
+      - stramers
+    mem_limit: 512m
+
+  # La CI ya probó la imagen; aquí se compila una vez y el resto de servicios la reutilizan (misma imagen, otro comando).
+  web:
+    <<: *app
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    # Puerto 80 sin privilegios: el túnel apunta a web.stramers.svc.cluster.local:80 (mismos nombres que en k3s).
+    command: ["php", "-S", "0.0.0.0:80", "-t", "public", "deploy/router.php"]
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    volumes:
+      - /srv/apps/stramers/storage:/var/www/html/storage/app/public
+    networks:
+      stramers:
+        aliases: [web, web.stramers.svc.cluster.local]
+    mem_limit: 768m
+
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=60", "--max-time=3600"]
+    mem_limit: 512m
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    mem_limit: 512m
+
+  reverb:
+    <<: *app
+    command: ["php", "artisan", "reverb:start"]
+    networks:
+      stramers:
+        aliases: [reverb, reverb.stramers.svc.cluster.local]
+    mem_limit: 384m
+
+  postgres:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    user: "70:70"
+    env_file:
+      - /srv/apps/stramers/secrets.env
+    environment:
+      POSTGRES_DB: stramers
+      POSTGRES_USER: stramers
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - /srv/apps/stramers/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stramers -d stramers"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      stramers:
+        aliases: [stramers-postgres]
+    mem_limit: 1g
+
+  # Copia diaria a las 03:00 UTC con la retención de deploy/k8s/base (CAP17-F01-AC04).
+  backup:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    user: "70:70"
+    env_file:
+      - /srv/apps/stramers/secrets.env
+    environment:
+      PGHOST: stramers-postgres
+      PGPORT: "5432"
+      PGUSER: stramers
+      PGDATABASE: stramers
+      BACKUP_DIR: /backups
+      BACKUP_REQUIRE_MOUNT: "1"
+      BACKUP_RETENTION_DAYS: "14"
+    entrypoint: ["sh", "-c", "export PGPASSWORD=\"$$DB_PASSWORD\"; exec sh /scripts/backup-loop.sh"]
+    volumes:
+      - /srv/apps/stramers/backup.sh:/scripts/backup.sh:ro
+      - /srv/apps/stramers/backup-loop.sh:/scripts/backup-loop.sh:ro
+      - /srv/apps/stramers/backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - stramers
+    mem_limit: 128m
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    env_file:
+      - /srv/apps/stramers/tunnel.env
+    depends_on:
+      - web
+      - reverb
+    networks:
+      - stramers
+    mem_limit: 128m
+
+networks:
+  stramers: {}

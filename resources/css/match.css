@@ -1,5 +1,5 @@
 /* Partida: hoja de estilos del prototipo v0.10 (prototipo/index.html), acotada bajo .match.
-   Generada a partir del CSS del prototipo con los nombres del glosario (construccion, rara, legendaria, bits). */
+   Generada a partir del CSS del prototipo con los nombres del glosario (lugar, rara, legendaria, bits). */
 
 /* Layout: una mesa de juego vertical (rival arriba, tú abajo) con estética de overlay de directo. Un solo tema oscuro, elegido a propósito. */
 
@@ -20,7 +20,7 @@
   --c-youtuber: #ff5252;
   --c-meme: #f2c200;
   --c-evento: #22c3d9;
-  --c-construccion: #3fc47a;
+  --c-lugar: #3fc47a;
   --font-display: "Bungee", "Impact", system-ui, sans-serif;
   --font-body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -81,7 +81,7 @@
 
 .match .chip b { color: var(--text); font-variant-numeric: tabular-nums; }
 
-.match .chip.construccion { border-color: var(--c-construccion); color: var(--text); }
+.match .chip.lugar { border-color: var(--c-lugar); color: var(--text); }
 
 .match .chip.coin { border-color: var(--coin); color: var(--coin); white-space: normal; }
 .match .chip.evento { border-color: var(--c-evento); color: var(--text); }
@@ -101,6 +101,7 @@
 .match .board .empty { color: var(--muted); font-size: 12px; }
 
 .match .mid { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.match .stage-strip { display: flex; justify-content: center; min-width: 0; }
 
 .match .status { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
 
@@ -133,7 +134,7 @@
 
 .match .msg .badge { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; padding: 1px 4px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; background: var(--live); color: #fff; }
 
-.match .msg .badge.mod { background: var(--c-construccion); color: var(--ink); }
+.match .msg .badge.mod { background: var(--c-lugar); color: var(--ink); }
 
 .match .msg .badge.sub { background: var(--c-streamer); }
 
@@ -172,7 +173,7 @@
 
 .match .card.cat-evento { --c: var(--c-evento); }
 
-.match .card.cat-construccion { --c: var(--c-construccion); }
+.match .card.cat-lugar { --c: var(--c-lugar); }
 
 .match .card .cost { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 5px; background: var(--ink); border: 2px solid var(--coin); color: var(--coin); display: grid; place-items: center; font-family: var(--font-display); font-size: 12px; z-index: 1; }
 
@@ -224,7 +225,7 @@
 
 .match .board .card .kw { font-size: 8.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 4px; border-radius: 3px; background: var(--ink); color: var(--muted); }
 
-.match .board .card .kw.taunt { color: var(--text); background: color-mix(in srgb, var(--c-construccion) 45%, var(--ink)); }
+.match .board .card .kw.taunt { color: var(--text); background: color-mix(in srgb, var(--c-lugar) 45%, var(--ink)); }
 
 .match .board .card .stats { padding: 0 4px 4px; }
 
@@ -282,7 +283,7 @@
   --c-youtuber: #c94b4b;
   --c-meme: #d9a43a;
   --c-evento: #4a90b8;
-  --c-construccion: #5a9a4a;
+  --c-lugar: #5a9a4a;
   --shadow: #07060a;
   --font-display: "Press Start 2P", "Courier New", monospace;
   --font-body: "VT323", "Courier New", monospace;
@@ -375,7 +376,7 @@
 
 .match .board .card .kw { font-size: 13px; font-weight: 400; letter-spacing: 0.02em; padding: 0 3px; }
 
-.match .board .card.taunt { border-style: solid; border-width: 3px; outline: 3px solid color-mix(in srgb, var(--c-construccion) 80%, var(--ink)); outline-offset: -8px; }
+.match .board .card.taunt { border-style: solid; border-width: 3px; outline: 3px solid color-mix(in srgb, var(--c-lugar) 80%, var(--ink)); outline-offset: -8px; }
 
 .match .board .card.ready { box-shadow: 3px 3px 0 var(--shadow), 0 0 0 3px var(--ok); }
 
@@ -610,7 +611,7 @@
   .match .hand .card .txt { display: none; }
   .match .hand .card .name { overflow-wrap: anywhere; }
   .match .hand .card .tag { font-size: 12px; }
-  .match .hand .card.cat-streamer .tag, .match .hand .card.cat-youtuber .tag, .match .hand .card.cat-construccion .tag { display: none; }
+  .match .hand .card.cat-streamer .tag, .match .hand .card.cat-youtuber .tag, .match .hand .card.cat-lugar .tag { display: none; }
   .match .hand .card .stat { min-width: 20px; height: 20px; font-size: 8px; }
   .match .hand .card .cost { width: 22px; height: 22px; font-size: 8px; }
   .match .chat { height: 260px; }
@@ -647,6 +648,21 @@
 .match .skip-tutorial { position: relative; z-index: 30; display: flex; justify-content: flex-end; margin: 4px 0; }
 .match .skip-tutorial .btn { min-height: 44px; }
 
+/* v0.6/02: jugable, zona de soltado y fin de turno */
+.match .hand .card.playable { touch-action: none; cursor: grab; }
+.match .hand .card.dragging { z-index: 20; cursor: grabbing; transition: none; pointer-events: none; box-shadow: 6px 8px 0 var(--shadow), 0 0 0 3px var(--ok); }
+.match .board.drop-valid, .match .mid.drop-valid { outline: 2px dashed var(--ok); outline-offset: -2px; }
+.match .board.drop-over, .match .mid.drop-over { background: color-mix(in srgb, var(--ok) 25%, var(--ink)); outline-style: solid; }
+.match .drop-ghost { width: min(96px, calc((100% - 24px) / 5)); height: 128px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; font-size: 10.5px; border: 2px dashed var(--ok); border-radius: 8px; opacity: 0.7; }
+.match #endTurn.pulse { animation: end-turn-pulse 1.1s ease-in-out infinite; }
+@keyframes end-turn-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 4px var(--ok); } }
+@media (prefers-reduced-motion: reduce) { .match #endTurn.pulse { animation: none; box-shadow: 0 0 0 3px var(--ok); } }
+
 .match .aim-arrow { background: repeating-linear-gradient(90deg, var(--live) 0 8px, transparent 8px 12px); pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) { .match .aim-arrow { display: none; } }
+
+/* Brillo de la legendaria en el tablero (v0.6/03): se queda mientras la carta está en mesa; quieto con prefers-reduced-motion. */
+.match .table .card.rar-legendaria { box-shadow: 0 0 12px 2px #ffa62b; animation: legend-glow 1.6s steps(4) infinite alternate; }
+@keyframes legend-glow { from { box-shadow: 0 0 6px 1px #ffa62b; } to { box-shadow: 0 0 16px 4px #ffe680; } }
+@media (prefers-reduced-motion: reduce) { .match .table .card.rar-legendaria { animation: none; } }

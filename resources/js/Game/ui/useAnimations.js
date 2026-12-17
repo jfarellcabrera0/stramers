@@ -8,8 +8,10 @@
 
 export const GESTURES = { pop: 140, slide: 220, shake: 350, flip: 450, hitstop: 70 };
 
-const motionQuery = () => window.matchMedia?.('(prefers-reduced-motion: reduce)');
-const isReduced = () => !!motionQuery()?.matches;
+import { reducedMotion } from '@/composables/useComfort.js';
+
+// Ajuste «Reducir movimiento» (v0.6/09): por defecto sigue a prefers-reduced-motion.
+const isReduced = () => reducedMotion();
 
 const FRAMES = {
     pop: [{ transform: 'scale(1)' }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'scale(1)' }],

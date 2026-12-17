@@ -18,6 +18,7 @@ const entries = computed(() => {
         { key: 'achievements', label: 'Logros', href: route('achievements.index') },
         { key: 'my-profile', label: 'Mi perfil', href: route('players.show', page.props.auth.user.nick) },
         { key: 'account', label: 'Cuenta', href: route('profile.show') },
+        { key: 'settings', label: 'Ajustes', href: route('settings.index') },
         { key: 'sound', label: 'Sonido' },
         has && { key: 'tutorial', label: 'Tutorial', href: route('tutorial.store'), method: 'post' },
         page.props.auth.user.is_admin && { key: 'admin-cards', label: 'Administrar cartas', href: route('admin.cards.index') },

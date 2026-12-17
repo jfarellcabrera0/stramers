@@ -13,7 +13,7 @@ Términos canónicos de Stramers:
 | Carta | `Card` | Definición de una carta del juego (nombre, coste, estadísticas, texto). | cromo |
 | Slug de carta | `slug` | Identificador estable de una carta, en minúsculas y sin espacios (p. ej. `grefg`). Lo usan el motor de combate y la siembra. | código de carta |
 | Catálogo | `catalog` | Conjunto de todas las cartas del juego. | base de cartas, cartas totales |
-| Categoría | `category` | Tipo de carta: `streamer`, `youtuber`, `meme` o `construccion`. | type, tipo (para esto), esbirro, hechizo |
+| Categoría | `category` | Tipo de carta: `streamer`, `youtuber`, `meme` o `lugar`. | type, tipo (para esto), esbirro, hechizo |
 | Rareza | `rarity` | `comun`, `rara`, `epica` o `legendaria`. | category (para esto), pocoComun, legend, nivel |
 | Creador | `creator` | Carta de categoría streamer o youtuber: se queda en la mesa y ataca. | esbirro, minion, unidad (en la interfaz) |
 | Meme | `meme` | Carta de efecto instantáneo que se descarta al usarse. | hechizo, spell |
@@ -29,6 +29,7 @@ Términos canónicos de Stramers:
 | Movimiento de monedas | `CoinTransaction` | Registro de cada cambio de saldo: motivo, cantidad y saldo resultante. | log de dinero |
 | Tienda | `shop` | Pantalla donde se compran sobres. | market, store (en la interfaz) |
 | Sobre | `Pack` | Producto de la tienda que da 5 cartas. Tipos: Normal, Súper y Mega. | booster, caja, loot box |
+| Sobre sin abrir | `unopened pack` | Sobre regalado que se guarda en el inventario del jugador y se abre cuando quiere, sin coste. Solo se consigue como regalo. | sobre guardado, booster |
 | Mazo | `Deck` | 20 cartas distintas de la colección de un jugador, con nombre. | baraja, deck (en la interfaz) |
 | Mazo seleccionado | `selected_deck_id` | El único mazo con el que el jugador entra en partida. | mazo activo, mazo principal |
 | Menú principal | `menu` | Nombre en la spec de la pantalla tras iniciar sesión. Desde v0.4, en la interfaz se llama «Inicio» (OQ-031); los ACs antiguos que dicen «menú principal» se refieren a ella. | dashboard, lobby |

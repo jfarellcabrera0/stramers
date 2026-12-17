@@ -52,7 +52,7 @@ describe('palabras clave: textos', () => {
     });
 
     it('CAP21_F02_AC03 los trozos de cada carta del catálogo, unidos, dan su texto exacto', () => {
-        expect(cards).toHaveLength(52);
+        expect(cards).toHaveLength(56);
         for (const c of cards.filter((x) => x.text)) {
             expect(splitKeywords(c.text).map((p) => p.text).join(''), c.slug).toBe(c.text);
         }

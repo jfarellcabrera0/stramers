@@ -23,7 +23,7 @@ class MatchEngine
      */
     public function create(array $snapshot, array $playerDeck, string $difficulty, string $seed): array
     {
-        return $this->run(['op' => 'create', 'snapshot' => $snapshot, 'playerDeck' => $playerDeck, 'difficulty' => $difficulty, 'seed' => $seed]);
+        return $this->run(['op' => 'create', 'snapshot' => $snapshot, 'playerDeck' => $playerDeck, 'difficulty' => $difficulty, 'seed' => $seed, 'experiments' => $this->experiments()]);
     }
 
     /**
@@ -48,7 +48,13 @@ class MatchEngine
      */
     public function createFriend(array $snapshot, array $decks, string $seed): array
     {
-        return $this->withRival($this->run(['op' => 'create', 'snapshot' => $snapshot, 'decks' => array_values($decks), 'seed' => $seed]));
+        return $this->withRival($this->run(['op' => 'create', 'snapshot' => $snapshot, 'decks' => array_values($decks), 'seed' => $seed, 'experiments' => $this->experiments()]));
+    }
+
+    /** Interruptores de los experimentos al crear una partida (CAP19, OQ-023): se fijan en el estado y no cambian a mitad de partida. */
+    private function experiments(): array
+    {
+        return ['stage' => (bool) config('stramers.experiments.stage')];
     }
 
     /**

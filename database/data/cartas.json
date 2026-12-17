@@ -206,7 +206,7 @@
     {
         "slug": "andorra",
         "name": "Andorra",
-        "category": "construccion",
+        "category": "lugar",
         "rarity": "rara",
         "cost": 3,
         "atk": 0,
@@ -620,6 +620,54 @@
         "atk": null,
         "hp": null,
         "text": "Reparte 2 de daño entre los rivales: elige 2 objetivos (pueden repetirse).",
+        "obtainable": true,
+        "is_token": false
+    },
+    {
+        "slug": "caida",
+        "name": "La caída de los influencers",
+        "category": "lugar",
+        "rarity": "rara",
+        "cost": 2,
+        "atk": 0,
+        "hp": 10,
+        "text": "Escenario para los dos canales: al empezar cada turno, el creador con más daño del canal que empieza recibe 1 de daño (a igualdad, uno al azar).",
+        "obtainable": true,
+        "is_token": false
+    },
+    {
+        "slug": "colaboracion",
+        "name": "Colaboración con gran marca",
+        "category": "lugar",
+        "rarity": "epica",
+        "cost": 3,
+        "atk": 0,
+        "hp": 10,
+        "text": "Escenario de su dueño: al empezar su turno, gana 1 bit extra para ese turno.",
+        "obtainable": true,
+        "is_token": false
+    },
+    {
+        "slug": "velada",
+        "name": "La Velada del Año",
+        "category": "lugar",
+        "rarity": "rara",
+        "cost": 2,
+        "atk": 0,
+        "hp": 10,
+        "text": "Escenario para los dos canales: los ataques entre creadores hacen +1 de daño a los dos que se pegan.",
+        "obtainable": true,
+        "is_token": false
+    },
+    {
+        "slug": "reddit",
+        "name": "Reddit",
+        "category": "lugar",
+        "rarity": "epica",
+        "cost": 2,
+        "atk": 0,
+        "hp": 10,
+        "text": "Escenario de su dueño: la primera vez en cada turno que juega un meme, roba 1 carta.",
         "obtainable": true,
         "is_token": false
     }

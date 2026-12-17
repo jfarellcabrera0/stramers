@@ -20,13 +20,37 @@ export const MECHANICS = {
     piromancia: { target: 'enemyAny', picks: 2 },
 };
 
+// Escenarios del experimento (CAP19, OQ-022). Con el interruptor encendido estas cartas se juegan en la zona de escenario
+// compartida, no en la mesa, y su efecto es el de `stage`. `scope`: `owner` (solo favorece a su dueño) o `both` (regla para los dos canales).
+//  - heal: viewers que cura a un aliado herido al azar al empezar el turno de su dueño (Andorra, que además sustituye su coste).
+//  - topAtkDamage: al empezar cada turno, daño al creador con más daño del canal que empieza (La caída de los influencers).
+//  - bonusBits: bits extra al empezar el turno de su dueño (Colaboración con gran marca).
+//  - duelBonus: daño extra a los dos creadores que se pegan en un ataque (La Velada del Año).
+//  - memeDraw: cartas que roba su dueño la primera vez en cada turno que juega un meme (Reddit).
+const STAGE_CARDS = {
+    andorra: { cost: 2, isUnit: false, building: false, stage: { scope: 'owner', heal: 2 } },
+    caida: { isUnit: false, building: false, stage: { scope: 'both', topAtkDamage: 1 } },
+    colaboracion: { isUnit: false, building: false, stage: { scope: 'owner', bonusBits: 1 } },
+    velada: { isUnit: false, building: false, stage: { scope: 'both', duelBonus: 1 } },
+    reddit: { isUnit: false, building: false, stage: { scope: 'owner', memeDraw: 1 } },
+};
+
+// Andorra es el único lugar que se juega en la mesa con el experimento apagado. Los demás son escenarios y, apagado,
+// se juegan como memes sin efecto (CAP19-F02-AC03).
+const BOARD_PLACE = 'andorra';
+
+/** Slugs de los escenarios que solo existen con el experimento encendido (todos los lugares salvo Andorra). */
+export const STAGE_ONLY = new Set(Object.keys(STAGE_CARDS).filter((slug) => slug !== BOARD_PLACE));
+
 /**
  * Convierte la lista de cartas del catálogo en el índice por slug que usa el motor.
- * Una carta sin mecánica propia (por ejemplo, una creada desde administración) es una carta sin efecto.
+ * `experiments.stage` activa los escenarios (CAP19). Una carta sin mecánica propia (por ejemplo, una creada desde administración) es una carta sin efecto.
  */
-export function buildCardIndex(cards) {
+export function buildCardIndex(cards, experiments = {}) {
     const index = {};
     for (const card of cards) {
+        const stage = experiments.stage ? STAGE_CARDS[card.slug] : null;
+        const inertStage = !experiments.stage && card.slug !== BOARD_PLACE && !!STAGE_CARDS[card.slug];
         index[card.slug] = Object.freeze({
             id: card.slug,
             name: card.name,
@@ -37,9 +61,11 @@ export function buildCardIndex(cards) {
             hp: card.hp,
             text: card.text ?? '',
             token: !!card.is_token,
-            isUnit: card.category !== 'meme', // creadores y construcciones se quedan en la mesa
-            building: card.category === 'construccion',
+            isUnit: card.category !== 'meme' && !inertStage, // creadores y lugares se quedan en la mesa
+            building: card.category === 'lugar' && !inertStage,
+            inert: inertStage, // escenario nuevo con el experimento apagado: no sale de efectos al azar
             ...MECHANICS[card.slug],
+            ...stage,
         });
     }
 
@@ -58,6 +84,8 @@ const PROGRAMMED = new Set([
     'callate', 'piromancia',
     // pasivos
     'pionera', 'momo', 'lucille', 'knekro', 'tonachot', 'andorra', 'grefg', 'auron',
+    // escenarios (STAGE_CARDS)
+    'caida', 'colaboracion', 'velada', 'reddit',
     // evasión (MECHANICS)
     'chusom', 'alexel',
 ]);

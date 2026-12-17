@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { GESTURES, useAnimations } from '../useAnimations.js';
 import { lunge, playVisuals } from '../effects.js';
+import { visualsFor } from '../visuals.js';
 
 let reduced = false;
 let calls;
@@ -91,6 +92,63 @@ describe('cola de animaciones (v0.6/01)', () => {
         await lunge(root, '1', '2');
         expect(calls).toHaveLength(0);
         await useAnimations().play('shake', root, {});
+        expect(calls).toHaveLength(0);
+    });
+});
+
+describe('feedback por rareza (v0.6/03)', () => {
+    const cards = { a: { rarity: 'comun' }, b: { rarity: 'rara' }, c: { rarity: 'epica' }, d: { rarity: 'legendaria' } };
+    const rects = { 1: { left: 10, top: 10, width: 50, height: 70 }, center: { left: 0, top: 0, width: 10, height: 10 } };
+    const play = (card) => {
+        const root = table();
+        const layer = document.getElementById('fxLayer');
+        const v = visualsFor([{ type: 'play', channel: 0, card }, { type: 'enter', channel: 0, uid: 1, card }], cards, 0);
+        playVisuals(root, layer, { ...v, floats: [] }, rects);
+
+        return { layer, root };
+    };
+    const count = (layer, cls) => layer.querySelectorAll(`.${cls}`).length;
+
+    it('V06_03_AC01 visualsFor liga cada carta jugada a su rareza y su hueco', () => {
+        const v = visualsFor([{ type: 'play', channel: 0, card: 'd' }, { type: 'enter', channel: 0, uid: 1, card: 'd' }, { type: 'play', channel: 0, card: 'a' }, { type: 'cast', channel: 0, card: 'a' }], cards, 0);
+        expect(v.played.map((p) => [p.rarity, p.key])).toEqual([['legendaria', '1'], ['comun', 'center']]);
+    });
+
+    it('V06_03_AC01 común: vuela 280 ms y hace POP, sin anillo ni chispas', () => {
+        const { layer } = play('a');
+        expect(calls.map((c) => c.duration)).toEqual([280]);
+        expect(layer.children).toHaveLength(0);
+    });
+
+    it('V06_03_AC01 rara: anillo azul y 6 chispas', () => {
+        const { layer } = play('b');
+        expect(count(layer, 'rarity-ring')).toBe(1);
+        expect(count(layer, 'rarity-spark')).toBe(6);
+        expect(count(layer, 'rarity-shock')).toBe(0);
+    });
+
+    it('V06_03_AC01 épica: onda, sacudida de 4 px y oscurecimiento, sin chispas', () => {
+        const { layer } = play('c');
+        expect(count(layer, 'rarity-shock')).toBe(1);
+        expect(count(layer, 'rarity-dim')).toBe(1);
+        expect(count(layer, 'rarity-spark')).toBe(0);
+        expect(calls.some((c) => c.el.classList.contains('table') && c.frames[1].transform.includes('-4px'))).toBe(true);
+    });
+
+    it('V06_03_AC01 legendaria: cae desde arriba con rayos y 24 partículas', () => {
+        const { layer } = play('d');
+        expect(count(layer, 'rarity-ray')).toBe(3);
+        expect(count(layer, 'rarity-spark')).toBe(24);
+        expect(calls[0].frames[0].transform).toContain('translateY(-160px)');
+        expect(readFileSync('resources/css/match.css', 'utf8')).toMatch(/\.card\.rar-legendaria \{ box-shadow/);
+    });
+
+    it('V06_03_AC02 con movimiento reducido no hay rayos, sacudidas ni partículas', () => {
+        reduced = true;
+        for (const c of ['a', 'b', 'c', 'd']) {
+            const { layer } = play(c);
+            expect(layer.children).toHaveLength(0);
+        }
         expect(calls).toHaveLength(0);
     });
 });
