@@ -36,7 +36,7 @@ const cardPairs = [
     ['card-key', 'card-bg'],
     ['card-ink', 'card-bits'],
     ['card-ink', 'card-atk'],
-    ['card-ink', 'card-hp'],
+    ['white', 'card-hp'], // vida: texto blanco (GAP-087)
     ['card-ink', 'card-text'], // sello INVOCACIÓN
 ];
 

@@ -137,5 +137,5 @@ const parts = computed(() => highlightText(props.card.text));
     border: 3px solid var(--card-ink); font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--card-ink);
 }
 .pcard-stat.atk { background: var(--card-atk); box-shadow: inset -3px -3px 0 var(--card-atk-bevel); }
-.pcard-stat.hp { background: var(--card-hp); box-shadow: inset -3px -3px 0 var(--card-hp-bevel); }
+.pcard-stat.hp { color: #fff; background: var(--card-hp); box-shadow: inset -3px -3px 0 var(--card-hp-bevel); }
 </style>
