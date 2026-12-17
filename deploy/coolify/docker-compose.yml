@@ -38,7 +38,8 @@ services:
       BACKUP_DIR: /backups
       BACKUP_REQUIRE_MOUNT: "1"
       BACKUP_RETENTION_DAYS: "14"
-    entrypoint: ["sh", "/scripts/backup.sh"]
+    # pg_dump lee la contraseña de PGPASSWORD, no de DB_PASSWORD (igual que el CronJob de deploy/k8s).
+    entrypoint: ["sh", "-c", "export PGPASSWORD=\"$$DB_PASSWORD\"; exec sh /scripts/backup.sh"]
     volumes:
       - /srv/apps/stramers/backup.sh:/scripts/backup.sh:ro
       - /srv/apps/stramers/backups:/backups
@@ -139,7 +140,7 @@ services:
       BACKUP_DIR: /backups
       BACKUP_REQUIRE_MOUNT: "1"
       BACKUP_RETENTION_DAYS: "14"
-    entrypoint: ["sh", "/scripts/backup-loop.sh"]
+    entrypoint: ["sh", "-c", "export PGPASSWORD=\"$$DB_PASSWORD\"; exec sh /scripts/backup-loop.sh"]
     volumes:
       - /srv/apps/stramers/backup.sh:/scripts/backup.sh:ro
       - /srv/apps/stramers/backup-loop.sh:/scripts/backup-loop.sh:ro
