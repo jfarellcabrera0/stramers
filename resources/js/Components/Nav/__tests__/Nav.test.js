@@ -18,7 +18,7 @@ import { activeTab, TABS } from '../tabs.js';
 import TabBar from '../TabBar.vue';
 import TopBar from '../TopBar.vue';
 
-const urls = { menu: '/menu', 'collection.index': '/coleccion', 'shop.index': '/tienda', 'decks.index': '/mazos', 'settings.index': '/ajustes' };
+const urls = { menu: '/menu', 'collection.index': '/coleccion', 'shop.index': '/tienda', 'decks.index': '/mazos', more: '/mas', 'friends.index': '/amigos' };
 const fakeRoute = (name) => urls[name] ?? `/${name}`;
 
 beforeEach(() => {
@@ -26,34 +26,35 @@ beforeEach(() => {
 });
 
 describe('CAP20-F02 barra inferior', () => {
-    it('GAP094_TAB_AC01 la barra tiene Sobres, Colección, Mazos y Ajustes', () => {
+    it('GAP095_TAB_AC01 Cinco pestañas: Inicio, Colección, Tienda, Amigos y Perfil', () => {
         const wrapper = mount(TabBar, { props: { url: '/menu' }, global: { mocks: { route: fakeRoute } } });
 
-        expect(wrapper.findAll('[data-testid^=tab-]').map((t) => t.text())).toEqual(['Sobres', 'Colección', 'Mazos', 'Ajustes']);
-        expect(TABS).toHaveLength(4);
+        expect(wrapper.findAll('[data-testid^=tab-]').map((t) => t.text())).toEqual(['Inicio', 'Colección', 'Tienda', 'Amigos', 'Perfil']);
+        expect(TABS).toHaveLength(5);
     });
 
     it.each([
-        ['/tienda', 'packs'],
-        ['/tienda?x=1', 'packs'],
+        ['/menu', 'home'],
+        ['/tienda', 'shop'],
+        ['/tienda?x=1', 'shop'],
         ['/coleccion', 'collection'],
         ['/catalogo', 'collection'],
-        ['/mazos', 'decks'],
-        ['/mazos/3/editar', 'decks'],
-        ['/ajustes', 'settings'],
-        ['/mas', 'settings'],
-        ['/amigos', 'settings'],
-        ['/mensajes/ana', 'settings'],
-        ['/logros', 'settings'],
-        ['/jugadores/ana', 'settings'],
-        ['/user/profile', 'settings'],
-        ['/admin/cartas', 'settings'],
-    ])('CAP20_F02_AC01 la pestaña activa sale de la ruta: %s -> %s', (url, key) => {
+        ['/mazos', 'collection'],
+        ['/mazos/3/editar', 'collection'],
+        ['/amigos', 'friends'],
+        ['/mensajes/ana', 'friends'],
+        ['/ajustes', 'profile'],
+        ['/mas', 'profile'],
+        ['/logros', 'profile'],
+        ['/jugadores/ana', 'profile'],
+        ['/user/profile', 'profile'],
+        ['/admin/cartas', 'profile'],
+    ])('GAP095_TAB_AC02 Activa por ruta: %s -> %s', (url, key) => {
         expect(activeTab(url)).toBe(key);
     });
 
     it('CAP20_F02_AC01 no confunde prefijos parecidos', () => {
-        expect(activeTab('/tiendas-falsas')).toBe('settings');
+        expect(activeTab('/tiendas-falsas')).toBe('profile');
     });
 
     it('CAP20_F02_AC01 solo la pestaña activa está resaltada, marcada con aria-current', () => {
@@ -61,9 +62,9 @@ describe('CAP20-F02 barra inferior', () => {
         const active = wrapper.findAll('[aria-current=page]');
 
         expect(active).toHaveLength(1);
-        expect(active[0].attributes('data-testid')).toBe('tab-packs');
+        expect(active[0].attributes('data-testid')).toBe('tab-shop');
         expect(active[0].classes()).toContain('bg-panel-2');
-        expect(wrapper.get('[data-testid=tab-settings]').classes()).not.toContain('bg-panel-2');
+        expect(wrapper.get('[data-testid=tab-profile]').classes()).not.toContain('bg-panel-2');
     });
 
     it('CAP20_F02_AC01 cada pestaña mide al menos 44 px y la barra respeta la zona segura', () => {
@@ -71,7 +72,7 @@ describe('CAP20-F02 barra inferior', () => {
 
         for (const tab of wrapper.findAll('[data-testid^=tab-]')) {
             expect(tab.classes()).toContain('min-h-[64px]');
-            expect(tab.classes()).toContain('min-w-[88px]');
+            expect(tab.classes()).toContain('min-w-[78px]');
         }
         expect(wrapper.get('nav').classes()).toContain('safe-bottom');
         expect(readFileSync(resolve(__dirname, '../../../../css/app.css'), 'utf8')).toMatch(/\.safe-bottom\s*\{[^}]*env\(safe-area-inset-bottom\)/);

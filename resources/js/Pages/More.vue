@@ -5,7 +5,7 @@ import AppShell from '@/Layouts/AppShell.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import { sound } from '@/Game/ui/sound.js';
 
-// «Más» (CAP20-F02-AC03). «Tutorial» (repetir, siempre una partida nueva) es un POST a `tutorial.store` (GAP-071, GAP-082);
+// Hub de la pestaña (v0.6/22, CAP20-F02-AC03). «Tutorial» (repetir, siempre una partida nueva) es un POST a `tutorial.store` (GAP-071, GAP-082);
 // «Sonido» es el interruptor de sonido de la partida (GAP-070).
 const page = usePage();
 const soundOn = ref(sound.on);
@@ -27,8 +27,8 @@ const entries = computed(() => {
 </script>
 
 <template>
-    <AppShell title="Más">
-        <nav class="grid gap-3" aria-label="Más">
+    <AppShell title="Mi perfil">
+        <nav class="grid gap-3" aria-label="Mi perfil">
             <template v-for="entry in entries" :key="entry.key">
                 <PixelButton v-if="entry.key === 'sound'" :primary="soundOn" :aria-pressed="soundOn" data-testid="more-sound" @click="toggleSound">
                     {{ entry.label }}

@@ -25,7 +25,7 @@ describe('CAP20-F02 pestañas internas de Colección', () => {
         const wrapper = mount(SubTabs, { props: { active: 'catalog' }, global: { mocks: { route: globalThis.route } } });
         const tabs = wrapper.findAll('[data-testid^=subtab-]');
 
-        expect(tabs.map((t) => t.text())).toEqual(['Mis cartas', 'Catálogo', 'Mis mazos']);
+        expect(tabs.map((t) => t.text())).toEqual(['Cartas', 'Catálogo', 'Mazos']);
         expect(tabs.map((t) => t.attributes('href'))).toEqual(['/coleccion', '/catalogo', '/mazos']);
         expect(tabs.map((t) => t.attributes('aria-current'))).toEqual([undefined, 'page', undefined]);
     });

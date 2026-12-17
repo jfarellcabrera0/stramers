@@ -16,14 +16,14 @@ const active = computed(() => activeTab(props.url));
         class="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t-[3px] border-line bg-panel"
         aria-label="Navegación principal"
     >
-        <ul class="mx-auto grid max-w-xl grid-cols-4">
+        <ul class="mx-auto grid max-w-xl grid-cols-5">
             <li v-for="tab in TABS" :key="tab.key">
                 <Link
                     :href="route(tab.route)"
                     :aria-current="active === tab.key ? 'page' : undefined"
                     :data-testid="`tab-${tab.key}`"
                     :class="[
-                        'flex min-h-[64px] min-w-[88px] flex-col items-center justify-center gap-1 border-t-[3px] px-1 text-[18px] leading-none',
+                        'flex min-h-[64px] min-w-[78px] flex-col items-center justify-center gap-1 border-t-[3px] px-1 text-[18px] leading-none',
                         active === tab.key ? 'border-live bg-panel-2 text-text' : 'border-transparent text-muted',
                     ]"
                 >

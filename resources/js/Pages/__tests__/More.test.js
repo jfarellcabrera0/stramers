@@ -38,10 +38,10 @@ const mountMore = ({ isAdmin = false, hasTutorial = false } = {}) => {
 
 const labels = (wrapper) => wrapper.findAll('[data-testid^=more-]').map((e) => e.text());
 
-describe('CAP20-F02 «Más»', () => {
+describe('CAP20-F02 «Perfil»', () => {
     beforeEach(() => localStorage.clear());
 
-    it('CAP20_F02_AC03 Más muestra sus accesos y Administrar cartas solo a administradores', () => {
+    it('GAP095_TAB_AC03 Nada se pierde: Perfil muestra sus accesos y Administrar cartas solo a administradores', () => {
         expect(labels(mountMore())).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Ajustes', 'Sonido', 'Cerrar sesión']);
         expect(labels(mountMore({ isAdmin: true }))).toEqual(['Logros', 'Mi perfil', 'Cuenta', 'Ajustes', 'Sonido', 'Administrar cartas', 'Cerrar sesión']);
     });

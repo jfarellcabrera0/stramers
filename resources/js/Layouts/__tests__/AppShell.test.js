@@ -32,7 +32,7 @@ describe('AppShell', () => {
     it('CAP20_F02_AC01 pinta la barra con la pestaña de la ruta activa y deja el contenido entre cabecera y barra', () => {
         const wrapper = mountShell();
 
-        expect(wrapper.get('[aria-current=page]').attributes('data-testid')).toBe('tab-packs');
+        expect(wrapper.get('[aria-current=page]').attributes('data-testid')).toBe('tab-shop');
         expect(wrapper.get('[data-testid=content]').text()).toBe('hola');
     });
 
