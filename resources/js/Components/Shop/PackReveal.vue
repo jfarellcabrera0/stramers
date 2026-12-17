@@ -5,6 +5,7 @@ import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Card from '@/Components/Card/Card.vue';
 import PackSleeve from '@/Components/Shop/PackSleeve.vue';
 import RevealFx from '@/Components/Shop/RevealFx.vue';
+import { sound } from '@/Game/ui/sound.js';
 import { useAnimations } from '@/Game/ui/useAnimations.js';
 import { flipDuration, visibleEffect } from '@/Components/Shop/revealEffects.js';
 
@@ -22,6 +23,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'again']);
 
 const anim = useAnimations();
+const RARITY_SOUND = { comun: 'plop', rara: 'ding', epica: 'acorde', legendaria: 'fanfarria' };
 const TEAR_MS = 700; // temblor + rasgado + destello
 
 const phase = ref('sealed'); // sealed → tearing → open
@@ -53,6 +55,9 @@ const openPack = () => {
     if (phase.value !== 'sealed') return;
     if (anim.reducedMotion) { phase.value = 'open'; scheduleAuto(); return; }
     phase.value = 'tearing';
+    sound.play('temblor');
+    later(() => sound.play('rasgado'), 400);
+    later(() => sound.play('destello'), 600);
     later(() => { phase.value = 'open'; scheduleAuto(); }, TEAR_MS);
 };
 
@@ -75,6 +80,7 @@ const reveal = (i) => {
     revealed.add(i);
     scheduleAuto();
     const rarity = props.cards[i].card.rarity;
+    sound.play(RARITY_SOUND[rarity] ?? 'plop');
     const fx = visibleEffect(rarity, anim.reducedMotion);
     if (fx.pop || fx.halo || fx.ring || fx.wave || fx.particles || fx.rays) fxBySlot[i] = { rarity, fx };
     if (fx.flash) flash.value = true;

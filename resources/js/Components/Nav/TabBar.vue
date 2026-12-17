@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { sound } from '@/Game/ui/sound.js';
 import NavIcon from './NavIcon.vue';
 import { activeTab, TABS } from './tabs.js';
 
@@ -22,6 +23,7 @@ const active = computed(() => activeTab(props.url));
                     :href="route(tab.route)"
                     :aria-current="active === tab.key ? 'page' : undefined"
                     :data-testid="`tab-${tab.key}`"
+                    @click="sound.play('clic')"
                     :class="[
                         'flex min-h-[64px] min-w-[78px] flex-col items-center justify-center gap-1 border-t-[3px] px-1 text-[18px] leading-none',
                         active === tab.key ? 'border-live bg-panel-2 text-text' : 'border-transparent text-muted',
