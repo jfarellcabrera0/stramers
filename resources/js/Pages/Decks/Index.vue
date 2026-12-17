@@ -48,6 +48,9 @@ const destroy = (deck) => {
                     <Chip class="!text-ok" data-testid="selected">Mazo seleccionado</Chip>
                 </p>
                 <p class="text-muted" data-testid="deck-count">{{ deck.cards_count }} cartas</p>
+                <p v-if="deck.stage_warning" class="mt-1 text-live" data-testid="stage-warning">
+                    Este mazo tiene escenarios y están apagados: se juegan como memes sin efecto.
+                </p>
 
                 <div v-if="confirming === deck.id" class="mt-3" data-testid="confirm">
                     <p class="mb-2 text-live">¿Borrar «{{ deck.name }}»? No se puede deshacer.</p>

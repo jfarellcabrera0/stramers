@@ -1,0 +1,95 @@
+name: Despliegue
+
+# Tras publicar la imagen de un commit de main (flujo «Imagen»), cambia la imagen del servicio «stramers» de Coolify
+# por ghcr.io/<repo>:<commit> y lo reinicia. En el arranque, «migrate» aplica las migraciones y web, worker, scheduler
+# y reverb solo arrancan si terminan bien. Postgres, las copias y el túnel no cambian. Si el servicio no arranca, se
+# restaura el compose anterior.
+#
+# Configuración en GitHub (Settings > Secrets and variables > Actions):
+#   secreto  COOLIFY_TOKEN         token de la API de Coolify con permisos Read + Write + Deploy (Write: cambiar el compose)
+#   variable COOLIFY_URL           https://infra.forgelabs.digital
+#   variable COOLIFY_SERVICE_UUID  UUID del servicio en Coolify (opcional: por defecto, hwg7at6ftqijjr6flhmleipc)
+on:
+  workflow_run:
+    workflows: [Imagen]
+    types: [completed]
+    branches: [main]
+  # Despliegue a mano: la imagen del commit elegido (por defecto, el último de main) tiene que estar ya publicada.
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: SHA completo del commit (vacío = último de main)
+        required: false
+
+permissions:
+  contents: read
+
+# Un despliegue cada vez, sin cancelar el que está en marcha.
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  coolify:
+    # Solo una imagen publicada desde un `push` de este mismo repositorio (nunca un PR ni un fork), o a mano.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      SERVICE: ${{ vars.COOLIFY_SERVICE_UUID || 'hwg7at6ftqijjr6flhmleipc' }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      COMMIT: ${{ github.event.workflow_run.head_sha || inputs.commit || github.sha }}
+    steps:
+      - name: Cambiar la imagen del servicio y reiniciarlo
+        run: |
+          set -euo pipefail
+          for v in COOLIFY_URL SERVICE COOLIFY_TOKEN COMMIT; do
+            [ -n "${!v}" ] || { echo "::error::Falta ${v} (ver el comentario de este flujo)"; exit 1; }
+          done
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}"
+          api() { curl -fsS --max-time 30 -H "Authorization: Bearer ${COOLIFY_TOKEN}" -H 'Content-Type: application/json' "$@"; }
+          estado() {
+            api "${COOLIFY_URL}/api/v1/services/${SERVICE}" \
+              | jq -c '[.applications[], .databases[]] | map({(.name): {s: .status, i: .image}}) | add'
+          }
+          # Espera hasta ~8 min a que web corra con la imagen $1 y postgres esté sano. web solo arranca si migrate
+          # terminó bien. Los primeros 20 s no cuentan: el reinicio tarda en empezar.
+          esperar() {
+            sleep 20
+            for i in $(seq 1 46); do
+              sleep 10
+              e="$(estado)"; echo "[$i] $e"
+              echo "$e" | jq -e --arg img "$1" \
+                '(.web.i == $img) and (.web.s // "" | startswith("running")) and (.postgres.s // "" | startswith("running:healthy"))' \
+                >/dev/null && return 0
+            done
+            return 1
+          }
+          poner() {  # $1: compose en texto
+            api -X PATCH "${COOLIFY_URL}/api/v1/services/${SERVICE}" \
+              -d "$(jq -n --arg c "$(printf '%s' "$1" | base64 -w0)" '{docker_compose_raw: $c}')" >/dev/null
+            api -X POST "${COOLIFY_URL}/api/v1/services/${SERVICE}/restart" >/dev/null
+          }
+
+          anterior="$(api "${COOLIFY_URL}/api/v1/services/${SERVICE}" | jq -r '.docker_compose_raw')"
+          # Solo cambian las líneas «image:» de la app (stramers:… o ghcr.io/…/stramers:…); postgres no se toca.
+          nuevo="$(printf '%s\n' "$anterior" | sed -E "s#^([[:space:]]*image:[[:space:]]*['\"]?)(stramers|ghcr\.io/[^/]+/stramers):[^'\"[:space:]]+#\1${IMAGE}#")"
+          nuevo="$(printf '%s\n' "$nuevo" | sed -E "s#^([[:space:]]*pull_policy:[[:space:]]*)['\"]?never['\"]?#\1missing#")"
+          [ "$nuevo" != "$anterior" ] || { echo "::error::No se encontró ninguna imagen de la app en el compose del servicio."; exit 1; }
+          echo "Imagen nueva: ${IMAGE}"
+          diff <(printf '%s\n' "$anterior") <(printf '%s\n' "$nuevo") || true
+
+          imagen_anterior="$(api "${COOLIFY_URL}/api/v1/services/${SERVICE}" | jq -r '.applications[] | select(.name == "web") | .image')"
+          poner "$nuevo"
+          if esperar "$IMAGE"; then
+            echo "Servicio en marcha con ${IMAGE}."
+            exit 0
+          fi
+          echo "::error::El servicio no arrancó con ${IMAGE}: se restaura el compose anterior. Mira los logs de migrate y web en Coolify."
+          poner "$anterior"
+          esperar "$imagen_anterior" || echo "::error::Tampoco arrancó con el compose anterior: revisa Coolify YA."
+          exit 1

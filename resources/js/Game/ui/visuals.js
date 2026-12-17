@@ -7,10 +7,10 @@ const faceKey = (channel) => `face${channel}`;
  * @param {Array} events eventos de una acción
  * @param {Record<string, {name: string}>} cards cartas del motor (por slug)
  * @param {number} me canal de quien mira (0 contra la IA; 0 o 1 entre amigos)
- * @returns {{floats: Array, dying: number[], entered: number[], hit: number[], shake: boolean, sounds: string[]}}
+ * @returns {{floats: Array, stageSwap: ?{out: string, in: string}, played: Array<{rarity: string, key: string}>, dying: number[], entered: number[], hit: number[], shake: boolean, sounds: string[]}}
  */
 export function visualsFor(events, cards, me = 0) {
-    const v = { floats: [], dying: [], entered: [], hit: [], shake: false, sounds: [] };
+    const v = { floats: [], dying: [], entered: [], hit: [], played: [], shake: false, stageSwap: null, sounds: [] };
     const float = (key, text, kind) => v.floats.push({ key: String(key), text, kind });
 
     for (const e of events) {
@@ -35,8 +35,18 @@ export function visualsFor(events, cards, me = 0) {
             case 'cast': float('center', cards[e.card]?.name ?? e.card, 'cast'); break;
             case 'turnStart': float('center', e.channel === me ? 'TU TURNO' : 'TURNO RIVAL', 'banner'); break;
             case 'combo': float('center', '¡COMBO! ILLOJUAN', 'banner'); v.shake = true; v.sounds.push('combo'); break;
+            case 'stageSet':
+                // Solo se anima al echar un escenario (CAP19-F03-AC02); poner el primero no echa a nadie.
+                if (e.replaced) { v.stageSwap = { out: e.replaced, in: e.card }; v.sounds.push('stage'); }
+                break;
             case 'death': v.dying.push(e.uid); break;
-            case 'enter': v.entered.push(e.uid); break;
+            case 'play': v.played.push({ rarity: cards[e.card]?.rarity ?? 'comun', card: e.card, key: 'center' }); break;
+            case 'enter': {
+                v.entered.push(e.uid);
+                const p = v.played.find((x) => x.key === 'center' && x.card === e.card && !x.unit);
+                if (p) Object.assign(p, { key: String(e.uid), unit: true });
+                break;
+            }
             case 'over': v.sounds.push(e.result === 'win' ? 'win' : 'lose'); break;
         }
     }

@@ -139,3 +139,50 @@ describe('Inicio', () => {
         expect(wrapper.get('[data-testid=record]').text()).toBe('V 7 · D 3');
     });
 });
+
+describe('Menú nuevo (v0.6/07, GAP-090)', () => {
+    const unopened = (n) => ({ count: n, byType: { normal: n }, packs: Array.from({ length: n }, (_, i) => ({ id: 10 + i, type: 'normal', name: 'Normal' })) });
+    const stubs = { AppShell: Stub(), PackReveal: defineComponent({ props: ['pack', 'cards'], setup: (p) => () => h('div', { 'data-testid': 'reveal' }, p.pack) }) };
+    const mountWith = (extra) => {
+        mountMenu(extra);
+        return mount(Menu, { global: { mocks: { route: fakeRoute }, stubs } });
+    };
+
+    it('Contador: con N sobres sin abrir, SOBRES muestra N', () => {
+        expect(mountWith({ unopenedPacks: unopened(3) }).get('[data-testid=unopened-count]').text()).toBe('3');
+    });
+
+    it('Contador: con 0 sobres no hay contador ni sobre destacado', () => {
+        const w = mountWith({ unopenedPacks: unopened(0) });
+        expect(w.find('[data-testid=unopened-count]').exists()).toBe(false);
+        expect(w.find('[data-testid=featured-pack]').exists()).toBe(false);
+    });
+
+    it('Sobre destacado: al tocarlo empieza la apertura (ruta de abrir, revelado de v0.6/05)', async () => {
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { cards: [], balance: 5 } }) };
+        const w = mountWith({ unopenedPacks: unopened(2) });
+        await w.get('[data-testid=featured-pack]').trigger('click');
+        await vi.waitFor(() => expect(w.find('[data-testid=reveal]').exists()).toBe(true));
+        expect(window.axios.post).toHaveBeenCalledWith('/packs.open/10');
+    });
+
+    it('Sobres: el carrusel lista los sobres y ABRIR SOBRE abre el elegido', async () => {
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { cards: [], balance: 5 } }) };
+        const w = mountWith({ unopenedPacks: unopened(2) });
+        await w.get('[data-testid=link-packs]').trigger('click');
+        expect(w.findAll('[data-testid^=carousel-pack-]')).toHaveLength(2);
+        await w.get('[data-testid=carousel-pack-11]').trigger('click');
+        await w.get('[data-testid=open-pack]').trigger('click');
+        expect(window.axios.post).toHaveBeenCalledWith('/packs.open/11');
+    });
+
+    it('Móvil: JUGAR va en un dock pegado sobre la barra inferior y no hay desplazamiento horizontal propio', () => {
+        const w = mountWith({ unopenedPacks: unopened(1) });
+        const dock = w.get('[data-testid=play-dock]');
+        expect(dock.classes()).toContain('sticky');
+        expect(dock.classes().join(' ')).toContain('bottom-[calc(64px');
+        expect(dock.find('[data-testid=entry-play]').exists()).toBe(true);
+        expect(w.html()).not.toContain('overflow-x-scroll');
+        expect(w.get('[data-testid=link-settings]').attributes('href')).toBe('/settings.index');
+    });
+});

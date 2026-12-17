@@ -51,7 +51,7 @@ class CatalogTest extends TestCase
     {
         $cards = $this->cards();
 
-        $this->assertCount(48, $cards);
+        $this->assertCount(52, $cards);
         $this->assertSame([], array_values(array_filter($cards, fn ($c) => $c['is_token'])));
 
         $rank = ['legendaria' => 0, 'epica' => 1, 'rara' => 2, 'comun' => 3];
@@ -82,7 +82,7 @@ class CatalogTest extends TestCase
         $this->assertNull($meme['hp']);
 
         $this->assertSame([5, 5], [$bySlug['grefg']['atk'], $bySlug['grefg']['hp']]);
-        $this->assertSame('construccion', $bySlug['andorra']['category']);
+        $this->assertSame('lugar', $bySlug['andorra']['category']);
         $this->assertSame(10, $bySlug['andorra']['hp']);
     }
 

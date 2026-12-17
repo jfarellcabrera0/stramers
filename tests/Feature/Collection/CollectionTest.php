@@ -129,8 +129,8 @@ class CollectionTest extends TestCase
             ->assertInertia(function ($page) {
                 $page->component('Collection/Index')
                     ->where('owned', 21)
-                    ->where('total', 48)
-                    ->has('cards', 48);
+                    ->where('total', 52)
+                    ->has('cards', 52);
 
                 $cards = collect($page->toArray()['props']['cards']);
 
@@ -149,7 +149,7 @@ class CollectionTest extends TestCase
     public function test_ca_p04_f01_a_c01_jugador_sin_cartas_ve_todo_atenuado(): void
     {
         $this->actingAs(User::factory()->create())->get('/coleccion')
-            ->assertInertia(fn ($page) => $page->where('owned', 0)->where('total', 48));
+            ->assertInertia(fn ($page) => $page->where('owned', 0)->where('total', 52));
     }
 
     public function test_ca_p04_f01_a_c01_no_se_ve_la_coleccion_de_otro_jugador(): void

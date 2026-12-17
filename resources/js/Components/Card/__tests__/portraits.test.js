@@ -3,8 +3,8 @@ import cards from '../../../../../database/data/cartas.json';
 import { PORTRAITS, portrait, portraitPaths } from '../portraits.js';
 
 describe('retratos (v0.4/10, GAP-086)', () => {
-    it('V0_4_10 retrato: los 52 slugs del catálogo tienen retrato propio', () => {
-        expect(cards).toHaveLength(52);
+    it('V0_4_10 retrato: los 56 slugs del catálogo tienen retrato propio', () => {
+        expect(cards).toHaveLength(56);
         const sin = cards.filter((c) => !portrait(c.slug)).map((c) => c.slug);
 
         expect(sin).toEqual([]);
@@ -31,7 +31,7 @@ describe('retratos (v0.4/10, GAP-086)', () => {
     });
 
     it('V0_4_10 retrato: cartas distintas tienen retratos distintos', () => {
-        expect(new Set(Object.values(PORTRAITS).map((r) => r.rows.join(''))).size).toBe(52);
+        expect(new Set(Object.values(PORTRAITS).map((r) => r.rows.join(''))).size).toBe(56);
     });
 
     it('V0_4_10 retrato: las rutas cubren exactamente los píxeles del retrato', () => {

@@ -109,6 +109,8 @@ class PackOpener
             ->where('obtainable', true)
             ->where('is_token', false)
             ->whereIn('rarity', $type->rarities())
+            // Con el experimento apagado no salen escenarios nuevos (CAP19-F02-AC03); los datos no se tocan.
+            ->unless(config('stramers.experiments.stage'), fn ($query) => $query->whereNot(fn ($q) => $q->stageOnly()))
             ->orderBy('id')
             ->get()
             ->all();

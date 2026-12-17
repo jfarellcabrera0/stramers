@@ -13,6 +13,7 @@ import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import MatchCard from '@/Components/Match/MatchCard.vue';
 import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
+import StageTile from '@/Components/Match/StageTile.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
 import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
 import Coachmark from '@/Components/Tutorial/Coachmark.vue';
@@ -109,6 +110,18 @@ const peekHand = computed(() => {
     return { card, ok, label, cost: bits(card.cost), have: bits(mine.value.bits) };
 });
 
+// Zona de soltado (v0.6/02): se ilumina mientras se arrastra una carta que va a ella y, más fuerte, cuando la carta está encima.
+const dropClass = (zone) => (m.ui.drag?.zone === zone ? ['drop-valid', { 'drop-over': m.ui.drag.over }] : []);
+const ghost = computed(() => {
+    const d = m.ui.drag;
+
+    return d?.over && d.zone === 'board' ? st.value.cards[mine.value.hand[d.idx]?.id] ?? null : null;
+});
+const dragStyle = (i) => (m.ui.drag?.idx === i ? { transform: `translate(${m.ui.drag.dx}px, ${m.ui.drag.dy}px) rotate(${m.ui.drag.tilt}deg)` } : null);
+const stage = computed(() => st.value.stage ?? null);
+const stageCard = computed(() => (stage.value ? st.value.cards[stage.value.slug] : null));
+const peekStage = ref(false);
+
 const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
 // Revancha (CAP18-F03-AC03, GAP-060): el servidor decide a quién invita; aquí solo se pide y se muestra el motivo si no se pudo.
 const rematch = ref({ busy: false, error: '' });
@@ -133,7 +146,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
     <Head title="Partida" />
 
     <div v-if="st" class="match" data-testid="match">
-        <div ref="root" class="wrap">
+        <div ref="root" class="wrap" @pointerdown.capture="m.skipAnimation">
             <header class="top">
                 <button class="btn exit" data-testid="exit" @click="exit"><PixelIcon name="exit" :size="16" />Salir</button>
                 <div class="top-title">
@@ -164,7 +177,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                 <section
                     id="table" class="table"
                     @click="m.onTableClick" @pointerdown="m.onPointerDown" @pointermove="m.onPointerMove"
-                    @pointerup="m.cancelPress" @pointercancel="m.cancelPress" @contextmenu.prevent
+                    @pointerup="m.onPointerUp" @pointercancel="m.onPointerCancel" @contextmenu.prevent
                 >
                     <div class="ticker" role="button" aria-label="Ir al chat">
                         <template v-if="lastChat">
@@ -179,7 +192,11 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                         :face-target="targets.has('face')" :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :can-attack="m.canAttackUnit"
                     />
 
-                    <div class="mid">
+                    <div v-if="st.experiments?.stage || stage" class="stage-strip">
+                        <StageTile :stage="stage" :card="stageCard" :art="stage ? arts[stage.slug] : null" :me="me" @open="peekStage = true" />
+                    </div>
+
+                    <div class="mid" :class="dropClass('mid')" data-drop="mid">
                         <div class="status">
                             <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
@@ -202,13 +219,15 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                         :channel="mine" mine :cards="st.cards" :arts="arts" :viewers="m.viewers.value[me]" :prev-viewers="m.ui.prevViewers[me]"
                         :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :selected-unit="selectedUnit"
                         :can-attack="m.canAttackUnit" :interactive="interactive" :drop="m.canDrop()"
+                        :drop-class="dropClass('board')" :ghost="ghost"
                     />
 
                     <div class="hand-wrap">
                         <div class="hand" data-testid="hand">
                             <MatchCard
                                 v-for="(entry, i) in mine.hand" :key="entry.cid" :card="st.cards[entry.id]" :art="arts[entry.id]"
-                                :class="[m.canPlayCard(i) ? 'playable' : 'unplayable', { selected: m.ui.sel?.type === 'hand' && m.ui.sel.idx === i }]"
+                                :class="[m.canPlayCard(i) ? 'playable' : 'unplayable', { selected: m.ui.sel?.type === 'hand' && m.ui.sel.idx === i, dragging: m.ui.drag?.idx === i }]"
+                                :style="dragStyle(i)"
                                 :data-hand="i" tabindex="0" role="button" :aria-label="`${st.cards[entry.id].name}, coste ${st.cards[entry.id].cost}`"
                             />
                             <span v-if="!mine.hand.length" class="sub">Sin cartas en la mano</span>
@@ -218,7 +237,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                     <!-- Mano, fin de turno y bits juntos, al alcance del pulgar (GAP-090). -->
                     <div class="dock">
                         <span class="dock-bits" aria-hidden="true"><PixelIcon name="bits" :size="16" />{{ mine.bits }}/{{ mine.maxBits }} bits</span>
-                        <button id="endTurn" class="btn primary" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button>
+                        <button id="endTurn" class="btn primary" :class="{ pulse: m.noMoves() }" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button>
                     </div>
                 </section>
 
@@ -227,7 +246,13 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
 
         </div>
 
-        <CardPeek v-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
+        <CardPeek v-if="peekStage && stageCard" @close="peekStage = false">
+            <MatchCard :card="stageCard" :art="arts[stageCard.id]" />
+            <div class="inspect-info">
+                <span class="chip">Escenario {{ stage.owner === me ? 'tuyo' : 'del rival' }}</span>
+            </div>
+        </CardPeek>
+        <CardPeek v-else-if="peekHand" :play-label="peekHand.label" :can-play="peekHand.ok" @close="m.closePeek" @play="m.playPeeked">
             <MatchCard :card="peekHand.card" :art="arts[peekHand.card.id]" />
             <div class="inspect-info">
                 <span class="chip">Coste <b>{{ peekHand.cost }}</b></span>

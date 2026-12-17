@@ -2,6 +2,7 @@
 // (no necesita servidor) y escribe docs/tech/equilibrio.md. Uso: npm run sim:report -- --games 4000 --seed 1
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { STAGE_ONLY } from '../engine/mechanics.js';
 import { simulate } from './simulate.js';
 
 const ROOT = new URL('../../../../', import.meta.url);
@@ -14,7 +15,7 @@ const pct = (w, g) => (g ? `${((100 * w) / g).toFixed(1)} %` : '—');
 export function buildReport(cards, { games = 4000, seed = 1 } = {}) {
     const result = simulate(cards, { games, seed });
     const rows = cards
-        .filter((c) => c.obtainable)
+        .filter((c) => c.obtainable && !STAGE_ONLY.has(c.slug)) // sin el experimento, los escenarios nuevos no se juegan
         .map((c) => {
             const s = result.stats[c.slug] || { deckG: 0, deckW: 0, playG: 0, playW: 0 };
 

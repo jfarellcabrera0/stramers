@@ -1,14 +1,16 @@
 // Mazo aleatorio con la composición del prototipo: 1 legendaria, 3 épicas, 9 raras y 7 comunes.
+import { STAGE_ONLY } from './mechanics.js';
 import { pickOne, shuffled, toSeed } from './rng.js';
 
 /**
  * @param {Array} cards catálogo (formato de cartas.json)
  * @param {number|string|number[]} seed semilla del sorteo
+ * @param {{stage?: boolean}} experiments sin `stage`, los escenarios nuevos no entran en el mazo (CAP19-F02-AC03)
  * @returns {string[]} 20 slugs
  */
-export function buildRandomDeck(cards, seed) {
+export function buildRandomDeck(cards, seed, experiments = {}) {
     const rng = { rng: toSeed(seed) };
-    const obtainable = cards.filter((d) => !d.is_token);
+    const obtainable = cards.filter((d) => !d.is_token && (experiments.stage || !STAGE_ONLY.has(d.slug)));
     const isUnit = (d) => d.category !== 'meme';
     const pool = (rarity, unit) => obtainable.filter((d) => d.rarity === rarity && isUnit(d) === unit);
     const out = [];

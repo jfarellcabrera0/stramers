@@ -3,6 +3,7 @@
 // Es determinista: todo el azar (solo el de Fácil) sale del generador sembrado del estado; nunca Math.random.
 import { applyActionInPlace, canAttack, canPlay, cloneState, deriveSeed, hasEffect, legalActions, needsPick, opponentOf, targetsFor } from '../engine/index.js';
 import { randInt, nextFloat, toSeed } from '../engine/rng.js';
+import { stagePlayGain, stageValue } from './stage.js';
 
 const score = (u) => u.atk * 2 + u.hp + (u.silenced ? 0 : 2) + (u.id === 'grefg' ? 20 : 0);
 const byScore = (list) => list.slice().sort((a, b) => score(b) - score(a))[0];
@@ -47,6 +48,12 @@ function choosePlay(state, ch) {
         if (!canPlay(state, ch, index)) return;
         const def = state.cards[card.id];
         const allies = ch.board.filter((u) => !u.building);
+        if (def.stage && state.experiments?.stage) {
+            // Escenario (CAP19-F04): solo si deja mejor la zona compartida de lo que está (echa el del rival si le perjudica).
+            if (stagePlayGain(state, def.id, ch.index) > 0) options.push({ index, targets: [], cost: def.cost ?? 0 });
+
+            return;
+        }
         if (def.id === 'asmr' && !ch.board.some((u) => u.hp < u.maxHp)) return;
         if (def.id === 'podcast' && allies.length < 2) return;
         if (def.id === 'facturas' && rival.board.length < 2) return;
@@ -106,7 +113,9 @@ function evaluate(state, index) {
         ch.hand.reduce((n, c) => n + HARD_WEIGHTS.card + (ch === me ? state.cards[c.id].cost * HARD_WEIGHTS.cardCost : 0), 0) -
         (ch === me ? ch.bits * HARD_WEIGHTS.unspentBit : 0);
 
-    return side(me) - side(rival);
+    const stage = state.experiments?.stage ? stageValue(state, state.stage, index) : 0;
+
+    return side(me) - side(rival) + stage;
 }
 
 /** Difícil: prueba cada acción legal (y termina el turno como Normal) y elige la que deja mejor la mesa (OQ-012). */

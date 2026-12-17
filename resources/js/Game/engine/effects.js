@@ -1,4 +1,4 @@
-// Efectos de las cartas, identificados por su slug: al entrar (creadores y construcciones) y de los memes.
+// Efectos de las cartas, identificados por su slug: al entrar (creadores y lugares) y de los memes.
 import { MAX_BOARD } from './constants.js';
 import {
     addToHand, buff, damageUnit, destroy, draw, emit, hasEffect, healChannel, healUnit, hitTarget,
@@ -14,7 +14,7 @@ function comboIllo(c, ch) {
     }
 }
 
-const nonTokenIds = (s) => Object.values(s.cards).filter((d) => !d.token).map((d) => d.id);
+const nonTokenIds = (s) => Object.values(s.cards).filter((d) => !d.token && !d.inert).map((d) => d.id);
 
 /** Gacha de Knekro: al azar, 2 de daño a todos los rivales, 5 de daño a uno o una carta épica. */
 export function gacha(c, ch) {
@@ -26,7 +26,7 @@ export function gacha(c, ch) {
     } else if (roll === 1) {
         hitTarget(c, ch, rival.board.length ? pickOne(c.s, rival.board) : 'face', 5, 'gacha');
     } else {
-        const epics = Object.values(c.s.cards).filter((d) => d.rarity === 'epica' && !d.token);
+        const epics = Object.values(c.s.cards).filter((d) => d.rarity === 'epica' && !d.token && !d.inert);
         if (epics.length) addToHand(c, ch, pickOne(c.s, epics).id, 'effect');
     }
 }
