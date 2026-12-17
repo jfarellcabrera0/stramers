@@ -9,7 +9,7 @@ defineProps({
 });
 
 const base =
-    'flex min-h-[44px] min-w-[44px] w-full items-center justify-center border-[3px] px-3 py-2 text-center font-display text-[10px] shadow-pixel ' +
+    'flex min-h-[44px] min-w-[44px] w-full items-center justify-center border-[3px] px-3 py-2 text-center font-display text-[10px] uppercase shadow-pixel ' +
     'hover:border-text active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50';
 </script>
 
@@ -19,7 +19,7 @@ const base =
         :href="href"
         :method="method"
         :as="method === 'get' ? 'a' : 'button'"
-        :class="[base, primary ? 'border-[#f07a6a] bg-live text-white' : 'border-line bg-panel-2 text-text']"
+        :class="[base, primary ? 'border-action bg-action text-ink' : 'border-line bg-panel-2 text-text']"
     >
         <slot />
     </Link>
@@ -27,7 +27,7 @@ const base =
         v-else
         type="button"
         :disabled="disabled"
-        :class="[base, primary ? 'border-[#f07a6a] bg-live text-white' : 'border-line bg-panel-2 text-text']"
+        :class="[base, primary ? 'border-action bg-action text-ink' : 'border-line bg-panel-2 text-text']"
     >
         <slot />
     </button>

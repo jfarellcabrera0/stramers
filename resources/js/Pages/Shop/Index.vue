@@ -59,7 +59,7 @@ const closeReveal = () => {
 <template>
     <AppShell title="Tienda">
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]">Tienda</h1>
+            <h1 class="font-display uppercase text-[12px]">Tienda</h1>
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coins" :size="16" />Monedas: {{ coins }}</Chip>
             </p>
@@ -83,7 +83,7 @@ const closeReveal = () => {
         <div class="grid gap-4">
             <Panel v-for="pack in packs" :key="pack.type" :data-testid="`pack-${pack.type}`">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="font-display text-[11px]">Sobre {{ pack.name }}</h2>
+                    <h2 class="font-display uppercase text-[11px]">Sobre {{ pack.name }}</h2>
                     <Chip class="!text-coin" data-testid="price"><PixelIcon name="coins" :size="16" />{{ pack.price }} monedas</Chip>
                 </div>
                 <div class="mt-3 flex justify-center">

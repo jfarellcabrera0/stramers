@@ -32,7 +32,7 @@ const destroy = (deck) => {
     <AppShell title="Colección">
         <SubTabs active="decks" />
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]">Mis mazos</h1>
+            <h1 class="font-display uppercase text-[12px]">Mis mazos</h1>
         </Panel>
 
         <div class="mb-4">

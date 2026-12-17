@@ -12,7 +12,7 @@ defineProps({
 <template>
     <AppShell :back="route('more')" title="Administrar cartas">
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]">Administrar cartas</h1>
+            <h1 class="font-display uppercase text-[12px]">Administrar cartas</h1>
             <p class="mt-2 text-muted">{{ cards.length }} cartas</p>
         </Panel>
 

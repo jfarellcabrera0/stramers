@@ -8,17 +8,20 @@
 
 /* Tema retro pixel (docs/design/estilo.md): colores planos, bordes duros y sombras en escalón. */
 :root {
-    --ink: #14121c;
-    --panel: #221e2c;
-    --panel-2: #2f2a3b;
-    --line: #4a4258;
-    --text: #ece3cc;
-    --muted: #a397b0;
+    /* Paleta «Noche de directo» (v0.6/10, GAP-090): violeta profundo, acción lima y neón magenta. */
+    --ink: #150f33; /* suelo */
+    --panel: #211850; /* panel */
+    --panel-2: #31256f; /* elevado */
+    --line: #4a3a99;
+    --text: #f6f2ff;
+    --muted: #b3a9e0; /* texto suave */
     --live: #c93a3a; /* fondo: lleva texto blanco a 5,06:1 */
-    --live-text: #f26d6d; /* texto sobre los paneles oscuros */
+    --live-text: #f47c7c; /* texto sobre los paneles oscuros */
     --ok: #7ac74f;
     --coin: #4fb8a8;
-    --shadow: #07060a;
+    --action: #9bff5b; /* acción lima: lleva texto --ink */
+    --neon: #ff4fd8; /* neón magenta */
+    --shadow: #0c0820; /* vacío */
     --c-streamer: #8a5cc7;
     --c-youtuber: #c94b4b;
     --c-meme: #d9a43a;
@@ -69,6 +72,11 @@ body {
     line-height: 1.15;
     min-height: 100vh;
     touch-action: manipulation;
+}
+
+/* Press Start 2P: mínimo 10 px e interlineado 1,4 (v0.6/10). Las mayúsculas van solo en títulos y botones (clase `uppercase`), no en nombres de carta ni nicks. */
+.font-display {
+    line-height: 1.4;
 }
 
 .game-root *,

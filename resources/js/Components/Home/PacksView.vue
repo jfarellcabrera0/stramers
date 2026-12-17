@@ -17,7 +17,7 @@ watch(() => props.packs.length, (n) => { if (selected.value >= n) selected.value
 
 <template>
     <div data-testid="packs-view">
-        <h2 class="font-display text-[12px]">Sobres</h2>
+        <h2 class="font-display uppercase text-[12px]">Sobres</h2>
         <p v-if="!packs.length" class="mt-3 text-muted" data-testid="packs-empty">No tienes sobres sin abrir.</p>
         <template v-else>
             <!-- El carrusel se desliza dentro de su caja: la página no se desplaza en horizontal. -->

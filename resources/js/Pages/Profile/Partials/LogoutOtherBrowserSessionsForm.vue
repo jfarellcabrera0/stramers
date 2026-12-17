@@ -76,7 +76,7 @@ const closeModal = () => {
                         </div>
 
                         <div>
-                            <div class="font-body text-[17px] text-muted">
+                            <div class="font-body text-[18px] text-muted">
                                 {{ session.ip_address }},
 
                                 <span v-if="session.is_current_device" class="text-ok">Este dispositivo</span>

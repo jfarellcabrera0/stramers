@@ -98,7 +98,7 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
 
 <template>
     <Panel class="mb-4" data-testid="reveal" @click.capture="skipAnimation">
-        <h2 class="font-display text-[11px]">Sobre {{ pack }}</h2>
+        <h2 class="font-display uppercase text-[11px]">Sobre {{ pack }}</h2>
 
         <div v-if="phase !== 'open'" class="mt-3 flex flex-col items-center gap-2">
             <button
@@ -127,7 +127,7 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
                     <Card :card="item.card" />
                     <RevealFx v-if="fxBySlot[i] && !fxBySlot[i].fx.pop" :rarity="fxBySlot[i].rarity" :fx="fxBySlot[i].fx" />
                     <p
-                        class="mt-1 font-display text-[9px]"
+                        class="mt-1 font-display text-[10px]"
                         :class="item.isNew ? 'text-ok' : 'text-coin'"
                         data-testid="label"
                     >

@@ -33,7 +33,7 @@ const cells = computed(() =>
                     <rect v-for="c in cells" :key="`${c.x}-${c.y}`" :x="c.x" :y="c.y" width="1" height="1" :fill="c.fill" />
                 </svg>
                 <div>
-                    <h1 class="font-display text-[12px]" data-testid="nick">{{ profile.nick }}</h1>
+                    <h1 class="font-display uppercase text-[12px]" data-testid="nick">{{ profile.nick }}</h1>
                     <p class="mt-2 flex flex-wrap gap-2">
                         <Chip data-testid="level">Nv. {{ profile.level }}</Chip>
                         <Chip data-testid="joined">Alta: {{ formatDate(profile.joined_at) }}</Chip>
@@ -43,7 +43,7 @@ const cells = computed(() =>
         </Panel>
 
         <Panel class="mb-4" data-testid="record">
-            <h2 class="font-display text-[10px]">Victorias y derrotas</h2>
+            <h2 class="font-display uppercase text-[10px]">Victorias y derrotas</h2>
             <p class="mt-2 flex flex-wrap gap-2">
                 <Chip v-for="d in difficulties" :key="d.key">{{ d.label }} V {{ profile.record[d.key]?.wins ?? 0 }} · D {{ profile.record[d.key]?.losses ?? 0 }}</Chip>
             </p>
@@ -51,12 +51,12 @@ const cells = computed(() =>
         </Panel>
 
         <Panel class="mb-4">
-            <h2 class="font-display text-[10px]">Colección</h2>
+            <h2 class="font-display uppercase text-[10px]">Colección</h2>
             <p class="mt-2" data-testid="collection">{{ profile.collection.owned }} de {{ profile.collection.total }} cartas</p>
         </Panel>
 
         <Panel class="mb-4" data-testid="achievements">
-            <h2 class="font-display text-[10px]">Logros: {{ profile.unlocked_count }}</h2>
+            <h2 class="font-display uppercase text-[10px]">Logros: {{ profile.unlocked_count }}</h2>
             <p v-if="profile.achievements.length === 0" class="mt-2 text-muted" data-testid="achievements-empty">Todavía no ha desbloqueado ningún logro</p>
             <ul v-else class="mt-3 grid gap-3 sm:grid-cols-2">
                 <li v-for="a in profile.achievements" :key="a.slug" :data-testid="`achievement-${a.slug}`" class="flex items-start gap-3 border-[3px] border-line bg-panel-2 p-2">

@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
 .bubble {
     position: fixed; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 12px; pointer-events: auto;
     background: var(--panel, #181c2e); color: var(--text, #eef0fa); border: 2px solid var(--bits, #36d6c3); border-radius: 10px;
-    font-size: 16px; line-height: 1.25;
+    font-size: 18px; line-height: 1.25;
 }
 /* El recorte (si no cabe) es del texto, no de la burbuja: así la flecha, que sale por fuera, no se corta. */
 .text { margin: 0; flex: 1; min-height: 0; overflow: auto; }

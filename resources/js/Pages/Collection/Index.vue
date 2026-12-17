@@ -26,7 +26,7 @@ const open = (card) => {
     <AppShell title="Colección">
         <SubTabs active="cards" />
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]">Colección</h1>
+            <h1 class="font-display uppercase text-[12px]">Colección</h1>
             <p class="mt-2">
                 <Chip data-testid="counter">{{ owned }} de {{ total }}</Chip>
             </p>

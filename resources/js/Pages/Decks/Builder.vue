@@ -50,7 +50,7 @@ const submit = () => {
     <AppShell :back="route('decks.index')" :title="editing ? 'Editar mazo' : 'Nuevo mazo'">
         <form novalidate @submit.prevent="submit">
             <Panel class="mb-4">
-                <h1 class="font-display text-[12px]">{{ editing ? 'Editar mazo' : 'Nuevo mazo' }}</h1>
+                <h1 class="font-display uppercase text-[12px]">{{ editing ? 'Editar mazo' : 'Nuevo mazo' }}</h1>
                 <label class="mt-3 block text-muted">
                     Nombre
                     <input
