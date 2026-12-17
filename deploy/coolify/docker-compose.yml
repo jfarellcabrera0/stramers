@@ -12,6 +12,10 @@ x-app: &app
   env_file:
     - /srv/apps/stramers/app.env
     - /srv/apps/stramers/secrets.env
+  # Coolify también conecta los contenedores a su red compartida, donde otros proyectos tienen un Postgres con el
+  # alias «postgres». Se fuerza el alias propio, que tiene prioridad sobre el DB_HOST de app.env.
+  environment:
+    DB_HOST: stramers-postgres
   depends_on:
     postgres:
       condition: service_healthy
@@ -31,7 +35,7 @@ services:
     env_file:
       - /srv/apps/stramers/secrets.env
     environment:
-      PGHOST: postgres
+      PGHOST: stramers-postgres
       PGPORT: "5432"
       PGUSER: stramers
       PGDATABASE: stramers
@@ -57,6 +61,8 @@ services:
     env_file:
       - /srv/apps/stramers/app.env
       - /srv/apps/stramers/secrets.env
+    environment:
+      DB_HOST: stramers-postgres
     command: ["php", "artisan", "migrate", "--force"]
     depends_on:
       postgres:
@@ -122,7 +128,7 @@ services:
       retries: 6
     networks:
       stramers:
-        aliases: [postgres]
+        aliases: [stramers-postgres]
     mem_limit: 1g
 
   # Copia diaria a las 03:00 UTC con la retención de deploy/k8s/base (CAP17-F01-AC04).
@@ -133,7 +139,7 @@ services:
     env_file:
       - /srv/apps/stramers/secrets.env
     environment:
-      PGHOST: postgres
+      PGHOST: stramers-postgres
       PGPORT: "5432"
       PGUSER: stramers
       PGDATABASE: stramers
