@@ -137,6 +137,16 @@ return [
         ],
     ],
 
+    /*
+    | Estado en línea de los amigos (v0.6/48, GAP-095, cifras provisionales): un jugador está «en el menú» si usó la web hace menos de
+    | `online_seconds`; si no, está desconectado. `seen_throttle_seconds` es cada cuánto se guarda su última actividad.
+    */
+
+    'presence' => [
+        'online_seconds' => (int) env('STRAMERS_ONLINE_SECONDS', 300),
+        'seen_throttle_seconds' => 60,
+    ],
+
     'packs' => [
         'normal' => ['price' => (int) env('STRAMERS_PACK_NORMAL_PRICE', 1000)],
         'super' => ['price' => (int) env('STRAMERS_PACK_SUPER_PRICE', 2500)],

@@ -113,7 +113,7 @@ class RespondRequestTest extends TestCase
                 ->has('pending.0', fn ($item) => $item->hasAll(['id', 'nick'])->etc()));
     }
 
-    public function test_ca_p09_f02_a_c01_las_listas_solo_exponen_el_nick(): void
+    public function test_ca_p09_f02_a_c01_las_listas_solo_exponen_el_nick_y_el_estado(): void
     {
         $yo = $this->player('yo_mismo');
         $ana = $this->player('ana_tv');
@@ -122,7 +122,7 @@ class RespondRequestTest extends TestCase
 
         $this->actingAs($yo)->get('/amigos')->assertInertia(function ($page) use ($ana) {
             $props = $page->toArray()['props'];
-            $this->assertEqualsCanonicalizing(['id', 'nick'], array_keys($props['friends'][0]));
+            $this->assertEqualsCanonicalizing(['id', 'nick', 'status', 'turn', 'lastSeenAt'], array_keys($props['friends'][0])); // estado en línea: v0.6/48
             $this->assertEqualsCanonicalizing(['id', 'nick'], array_keys($props['pending'][0]));
             $this->assertStringNotContainsString($ana->email, json_encode($props));
         });

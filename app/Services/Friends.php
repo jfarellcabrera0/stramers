@@ -8,6 +8,7 @@ use App\Models\Friendship;
 use App\Models\User;
 use App\Notifications\FriendRequestReceived;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -95,13 +96,19 @@ class Friends
         });
     }
 
-    /** Amigos del jugador, por nick. @return \Illuminate\Support\Collection<int, array{id: int, nick: string}> */
+    /**
+     * Amigos del jugador, por nick, con lo que hacen (`FriendPresence`).
+     *
+     * @return Collection<int, array{id: int, nick: string, status: string, turn: int|null, lastSeenAt: string|null}>
+     */
     public function friendsOf(User $user)
     {
-        return User::whereIn('id', Friendship::where('user_id', $user->id)->select('friend_id'))
+        $friends = User::whereIn('id', Friendship::where('user_id', $user->id)->select('friend_id'))
             ->orderByRaw('lower(nick)')
-            ->get(['id', 'nick'])
-            ->map(fn (User $friend) => ['id' => $friend->id, 'nick' => $friend->nick]);
+            ->get(['id', 'nick', 'last_seen_at']);
+        $presence = app(FriendPresence::class)->for($friends);
+
+        return $friends->map(fn (User $friend) => ['id' => $friend->id, 'nick' => $friend->nick] + $presence[$friend->id]);
     }
 
     /** Solicitudes de amistad pendientes que ha recibido el jugador, de la más reciente a la más antigua. @return \Illuminate\Support\Collection<int, array{id: int, nick: string}> */
