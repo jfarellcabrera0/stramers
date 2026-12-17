@@ -62,7 +62,7 @@ Términos canónicos de Stramers:
 | Tiempo de turno | `turnEndsAt` | Máximo de 75 s por turno en una partida entre amigos. Al agotarse, el servidor pasa el turno. | timer, reloj |
 | Despliegue privado | `deploy` | El juego funcionando en el servidor de casa (k3s), accesible solo a personas autorizadas. | producción pública |
 | Inicio | `menu` | Nombre en la interfaz (v0.4) del menú principal: resumen del jugador y tarjeta «Jugar». Mismo identificador y ruta que el menú principal (`/menu`, `Menu.vue`). | home (en la interfaz), dashboard, lobby |
-| Barra inferior | `tab bar` | Barra fija de 5 pestañas (Inicio, Colección, Tienda, Amigos y Más) en todas las pantallas salvo la partida y el tutorial. | menú hamburguesa, dock |
+| Barra inferior | `tab bar` | Barra fija de 4 pestañas (Sobres, Colección, Mazos y Ajustes) en todas las pantallas salvo la partida y el tutorial. | menú hamburguesa, dock |
 | Cuenta | `account` | Ajustes privados de la cuenta: email, contraseña, verificación en dos pasos y borrar la cuenta. No confundir con «Mi perfil», que es público. | perfil (para esto), ajustes de usuario |
 | Tutorial | `tutorial` | Partida guiada de iniciación con mazos y azar fijos. No cuenta en el historial ni da recompensas, salvo el sobre de la primera vez. | onboarding (en la interfaz), guía |
 | Amigo | `friend` | Jugador con quien hay una amistad aceptada por ambos. | contacto, seguidor |

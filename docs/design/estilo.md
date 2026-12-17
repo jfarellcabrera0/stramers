@@ -47,7 +47,7 @@ Concreta CAP20 a CAP22. Mantiene el estilo retro; lo que cambia es el orden, los
 
 ### Navegación
 - **Cabecera fija:** el título a la izquierda («Press Start 2P», 12 px); a la derecha, el saldo de monedas (icono + número) y la campana con globo. Las pantallas de segundo nivel tienen «‹ Atrás» a la izquierda del título.
-- **Barra inferior fija:** 5 pestañas con icono pixelado de 24 px y rótulo de 14 px: Inicio, Colección, Tienda, Amigos y Más. La pestaña activa lleva fondo `--panel-2` y una línea superior de 3 px en `--live`. Altura mínima de 56 px más la zona segura (`env(safe-area-inset-bottom)`).
+- **Barra inferior fija:** 4 pestañas con icono pixelado de 24 px y rótulo de 14 px: Sobres, Colección, Mazos y Ajustes (v0.6/18). La pestaña activa lleva fondo `--panel-2` y una línea superior de 3 px en `--live`. Cada pestaña mide al menos 88×64 px, más la zona segura (`env(safe-area-inset-bottom)`). «Inicio» se abre con el logo de la cabecera.
 - **Inicio:**
   - resumen en una sola tarjeta: avatar pixelado del nick, nick, «Nv. N» con barra de 10 segmentos, monedas y mazo seleccionado;
   - tarjeta «Jugar» grande: selector de dificultad en tres segmentos, botón rojo «Jugar» de 56 px y enlace «Jugar contra un amigo».
