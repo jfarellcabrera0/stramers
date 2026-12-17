@@ -7,9 +7,9 @@ defineProps({
 });
 
 const SUBTABS = [
-    { key: 'cards', label: 'Mis cartas', route: 'collection.index' },
+    { key: 'cards', label: 'Cartas', route: 'collection.index' },
     { key: 'catalog', label: 'Catálogo', route: 'catalog.index' },
-    { key: 'decks', label: 'Mis mazos', route: 'decks.index' },
+    { key: 'decks', label: 'Mazos', route: 'decks.index' },
 ];
 </script>
 
