@@ -648,6 +648,32 @@
 .match .skip-tutorial { position: relative; z-index: 30; display: flex; justify-content: flex-end; margin: 4px 0; }
 .match .skip-tutorial .btn { min-height: 44px; }
 
+/* ===== Móvil con una mano: tocar y tocar (GAP-090, v0.6/08) ===== */
+
+.match .dock { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.match .dock .dock-bits { display: none; }
+.match .board.drop-active { outline: 3px dashed var(--ok); outline-offset: -3px; animation: drop-pulse 1s steps(2) infinite; }
+.match .hand .card { touch-action: manipulation; -webkit-touch-callout: none; }
+@keyframes drop-pulse { 50% { outline-color: transparent; } }
+
+@media (max-width: 600px) {
+  /* Mano, FIN DE TURNO y bits en el tercio inferior, al alcance del pulgar. */
+  .match .dock { position: sticky; bottom: 0; z-index: 3; justify-content: space-between; padding: 6px 4px; background: var(--ink); border-top: 3px solid var(--line); }
+  .match .dock .dock-bits { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); font-size: 18px; }
+  .match #endTurn { min-width: 160px; min-height: 64px; font-size: 11px; padding: 10px 14px; }
+  /* Objetivos grandes: la mesa se desliza dentro de su caja, nunca la página. */
+  .match .board { overflow-x: auto; flex-wrap: nowrap; }
+  .match .board .card { flex: none; width: auto; min-width: 84px; min-height: 116px; height: 116px; }
+  .match .hand .card { transform-origin: bottom center; }
+  .match .hand .card.selected { transform: translateY(-14px) scale(1.06); z-index: 2; }
+  .match .hand .card.playable:not(.selected) { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match .board.drop-active { animation: none; }
+  .match .hand .card.selected { transform: translateY(-14px); }
+}
+
 /* v0.6/02: jugable, zona de soltado y fin de turno */
 .match .hand .card.playable { touch-action: none; cursor: grab; }
 .match .hand .card.dragging { z-index: 20; cursor: grabbing; transition: none; pointer-events: none; box-shadow: 6px 8px 0 var(--shadow), 0 0 0 3px var(--ok); }

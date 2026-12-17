@@ -201,7 +201,6 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                             <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
                             <TurnCountdown v-if="m.turnTime.visible.value" :seconds="m.turnTime.seconds.value" :mine="st.cur === me" />
-                            <div><button id="endTurn" class="btn primary" :class="{ pulse: m.noMoves() }" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button></div>
                         </div>
                         <div class="inspect" aria-live="polite">
                             <template v-if="inspectUnit">
@@ -219,7 +218,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                     <ChannelSide
                         :channel="mine" mine :cards="st.cards" :arts="arts" :viewers="m.viewers.value[me]" :prev-viewers="m.ui.prevViewers[me]"
                         :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :selected-unit="selectedUnit"
-                        :can-attack="m.canAttackUnit" :interactive="interactive"
+                        :can-attack="m.canAttackUnit" :interactive="interactive" :drop="m.canDrop()"
                         :drop-class="dropClass('board')" :ghost="ghost"
                     />
 
@@ -233,6 +232,12 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                             />
                             <span v-if="!mine.hand.length" class="sub">Sin cartas en la mano</span>
                         </div>
+                    </div>
+
+                    <!-- Mano, fin de turno y bits juntos, al alcance del pulgar (GAP-090). -->
+                    <div class="dock">
+                        <span class="dock-bits" aria-hidden="true"><PixelIcon name="bits" :size="16" />{{ mine.bits }}/{{ mine.maxBits }} bits</span>
+                        <button id="endTurn" class="btn primary" :class="{ pulse: m.noMoves() }" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button>
                     </div>
                 </section>
 
