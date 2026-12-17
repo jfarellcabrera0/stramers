@@ -1,0 +1,45 @@
+/* Mesa de la partida según el diseño (v0.6/27): retratos con vida, huecos, bits en gemas, mano en abanico y disposición móvil. */
+
+/* Retratos de canal con su vida */
+.match .portrait .who-box { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.match .portrait .life { height: 8px; background: var(--ink); border: 2px solid var(--shadow); min-width: 96px; }
+.match .portrait .life-fill { height: 100%; background: var(--live); transition: width .3s steps(6); }
+
+/* Huecos libres de la mesa */
+.match .slot { flex: none; width: min(96px, calc((100% - 24px) / 5)); height: 128px; border: 3px dashed var(--line); border-radius: 10px; opacity: 0.6; box-sizing: border-box; }
+
+/* Bits como fila de gemas */
+.match .chip.bits { display: inline-flex; align-items: center; gap: 3px; }
+.match .bits-label { font-family: var(--font-display); letter-spacing: 0.06em; color: var(--text); }
+.match .gems { display: inline-flex; gap: 3px; margin-left: 4px; }
+.match .gem { width: 10px; height: 10px; background: transparent; border: 2px solid var(--coin); transform: rotate(45deg); }
+.match .gem.on { background: var(--coin); }
+.match .gem.bonus { background: var(--c-meme); border-color: var(--c-meme); }
+
+/* Dock: bits y fin de turno bajo la mano */
+.match .dock { justify-content: space-between; }
+.match .dock .chip.bits { font-size: 16px; }
+
+/* Mano en abanico (rotate no pisa los transform de selección y arrastre) */
+.match .hand-wrap { padding-top: 14px; }
+.match .hand .card { rotate: var(--fan, 0deg); transform-origin: 50% 120%; transition: transform .12s ease, rotate .12s ease, box-shadow .12s ease; }
+.match .hand .card:nth-child(1) { --fan: -6deg; }
+.match .hand .card:nth-child(2) { --fan: -4deg; }
+.match .hand .card:nth-child(3) { --fan: -2deg; }
+.match .hand .card:nth-child(4) { --fan: 0deg; }
+.match .hand .card:nth-child(5) { --fan: 2deg; }
+.match .hand .card:nth-child(6) { --fan: 4deg; }
+.match .hand .card:nth-child(7) { --fan: 6deg; }
+.match .hand .card:hover, .match .hand .card.selected, .match .hand .card.dragging { rotate: 0deg; }
+
+/* Disposición móvil (390 px): rival y mesa arriba, TU TURNO en medio, mano, bits y fin de turno en el tercio inferior */
+@media (max-width: 600px) {
+  .match .portrait .life { min-width: 64px; }
+  .match .slot { height: 108px; }
+  .match .dock { position: sticky; bottom: 0; z-index: 3; flex-wrap: wrap; row-gap: 6px; padding: 6px 4px; background: var(--ink); border-top: 3px solid var(--line); }
+  .match .hand .card { margin-inline: -4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match .hand .card, .match .portrait .life-fill { transition: none; }
+}
