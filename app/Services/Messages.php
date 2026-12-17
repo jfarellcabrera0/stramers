@@ -16,7 +16,7 @@ class Messages
     /** Mensajes que muestra una conversación: los más recientes, en orden cronológico. */
     public const LIMIT = 100;
 
-    public function __construct(private readonly Friends $friends) {}
+    public function __construct(private readonly Friends $friends, private readonly ChatAttachments $attachments) {}
 
     /** Envía un mensaje a un amigo y le notifica, todo o nada. Un no amigo recibe 403. */
     public function send(User $sender, User $recipient, string $body): Message
@@ -34,13 +34,13 @@ class Messages
     /**
      * Conversación entre los dos jugadores, en orden cronológico. Un no amigo recibe 403.
      *
-     * @return Collection<int, array{id: int, mine: bool, body: string, created_at: string}>
+     * @return Collection<int, array{id: int, mine: bool, kind: string, body: string, created_at: string, card: array|null, challenge: array|null}>
      */
     public function conversation(User $viewer, User $friend)
     {
         $this->authorizeConversation($viewer, $friend);
 
-        return Message::where(fn ($q) => $q->where('sender_id', $viewer->id)->where('recipient_id', $friend->id))
+        return Message::with(['card', 'invitation'])->where(fn ($q) => $q->where('sender_id', $viewer->id)->where('recipient_id', $friend->id))
             ->orWhere(fn ($q) => $q->where('sender_id', $friend->id)->where('recipient_id', $viewer->id))
             ->orderByDesc('created_at')->orderByDesc('id')
             ->limit(self::LIMIT)
@@ -50,8 +50,10 @@ class Messages
             ->map(fn (Message $m) => [
                 'id' => $m->id,
                 'mine' => $m->sender_id === $viewer->id,
+                'kind' => $m->kind,
                 'body' => $m->body,
                 'created_at' => $m->created_at->toIso8601String(),
+                ...$this->attachments->payload($m, $viewer),
             ]);
     }
 

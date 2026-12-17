@@ -4,12 +4,16 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
+import Card from '@/Components/Card/Card.vue';
+import { accept, decline, feedback } from '@/Components/Invitations/useInvitations';
 
 // Conversación privada con un amigo. Se refresca al enviar y cada 20 s mientras la pestaña está visible
 // (OT-002: sondeo, no websockets). Todo el texto se pinta con interpolación: nunca se inserta HTML crudo.
 const props = defineProps({
     friend: { type: Object, required: true },
     messages: { type: Array, default: () => [] },
+    // Cartas propias que se pueden compartir (v0.6/34).
+    myCards: { type: Array, default: () => [] },
     // Cada cuántos milisegundos se refresca la conversación.
     interval: { type: Number, default: 20_000 },
 });
@@ -23,6 +27,23 @@ const send = () =>
         preserveScroll: true,
         onSuccess: () => form.reset('body'),
     });
+
+// Respuestas rápidas (v0.6/34): tocar una la envía tal cual.
+const QUICK = ['¡GG!', '¿Revancha?', 'Buen mazo'];
+const quick = (body) => router.post(route('messages.store', props.friend.nick), { body }, { preserveScroll: true });
+
+const picking = ref(false);
+const shareCard = (card) => {
+    picking.value = false;
+    router.post(route('messages.card', props.friend.nick), { card: card.slug }, { preserveScroll: true });
+};
+const challenge = () => router.post(route('messages.challenge', props.friend.nick), {}, { preserveScroll: true });
+// Aceptar lleva a la partida (el servidor la crea); AHORA NO rechaza y refresca el chat.
+const respond = async (message, action) => {
+    await action(message.challenge.invitationId);
+    router.reload({ only: ['messages'], preserveScroll: true });
+};
+const CHALLENGE_STATUS = { accepted: 'Reto aceptado', declined: 'Reto rechazado', cancelled: 'Reto cancelado', expired: 'Reto caducado' };
 
 const refresh = () => {
     if (document.hidden || form.processing) return;
@@ -73,9 +94,38 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
                         class="max-w-[85%] border-[3px] px-2 py-1"
                         :class="message.mine ? 'border-[#f07a6a] bg-live text-white' : 'border-line bg-panel-2 text-text'"
                     >
-                        <p class="whitespace-pre-wrap break-words" data-testid="message-body">{{ message.body }}</p>
+                        <div v-if="message.kind === 'card' && message.card" class="flex justify-center py-1" data-testid="message-card">
+                            <Card :card="message.card" />
+                        </div>
+                        <div v-else-if="message.kind === 'challenge' && message.challenge" data-testid="message-challenge">
+                            <p class="font-display text-[10px]">{{ message.mine ? 'Has retado a una partida' : message.body }}</p>
+                            <div v-if="message.challenge.canRespond" class="mt-2 grid grid-cols-2 gap-2">
+                                <PixelButton primary :disabled="feedback.busy !== null" data-testid="challenge-accept" @click="respond(message, accept)">Aceptar</PixelButton>
+                                <PixelButton :disabled="feedback.busy !== null" data-testid="challenge-decline" @click="respond(message, decline)">Ahora no</PixelButton>
+                            </div>
+                            <p v-else-if="message.challenge.status !== 'pending'" class="mt-1" data-testid="challenge-status">{{ CHALLENGE_STATUS[message.challenge.status] }}</p>
+                            <p v-else class="mt-1" data-testid="challenge-status">Esperando respuesta…</p>
+                        </div>
+                        <p v-else class="whitespace-pre-wrap break-words" data-testid="message-body">{{ message.body }}</p>
                         <p class="text-right text-[18px] opacity-70">{{ time(message.created_at) }}</p>
                     </div>
+                </li>
+            </ul>
+        </Panel>
+
+        <Panel class="mb-4">
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="quick-replies">
+                <PixelButton v-for="text in QUICK" :key="text" data-testid="quick" @click="quick(text)">{{ text }}</PixelButton>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                <PixelButton primary data-testid="challenge" @click="challenge">Retar</PixelButton>
+                <PixelButton data-testid="share-card" :disabled="myCards.length === 0" @click="picking = !picking">Compartir carta</PixelButton>
+            </div>
+            <ul v-if="picking" class="mt-3 flex gap-2 overflow-x-auto" data-testid="card-picker">
+                <li v-for="card in myCards" :key="card.slug" class="shrink-0">
+                    <button type="button" class="block min-h-[44px]" :aria-label="`Compartir ${card.name}`" data-testid="pick-card" @click="shareCard(card)">
+                        <Card :card="card" />
+                    </button>
                 </li>
             </ul>
         </Panel>

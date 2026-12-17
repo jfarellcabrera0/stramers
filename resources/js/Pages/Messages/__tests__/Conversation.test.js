@@ -5,12 +5,15 @@ import { defineComponent, h } from 'vue';
 
 const reload = vi.fn();
 const post = vi.fn();
+const routerPost = vi.fn();
+const acceptMock = vi.fn(() => Promise.resolve());
+vi.mock('@/Components/Invitations/useInvitations', async (orig) => ({ ...(await orig()), accept: (...a) => acceptMock(...a) }));
 let formState;
 
 vi.mock('@inertiajs/vue3', async () => {
     const { reactive } = await import('vue');
     return {
-        router: { reload: (...a) => reload(...a) },
+        router: { reload: (...a) => reload(...a), post: (...a) => routerPost(...a) },
         usePage: () => ({ props: {} }),
         useForm: (data) => {
             formState = reactive({ ...data, errors: {}, processing: false, post: (...a) => post(...a), reset: (k) => (formState[k] = '') });
@@ -156,5 +159,33 @@ describe('conversación privada', () => {
 
             expect(reload).not.toHaveBeenCalled();
         });
+    });
+});
+
+describe('v0.6/34 chat como el diseño', () => {
+    it('CAP23 tocar una respuesta rápida la envía', async () => {
+        globalThis.route = route;
+        const w = mountPage();
+        const quicks = w.findAll('[data-testid=quick]');
+        expect(quicks.map((q) => q.text())).toEqual(['¡GG!', '¿Revancha?', 'Buen mazo']);
+        await quicks[0].trigger('click');
+        expect(routerPost).toHaveBeenCalledWith('/messages.store/luis99', { body: '¡GG!' }, expect.anything());
+    });
+
+    it('CAP23 la carta compartida se ve como carta y compartir envía solo el slug', async () => {
+        globalThis.route = route;
+        const card = { slug: 'ibai', name: 'Ibai', category: 'streamer', rarity: 'rara', cost: 3, atk: 2, hp: 3, text: '' };
+        const w = mountPage({ messages: [{ id: 3, mine: false, kind: 'card', body: 'Ibai', card, challenge: null, created_at: '2026-11-29T10:00:00Z' }], myCards: [card] });
+        expect(w.find('[data-testid=message-card] .pcard').exists()).toBe(true);
+        await w.get('[data-testid=share-card]').trigger('click');
+        await w.get('[data-testid=pick-card]').trigger('click');
+        expect(routerPost).toHaveBeenCalledWith('/messages.card/luis99', { card: 'ibai' }, expect.anything());
+    });
+
+    it('CAP23 el reto en el chat se acepta con ACEPTAR', async () => {
+        globalThis.route = route;
+        const w = mountPage({ messages: [{ id: 4, mine: false, kind: 'challenge', body: 'Te reta a una partida', card: null, challenge: { invitationId: 9, status: 'pending', canRespond: true }, created_at: '2026-11-29T10:00:00Z' }] });
+        await w.get('[data-testid=challenge-accept]').trigger('click');
+        expect(acceptMock).toHaveBeenCalledWith(9);
     });
 });

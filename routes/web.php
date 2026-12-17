@@ -103,6 +103,8 @@ Route::middleware([
     Route::post('/amigos/solicitudes/{friendRequest}/rechazar', [FriendController::class, 'reject'])->name('friends.requests.reject');
     Route::get('/mensajes/{nick}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/mensajes/{nick}', [MessageController::class, 'store'])->middleware('throttle:messages')->name('messages.store');
+    Route::post('/mensajes/{nick}/carta', [MessageController::class, 'storeCard'])->middleware('throttle:messages')->name('messages.card');
+    Route::post('/mensajes/{nick}/reto', [MessageController::class, 'storeChallenge'])->middleware('throttle:invitations')->name('messages.challenge');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
     Route::delete('/notificaciones/{id}', [NotificationController::class, 'destroy'])->whereUuid('id')->name('notifications.destroy');
 
