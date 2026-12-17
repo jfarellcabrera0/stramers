@@ -43,3 +43,42 @@
 @media (prefers-reduced-motion: reduce) {
   .match .hand .card, .match .portrait .life-fill { transition: none; }
 }
+
+/* v0.6/36: la mesa se parece a la imagen y no se sale de la pantalla. Colores: los de estilo.md (GAP-096). */
+.match { overflow-x: clip; }
+.match .wrap, .match .table, .match .stage { min-width: 0; }
+
+/* Unidades: cartas cuadradas y compactas, del mismo tamaño que los huecos; nunca se estiran. */
+.match .board .card, .match .slot, .match .drop-ghost { flex: none; width: min(80px, calc((100% - 16px) / 5)); min-width: 0; height: auto; min-height: 0; aspect-ratio: 1; box-sizing: border-box; }
+.match .board { overflow: hidden; min-height: 0; padding: 6px 4px; gap: 4px; }
+.match .board .card .kws { display: none; }
+.match .board .card .name { font-size: 12px; }
+.match .board .card .art img, .match .board .card .unit-portrait { height: 100%; max-height: 40px; }
+
+/* Retrato del canal enmarcado */
+.match .portrait .avatar { border: 3px solid var(--line); border-radius: 6px; }
+
+/* «TU TURNO» como cinta entre las dos mesas */
+.match .status .turn { display: inline-block; text-transform: uppercase; background: var(--action); color: var(--ink); border: 3px solid var(--shadow); box-shadow: 2px 2px 0 var(--shadow); padding: 4px 14px; }
+.match .status { justify-items: center; text-align: center; }
+
+/* Etiqueta BITS en tamaño normal */
+.match .bits-label { font-size: 1em; }
+
+/* Mano: cabe entera; las cartas encogen y se solapan, y mantener pulsado la abre entera */
+.match .hand-wrap { overflow: visible; padding-inline: 8px; }
+.match .hand { width: 100%; max-width: 100%; justify-content: center; }
+.match .hand .card { flex: 0 1 auto; min-width: 0; margin-inline: -6px; }
+.match .hand .card:hover, .match .hand .card.selected, .match .hand .card.dragging { z-index: 2; }
+
+@media (max-width: 600px) {
+  .match .table { min-height: calc(100dvh - 84px); }
+  .match .hand-wrap { margin-top: auto; margin-inline: 0; padding-inline: 12px; scroll-snap-type: none; }
+  .match .hand .card { flex: 0 1 92px; width: auto; max-width: 92px; margin-inline: -6px; }
+  /* Pulgar: bits y FIN DE TURNO juntos abajo */
+  .match .dock { flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+  .match .dock .chip.bits { flex: 1 1 0; min-width: 0; flex-wrap: wrap; }
+  .match .dock .gems { flex-wrap: wrap; margin-left: 0; }
+  .match #endTurn { flex: none; min-width: 150px; }
+  .match .board .card .name { font-size: 11px; }
+}
