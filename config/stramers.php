@@ -11,6 +11,20 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Código de amigo
+    |--------------------------------------------------------------------------
+    |
+    | Prefijo y caracteres del código de amigo (GAP-095). Cifras provisionales del diseño.
+    |
+    */
+
+    'friend_code' => [
+        'prefix' => 'ST-',
+        'length' => 4,
+    ],
+
     'starting_coins' => (int) env('STRAMERS_STARTING_COINS', 2000),
 
     /*
@@ -76,6 +90,8 @@ return [
         'coins' => ['easy' => 50, 'normal' => 100, 'hard' => 200],
         'daily_cap' => 5,
         'timezone' => 'Europe/Madrid',
+        // Sobre sin abrir por cada victoria válida (GAP-095, cifras provisionales). Sin tope diario. `count` 0 = ninguno.
+        'won_pack' => ['type' => 'normal', 'count' => 1],
     ],
 
     /*

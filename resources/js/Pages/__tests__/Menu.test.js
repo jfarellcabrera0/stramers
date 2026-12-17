@@ -101,7 +101,7 @@ describe('Inicio', () => {
 
         expect(wrapper.get('[data-testid=play-card]').exists()).toBe(true);
         expect(wrapper.findAll('[data-testid^=difficulty-]')).toHaveLength(3);
-        expect(wrapper.get('[data-testid=entry-play]').text()).toBe('Partida rápida');
+        expect(wrapper.get('[data-testid=entry-play] [data-testid=action-subtitle]').text()).toBe('Partida rápida');
         expect(wrapper.get('[data-testid=entry-friend]').text()).toBe('Jugar contra un amigo');
         expect(wrapper.get('[data-testid=entry-friend]').attributes('href')).toBe('/friends.index');
     });
@@ -118,7 +118,7 @@ describe('Inicio', () => {
     it('CAP20_F01_AC01 sin mazo seleccionado «Jugar» pide elegir un mazo', () => {
         const wrapper = mountMenu({ selectedDeck: null });
 
-        expect(wrapper.get('[data-testid=play-disabled]').text()).toBe('Elige un mazo');
+        expect(wrapper.get('[data-testid=play-disabled] [data-testid=action-title]').text()).toBe('Elige un mazo');
         expect(wrapper.find('[data-testid=entry-play]').exists()).toBe(false);
     });
 
@@ -132,7 +132,7 @@ describe('Inicio', () => {
     it('CAP20_F01_AC02 con partida en curso dice Continuar partida', () => {
         const wrapper = mountMenu({ currentMatch: 7 });
 
-        expect(wrapper.get('[data-testid=entry-continue]').text()).toBe('Continuar partida');
+        expect(wrapper.get('[data-testid=entry-continue] [data-testid=action-title]').text()).toBe('Continuar partida');
         expect(wrapper.get('[data-testid=entry-continue]').attributes('href')).toBe('/match.show/7');
         expect(wrapper.find('[data-testid=entry-play]').exists()).toBe(false);
     });
@@ -256,7 +256,9 @@ describe('Inicio como el diseño (v0.6/25, GAP-095)', () => {
     it('CAP23_JUGAR mide al menos 358×76 px y dice «Partida rápida»', () => {
         const w = mountWith({});
         const play = w.get('[data-testid=entry-play]');
-        expect(play.text()).toBe('Partida rápida');
+        expect(play.get('[data-testid=action-title]').text()).toBe('JUGAR');
+        expect(play.get('[data-testid=action-subtitle]').text()).toBe('Partida rápida');
+        expect(play.find('[data-testid=action-arrow]').exists()).toBe(true);
         const cls = play.classes().join(' ');
         expect(cls).toContain('min-h-[76px]');
         expect(cls).toContain('min-w-[min(358px,100%)]');
@@ -267,5 +269,45 @@ describe('Inicio como el diseño (v0.6/25, GAP-095)', () => {
         expect(w.html()).not.toMatch(/overflow-x-(scroll|auto)/);
         expect(w.html()).not.toMatch(/(?<![-\w])w-\[(3[6-9]\d|[4-9]\d\d)px\]/);
         expect(w.get('[data-testid=home-layout]').classes().join(' ')).toContain('min-w-0');
+    });
+});
+
+describe('Inicio fiel al diseño (v0.6/37)', () => {
+    const unopened = (n) => ({ count: n, byType: { normal: n }, packs: Array.from({ length: n }, (_, i) => ({ id: 10 + i, type: 'normal', name: 'Normal' })) });
+    const mountWith = (extra) => {
+        mountMenu(extra);
+        return mount(Menu, { global: { mocks: { route: fakeRoute }, stubs: { AppShell: Stub() } } });
+    };
+
+    it('CAP23_Composición: la lista de secciones tiene un icono por fila y el orden de la imagen', () => {
+        const w = mountWith({ unopenedPacks: unopened(2) });
+        const ids = ['link-packs', 'link-collection', 'link-decks', 'link-settings'];
+        ids.forEach((id) => expect(w.get(`[data-testid=${id}]`).find('[data-testid=pixel-icon]').exists()).toBe(true));
+        const html = w.html();
+        const pos = ['brand', 'home-links', 'featured-spotlight', 'play-dock'].map((k) => html.indexOf(`data-testid="${k}"`));
+        expect(pos[0]).toBeLessThan(pos[1]);
+        expect(pos[1]).toBeLessThan(pos[2]);
+        expect(pos[2]).toBeLessThan(pos[3]);
+        expect(w.get('[data-testid=home-links]').classes()).toContain('grid-cols-1');
+    });
+
+    it('CAP23_Resumen y dificultad ya no son paneles grandes', () => {
+        const w = mountWith({});
+        expect(w.get('[data-testid=player-summary]').classes().join(' ')).not.toContain('border-[3px]');
+        expect(w.get('[data-testid=play-card]').classes().join(' ')).not.toContain('border-[3px]');
+        expect(w.get('[data-testid=difficulty]').exists()).toBe(true);
+    });
+
+    it('CAP23_Chips: el icono y el texto de las monedas van en la misma línea', () => {
+        const w = mountWith({ coins: 5 });
+        const classes = w.get('[data-testid=coins]').classes();
+        expect(classes).toContain('inline-flex');
+        expect(classes).toContain('items-center');
+        expect(classes).toContain('whitespace-nowrap');
+    });
+
+    it('CAP23_En escritorio el bloque JUGAR no queda pegado encima de otros', () => {
+        const w = mountWith({});
+        expect(w.get('[data-testid=play-dock]').classes()).toContain('lg:static');
     });
 });

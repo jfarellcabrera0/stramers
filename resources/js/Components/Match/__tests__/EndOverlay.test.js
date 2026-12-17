@@ -30,6 +30,12 @@ describe('fin de la partida', () => {
         expect(wrapper.find('[data-testid=reward-cap]').exists()).toBe(false);
     });
 
+    it('GAP095 una victoria con sobre ganado lo avisa y derrota o empate no', () => {
+        const won = show({ result: 'win', reward: { coins: 0, dailyCapReached: true, pack: 'normal' } });
+        expect(won.get('[data-testid=reward-pack]').text()).toBe('+1 sobre Normal sin abrir');
+        expect(show({ result: 'lose', reward: { coins: 0, dailyCapReached: false, pack: null } }).find('[data-testid=reward-pack]').exists()).toBe(false);
+    });
+
     it('CAP11_F02_AC02 una victoria sin monedas por el tope avisa de que ya llegó al máximo de hoy', () => {
         const wrapper = show({ result: 'win', reward: { coins: 0, dailyCapReached: true } });
 

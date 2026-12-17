@@ -47,7 +47,8 @@ class CreateDeckTest extends TestCase
 
         $this->actingAs($user)->get('/mazos/nuevo')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Decks/Builder')->has('cards', 20));
+            ->assertInertia(fn ($page) => $page->component('Decks/Builder')->has('cards', 20)
+                ->where('cards.0.max_copies', fn ($n) => $n >= 1));
 
         $this->actingAs($user)->post('/mazos', ['name' => 'Mi mazo', 'cards' => $ids])
             ->assertRedirect('/mazos')

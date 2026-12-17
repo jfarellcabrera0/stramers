@@ -7,7 +7,7 @@ const props = defineProps({
     result: { type: String, required: true }, // win | lose | draw
     reason: { type: String, default: null }, // grefg si ha ganado por el récord; forfeit si perdió por abandono (CAP18-F02-AC05)
     xp: { type: Number, default: null }, // XP ganada: la dan todas las partidas válidas (CAP13-F01-AC01)
-    reward: { type: Object, default: null }, // { coins, dailyCapReached }: solo la victoria da monedas (CAP11-F02)
+    reward: { type: Object, default: null }, // { coins, dailyCapReached, pack }: solo la victoria da monedas (CAP11-F02)
     levelUp: { type: Object, default: null }, // { from, level, levels[], coins }: niveles cruzados con la partida (CAP13-F01-AC03)
     achievements: { type: Array, default: () => [] }, // [{ slug, name, icon, reward }]: logros desbloqueados con la partida (CAP14-F01-AC05)
     friend: { type: Boolean, default: false }, // partida entre amigos: sin «Otra partida» (crearía una contra la IA): «Revancha» (CAP18-F03-AC03)
@@ -39,6 +39,8 @@ const gentle = computed(() => (props.result === 'lose' && props.rivalViewers > 0
 const stats = computed(() => (props.summary ? [['turnos', props.summary.turns], ['daño', props.summary.damage], ['cartas jugadas', props.summary.cardsPlayed]] : []));
 const bar = computed(() => (props.progress ? Math.round(Math.min(1, Math.max(0, props.progress.ratio)) * 100) : null));
 const coins = computed(() => (props.result === 'win' && props.reward?.coins > 0 ? props.reward.coins : 0));
+const packNames = { normal: 'Normal', super: 'Súper', mega: 'Mega' };
+const wonPack = computed(() => (props.result === 'win' && props.reward?.pack ? props.reward.pack : null));
 const capReached = computed(() => props.result === 'win' && props.reward?.dailyCapReached === true);
 </script>
 
@@ -61,6 +63,7 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
             <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
             <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins"><PixelIcon name="coins" :size="16" />+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
             <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>
+            <p v-if="wonPack" class="reward"><span class="chip" data-testid="reward-pack">+1 sobre {{ packNames[wonPack] ?? wonPack }} sin abrir</span></p>
             <div v-if="progress" class="res-level" data-testid="end-level">
                 <span>Nivel {{ progress.level }}</span>
                 <div class="res-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="bar"><div class="res-fill" :style="{ width: `${bar}%` }"></div></div>

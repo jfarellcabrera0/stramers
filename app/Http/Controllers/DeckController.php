@@ -90,6 +90,6 @@ class DeckController extends Controller
     private function collection(Request $request)
     {
         return $request->user()->cards()->catalog()->get()
-            ->map(fn (Card $card) => ['id' => $card->id, ...$card->toCatalogArray(), 'copies' => (int) $card->pivot->copies]);
+            ->map(fn (Card $card) => ['id' => $card->id, ...$card->toCatalogArray(), 'copies' => (int) $card->pivot->copies, 'max_copies' => Card::maxCopies($card->rarity)]);
     }
 }

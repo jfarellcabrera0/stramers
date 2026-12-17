@@ -35,4 +35,23 @@ describe('Friends/Index', () => {
 
         expect(w.get('[data-testid=profile]').attributes('href')).toBe('/players.show/luis99');
     });
+
+    it('CAP09_F01_AC12 muestra el código de amigo propio', () => {
+        const w = mount(Index, {
+            props: { friends: [], pending: [], friendCode: 'ST-AB12' },
+            global: { mocks: { route: (n, a) => `/${n}/${a ?? ''}` }, stubs: { AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } },
+        });
+
+        expect(w.get('[data-testid=own-code]').text()).toBe('ST-AB12');
+    });
+
+    it('CAP09_F01_AC11 el formulario ofrece un campo de código además del nick', () => {
+        const w = mount(Index, {
+            props: { friends: [], pending: [] },
+            global: { mocks: { route: (n, a) => `/${n}/${a ?? ''}` }, stubs: { AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } },
+        });
+
+        expect(w.find('[data-testid=friend-code]').exists()).toBe(true);
+        expect(w.find('[data-testid=friend-nick]').exists()).toBe(true);
+    });
 });

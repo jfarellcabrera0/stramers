@@ -103,7 +103,7 @@ const closeReveal = () => {
             </div>
 
             <!-- En móvil JUGAR queda pegado justo sobre la barra de 5 pestañas (tercio inferior). -->
-            <div class="sticky mt-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-10" data-testid="play-dock">
+            <div class="sticky mt-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 bg-ink lg:static lg:bg-transparent" data-testid="play-dock">
                 <PlayCard
                     :has-deck="!!page.props.selectedDeck"
                     :current-match="currentMatch"
