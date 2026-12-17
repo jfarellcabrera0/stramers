@@ -7,17 +7,26 @@ import { MAX_SIM_TURNS } from '../engine/constants.js';
 /**
  * Juega una partida IA contra IA con la semilla dada. Devuelve el estado final.
  * `difficulties`: dificultad de cada canal [0, 1]; por defecto, normal en ambos.
+ * `stage`: activa el experimento de escenarios (CAP19). `tally` recibe {played, replaced}: escenarios
+ * jugados y escenarios echados por otro (un escenario nuevo siempre echa al anterior).
  */
-export function playOut(cards, seed, difficulties = ['normal', 'normal']) {
+export function playOut(cards, seed, difficulties = ['normal', 'normal'], { stage = false, tally = null } = {}) {
+    const experiments = { stage };
     const state = createMatch({
         cards,
-        playerDeck: buildRandomDeck(cards, seed * 2 + 1),
-        aiDeck: buildRandomDeck(cards, seed * 2 + 2),
+        experiments,
+        playerDeck: buildRandomDeck(cards, seed * 2 + 1, experiments),
+        aiDeck: buildRandomDeck(cards, seed * 2 + 2, experiments),
         seed,
     });
     let guard = 0;
     while (!state.over && state.turn < MAX_SIM_TURNS && guard++ < 100000) {
+        const before = state.stage;
         applyActionInPlace(state, chooseAction(state, { difficulty: difficulties[state.cur] }));
+        if (tally && state.stage && state.stage !== before) {
+            tally.played++;
+            if (before) tally.replaced++;
+        }
     }
 
     return state;
@@ -25,9 +34,11 @@ export function playOut(cards, seed, difficulties = ['normal', 'normal']) {
 
 /**
  * @param {Array} cards catálogo
- * @param {{games?: number, seed?: number}} options
+ * @param {{games?: number, seed?: number, stage?: boolean}} options
  */
-export function simulate(cards, { games = 1000, seed = 1 } = {}) {
+export function simulate(cards, { games = 1000, seed = 1, stage = false } = {}) {
+    let stageGames = 0;
+    let stageReplaced = 0;
     let firstWins = 0;
     let decided = 0;
     let draws = 0;
@@ -43,13 +54,16 @@ export function simulate(cards, { games = 1000, seed = 1 } = {}) {
     };
 
     for (let g = 0; g < games; g++) {
-        const state = playOut(cards, seed + g);
+        const tally = { played: 0, replaced: 0 };
+        const state = playOut(cards, seed + g, ['normal', 'normal'], { stage, tally });
         const first = state.firstChannel;
         if (!state.over) {
             capped++;
             continue;
         }
         turns += state.turn;
+        if (tally.played) stageGames++;
+        stageReplaced += tally.replaced;
         combos += state.combos;
         if (state.overReason === 'grefg') grefg++;
         if (state.over === 'draw') {
@@ -74,6 +88,8 @@ export function simulate(cards, { games = 1000, seed = 1 } = {}) {
         avgTurns: turns / (games - capped),
         grefg,
         combos,
+        stageGames,
+        stageReplaced,
         stats,
     };
 }
