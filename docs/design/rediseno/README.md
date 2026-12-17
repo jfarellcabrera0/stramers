@@ -23,4 +23,4 @@ Copia de las 26 artboards del lienzo «Stramers · Rediseño de cartas», págin
 - Cada unidad de rediseño cita en «Diseño» sus imágenes de aquí.
 - El PR adjunta capturas de la app a 390 px y 1280 px de la misma pantalla y las compara con la imagen: composición, tamaños, jerarquía y componentes.
 - Lo que la imagen muestra y depende de una decisión pendiente (GAP-095) no se construye.
-- Paleta: el lienzo mezcla violeta con lima (Dirección, Menú, Sobres) y azul marino con turquesa (las pantallas móviles y de escritorio). Mientras GAP-096 esté abierto, manda la paleta violeta de `docs/design/estilo.md`: de las imágenes se copia la composición, no los colores.
+- Paleta: el lienzo mezcla violeta con lima (Dirección, Menú, Sobres) y azul marino con turquesa (las pantallas móviles y de escritorio). Decidido (GAP-096, cerrado): manda la paleta violeta de `docs/design/estilo.md`: de las imágenes se copia la composición, no los colores.

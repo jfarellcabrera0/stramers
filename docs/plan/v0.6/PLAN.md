@@ -42,6 +42,12 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/40](40-mazos-fiel-al-diseno.md) | Mazos y constructor se parecen a la imagen | M | COL, PLT | 31 |
 | [v0.6/41](41-resultado-fiel-al-diseno.md) | El resultado de la partida se parece a la imagen | S | CMB, PRG, PLT | 32 |
 | [v0.6/42](42-navegacion-sin-restos.md) | Sin restos de la navegación antigua: botones «Volver al menú» y Sonido duplicado | S | PLT | — |
+| [v0.6/43](43-copias-por-carta.md) | Se pueden tener y llevar en el mazo hasta 2 copias de cada carta (1 si es legendaria) | L | COL, TND, MAZ | — |
+| [v0.6/44](44-sobre-ganado.md) | Ganar una partida da un sobre Normal sin abrir | S | PRG, TND, CMB | — |
+| [v0.6/45](45-misiones.md) | Misiones diarias y semanales con RECOGER | L | PRG, COL | — |
+| [v0.6/46](46-tienda-de-cosmeticos.md) | Tienda de cosméticos: reversos, marcos y avatares | L | TND, COL, PRG, SOC | — |
+| [v0.6/47](47-amigos-por-codigo.md) | Añadir amigos por código, además de por nick | S | SOC, IDN | — |
+| [v0.6/48](48-estado-en-linea.md) | La lista de amigos muestra quién está en línea y qué hace | M | SOC, PLT | 34 |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
@@ -86,3 +92,4 @@ Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y 
 - El revisor A revisa todas las unidades.
 - El revisor B revisa además la 01 (contrato compartido), la 04 (formato de datos de expansión), la 11 (cambia el estado guardado de las partidas) y la 15 (lo que ve cada canal).
 - **Fidelidad al diseño (2026-12-17):** las artboards se exportan a `docs/design/rediseno/` porque los agentes no pueden abrir el lienzo; cada unidad cita sus imágenes y el PR adjunta capturas junto a ellas. Se añaden 36 a 42 para ajustar las pantallas a las imágenes. Paleta: violeta mientras GAP-096 siga abierto.
+- **Decisiones de GAP-095 y GAP-096 (2026-12-17):** entran en v0.6 sobre ganado, misiones, cosméticos, copias, código de amigo y estado en línea (43 a 48), con las cifras de ejemplo del diseño como provisionales; la clasificatoria pasa a `LATER.md`; manda la paleta violeta.

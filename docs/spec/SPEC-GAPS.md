@@ -736,10 +736,17 @@ Formato:
 - Detectado en: revisión del rediseño frente a la app, 2026-12-17
 - Hueco: el diseño pasó de 15 a 26 pantallas (mapa, tienda, colección, detalle, mazos, constructor, buscar partida, resultado, misiones, perfil, amigos, chat, apertura móvil y versiones de escritorio). Vuelve a 5 pestañas (Inicio, Colección, Tienda, Amigos y Perfil). La persona responsable decidió (2026-12-17) volver a 5 pestañas. El diseño incluye además cosas que son decisiones de producto o están en `LATER.md`.
 - Defecto aplicado: unidades v0.6/22 a v0.6/34 con lo que no depende de decisiones. Quedan fuera hasta que se decidan: tienda de cosméticos (reversos, marcos, avatares, precios y bloqueo por nivel), misiones diarias y semanales, partida clasificatoria y rangos, estado en línea de los amigos, copias de una carta y límites por rareza, sobre ganado al terminar una partida y añadir amigos por código.
-- Estado: abierto (la persona responsable decide cada punto pendiente; CAP20-F02-AC01 y AC03 se actualizan a 5 pestañas en este mismo PR)
+- Decisión (2026-12-17, persona responsable): entran en v0.6 el sobre ganado, las misiones diarias y semanales, la tienda de cosméticos, las copias por carta, añadir amigos por código y el estado en línea (unidades v0.6/43 a v0.6/48). La clasificatoria y los rangos pasan a `LATER.md`. Las cifras son las de ejemplo del diseño, **provisionales**, y se cambiarán a futuro:
+  - Sobre ganado: un sobre Normal sin abrir por cada victoria válida.
+  - Misiones diarias: «Juega 3 partidas» (+50 monedas), «Gana una partida» (1 sobre Normal) y «Juega 10 streamers» (+50 monedas). Semanal: jugar 5 días distintos de la semana (1 sobre Normal y 200 monedas). Las diarias se renuevan a medianoche (Europe/Madrid) y la semanal el lunes.
+  - Cosméticos: reversos de carta, marcos de perfil y avatares a 250, 400 y 600 monedas; alguno se desbloquea por nivel en vez de comprarse. No dan ventaja en partida.
+  - Copias: hasta 2 copias de cada carta en la colección y en el mazo, 1 si es legendaria. Una repetida por encima del límite sigue dando monedas como hasta ahora.
+  - Código de amigo: `ST-` y 4 caracteres, único por jugador.
+  - Estado en línea: en el menú, jugando (con el turno) o desconectado (hace cuánto).
+- Estado: cerrado (2026-12-17).
 
 ## GAP-096: Dos paletas en el lienzo del rediseño
-- **Estado:** abierto.
+- **Estado:** cerrado (2026-12-17): manda la paleta violeta con lima en toda la app; de las pantallas en azul marino se copia la composición.
 - **Origen:** comparación de main con el diseño, 2026-12-17.
 - **Hueco:** las artboards de Dirección, Menú y Sobres usan violeta con acción lima (la paleta elegida en P1 y aplicada en v0.6/03). Las pantallas móviles y de escritorio (Partida móvil, Economía, Mazos, Resultado, Social y las PC) usan azul marino con acción turquesa.
 - **Defecto aplicado:** manda la paleta violeta de `docs/design/estilo.md`; de esas pantallas se copia la composición y no los colores. Es reversible: cambiar los tokens de `resources/css/app.css`.
