@@ -730,3 +730,10 @@ Formato:
 - Hueco: la persona responsable decidió (2026-12-17, en sesión) hacer la barra de 4 pestañas del diseño (Sobres, Colección, Mazos, Ajustes) y el hueco «Próximamente». La spec fija 5 pestañas (Inicio, Colección, Tienda, Amigos, Más) y no dice dónde van Inicio, Amigos ni lo que agrupa «Más».
 - Defecto aplicado: v0.6/18 lleva la Tienda a Sobres, «Mis mazos» a Mazos, y Amigos y lo de «Más» bajo Ajustes; Inicio se abre con el logo. v0.6/19 muestra «Próximamente» solo si hay una expansión con `estado: "proximamente"` en sus datos.
 - Estado: cerrado: la persona responsable confirmó el reparto (2026-12-17), v0.6/18 y v0.6/19 están hechas y CAP20-F02-AC01 y AC03 lo recogen.
+
+## GAP-095: Segunda pasada del rediseño: 26 pantallas y decisiones pendientes
+- Ref: CAP20-F02-AC01, CAP20-F02-AC03, CAP23, GAP-094, `LATER.md`
+- Detectado en: revisión del rediseño frente a la app, 2026-12-17
+- Hueco: el diseño pasó de 15 a 26 pantallas (mapa, tienda, colección, detalle, mazos, constructor, buscar partida, resultado, misiones, perfil, amigos, chat, apertura móvil y versiones de escritorio). Vuelve a 5 pestañas (Inicio, Colección, Tienda, Amigos y Perfil). La persona responsable decidió (2026-12-17) volver a 5 pestañas. El diseño incluye además cosas que son decisiones de producto o están en `LATER.md`.
+- Defecto aplicado: unidades v0.6/22 a v0.6/34 con lo que no depende de decisiones. Quedan fuera hasta que se decidan: tienda de cosméticos (reversos, marcos, avatares, precios y bloqueo por nivel), misiones diarias y semanales, partida clasificatoria y rangos, estado en línea de los amigos, copias de una carta y límites por rareza, sobre ganado al terminar una partida y añadir amigos por código.
+- Estado: abierto (la persona responsable decide cada punto pendiente; CAP20-F02-AC01 y AC03 se actualizan a 5 pestañas en este mismo PR)

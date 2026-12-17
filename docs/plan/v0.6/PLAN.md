@@ -21,6 +21,19 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/19](19-hueco-proximamente.md) | Una expansión anunciada se ve como «Próximamente» en el menú y al final del carrusel | S | TND, PLT | 04, 07 |
 | [v0.6/20](20-escenarios-sin-interruptor.md) | Los escenarios se quedan: se retira el interruptor STRAMERS_ESCENARIOS | M | CMB, CAT, TND, PLT | 16 |
 | [v0.6/21](21-vida-texto-blanco.md) | La vida de la carta vuelve a texto blanco sobre un rojo más oscuro | S | PLT | — |
+| [v0.6/22](22-barra-de-5-pestanas.md) | La barra vuelve a 5 pestañas: Inicio, Colección, Tienda, Amigos y Perfil, con Ajustes dentro de Perfil | M | PLT | — |
+| [v0.6/23](23-escritorio-barra-lateral.md) | En escritorio, la navegación es una barra lateral con JUGAR, las 5 secciones, las monedas y Ajustes | M | PLT | 22 |
+| [v0.6/24](24-sobre-como-el-diseno.md) | El sobre se dibuja como en el diseño: emblema de la expansión, medallón, grapado y pie | M | TND, PLT | — |
+| [v0.6/25](25-inicio-como-el-diseno.md) | La pantalla de Inicio sigue el diseño: logo en neón, sobre destacado con foco y JUGAR «Partida rápida» | M | PLT | 22, 24 |
+| [v0.6/26](26-cartas-con-fondo-vivo.md) | Las cartas fuera de la partida usan los fondos vivos del diseño en lugar del tono apagado | S | COL, PLT | — |
+| [v0.6/27](27-partida-como-el-diseno.md) | La mesa de la partida sigue el diseño: retratos de canal, cartas compactas, bits en gemas y mano en abanico | L | CMB, PLT | — |
+| [v0.6/28](28-apertura-movil.md) | La apertura del sobre en el móvil sigue la pantalla vertical del diseño | M | TND, PLT | 24 |
+| [v0.6/29](29-ajustes-con-interruptores.md) | Los ajustes usan interruptores como en el diseño | S | PLT | 22 |
+| [v0.6/30](30-coleccion-con-progreso-y-ficha.md) | Colección con progreso por expansión, filtros, siluetas y ficha de carta | L | COL, PLT | 22, 26 |
+| [v0.6/31](31-mazos-y-constructor.md) | Mazos con icono y progreso, y un constructor con curva de coste | L | COL, PLT | 22 |
+| [v0.6/32](32-resultado-de-partida.md) | Pantalla de resultado de partida: victoria o derrota con estadísticas y recompensas | M | CMB, PRG, PLT | — |
+| [v0.6/33](33-perfil-tarjeta.md) | Perfil como tarjeta de jugador: estadísticas, cartas favoritas e insignias | M | PRG, COL, PLT | 22 |
+| [v0.6/34](34-amigos-y-chat.md) | Amigos y chat como en el diseño: retar en un toque, respuestas rápidas y cartas compartidas | L | SOC, PLT | 22 |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
@@ -57,6 +70,7 @@ Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y 
 - **Sobres sin abrir (2026-12-16):** existe un inventario de sobres sin abrir y solo se llenan con regalos; comprar sigue abriendo al momento. Lo crea v0.6/17 y lo usa v0.6/07. La barra inferior del móvil sigue con 5 pestañas mientras no se decidan las 4 del diseño (GAP-092).
 - **Barra y «Próximamente» (2026-12-17):** se hacen la barra de 4 pestañas (v0.6/18) y el hueco «Próximamente» (v0.6/19). El reparto de pestañas es el defecto de GAP-094.
 - **Cierre (2026-12-17):** los escenarios se quedan (OQ-026) y se quita el interruptor (v0.6/20). Los valores de los escenarios nuevos (GAP-093) y los retratos (GAP-086) son provisionales. ElMillor al 56,1 % se da por bueno. La vida vuelve a texto blanco sobre un rojo más oscuro (v0.6/21, GAP-087). El reinicio de cartas conserva lo de hoy (GAP-089). El kit inicial (OQ-003) se queda como está.
+- **Rediseño, segunda pasada (2026-12-17):** el diseño creció a 26 pantallas. Se vuelve a 5 pestañas (v0.6/22, deshace el reparto de v0.6/18) y se añaden 23 a 34 para que el aspecto siga el diseño. Lo que depende de decisiones queda en GAP-095.
 - **P3 · Música:** solo «C · lo-fi» y «D · sombría» (v0.6/06).
 - **P4 · Versión:** se desarrolla v0.6 ya. Las unidades de v0.5 (escenarios, CAP19) pasan a v0.6 como v0.6/11 a v0.6/16; `docs/plan/v0.5` desaparece. La spec sigue llamando v0.5 a CAP19 hasta un PR de documentación (GAP-091).
 
