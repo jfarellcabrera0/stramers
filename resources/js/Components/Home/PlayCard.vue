@@ -26,7 +26,7 @@ const difficulty = ref(props.suggestedDifficulty);
     <Panel data-testid="play-card">
         <h2 class="font-display uppercase text-[10px]">Jugar</h2>
         <div class="mt-3 grid gap-3">
-            <PixelButton v-if="currentMatch" :href="continueHref" primary class="!min-h-[76px]" data-testid="entry-continue">Continuar partida</PixelButton>
+            <PixelButton v-if="currentMatch" :href="continueHref" primary class="!min-h-[76px] !min-w-[min(358px,100%)]" data-testid="entry-continue">Continuar partida</PixelButton>
             <template v-else>
                 <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Dificultad">
                     <button
@@ -43,8 +43,8 @@ const difficulty = ref(props.suggestedDifficulty);
                     </button>
                 </div>
                 <!-- «Jugar» necesita un mazo seleccionado (CAP08-F01-AC02). -->
-                <PixelButton v-if="!hasDeck" disabled class="!min-h-[76px]" data-testid="play-disabled">Elige un mazo</PixelButton>
-                <PixelButton v-else :href="playHref" method="post" :data="{ difficulty }" primary class="!min-h-[76px]" data-testid="entry-play">Jugar</PixelButton>
+                <PixelButton v-if="!hasDeck" disabled class="!min-h-[76px] !min-w-[min(358px,100%)]" data-testid="play-disabled">Elige un mazo</PixelButton>
+                <PixelButton v-else :href="playHref" method="post" :data="{ difficulty }" primary class="!min-h-[76px] !min-w-[min(358px,100%)]" data-testid="entry-play">Partida rápida</PixelButton>
             </template>
             <PixelButton :href="friendsHref" data-testid="entry-friend">Jugar contra un amigo</PixelButton>
         </div>
