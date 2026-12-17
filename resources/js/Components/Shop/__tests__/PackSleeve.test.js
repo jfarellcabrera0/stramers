@@ -39,3 +39,26 @@ describe('PackSleeve (v0.6/04)', () => {
         expect(css).toMatch(/prefers-reduced-motion: reduce[^}]*\{[^}]*animation: none/);
     });
 });
+
+describe('PackSleeve próximamente (v0.6/19)', () => {
+    const e = { ...BASE_EXPANSION, id: 'prueba', numero: 5, estado: 'proximamente' };
+
+    it('GAP094_PROX_AC01 Hueco: número, PRÓXIMAMENTE y GRATIS PARA TODOS, sin partículas', () => {
+        const w = mount(PackSleeve, { props: { expansion: e, isNew: true } });
+
+        expect(w.get('[data-testid=pack-sleeve]').attributes('data-upcoming')).toBe('true');
+        expect(w.text()).toContain('Nº 5');
+        expect(w.get('[data-testid=pack-soon]').text()).toBe('PRÓXIMAMENTE');
+        expect(w.get('[data-testid=pack-free]').text()).toBe('GRATIS PARA TODOS');
+        expect(w.findAll('.particle')).toHaveLength(0);
+        expect(w.find('[data-testid=pack-new]').exists()).toBe(false);
+    });
+
+    it('GAP094_PROX_AC04 Movimiento reducido: el hueco no se anima nunca', () => {
+        const src = import.meta.glob('../PackSleeve.vue', { query: '?raw', import: 'default', eager: true });
+        const css = Object.values(src)[0];
+
+        expect(css).toMatch(/\.pack-sleeve\.upcoming \{[^}]*animation: none/);
+        expect(css).toMatch(/\.pack-sleeve\.upcoming \.body \{ animation: none/);
+    });
+});
