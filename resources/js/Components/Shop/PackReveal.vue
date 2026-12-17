@@ -178,7 +178,7 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
 </template>
 
 <style scoped>
-.sealed { background: none; border: 0; padding: 0; touch-action: manipulation; max-width: 100%; }
+.sealed { background: none; border: 0; padding: 0; touch-action: none; max-width: 100%; }
 .sealed.tearing { animation: tremble 0.4s steps(4), tear 0.3s 0.4s steps(3) forwards; }
 .card-back {
     display: grid;
