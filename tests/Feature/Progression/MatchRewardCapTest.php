@@ -38,7 +38,7 @@ class MatchRewardCapTest extends TestCase
 
         $third = $this->win($user);
 
-        $this->finish->assertJsonPath('over', 'win')->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
+        $this->finish->assertJsonPath('over', 'win')->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true, 'pack' => 'normal']);
         // Esta tercera victoria llega a 135 XP y sube al nivel 2: la recompensa de nivel no cuenta para el tope diario (GAP-027).
         $this->assertSame($coins + 200, $user->fresh()->coins);
         $this->assertSame(2, $this->rewards($user)->count());
@@ -55,7 +55,7 @@ class MatchRewardCapTest extends TestCase
 
         $this->win($user);
 
-        $this->finish->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false]);
+        $this->finish->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false, 'pack' => 'normal']);
     }
 
     public function test_ca_p11_f02_a_c02_el_tope_es_por_jugador_y_no_cuenta_victorias_sin_recompensa(): void
@@ -84,12 +84,12 @@ class MatchRewardCapTest extends TestCase
         // 23:50: mismo día, sin monedas.
         Carbon::setTestNow(Carbon::parse('2026-12-01 23:50', 'Europe/Madrid'));
         $this->win($user);
-        $this->finish->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
+        $this->finish->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true, 'pack' => 'normal']);
 
         // 00:10 del día siguiente en Madrid (23:10 UTC, aún el mismo día UTC): el tope empieza de nuevo.
         Carbon::setTestNow(Carbon::parse('2026-12-02 00:10', 'Europe/Madrid'));
         $this->win($user);
-        $this->finish->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false]);
+        $this->finish->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false, 'pack' => 'normal']);
 
         Carbon::setTestNow();
     }
@@ -110,7 +110,7 @@ class MatchRewardCapTest extends TestCase
 
         $this->act($user, $first, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertJsonPath('reward.coins', 100);
         $this->act($user, $second, 1, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])
-            ->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
+            ->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true, 'pack' => 'normal']);
 
         $this->assertSame(1, $this->rewards($user)->count());
     }
@@ -128,7 +128,7 @@ class MatchRewardCapTest extends TestCase
         // 10:00 del mismo día de Madrid (09:00 UTC, otro día UTC): ya hay una cobrada hoy, sin monedas.
         Carbon::setTestNow(Carbon::parse('2026-12-02 10:00', 'Europe/Madrid'));
         $this->win($user);
-        $this->finish->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true]);
+        $this->finish->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => true, 'pack' => 'normal']);
 
         Carbon::setTestNow();
     }
