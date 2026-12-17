@@ -224,6 +224,15 @@ class MatchService
                     $response['xp'] = $reward['xp'];
                     $response['levelUp'] = $reward['levelUp'];
                     $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached']];
+                    // Pantalla de resultado (CAP23, GAP-095): cifras de la partida y barra de nivel con la XP ya sumada.
+                    $stats = $values['stats'] === null ? [] : (json_decode($values['stats'], true) ?? []);
+                    $response['summary'] = [
+                        'turns' => $values['turns'],
+                        'cardsPlayed' => count($stats['cardsPlayed'] ?? []),
+                        'damage' => (int) ($stats['damageDealt'] ?? 0),
+                        'topDamageSource' => $stats['topDamageSource'] ?? null,
+                    ];
+                    $response['progress'] = $this->progression->progressFor((int) User::findOrFail($match->user_id)->xp);
                     // El reintento del último seq devuelve también la recompensa.
                     GameMatch::whereKey($match->id)->update(['last_response' => json_encode($response)]);
                 }

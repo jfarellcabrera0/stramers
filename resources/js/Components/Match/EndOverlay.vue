@@ -15,6 +15,10 @@ const props = defineProps({
     rivalDeleted: { type: Boolean, default: false }, // su cuenta se borró: en gris y sin revancha (CAP18-F03-AC04)
     busy: { type: Boolean, default: false }, // revancha en camino: el botón espera
     error: { type: String, default: '' }, // motivo del servidor si no se pudo pedir la revancha (el mismo que al invitar)
+    summary: { type: Object, default: null }, // { turns, cardsPlayed, damage, topDamageSource }: cifras de la partida contra la IA (CAP23, v0.6/32)
+    progress: { type: Object, default: null }, // { level, into, needed, ratio, max }: barra de nivel con la XP ya sumada
+    rivalViewers: { type: Number, default: null }, // viewers que le quedaban al rival: el mensaje amable de la derrota
+    topCardName: { type: String, default: null }, // nombre de la carta que más daño hizo al jugador
 });
 defineEmits(['again', 'back', 'rematch']);
 
@@ -29,15 +33,24 @@ const message = computed(() => {
         draw: 'Los dos canales se han quedado sin viewers a la vez.',
     }[props.result];
 });
+// Rebote y brillo solo si la persona no pidió movimiento reducido (v0.6/32).
+const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+const gentle = computed(() => (props.result === 'lose' && props.rivalViewers > 0 && !props.reason ? `Casi. Al rival le quedaban ${props.rivalViewers} viewers.` : null));
+const stats = computed(() => (props.summary ? [['turnos', props.summary.turns], ['daño', props.summary.damage], ['cartas jugadas', props.summary.cardsPlayed]] : []));
+const bar = computed(() => (props.progress ? Math.round(Math.min(1, Math.max(0, props.progress.ratio)) * 100) : null));
 const coins = computed(() => (props.result === 'win' && props.reward?.coins > 0 ? props.reward.coins : 0));
 const capReached = computed(() => props.result === 'win' && props.reward?.dailyCapReached === true);
 </script>
 
 <template>
     <div class="overlay" data-testid="end">
-        <div class="box" role="dialog" aria-modal="true" aria-labelledby="end-title">
+        <div class="box" :class="[`res-${result}`, { 'res-fx': !calm }]" role="dialog" aria-modal="true" aria-labelledby="end-title" data-testid="end-box">
             <h2 id="end-title" data-testid="end-title">{{ title }}</h2>
-            <p data-testid="end-message">{{ message }}</p>
+            <p data-testid="end-message">{{ gentle ?? message }}</p>
+            <ul v-if="stats.length" class="res-stats" data-testid="end-stats">
+                <li v-for="[label, value] in stats" :key="label"><strong>{{ value }}</strong> {{ label }}</li>
+            </ul>
+            <p v-if="result === 'lose' && topCardName" data-testid="end-top-damage">La carta que más daño te hizo: {{ topCardName }}</p>
             <p v-if="friend && rivalNick" data-testid="end-rival" :style="rivalDeleted ? 'color: var(--muted)' : null">Contra {{ rivalNick }}</p>
             <p v-if="levelUp" class="reward">
                 <span class="float banner level-up" data-testid="level-up">¡Nivel {{ levelUp.level }}!</span>
@@ -48,6 +61,11 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
             <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
             <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins"><PixelIcon name="coins" :size="16" />+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
             <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>
+            <div v-if="progress" class="res-level" data-testid="end-level">
+                <span>Nivel {{ progress.level }}</span>
+                <div class="res-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="bar"><div class="res-fill" :style="{ width: `${bar}%` }"></div></div>
+                <span v-if="!progress.max" data-testid="end-level-xp">{{ progress.into }}/{{ progress.needed }} XP</span>
+            </div>
             <p v-if="error" class="reward" data-testid="rematch-error" role="alert">{{ error }}</p>
             <p v-if="friend && rivalDeleted" data-testid="rematch-unavailable" style="color: var(--muted)">Jugador eliminado: no se puede pedir la revancha</p>
             <button v-if="friend" class="btn primary" style="min-height: 44px" :disabled="busy || rivalDeleted" data-testid="rematch" @click="$emit('rematch')">Revancha</button>
@@ -56,3 +74,18 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
         </div>
     </div>
 </template>
+
+<style scoped>
+.res-win { border-color: var(--ok, #3fc47a); }
+.res-win h2 { color: var(--ok, #3fc47a); }
+.res-stats { display: flex; justify-content: center; gap: 14px; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 18px; }
+.res-stats strong { display: block; color: var(--ink-on, #fff); font-size: 22px; }
+.res-level { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 18px; }
+.res-track { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--muted) 30%, transparent); overflow: hidden; }
+.res-fill { height: 100%; background: var(--ok, #3fc47a); }
+@media (prefers-reduced-motion: no-preference) {
+    .res-fx.res-win { animation: res-bounce 0.7s ease-out, res-glow 1.6s ease-in-out infinite alternate; }
+}
+@keyframes res-bounce { 0% { transform: scale(0.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes res-glow { from { box-shadow: 0 0 6px var(--ok, #3fc47a); } to { box-shadow: 0 0 28px var(--ok, #3fc47a); } }
+</style>

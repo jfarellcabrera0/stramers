@@ -69,6 +69,19 @@ describe('estadísticas de la partida', () => {
         expect(seen.comeback).toBeGreaterThan(0);
     });
 
+    it('CAP23_F01_AC01 el daño hecho y la carta que más daño recibió salen de los eventos', () => {
+        const state = newMatch(1);
+        const tally = newTally(state);
+        const hit = (channel, source, amount) => ({ type: 'damage', target: 'face', channel, source, amount });
+        const after = track(tally, state, [hit(1, 'xokas', 3), hit(0, 'camera', 2), hit(0, 'lmd', 1), hit(0, 'camera', 1), { type: 'damage', target: 'u1', amount: 9, source: 'x' }]);
+
+        expect(after.dealt).toBe(3);
+        state.over = 'lose';
+        expect(statsOf(after, state)).toMatchObject({ damageDealt: 3, topDamageSource: 'camera' });
+        expect(statsOf(newTally(state), state)).toMatchObject({ damageDealt: 0, topDamageSource: null });
+        expect(statsOf({ maxDeficit: 0, combo: false }, state)).toMatchObject({ damageDealt: 0, topDamageSource: null }); // acumulador antiguo
+    });
+
     it('CAP14_F01_AC05 el combo cuenta solo si lo hace el jugador, no la IA', () => {
         const state = newMatch(1);
         setBoard(state, 0, ['xokas']);
@@ -117,6 +130,6 @@ describe('estadísticas de la partida', () => {
         const state = newMatch(1);
         state.channels[0].viewers = 9;
 
-        expect(track(undefined, state, [])).toEqual({ maxDeficit: 11, combo: false });
+        expect(track(undefined, state, [])).toMatchObject({ maxDeficit: 11, combo: false });
     });
 });
