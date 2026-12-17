@@ -41,6 +41,14 @@ describe('Lista de mazos (v0.6/31)', () => {
         expect(rows[1].get('[data-testid=deck-progress-bar]').attributes('style')).toContain('25%');
         expect(w.get('[data-testid=new-deck]').text()).toContain('NUEVO MAZO');
     });
+
+    it('CAP23_F01_AC01 Lista: «20/20 cartas», ACTIVO y sin «Volver al menú» (v0.6/40)', () => {
+        const decks = [{ id: 1, name: 'A', cards_count: 20 }];
+        const w = mount(Index, { props: { decks, selectedDeck: 1 }, global: { stubs, mocks: { route: (n, p) => (p === undefined ? `/${n}` : `/${n}/${p}`) } } });
+        expect(w.get('[data-testid=deck-count]').text()).toBe('20/20 cartas');
+        expect(w.get('[data-testid=selected]').text()).toBe('ACTIVO');
+        expect(w.text()).not.toContain('Volver al menú');
+    });
 });
 
 describe('Constructor (v0.6/31)', () => {
@@ -55,6 +63,19 @@ describe('Constructor (v0.6/31)', () => {
 
         await w.get('[data-testid=curve-bar-2]').trigger('click');
         expect(w.findAll('[data-testid=deck-row]')).toHaveLength(10);
+    });
+
+    it('CAP23_F02_AC01 Constructor: fila compacta, AÑADIR CARTAS abre la colección y GUARDAR MAZO está debajo (v0.6/40)', async () => {
+        const w = mount(Builder, { props: { cards, deck: { id: 1, name: 'M', cards: [1] } }, global: { stubs, mocks: { route: (n, p) => (p === undefined ? `/${n}` : `/${n}/${p}`) } } });
+        const row = w.get('[data-testid=deck-row]');
+        expect(row.get('[data-testid=row-cost]').text()).toBe('1');
+        expect(row.get('[data-testid=row-rarity]').exists()).toBe(true);
+        expect(row.get('[data-testid=row-count]').text()).toBe('×1');
+        expect(w.get('[data-testid=collection]').classes()).toContain('hidden');
+        await w.get('[data-testid=add-cards]').trigger('click');
+        expect(w.get('[data-testid=collection]').classes()).not.toContain('hidden');
+        expect(w.get('[data-testid=add-cards]').text()).toContain('Faltan 19');
+        expect(w.get('[data-testid=save]').text()).toBe('GUARDAR MAZO');
     });
 
     it('CAP23_F02_AC01 la curva cuenta cartas por coste', () => {

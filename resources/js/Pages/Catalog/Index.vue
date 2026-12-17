@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import AppShell from '@/Layouts/AppShell.vue';
 import SubTabs from '@/Components/Nav/SubTabs.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
-import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Card from '@/Components/Card/Card.vue';
 import CardSheet from '@/Components/Card/CardSheet.vue';
 import { CATEGORY_LABEL, RARITY_LABEL, filterCards } from '@/Components/Card/labels.js';
@@ -64,10 +63,6 @@ const selectClass =
             >
                 <Card :card="card" />
             </button>
-        </div>
-
-        <div class="mt-4">
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
 
         <CardSheet v-if="opened" :card="opened" @close="opened = null" />

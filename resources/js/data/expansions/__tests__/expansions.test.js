@@ -17,4 +17,9 @@ describe('archivos de expansión (v0.6/04)', () => {
     it('Validación: exige tres colores', () => {
         expect(validateExpansion({ ...EXPANSIONS[0], colores: ['#000000'] })).toEqual(['colores']);
     });
+
+    it('CAP23 Validación: una rejilla de emblema que no es de 24×24 falla', () => {
+        const e = { ...EXPANSIONS[0], emblema: { ...EXPANSIONS[0].emblema, rejilla: ['..'] } };
+        expect(validateExpansion(e)).toEqual(['emblema']);
+    });
 });

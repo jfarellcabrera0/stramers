@@ -42,6 +42,8 @@ const stats = computed(() => (props.summary ? [['turnos', props.summary.turns], 
 const bar = computed(() => (props.progress ? Math.round(Math.min(1, Math.max(0, props.progress.ratio)) * 100) : null));
 const coins = computed(() => (props.result === 'win' && props.reward?.coins > 0 ? props.reward.coins : 0));
 const capReached = computed(() => props.result === 'win' && props.reward?.dailyCapReached === true);
+const packNames = { normal: 'Normal', super: 'Súper', mega: 'Mega' };
+const wonPack = computed(() => (props.result === 'win' && props.reward?.pack ? props.reward.pack : null));
 </script>
 
 <template>
@@ -55,10 +57,11 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
                 <li v-for="[label, value] in stats" :key="label"><strong>{{ value }}</strong> {{ label }}</li>
             </ul>
             <p v-if="friend && rivalNick" class="res-sub" data-testid="end-rival" :style="rivalDeleted ? 'color: var(--muted)' : null">Contra {{ rivalNick }}</p>
-            <div v-if="coins || capReached || xp > 0" class="res-rewards">
+            <div v-if="coins || capReached || xp > 0 || wonPack" class="res-rewards">
                 <span v-if="coins" class="res-card coin" data-testid="reward-coins"><PixelIcon name="coins" :size="24" />+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span>
                 <span v-else-if="capReached" class="res-card coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span>
                 <span v-if="xp > 0" class="res-card xp" data-testid="reward-xp"><PixelIcon name="star" :size="24" />+{{ xp }} XP</span>
+                <span v-if="wonPack" class="res-card" data-testid="reward-pack">+1 sobre {{ packNames[wonPack] ?? wonPack }} sin abrir</span>
             </div>
             <div v-if="progress" class="res-level" data-testid="end-level">
                 <div class="res-level-head">

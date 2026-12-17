@@ -29,7 +29,7 @@ Términos canónicos de Stramers:
 | Movimiento de monedas | `CoinTransaction` | Registro de cada cambio de saldo: motivo, cantidad y saldo resultante. | log de dinero |
 | Tienda | `shop` | Pantalla donde se compran sobres. | market, store (en la interfaz) |
 | Sobre | `Pack` | Producto de la tienda que da 5 cartas. Tipos: Normal, Súper y Mega. | booster, caja, loot box |
-| Sobre sin abrir | `unopened pack` | Sobre regalado que se guarda en el inventario del jugador y se abre cuando quiere, sin coste. Solo se consigue como regalo. | sobre guardado, booster |
+| Sobre sin abrir | `unopened pack` | Sobre regalado que se guarda en el inventario del jugador y se abre cuando quiere, sin coste. Se consigue como regalo o al ganar una partida válida (GAP-095). | sobre guardado, booster |
 | Mazo | `Deck` | 20 cartas distintas de la colección de un jugador, con nombre. | baraja, deck (en la interfaz) |
 | Mazo seleccionado | `selected_deck_id` | El único mazo con el que el jugador entra en partida. | mazo activo, mazo principal |
 | Menú principal | `menu` | Nombre en la spec de la pantalla tras iniciar sesión. Desde v0.4, en la interfaz se llama «Inicio» (OQ-031); los ACs antiguos que dicen «menú principal» se refieren a ella. | dashboard, lobby |
@@ -67,5 +67,6 @@ Términos canónicos de Stramers:
 | Tutorial | `tutorial` | Partida guiada de iniciación con mazos y azar fijos. No cuenta en el historial ni da recompensas, salvo el sobre de la primera vez. | onboarding (en la interfaz), guía |
 | Amigo | `friend` | Jugador con quien hay una amistad aceptada por ambos. | contacto, seguidor |
 | Solicitud de amistad | `FriendRequest` | Petición pendiente de amistad, que se acepta o se rechaza. | invitación |
+| Código de amigo | `friend_code` | Identificador del jugador (`ST-` y 4 caracteres, único) con el que otro le envía una solicitud de amistad sin saber su nick. | friend ID, tag |
 | Mensaje | `Message` | Texto privado entre dos amigos. | chat, DM (en la interfaz), whisper |
 | Notificación | `Notification` | Aviso dentro del juego (solicitud de amistad, mensaje nuevo). | alerta (en código), noti |
