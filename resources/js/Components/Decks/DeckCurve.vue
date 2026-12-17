@@ -10,12 +10,12 @@ const top = computed(() => Math.max(1, ...bars.value.map((b) => b.count)));
 </script>
 
 <template>
-    <div class="flex h-24 items-end gap-1" data-testid="curve" role="group" aria-label="Curva de coste">
+    <div class="flex h-20 items-end gap-1" data-testid="curve" role="group" aria-label="Curva de coste">
         <button
             v-for="bar in bars"
             :key="bar.cost"
             type="button"
-            class="flex h-full min-w-[44px] flex-1 flex-col items-center justify-end"
+            class="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
             :aria-pressed="active === bar.cost"
             :aria-label="`Coste ${bar.cost}: ${bar.count} cartas`"
             :data-testid="`curve-bar-${bar.cost}`"
