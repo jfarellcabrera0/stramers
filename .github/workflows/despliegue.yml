@@ -8,6 +8,7 @@ name: Despliegue
 # Configuración en GitHub (Settings > Secrets and variables > Actions):
 #   secreto  COOLIFY_TOKEN         token de la API de Coolify con permisos Read + Write + Deploy (Write: cambiar el compose)
 #   variable COOLIFY_URL           https://infra.forgelabs.digital
+#   Coolify  STRAMERS_ESCENARIOS   variable del servicio (true/false); el flujo la pasa a web, worker, scheduler, reverb y migrate
 #   variable COOLIFY_SERVICE_UUID  UUID del servicio en Coolify (opcional: por defecto, hwg7at6ftqijjr6flhmleipc)
 on:
   workflow_run:
@@ -79,6 +80,22 @@ jobs:
           # Solo cambian las líneas «image:» de la app (stramers:… o ghcr.io/…/stramers:…); postgres no se toca.
           nuevo="$(printf '%s\n' "$anterior" | sed -E "s#^([[:space:]]*image:[[:space:]]*['\"]?)(stramers|ghcr\.io/[^/]+/stramers):[^'\"[:space:]]+#\1${IMAGE}#")"
           nuevo="$(printf '%s\n' "$nuevo" | sed -E "s#^([[:space:]]*pull_policy:[[:space:]]*)['\"]?never['\"]?#\1missing#")"
+          # Los interruptores de experimentos son variables del servicio en Coolify (p. ej. STRAMERS_ESCENARIOS): solo
+          # llegan a los contenedores si el compose las nombra. Se añaden una vez, antes del env_file con app.env.
+          if ! printf '%s\n' "$nuevo" | grep -q 'STRAMERS_ESCENARIOS'; then
+            nuevo="$(printf '%s\n' "$nuevo" | awk '
+              { l[NR] = $0 }
+              END {
+                for (i = 1; i <= NR; i++) {
+                  if (l[i] ~ /^[[:space:]]*env_file:[[:space:]]*$/ && l[i+1] ~ /\/srv\/apps\/stramers\/app\.env/) {
+                    ind = l[i]; sub(/env_file:.*/, "", ind)
+                    print ind "environment:"
+                    print ind "- STRAMERS_ESCENARIOS=${STRAMERS_ESCENARIOS:-false}"
+                  }
+                  print l[i]
+                }
+              }')"
+          fi
           [ "$nuevo" != "$anterior" ] || { echo "::error::No se encontró ninguna imagen de la app en el compose del servicio."; exit 1; }
           echo "Imagen nueva: ${IMAGE}"
           diff <(printf '%s\n' "$anterior") <(printf '%s\n' "$nuevo") || true

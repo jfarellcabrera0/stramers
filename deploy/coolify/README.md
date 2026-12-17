@@ -30,3 +30,6 @@ Para pasar de uno a otro:
 5. Con `stramers-app` estable, borra el servicio y el túnel antiguos para que no se puedan arrancar por error.
 
 En la aplicación, el puerto expuesto (`ports_exposes`) no se usa porque no hay dominio, pero si se pone, que sea 80 (el de `web`).
+
+## Experimentos
+Los interruptores de experimentos se definen como variables del servicio en Coolify (Environment Variables), no en `app.env`. Hoy solo hay uno: `STRAMERS_ESCENARIOS` (`true` o `false`). El flujo «Despliegue» añade al compose vivo `STRAMERS_ESCENARIOS=${STRAMERS_ESCENARIOS:-false}` en web, worker, scheduler, reverb y migrate, porque Coolify solo pasa a los contenedores las variables que el compose nombra. Ese valor tiene prioridad sobre `app.env`. Después de cambiarlo, redespliega; las partidas ya empezadas mantienen el valor con el que se crearon.
