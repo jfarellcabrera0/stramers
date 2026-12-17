@@ -47,7 +47,9 @@ class PackGifts
     }
 
     /**
-     * @return array{count: int, byType: array<string, int>}
+     * `packs` es la lista (más antiguo primero) con el id que usa la ruta de abrir (v0.6/07).
+     *
+     * @return array{count: int, byType: array<string, int>, packs: array<int, array{id: int, type: string, name: string}>}
      */
     public function unopenedFor(User $user): array
     {
@@ -59,6 +61,13 @@ class PackGifts
             ->map(fn ($n) => (int) $n)
             ->all();
 
-        return ['count' => array_sum($byType), 'byType' => $byType];
+        $packs = UnopenedPack::where('user_id', $user->getKey())
+            ->whereNull('opened_at')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (UnopenedPack $p) => ['id' => $p->id, 'type' => $p->pack_type->value, 'name' => $p->pack_type->label()])
+            ->all();
+
+        return ['count' => array_sum($byType), 'byType' => $byType, 'packs' => $packs];
     }
 }

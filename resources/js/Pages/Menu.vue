@@ -1,38 +1,104 @@
 <script setup>
-import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PlayerSummary from '@/Components/Home/PlayerSummary.vue';
 import TutorialCard from '@/Components/Home/TutorialCard.vue';
 import PlayCard from '@/Components/Home/PlayCard.vue';
+import HomeLinks from '@/Components/Home/HomeLinks.vue';
+import FeaturedPack from '@/Components/Home/FeaturedPack.vue';
+import PacksView from '@/Components/Home/PacksView.vue';
+import PackReveal from '@/Components/Shop/PackReveal.vue';
 
-// Inicio (CAP20-F01): resumen del jugador y tarjeta «Jugar», con el ofrecimiento del tutorial encima. El resto de accesos viven en la barra inferior y en «Más» (GAP-068).
+// Inicio (CAP20-F01) con el diseño nuevo (v0.6/07, GAP-090): marca, JUGAR grande sobre la barra inferior, accesos y el sobre sin abrir a la vista.
 const page = usePage();
 
 const warning = computed(() => page.props.flash?.warning);
 const currentMatch = computed(() => page.props.currentMatch);
 const progress = computed(() => page.props.progress ?? { level: 1, into: 0, needed: 100, ratio: 0, max: false });
+
+// Sobres regalados sin abrir (v0.6/17): con 0 no hay sobre destacado ni contador.
+const unopened = computed(() => page.props.unopenedPacks?.count ?? 0);
+const packs = computed(() => page.props.unopenedPacks?.packs ?? []);
+
+const view = ref('home'); // 'home' | 'packs'
+const opening = ref(false);
+const result = ref(null);
+const error = ref('');
+
+const refresh = () => router.reload({ only: ['coins', 'unopenedPacks'], preserveScroll: true });
+
+// Abrir uno sin cobrar (ruta de v0.6/17) y revelarlo con la apertura de v0.6/05.
+const openPack = async (pack) => {
+    if (!pack || opening.value) return;
+    opening.value = true;
+    error.value = '';
+    try {
+        const { data } = await window.axios.post(route('packs.open', pack.id));
+        result.value = { id: Date.now(), pack: pack.name, cards: data.cards, balance: data.balance };
+    } catch (e) {
+        result.value = null;
+        error.value = e.response?.data?.error === 'empty_pool' ? 'Ahora mismo no hay cartas para este sobre.' : 'No se ha podido abrir el sobre.';
+        refresh();
+    } finally {
+        opening.value = false;
+    }
+};
+
+const closeReveal = () => {
+    result.value = null;
+    refresh();
+};
 </script>
 
 <template>
     <AppShell title="Inicio">
-        <PlayerSummary class="mb-3" :nick="page.props.auth.user.nick" :coins="page.props.coins" :selected-deck="page.props.selectedDeck" :record="page.props.record" :progress="progress" />
+        <PackReveal v-if="result" :key="result.id" :pack="result.pack" :cards="result.cards" :balance="result.balance" @close="closeReveal" />
 
-        <Panel v-if="warning" class="mb-3" data-testid="warning">
-            <p class="text-live">{{ warning }}</p>
+        <Panel v-if="error" class="mb-3" data-testid="error">
+            <p class="text-live">{{ error }}</p>
         </Panel>
 
-        <!-- Solo a quien no ha completado ni saltado el tutorial (CAP22-F01-AC01). -->
-        <TutorialCard v-if="page.props.tutorialOffer" class="mb-3" :start-href="route('tutorial.store')" :skip-href="route('tutorial.skip')" />
+        <PacksView v-if="view === 'packs'" :packs="packs" :busy="opening || result !== null" @open="openPack" @back="view = 'home'" />
 
-        <PlayCard
-            :has-deck="!!page.props.selectedDeck"
-            :current-match="currentMatch"
-            :suggested-difficulty="page.props.suggestedDifficulty ?? 'normal'"
-            :play-href="route('match.store')"
-            :continue-href="currentMatch ? route('match.show', currentMatch) : null"
-            :friends-href="route('friends.index')"
-        />
+        <template v-else>
+            <header class="mb-4 text-center" data-testid="brand">
+                <h1 class="font-display text-[22px] tracking-widest text-text">STRAMERS</h1>
+                <p class="mt-1 text-muted">Colecciona streamers y gana el directo</p>
+            </header>
+
+            <PlayerSummary class="mb-3" :nick="page.props.auth.user.nick" :coins="page.props.coins" :selected-deck="page.props.selectedDeck" :record="page.props.record" :progress="progress" />
+
+            <Panel v-if="warning" class="mb-3" data-testid="warning">
+                <p class="text-live">{{ warning }}</p>
+            </Panel>
+
+            <!-- Solo a quien no ha completado ni saltado el tutorial (CAP22-F01-AC01). -->
+            <TutorialCard v-if="page.props.tutorialOffer" class="mb-3" :start-href="route('tutorial.store')" :skip-href="route('tutorial.skip')" />
+
+            <FeaturedPack v-if="packs.length" class="mb-4" :pack="packs[0]" :disabled="opening || result !== null" @open="openPack" />
+
+            <HomeLinks
+                class="mb-4"
+                :unopened="unopened"
+                :collection-href="route('collection.index')"
+                :decks-href="route('decks.index')"
+                :settings-href="route('settings.index')"
+                @packs="view = 'packs'"
+            />
+
+            <!-- En móvil JUGAR queda pegado justo sobre la barra de 5 pestañas (tercio inferior). -->
+            <div class="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10" data-testid="play-dock">
+                <PlayCard
+                    :has-deck="!!page.props.selectedDeck"
+                    :current-match="currentMatch"
+                    :suggested-difficulty="page.props.suggestedDifficulty ?? 'normal'"
+                    :play-href="route('match.store')"
+                    :continue-href="currentMatch ? route('match.show', currentMatch) : null"
+                    :friends-href="route('friends.index')"
+                />
+            </div>
+        </template>
     </AppShell>
 </template>

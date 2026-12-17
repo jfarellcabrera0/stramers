@@ -39,7 +39,10 @@ class GiftedPacksTest extends TestCase
         $this->grant($user);
 
         $this->assertSame(2, UnopenedPack::where('user_id', $user->id)->whereNull('opened_at')->count());
-        $this->assertSame(['count' => 2, 'byType' => ['normal' => 2]], app(PackGifts::class)->unopenedFor($user));
+        $unopened = app(PackGifts::class)->unopenedFor($user);
+        $this->assertSame(['count' => 2, 'byType' => ['normal' => 2]], ['count' => $unopened['count'], 'byType' => $unopened['byType']]);
+        $this->assertSame(['normal', 'normal'], array_column($unopened['packs'], 'type'));
+        $this->assertSame(UnopenedPack::where('user_id', $user->id)->orderBy('id')->pluck('id')->all(), array_column($unopened['packs'], 'id'));
     }
 
     public function test_v06_17_idempotencia_mismo_motivo_no_duplica(): void
