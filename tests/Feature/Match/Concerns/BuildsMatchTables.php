@@ -54,6 +54,10 @@ trait BuildsMatchTables
         $state['channels'][0]['board'] = $mine;
         $state['channels'][1]['board'] = $theirs;
         $state['channels'][1]['viewers'] = $aiViewers;
+        // La apertura de la IA depende de la semilla (puede jugar un lugar o quemar): la mesa conocida parte sin ella.
+        $state['stage'] = null;
+        $state['tally']['taken'] = [];
+        $state['tally']['dealt'] = 0;
         $match->state = $state;
         // La respuesta guardada también cambia: el servidor solo acepta lo que ofreció en `legalActions`.
         $table = app(MatchEngine::class)->view($match->catalog_snapshot, $state);
