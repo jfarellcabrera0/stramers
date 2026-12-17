@@ -21,10 +21,18 @@ const profile = {
     collection: { owned: 12, total: 40 },
     achievements: [{ slug: 'primera_victoria', name: 'Primera <b>victoria</b>', description: 'Gana', icon: 'X', unlocked_at: '2026-11-20T10:00:00+00:00' }],
     unlocked_count: 1,
+    level_ratio: 0.5,
+    stats: { played: 10, wins: 6, win_rate: 60, streak: 2 },
+    favorites: [{ slug: 'a', name: 'A', category: 'meme', rarity: 'comun', cost: 1, atk: 1, hp: 1, text: '' }],
+    owned_cards: [],
+    badges: [
+        { slug: 'primera_victoria', name: 'Primera victoria', icon: 'X', unlocked: true },
+        { slug: 'otro', name: 'Otro', icon: 'Y', unlocked: false },
+    ],
 };
 
 const mountPublic = () =>
-    mount(Public, { props: { profile }, global: { mocks: { route: (n) => `/${n}` }, stubs: { AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } } });
+    mount(Public, { props: { profile }, global: { mocks: { route: (n) => `/${n}` }, stubs: { Card: defineComponent({ setup: () => () => h('div') }), AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } } });
 
 describe('Profile/Public', () => {
     it('CAP15_F01_AC01 muestra «X de N cartas», V/D de las tres dificultades y la fecha de cada logro', () => {
@@ -45,5 +53,30 @@ describe('Profile/Public', () => {
 
         expect(w.find('[data-testid=achievement-primera_victoria] b').exists()).toBe(false);
         expect(w.get('[data-testid=achievement-primera_victoria]').text()).toContain('<b>victoria</b>');
+    });
+
+    it('CAP23 Cifras: partidas, victorias, porcentaje y racha', () => {
+        const w = mountPublic();
+
+        expect(w.get('[data-testid=stat-played]').text()).toBe('10');
+        expect(w.get('[data-testid=stat-wins]').text()).toBe('6');
+        expect(w.get('[data-testid=stat-rate]').text()).toBe('60%');
+        expect(w.get('[data-testid=stat-streak]').text()).toBe('2');
+    });
+
+    it('CAP23 Favoritas: se ven las del jugador y quien mira otro perfil no puede editarlas', () => {
+        const w = mountPublic();
+
+        expect(w.find('[data-testid=favorite-a]').exists()).toBe(true);
+        expect(w.find('[data-testid=edit-favorites]').exists()).toBe(false);
+        expect(w.find('[data-testid=edit-profile]').exists()).toBe(false);
+    });
+
+    it('CAP23 Insignias: conseguidas en color y pendientes con candado', () => {
+        const w = mountPublic();
+
+        expect(w.get('[data-testid=badge-primera_victoria]').attributes('data-unlocked')).toBe('true');
+        expect(w.get('[data-testid=badge-otro]').attributes('data-unlocked')).toBe('false');
+        expect(w.get('[data-testid=badge-otro]').text()).toContain('🔒');
     });
 });

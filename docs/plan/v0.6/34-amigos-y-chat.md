@@ -40,6 +40,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Social (2 · Amigos y 3 · Chat) y SocialPC. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/social.png` `docs/design/rediseno/social-pc.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

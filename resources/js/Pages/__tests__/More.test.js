@@ -16,7 +16,7 @@ vi.mock('@inertiajs/vue3', () => ({
 
 // Doble de test: el audio real (AudioContext) no existe en happy-dom; queda pendiente de integración.
 vi.mock('@/Game/ui/sound.js', () => {
-    const sound = { on: false, toggle: () => (sound.on = !sound.on) };
+    const sound = { on: false, play: () => {}, toggle: () => (sound.on = !sound.on) };
 
     return { sound };
 });

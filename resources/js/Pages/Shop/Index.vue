@@ -9,6 +9,7 @@ import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import PackSleeve from '@/Components/Shop/PackSleeve.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
+import { sound } from '@/Game/ui/sound.js';
 
 const props = defineProps({
     packs: Array,
@@ -33,6 +34,7 @@ const buy = async (pack) => {
     try {
         const { data } = await window.axios.post(route('shop.packs.open', pack.type));
         // El saldo de la cabecera se actualiza al terminar el revelado, para no adelantar el resultado.
+        sound.play('bit'); // gasta monedas
         result.value = { id: Date.now(), type: pack.type, price: pack.price, pack: pack.name, cards: data.cards, balance: data.balance };
     } catch (e) {
         result.value = null;

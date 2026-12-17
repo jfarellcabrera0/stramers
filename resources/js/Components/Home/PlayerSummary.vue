@@ -26,12 +26,12 @@ const cells = computed(() =>
 <template>
     <Panel class="!p-3" data-testid="player-summary">
         <div class="flex items-center gap-3">
-            <svg viewBox="0 0 8 8" class="h-14 w-14 shrink-0 border-[3px] border-line bg-panel-2" style="image-rendering: pixelated" shape-rendering="crispEdges" role="img" :aria-label="`Avatar de ${nick}`" data-testid="avatar">
+            <svg viewBox="0 0 8 8" class="h-10 w-10 shrink-0 border-[3px] border-line bg-panel-2" style="image-rendering: pixelated" shape-rendering="crispEdges" role="img" :aria-label="`Avatar de ${nick}`" data-testid="avatar">
                 <rect v-for="c in cells" :key="`${c.x}-${c.y}`" :x="c.x" :y="c.y" width="1" height="1" :fill="c.fill" />
             </svg>
             <div class="min-w-0 flex-1">
                 <p class="truncate font-display text-[12px]" data-testid="player-name">{{ nick }}</p>
-                <p class="mt-2 flex items-center gap-2" data-testid="level">
+                <p class="mt-1 flex items-center gap-2" data-testid="level">
                     <Chip data-testid="level-chip">Nv. {{ progress.level }}</Chip>
                     <span class="flex gap-[2px]" role="progressbar" aria-label="Experiencia" aria-valuemin="0" :aria-valuenow="progress.into" :aria-valuemax="progress.needed" data-testid="xp-bar">
                         <span v-for="i in 10" :key="i" :data-filled="i <= filled" :class="['h-3 w-3 border-2 border-line', i <= filled ? 'bg-coin' : 'bg-panel-2']" />
@@ -40,7 +40,7 @@ const cells = computed(() =>
                 <p class="mt-1 text-muted" data-testid="xp-text">{{ progress.max ? 'Nivel máximo' : `${progress.into} / ${progress.needed} XP` }}</p>
             </div>
         </div>
-        <p class="mt-3 flex flex-wrap gap-2">
+        <p class="mt-2 flex flex-wrap gap-2">
             <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coins" :size="16" />Monedas: {{ coins }}</Chip>
             <Chip data-testid="record">V {{ record.wins }} · D {{ record.losses }}</Chip>
             <Chip data-testid="selected-deck">{{ selectedDeck ? `Mazo: ${selectedDeck}` : 'Sin mazo seleccionado' }}</Chip>

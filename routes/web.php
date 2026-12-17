@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\FavoriteCardController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\GiftedPackController;
 use App\Http\Controllers\InvitationController;
@@ -114,6 +115,8 @@ Route::middleware([
 
     // Perfil público: nick de formato válido o 404 (GAP-030).
     Route::get('/jugadores/{nick}', [ProfileController::class, 'show'])->where('nick', '[A-Za-z0-9_]{3,20}')->middleware('throttle:profiles')->name('players.show');
+
+    Route::put('/favoritas', [FavoriteCardController::class, 'update'])->name('profile.favorites.update'); // v0.6/33
 
     Route::get('/logros', [AchievementController::class, 'index'])->name('achievements.index');
 });

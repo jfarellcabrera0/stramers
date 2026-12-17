@@ -6,7 +6,9 @@ use App\Models\Card;
 use App\Models\User;
 use App\Services\Achievements;
 use App\Services\DifficultyRecord;
+use App\Services\FavoriteCards;
 use App\Services\FriendMatchHistory;
+use App\Services\PlayerStats;
 use App\Services\Progression;
 use Illuminate\Support\Carbon;
 
@@ -22,6 +24,8 @@ class PublicProfile
         private readonly FriendMatchHistory $friendMatches,
         private readonly Achievements $achievements,
         private readonly Progression $progression,
+        private readonly PlayerStats $stats,
+        private readonly FavoriteCards $favorites,
     ) {}
 
     /** @return array<string, mixed> */
@@ -38,10 +42,28 @@ class PublicProfile
                 'unlocked_at' => Carbon::parse($unlocked->get($a['slug']))->toIso8601String(),
             ])->all();
 
+        // Insignias: todas las del catálogo; las que faltan van con candado, sin fecha (v0.6/33).
+        $badges = $this->achievements->all()->values()->map(fn (array $a) => [
+            'slug' => $a['slug'],
+            'name' => $a['name'],
+            'icon' => $a['icon'],
+            'unlocked' => $unlocked->has($a['slug']),
+        ])->all();
+
+        $own = $viewer->is($player);
+        $xp = (int) $player->xp;
+
         return [
             'nick' => $player->nick,
-            'own' => $viewer->is($player),
-            'level' => $this->progression->levelFor((int) $player->xp),
+            'own' => $own,
+            'level' => $this->progression->levelFor($xp),
+            // Barra de nivel del cartel (v0.6/33): solo la proporción, no la experiencia.
+            'level_ratio' => $this->progression->progressFor($xp)['ratio'],
+            'stats' => $this->stats->for($player),
+            'favorites' => $this->favorites->for($player),
+            'badges' => $badges,
+            // Para elegir favoritas: solo quien mira su propio perfil recibe sus cartas.
+            'owned_cards' => $own ? $player->cards()->where('cards.is_token', false)->get()->map->toCatalogArray()->all() : [],
             // Solo la fecha (GAP-030): la hora de alta no aporta nada.
             'joined_at' => $player->created_at?->toDateString(),
             // Solo partidas válidas (CAP11-F01-AC12), por dificultad.

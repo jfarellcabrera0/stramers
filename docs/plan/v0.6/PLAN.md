@@ -35,6 +35,13 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/33](33-perfil-tarjeta.md) | Perfil como tarjeta de jugador: estadísticas, cartas favoritas e insignias | M | PRG, COL, PLT | 22 |
 | [v0.6/34](34-amigos-y-chat.md) | Amigos y chat como en el diseño: retar en un toque, respuestas rápidas y cartas compartidas | L | SOC, PLT | 22 |
 | [v0.6/35](35-conectar-musica-y-sonidos.md) | Conectar la música y los sonidos que ya existen: música de partida, interfaz, sobres y resultado | M | PLT, CMB, TND | — |
+| [v0.6/36](36-mesa-fiel-al-diseno.md) | La mesa de la partida se parece a la imagen y no se sale de la pantalla | M | CMB, PLT | — |
+| [v0.6/37](37-inicio-fiel-al-diseno.md) | Inicio se parece a la imagen: lista de secciones con icono, sobre bajo el foco y JUGAR con subtítulo | M | PLT, TND | — |
+| [v0.6/38](38-emblema-pixel-art.md) | El sobre se parece a la imagen: emblema en pixel art a color, bordes dentados y degradado con escaneo | M | TND, PLT | — |
+| [v0.6/39](39-coleccion-fiel-al-diseno.md) | La colección se parece a la imagen: rejilla alineada con siluetas del tamaño de una carta | M | COL, PLT | 30 |
+| [v0.6/40](40-mazos-fiel-al-diseno.md) | Mazos y constructor se parecen a la imagen | M | COL, PLT | 31 |
+| [v0.6/41](41-resultado-fiel-al-diseno.md) | El resultado de la partida se parece a la imagen | S | CMB, PRG, PLT | 32 |
+| [v0.6/42](42-navegacion-sin-restos.md) | Sin restos de la navegación antigua: botones «Volver al menú» y Sonido duplicado | S | PLT | — |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
@@ -78,3 +85,4 @@ Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y 
 ## Revisión
 - El revisor A revisa todas las unidades.
 - El revisor B revisa además la 01 (contrato compartido), la 04 (formato de datos de expansión), la 11 (cambia el estado guardado de las partidas) y la 15 (lo que ve cada canal).
+- **Fidelidad al diseño (2026-12-17):** las artboards se exportan a `docs/design/rediseno/` porque los agentes no pueden abrir el lienzo; cada unidad cita sus imágenes y el PR adjunta capturas junto a ellas. Se añaden 36 a 42 para ajustar las pantallas a las imágenes. Paleta: violeta mientras GAP-096 siga abierto.

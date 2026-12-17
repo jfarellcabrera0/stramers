@@ -737,3 +737,10 @@ Formato:
 - Hueco: el diseño pasó de 15 a 26 pantallas (mapa, tienda, colección, detalle, mazos, constructor, buscar partida, resultado, misiones, perfil, amigos, chat, apertura móvil y versiones de escritorio). Vuelve a 5 pestañas (Inicio, Colección, Tienda, Amigos y Perfil). La persona responsable decidió (2026-12-17) volver a 5 pestañas. El diseño incluye además cosas que son decisiones de producto o están en `LATER.md`.
 - Defecto aplicado: unidades v0.6/22 a v0.6/34 con lo que no depende de decisiones. Quedan fuera hasta que se decidan: tienda de cosméticos (reversos, marcos, avatares, precios y bloqueo por nivel), misiones diarias y semanales, partida clasificatoria y rangos, estado en línea de los amigos, copias de una carta y límites por rareza, sobre ganado al terminar una partida y añadir amigos por código.
 - Estado: abierto (la persona responsable decide cada punto pendiente; CAP20-F02-AC01 y AC03 se actualizan a 5 pestañas en este mismo PR)
+
+## GAP-096: Dos paletas en el lienzo del rediseño
+- **Estado:** abierto.
+- **Origen:** comparación de main con el diseño, 2026-12-17.
+- **Hueco:** las artboards de Dirección, Menú y Sobres usan violeta con acción lima (la paleta elegida en P1 y aplicada en v0.6/03). Las pantallas móviles y de escritorio (Partida móvil, Economía, Mazos, Resultado, Social y las PC) usan azul marino con acción turquesa.
+- **Defecto aplicado:** manda la paleta violeta de `docs/design/estilo.md`; de esas pantallas se copia la composición y no los colores. Es reversible: cambiar los tokens de `resources/css/app.css`.
+- **Decide:** la persona responsable.
