@@ -32,12 +32,39 @@ describe('AppShell', () => {
     it('CAP20_F02_AC01 pinta la barra con la pestaña de la ruta activa y deja el contenido entre cabecera y barra', () => {
         const wrapper = mountShell();
 
-        expect(wrapper.get('[aria-current=page]').attributes('data-testid')).toBe('tab-shop');
+        expect(wrapper.get('nav.fixed.bottom-0 [aria-current=page]').attributes('data-testid')).toBe('tab-shop');
         expect(wrapper.get('[data-testid=content]').text()).toBe('hola');
     });
 
     it('CAP20_F03_AC01 «Atrás» solo aparece si la pantalla declara a dónde vuelve', () => {
         expect(mountShell().find('[data-testid=top-back]').exists()).toBe(false);
         expect(mountShell({ back: '/amigos' }).get('[data-testid=top-back]').attributes('href')).toBe('/amigos');
+    });
+
+    it('CAP23_LATERAL barra lateral con JUGAR, las 5 secciones, el saldo y Ajustes, y la activa resaltada; sin barra inferior en escritorio', () => {
+        const wrapper = mountShell();
+        const side = wrapper.get('[data-testid=sidebar]');
+
+        expect(side.classes()).toContain('lg:flex');
+        expect(wrapper.get('nav.fixed.bottom-0').classes()).toContain('lg:hidden');
+        expect(['home', 'collection', 'shop', 'friends', 'profile'].map((k) => side.get(`[data-testid=side-${k}]`).text())).toEqual(['Inicio', 'Colección', 'Tienda', 'Amigos', 'Perfil']);
+        expect(side.get('[data-testid=side-coins]').text()).toContain('42');
+        expect(side.get('[data-testid=side-settings]').text()).toBe('Ajustes');
+        expect(side.get('[aria-current=page]').attributes('data-testid')).toBe('side-shop');
+    });
+
+    it('CAP23_MOVIL_IGUAL por debajo de 1024 px la lateral está oculta y la barra inferior de 5 pestañas sigue ahí', () => {
+        const wrapper = mountShell();
+
+        expect(wrapper.get('[data-testid=sidebar]').classes()).toContain('hidden');
+        expect(wrapper.findAll('[data-testid^=tab-]')).toHaveLength(5);
+        expect(wrapper.get('[data-testid=content-area]').classes()).toContain('max-w-xl');
+    });
+
+    it('CAP23_JUGAR lleva a empezar la partida con el mazo seleccionado, igual que Inicio', () => {
+        const play = mountShell().get('[data-testid=side-play]');
+
+        expect(play.text()).toBe('Jugar');
+        expect(play.attributes('href')).toBe('/match.store');
     });
 });
