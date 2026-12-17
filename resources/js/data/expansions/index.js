@@ -3,6 +3,8 @@ import directo from './directo.js';
 export const PATTERNS = ['scan', 'cielo', 'calor', 'glitch'];
 export const PARTICLES = ['estrellas', 'brasas', 'barras'];
 
+export const ESTADO_PROXIMAMENTE = 'proximamente';
+
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /** Errores de un archivo de expansión; vacío si es válido. */
@@ -18,8 +20,13 @@ export function validateExpansion(e) {
     if (!PATTERNS.includes(e.patron)) errors.push(`patron desconocido: ${e.patron}`);
     if (!PARTICLES.includes(e.particulas)) errors.push(`particulas desconocidas: ${e.particulas}`);
     if (!HEX.test(e.explosion ?? '')) errors.push('explosion');
+    if (e.estado !== undefined && e.estado !== ESTADO_PROXIMAMENTE) errors.push(`estado desconocido: ${e.estado}`);
     return errors;
 }
 
+/** Una expansión anunciada pero aún no disponible (GAP-094). */
+export const isUpcoming = (e) => e?.estado === ESTADO_PROXIMAMENTE;
+
 export const EXPANSIONS = [directo];
 export const BASE_EXPANSION = directo;
+export const UPCOMING_EXPANSIONS = EXPANSIONS.filter(isUpcoming);

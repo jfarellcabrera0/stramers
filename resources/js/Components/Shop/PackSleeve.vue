@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { BASE_EXPANSION } from '@/data/expansions/index.js';
+import { BASE_EXPANSION, isUpcoming } from '@/data/expansions/index.js';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
 
 // Sobre de 240×344 dibujado a partir de un archivo de expansión (v0.6/04).
@@ -12,6 +12,8 @@ const props = defineProps({
 });
 
 const RARITY_COLOR = { comun: '#b8c0cc', rara: '#4fa3ff', epica: '#b56cff', legendaria: '#f5a742' };
+
+const upcoming = computed(() => isUpcoming(props.expansion));
 
 const style = computed(() => ({
     '--c1': props.expansion.colores[0],
@@ -30,23 +32,26 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 <template>
     <div
         class="pack-sleeve"
-        :class="[`patron-${expansion.patron}`, `part-${expansion.particulas}`]"
+        :class="[`patron-${expansion.patron}`, `part-${expansion.particulas}`, { upcoming }]"
         :style="style"
         :data-expansion="expansion.id"
         :data-pattern="expansion.patron"
         :data-particles="expansion.particulas"
+        :data-upcoming="upcoming ? 'true' : null"
         data-testid="pack-sleeve"
     >
         <div class="staple top" aria-hidden="true"></div>
         <div class="body">
-            <span v-for="(p, i) in particles" :key="i" class="particle" :style="{ left: p.left, animationDelay: p.delay }" aria-hidden="true"></span>
-            <span v-if="isNew" class="new" data-testid="pack-new">NUEVO</span>
+            <span v-for="(p, i) in (upcoming ? [] : particles)" :key="i" class="particle" :style="{ left: p.left, animationDelay: p.delay }" aria-hidden="true"></span>
+            <span v-if="isNew && !upcoming" class="new" data-testid="pack-new">NUEVO</span>
             <div class="medal" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" data-testid="pack-emblem"><path :d="expansion.emblema" fill="currentColor" fill-rule="evenodd" /></svg>
             </div>
             <p class="name" data-testid="pack-name">{{ expansion.nombre }}</p>
             <p class="num">Nº {{ expansion.numero }}</p>
-            <p class="foot" data-testid="pack-foot" :title="RARITY_LABEL[rarity]">{{ cards }} CARTAS</p>
+            <p v-if="upcoming" class="soon" data-testid="pack-soon">PRÓXIMAMENTE</p>
+            <p v-if="upcoming" class="foot free" data-testid="pack-free">GRATIS PARA TODOS</p>
+            <p v-else class="foot" data-testid="pack-foot" :title="RARITY_LABEL[rarity]">{{ cards }} CARTAS</p>
         </div>
         <div class="staple bottom" aria-hidden="true"></div>
     </div>
@@ -107,6 +112,12 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 .num { position: relative; margin-top: 4px; font-size: 18px; opacity: 0.8; }
 .foot { position: absolute; left: 0; right: 0; bottom: 14px; font-size: 18px; color: var(--rar); }
 .new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 18px; background: var(--neon); color: var(--ink); }
+.soon { position: relative; margin-top: 8px; font-size: 18px; }
+.foot.free { color: inherit; }
+/* Hueco anunciado: gris, sin brillo, flotación ni partículas, y no reacciona al contacto. */
+.pack-sleeve.upcoming { --c1: #3a3d44; --c2: #2c2f35; --c3: #202228; --acento: #8b909a; cursor: default; animation: none; filter: grayscale(1) drop-shadow(0 8px 6px rgb(0 0 0 / 0.5)); }
+.pack-sleeve.upcoming:hover, .pack-sleeve.upcoming:active { transform: none; }
+.pack-sleeve.upcoming .body { animation: none; }
 @keyframes float { 50% { translate: 0 -6px; } }
 @keyframes breathe { 50% { filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.35)); } }
 @keyframes shine { 0%, 80% { filter: brightness(1); } 90% { filter: brightness(1.3); } 100% { filter: brightness(1); } }
