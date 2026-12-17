@@ -1,0 +1,57 @@
+// @vitest-environment happy-dom
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+
+const post = vi.fn();
+vi.mock('@inertiajs/vue3', () => ({
+    router: { post: (...a) => post(...a) },
+    Head: defineComponent({ setup: () => () => null }),
+    Link: defineComponent({ props: ['href'], setup: (p, { slots, attrs }) => () => h('a', { href: p.href, ...attrs }, slots.default?.()) }),
+}));
+
+import Missions from '../Index.vue';
+
+const Shell = defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) });
+const route = (name, param) => (param === undefined ? `/${name}` : `/${name}/${param}`);
+
+const mission = (over) => ({ key: 'play_3', title: 'Juega 3 partidas', progress: 1, target: 3, reward: { coins: 50, pack: null }, claimed: false, claimable: false, ...over });
+const mountPage = (missions) =>
+    mount(Missions, { props: { missions, resets: {} }, global: { mocks: { route }, stubs: { AppShell: Shell } } });
+
+describe('GAP095 Misiones', () => {
+    beforeEach(() => {
+        post.mockClear();
+        globalThis.route = route;
+    });
+
+    it('GAP095_MISIONES_AC01 muestra diarias y semanal con progreso y recompensa', () => {
+        const w = mountPage({
+            daily: [mission(), mission({ key: 'win_1', title: 'Gana una partida', progress: 0, target: 1, reward: { coins: 0, pack: 'normal' } })],
+            weekly: [mission({ key: 'days_5', title: 'Juega 5 días', progress: 2, target: 5, reward: { coins: 200, pack: 'normal' } })],
+        });
+
+        expect(w.find('[data-testid=missions-daily]').findAll('li')).toHaveLength(2);
+        expect(w.find('[data-testid=mission-play_3] [data-testid=progress]').text()).toBe('1/3');
+        expect(w.find('[data-testid=mission-play_3] [data-testid=reward]').text()).toBe('+50 monedas');
+        expect(w.find('[data-testid=mission-win_1] [data-testid=reward]').text()).toBe('1 sobre Normal');
+        expect(w.find('[data-testid=mission-days_5] [data-testid=reward]').text()).toBe('+200 monedas y 1 sobre Normal');
+    });
+
+    it('GAP095_MISIONES_AC05 RECOGER solo está activo si la misión está completa y envía la petición', async () => {
+        const w = mountPage({ daily: [mission({ progress: 3, claimable: true }), mission({ key: 'win_1', claimable: false })], weekly: [] });
+
+        expect(w.find('[data-testid=mission-win_1] [data-testid=claim]').attributes('disabled')).toBeDefined();
+        const button = w.find('[data-testid=mission-play_3] [data-testid=claim]');
+        expect(button.attributes('disabled')).toBeUndefined();
+        await button.trigger('click');
+        expect(post).toHaveBeenCalledWith('/missions.claim/play_3', {}, expect.anything());
+    });
+
+    it('GAP095_MISIONES_AC06 una misión recogida muestra «Recogida» y no el botón', () => {
+        const w = mountPage({ daily: [mission({ progress: 3, claimed: true })], weekly: [] });
+
+        expect(w.find('[data-testid=claimed]').exists()).toBe(true);
+        expect(w.find('[data-testid=claim]').exists()).toBe(false);
+    });
+});

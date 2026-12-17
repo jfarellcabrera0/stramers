@@ -69,3 +69,4 @@ Términos canónicos de Stramers:
 | Solicitud de amistad | `FriendRequest` | Petición pendiente de amistad, que se acepta o se rechaza. | invitación |
 | Mensaje | `Message` | Texto privado entre dos amigos. | chat, DM (en la interfaz), whisper |
 | Notificación | `Notification` | Aviso dentro del juego (solicitud de amistad, mensaje nuevo). | alerta (en código), noti |
+| Misión | `mission` | Objetivo diario o semanal (jugar partidas, ganar, jugar streamers, jugar días distintos) que da monedas y/o un sobre al pulsar RECOGER, una vez por periodo. Las diarias se renuevan a medianoche y la semanal el lunes (Europe/Madrid). | tarea, reto (para esto), quest |
