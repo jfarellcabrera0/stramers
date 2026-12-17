@@ -1,6 +1,5 @@
 <script setup>
 import AppShell from '@/Layouts/AppShell.vue';
-import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import DeleteUserForm from '@/Pages/Profile/Partials/DeleteUserForm.vue';
 import LogoutOtherBrowserSessionsForm from '@/Pages/Profile/Partials/LogoutOtherBrowserSessionsForm.vue';
 import SectionBorder from '@/Components/SectionBorder.vue';
@@ -44,8 +43,6 @@ defineProps({
 
                 <DeleteUserForm />
             </template>
-
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
     </AppShell>
 </template>

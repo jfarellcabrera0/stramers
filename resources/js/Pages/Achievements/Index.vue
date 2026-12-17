@@ -1,7 +1,6 @@
 <script setup>
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
-import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 
 defineProps({
@@ -41,7 +40,5 @@ const formatDate = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'nu
                 </Panel>
             </li>
         </ul>
-
-        <PixelButton :href="route('menu')">Volver al menú</PixelButton>
     </AppShell>
 </template>
