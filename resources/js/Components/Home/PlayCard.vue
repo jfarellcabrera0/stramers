@@ -24,7 +24,7 @@ const difficulty = ref(props.suggestedDifficulty);
 
 <template>
     <Panel data-testid="play-card">
-        <h2 class="font-display text-[10px]">Jugar</h2>
+        <h2 class="font-display uppercase text-[10px]">Jugar</h2>
         <div class="mt-3 grid gap-3">
             <PixelButton v-if="currentMatch" :href="continueHref" primary class="!min-h-[76px]" data-testid="entry-continue">Continuar partida</PixelButton>
             <template v-else>

@@ -11,7 +11,7 @@ defineProps({
 
 <template>
     <Panel data-testid="tutorial-card">
-        <h2 class="font-display text-[10px]">Tutorial</h2>
+        <h2 class="font-display uppercase text-[10px]">Tutorial</h2>
         <p class="mt-2 text-sm text-muted">Aprende lo básico en una partida corta.</p>
         <div class="mt-3 grid gap-3">
             <PixelButton :href="startHref" method="post" primary class="!min-h-[56px]" data-testid="tutorial-start">Empezar tutorial</PixelButton>

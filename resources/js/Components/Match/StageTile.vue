@@ -37,7 +37,7 @@ const src = computed(() => props.art ?? (props.card ? sprite(props.card.id, prop
 .stage-tile img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
 .stage-tile.is-mine { border-color: var(--coin, #36d6c3); }
 .stage-tile.is-rival { border-color: var(--live, #ff3b5c); }
-.stage-tile.is-empty { cursor: default; color: var(--muted, #9aa1c2); font-size: 13px; border-style: dashed; }
+.stage-tile.is-empty { cursor: default; color: var(--muted, #9aa1c2); font-size: 18px; border-style: dashed; }
 .stage-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stage-owner { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.stage-owner { font-size: 18px; text-transform: uppercase; letter-spacing: 0.08em; }
 </style>

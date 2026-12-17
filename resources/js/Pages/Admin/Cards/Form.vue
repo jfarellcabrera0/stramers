@@ -58,7 +58,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
 <template>
     <AppShell :back="route('admin.cards.index')" :title="editing ? 'Editar carta' : 'Nueva carta'">
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]">{{ editing ? 'Editar carta' : 'Nueva carta' }}</h1>
+            <h1 class="font-display uppercase text-[12px]">{{ editing ? 'Editar carta' : 'Nueva carta' }}</h1>
             <p v-if="!editing" class="mt-2 text-muted">Nace no obtenible: no sale en sobres hasta que se marque como obtenible.</p>
             <p v-else class="mt-2 text-muted">El slug no se puede cambiar. Las colecciones y los mazos conservan la carta.</p>
         </Panel>

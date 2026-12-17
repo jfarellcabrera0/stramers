@@ -55,7 +55,7 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
 <template>
     <AppShell :back="route('friends.index')" :title="`Mensajes con ${friend.nick}`">
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]" data-testid="conversation-title">{{ friend.nick }}</h1>
+            <h1 class="font-display uppercase text-[12px]" data-testid="conversation-title">{{ friend.nick }}</h1>
         </Panel>
 
         <Panel class="mb-4">

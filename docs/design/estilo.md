@@ -53,7 +53,7 @@ Concreta CAP20 a CAP22. Mantiene el estilo retro; lo que cambia es el orden, los
   - tarjeta «Jugar» grande: selector de dificultad en tres segmentos, botón rojo «Jugar» de 56 px y enlace «Jugar contra un amigo».
 
 ### Tamaños y contraste
-- VT323 a un mínimo de 18 px (20 px en las cartas del móvil); Press Start 2P a un mínimo de 10 px, en mayúsculas y con interlineado 1,4 (v0.6/10). Lo comprueba `resources/css/__tests__/palette.test.js`.
+- VT323 a un mínimo de 18 px (20 px en las cartas del móvil); Press Start 2P a un mínimo de 10 px, con interlineado 1,4 y en mayúsculas solo en títulos y botones (v0.6/10). Lo comprueba `resources/css/__tests__/palette.test.js`.
 - Zona de toque mínima de 44×44 px (CAP21-F01-AC02). Los chips que se pueden tocar crecen con relleno, no con fuente más grande.
 - Contraste mínimo de 4,5:1. `--muted` sobre `--panel` debe comprobarse y oscurecer el fondo si no llega.
 

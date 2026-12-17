@@ -64,7 +64,7 @@ const closeReveal = () => {
 
         <template v-else>
             <header class="mb-4 text-center" data-testid="brand">
-                <h1 class="font-display text-[22px] tracking-widest text-text">STRAMERS</h1>
+                <h1 class="font-display uppercase text-[22px] tracking-widest text-text">STRAMERS</h1>
                 <p class="mt-1 text-muted">Colecciona streamers y gana el directo</p>
             </header>
 

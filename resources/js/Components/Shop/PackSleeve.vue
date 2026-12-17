@@ -106,7 +106,7 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 .name { position: relative; margin-top: 20px; font-family: var(--font-display, inherit); font-size: 18px; }
 .num { position: relative; margin-top: 4px; font-size: 18px; opacity: 0.8; }
 .foot { position: absolute; left: 0; right: 0; bottom: 14px; font-size: 18px; color: var(--rar); }
-.new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 18px; background: var(--c3); color: #fff; }
+.new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 18px; background: var(--neon); color: var(--ink); }
 @keyframes float { 50% { translate: 0 -6px; } }
 @keyframes breathe { 50% { filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.35)); } }
 @keyframes shine { 0%, 80% { filter: brightness(1); } 90% { filter: brightness(1.3); } 100% { filter: brightness(1); } }

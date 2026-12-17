@@ -43,7 +43,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
 <template>
     <AppShell title="Amigos">
         <Panel class="mb-4">
-            <h1 class="font-display text-[12px]">Amigos</h1>
+            <h1 class="font-display uppercase text-[12px]">Amigos</h1>
         </Panel>
 
         <Panel class="mb-4">
@@ -70,7 +70,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
         </Panel>
 
         <Panel class="mb-4" data-testid="pending">
-            <h2 class="font-display text-[10px]">Solicitudes recibidas</h2>
+            <h2 class="font-display uppercase text-[10px]">Solicitudes recibidas</h2>
             <p v-if="pending.length === 0" class="mt-2 text-muted" data-testid="pending-empty">No tienes solicitudes pendientes</p>
             <ul v-else class="mt-3 space-y-3">
                 <li v-for="request in pending" :key="request.id" :data-request="request.id">
@@ -84,7 +84,7 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
         </Panel>
 
         <Panel class="mb-4" data-testid="friends">
-            <h2 class="font-display text-[10px]">Tus amigos</h2>
+            <h2 class="font-display uppercase text-[10px]">Tus amigos</h2>
             <p v-if="friends.length === 0" class="mt-2 text-muted" data-testid="friends-empty">Todavía no tienes amigos</p>
             <ul v-else class="mt-3 space-y-2">
                 <li v-for="friend in friends" :key="friend.id" class="border-[3px] border-line bg-panel-2 p-2" data-testid="friend">

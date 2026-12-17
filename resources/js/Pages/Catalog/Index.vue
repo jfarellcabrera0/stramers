@@ -33,7 +33,7 @@ const selectClass =
     <AppShell title="Colección">
         <SubTabs active="catalog" />
         <Panel class="mb-4">
-            <h1 class="mb-3 font-display text-[12px]">Catálogo</h1>
+            <h1 class="mb-3 font-display uppercase text-[12px]">Catálogo</h1>
             <div class="grid grid-cols-2 gap-3">
                 <label class="block text-muted">
                     Categoría

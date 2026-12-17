@@ -98,7 +98,7 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
 
 <template>
     <Panel class="mb-4" data-testid="reveal" @click.capture="skipAnimation">
-        <h2 class="font-display text-[11px]">Sobre {{ pack }}</h2>
+        <h2 class="font-display uppercase text-[11px]">Sobre {{ pack }}</h2>
 
         <div v-if="phase !== 'open'" class="mt-3 flex flex-col items-center gap-2">
             <button

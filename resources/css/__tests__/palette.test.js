@@ -24,6 +24,7 @@ const walk = (dir) =>
 describe('paleta Noche de directo', () => {
     it('V0_6_10 define los tokens nuevos de la paleta violeta', () => {
         expect(tokens.action).toBe('#9bff5b');
+        expect([tokens.shadow, tokens.ink, tokens.panel, tokens['panel-2'], tokens.line, tokens.text, tokens.muted]).toEqual(['#0c0820', '#150f33', '#211850', '#31256f', '#4a3a99', '#f6f2ff', '#b3a9e0']);
         expect(tokens.neon).toBe('#ff4fd8');
         for (const t of ['ink', 'panel', 'panel-2', 'line', 'text', 'muted']) expect(tokens[t]).toBeDefined();
         // violeta profundo: el azul domina sobre el verde en el suelo y el panel
@@ -80,9 +81,14 @@ describe('mínimos de tipografía', () => {
         expect(fails).toEqual([]);
     });
 
-    it('V0_6_10 Press Start 2P va en mayúsculas con interlineado 1,4', () => {
+    it('V0_6_10 Press Start 2P lleva interlineado 1,4 y no fuerza mayúsculas globales', () => {
         const rule = css.match(/\.font-display\s*{[^}]*}/)?.[0] ?? '';
         expect(rule).toMatch(/line-height:\s*1\.4/);
-        expect(rule).toMatch(/text-transform:\s*uppercase/);
+        expect(rule).not.toMatch(/text-transform:\s*uppercase/);
+    });
+
+    it('V0_6_10 la acción principal va en lima con texto ink', () => {
+        const btn = readFileSync(fileURLToPath(new URL('../../js/Components/Pixel/PixelButton.vue', import.meta.url)), 'utf8');
+        expect(btn).toContain('bg-action text-ink');
     });
 });
