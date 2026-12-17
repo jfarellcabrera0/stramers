@@ -1,11 +1,13 @@
 <script setup>
 import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import SubTabs from '@/Components/Nav/SubTabs.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
+
+const DECK_SIZE = 20;
 
 defineProps({
     decks: Array,
@@ -35,19 +37,33 @@ const destroy = (deck) => {
             <h1 class="font-display uppercase text-[12px]">Mis mazos</h1>
         </Panel>
 
-        <div class="mb-4">
-            <PixelButton :href="route('decks.create')" primary>Nuevo mazo</PixelButton>
-        </div>
-
         <p v-if="decks.length === 0" class="mb-4 text-muted">Todavía no tienes ningún mazo.</p>
 
         <ul class="space-y-3" data-testid="decks">
             <li v-for="deck in decks" :key="deck.id" class="border-[3px] border-line bg-panel p-3 shadow-pixel" :data-deck="deck.id">
-                <p class="font-display text-[10px]" data-testid="deck-name">{{ deck.name }}</p>
-                <p v-if="deck.id === selectedDeck" class="mt-1">
-                    <Chip class="!text-ok" data-testid="selected">Mazo seleccionado</Chip>
-                </p>
-                <p class="text-muted" data-testid="deck-count">{{ deck.cards_count }} cartas</p>
+                <div class="flex items-center gap-3">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center border-[3px] border-line bg-panel-2 font-display text-[14px]" data-testid="deck-icon" aria-hidden="true">
+                        {{ deck.name.charAt(0).toUpperCase() }}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate font-display text-[10px]" data-testid="deck-name">{{ deck.name }}</p>
+                        <p v-if="deck.id === selectedDeck" class="mt-1">
+                            <Chip class="!text-ok" data-testid="selected">Mazo seleccionado</Chip>
+                        </p>
+                        <p class="text-muted" data-testid="deck-count">{{ deck.cards_count }} cartas</p>
+                        <div
+                            class="mt-1 h-2 border-[2px] border-line bg-panel-2"
+                            role="progressbar"
+                            aria-label="Cartas del mazo"
+                            :aria-valuenow="deck.cards_count"
+                            aria-valuemin="0"
+                            :aria-valuemax="DECK_SIZE"
+                            data-testid="deck-progress"
+                        >
+                            <div class="h-full bg-ok" :style="{ width: `${Math.min(100, (deck.cards_count / DECK_SIZE) * 100)}%` }" data-testid="deck-progress-bar"></div>
+                        </div>
+                    </div>
+                </div>
 
                 <div v-if="confirming === deck.id" class="mt-3" data-testid="confirm">
                     <p class="mb-2 text-live">¿Borrar «{{ deck.name }}»? No se puede deshacer.</p>
@@ -71,6 +87,14 @@ const destroy = (deck) => {
                 </div>
             </li>
         </ul>
+
+        <Link
+            :href="route('decks.create')"
+            class="mt-3 flex min-h-[44px] items-center justify-center border-[3px] border-dashed border-line p-3 font-display text-[10px] text-muted"
+            data-testid="new-deck"
+        >
+            + NUEVO MAZO
+        </Link>
 
         <div class="mt-4">
             <PixelButton :href="route('menu')">Volver al menú</PixelButton>
