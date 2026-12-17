@@ -6,6 +6,7 @@ import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 
 defineProps({
+    friendCode: { type: String, default: '' },
     friends: { type: Array, default: () => [] },
     pending: { type: Array, default: () => [] },
 });
@@ -13,7 +14,7 @@ defineProps({
 const page = usePage();
 const status = computed(() => page.props.flash?.status);
 
-const form = useForm({ nick: '' });
+const form = useForm({ nick: '', code: '' });
 
 const respond = (request, action) => router.post(route(`friends.requests.${action}`, request.id), {}, { preserveScroll: true });
 
@@ -35,7 +36,8 @@ const remove = (friend) => {
 // Invitar a una partida entre amigos (CAP18-F01-AC01): el servidor decide el remitente y devuelve el motivo si no procede.
 const invite = (friend) => router.post(route('friends.invite', friend.nick), {}, { preserveScroll: true });
 
-const send = () => form.post(route('friends.requests.store'), { preserveScroll: true, onSuccess: () => form.reset('nick') });
+// Se envía el nick o el código, el que esté escrito; el código tiene prioridad (GAP-095).
+const send = () => form.post(route('friends.requests.store'), { preserveScroll: true, onSuccess: () => form.reset('nick', 'code') });
 
 const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font-body text-[19px] text-text';
 </script>
@@ -46,12 +48,22 @@ const field = 'min-h-[44px] w-full border-[3px] border-line bg-panel-2 px-2 font
             <h1 class="font-display uppercase text-[12px]">Amigos</h1>
         </Panel>
 
+        <Panel v-if="friendCode" class="mb-4">
+            <p class="text-muted">Tu código de amigo</p>
+            <p class="font-display text-[14px] text-text" data-testid="own-code">{{ friendCode }}</p>
+        </Panel>
+
         <Panel class="mb-4">
             <form class="grid gap-3" novalidate @submit.prevent="send">
                 <label class="block text-muted">
                     Añadir un amigo por su nick
                     <input id="nick" v-model="form.nick" type="text" maxlength="20" autocomplete="off" :class="field" data-testid="friend-nick" />
                     <span v-if="form.errors.nick" class="block text-live" data-error="nick">{{ form.errors.nick }}</span>
+                </label>
+                <label class="block text-muted">
+                    O por su código de amigo
+                    <input id="code" v-model="form.code" type="text" maxlength="20" autocomplete="off" placeholder="ST-XXXX" :class="field" data-testid="friend-code" />
+                    <span v-if="form.errors.code" class="block text-live" data-error="code">{{ form.errors.code }}</span>
                 </label>
                 <p v-if="status" class="text-ok" data-testid="status">{{ status }}</p>
                 <button
