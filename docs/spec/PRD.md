@@ -381,9 +381,9 @@ Dominios: PLT y todos los demás (cada pantalla se mueve a la navegación nueva)
 - **CAP20-F01-AC02:** Dado «Inicio», entonces no muestra las victorias y derrotas por dificultad, que pasan a «Mi perfil». Si hay una partida en curso, la tarjeta «Jugar» se convierte en «Continuar partida».
 
 ### CAP20-F02: Barra inferior
-- **CAP20-F02-AC01:** Dada cualquier pantalla del juego salvo la partida y el tutorial, entonces hay una barra fija abajo con 4 pestañas con icono y texto: Sobres, Colección, Mazos y Ajustes. La pestaña activa está resaltada, cada pestaña mide al menos 88×64 px y la barra respeta la zona segura del teléfono. «Inicio» no es una pestaña: se abre con el logo de la cabecera. (Cambiado en v0.6, GAP-094; antes: 5 pestañas, Inicio, Colección, Tienda, Amigos y Más.)
+- **CAP20-F02-AC01:** Dada cualquier pantalla del juego salvo la partida y el tutorial, entonces en el móvil hay una barra fija abajo con 5 pestañas con icono y texto: Inicio, Colección, Tienda, Amigos y Perfil; en escritorio la navegación es una barra lateral con las mismas secciones y JUGAR. La pestaña activa está resaltada, cada pestaña mide al menos 78×64 px y la barra respeta la zona segura del teléfono. (Cambiado en v0.6, GAP-094 y GAP-095.)
 - **CAP20-F02-AC02:** Dada la pestaña «Colección», entonces agrupa en pestañas internas «Mis cartas», «Catálogo» y «Mis mazos».
-- **CAP20-F02-AC03:** Dada la pestaña «Ajustes», entonces tiene los ajustes de comodidad y sonido y agrupa «Amigos y mensajes», «Logros», «Mi perfil», «Cuenta», «Tutorial» y «Cerrar sesión», más «Administrar cartas» si el jugador es administrador. Las pantallas que no son de otra pestaña marcan «Ajustes» como activa. (Cambiado en v0.6, GAP-094; antes: pestaña «Más».)
+- **CAP20-F02-AC03:** Dada la pestaña «Perfil», entonces tiene el perfil del jugador y agrupa «Ajustes», «Logros», «Cuenta», «Tutorial» y «Cerrar sesión», más «Administrar cartas» si el jugador es administrador. (Cambiado en v0.6, GAP-095; antes: pestaña «Más».)
 
 ### CAP20-F03: Cabecera común
 - **CAP20-F03-AC01:** Dada cualquier pantalla con barra inferior, entonces tiene una cabecera fija con el título de la pantalla, el saldo de monedas y la campana de notificaciones con su contador. Las pantallas de segundo nivel (por ejemplo, editar un mazo o una conversación) tienen además un botón «Atrás».
