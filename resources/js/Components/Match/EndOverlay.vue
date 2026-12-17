@@ -23,6 +23,8 @@ const props = defineProps({
 defineEmits(['again', 'back', 'rematch']);
 
 const title = computed(() => ({ win: '¡Has ganado!', lose: 'Has perdido', draw: 'Empate' })[props.result]);
+const banner = computed(() => ({ win: 'VICTORIA', lose: 'DERROTA', draw: 'EMPATE' })[props.result]);
+const turnLine = computed(() => (props.summary?.turns > 0 && props.result === 'win' ? `Has ganado en el turno ${props.summary.turns}` : null));
 const message = computed(() => {
     if (props.reason === 'forfeit') return props.result === 'win' ? 'Tu rival ha perdido por abandono.' : 'Has perdido por abandono.';
     if (props.reason === 'grefg') return props.result === 'win' ? 'Tu TheGrefg ha batido el récord.' : 'El TheGrefg del rival ha batido el récord.';
@@ -44,48 +46,75 @@ const capReached = computed(() => props.result === 'win' && props.reward?.dailyC
 
 <template>
     <div class="overlay" data-testid="end">
-        <div class="box" :class="[`res-${result}`, { 'res-fx': !calm }]" role="dialog" aria-modal="true" aria-labelledby="end-title" data-testid="end-box">
-            <h2 id="end-title" data-testid="end-title">{{ title }}</h2>
-            <p data-testid="end-message">{{ gentle ?? message }}</p>
+        <div class="box res-box" :class="[`res-${result}`, { 'res-fx': !calm }]" role="dialog" aria-modal="true" aria-labelledby="end-title" data-testid="end-box">
+            <h2 id="end-title" class="res-sr" data-testid="end-title">{{ title }}</h2>
+            <div class="res-banner" aria-hidden="true" data-testid="end-banner">{{ banner }}</div>
+            <p v-if="turnLine" class="res-sub" data-testid="end-turn">{{ turnLine }}</p>
+            <p class="res-sub" data-testid="end-message">{{ gentle ?? message }}</p>
             <ul v-if="stats.length" class="res-stats" data-testid="end-stats">
                 <li v-for="[label, value] in stats" :key="label"><strong>{{ value }}</strong> {{ label }}</li>
             </ul>
-            <p v-if="result === 'lose' && topCardName" data-testid="end-top-damage">La carta que más daño te hizo: {{ topCardName }}</p>
-            <p v-if="friend && rivalNick" data-testid="end-rival" :style="rivalDeleted ? 'color: var(--muted)' : null">Contra {{ rivalNick }}</p>
+            <p v-if="friend && rivalNick" class="res-sub" data-testid="end-rival" :style="rivalDeleted ? 'color: var(--muted)' : null">Contra {{ rivalNick }}</p>
+            <div v-if="coins || capReached || xp > 0" class="res-rewards">
+                <span v-if="coins" class="res-card coin" data-testid="reward-coins"><PixelIcon name="coins" :size="24" />+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span>
+                <span v-else-if="capReached" class="res-card coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span>
+                <span v-if="xp > 0" class="res-card xp" data-testid="reward-xp"><PixelIcon name="star" :size="24" />+{{ xp }} XP</span>
+            </div>
+            <div v-if="progress" class="res-level" data-testid="end-level">
+                <div class="res-level-head">
+                    <span>Nivel {{ progress.level }}</span>
+                    <span v-if="!progress.max" data-testid="end-level-xp">{{ progress.into }}/{{ progress.needed }} XP</span>
+                </div>
+                <div class="res-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="bar"><div class="res-fill" :style="{ width: `${bar}%` }"></div></div>
+            </div>
             <p v-if="levelUp" class="reward">
                 <span class="float banner level-up" data-testid="level-up">¡Nivel {{ levelUp.level }}!</span>
             </p>
             <p v-if="levelUp?.levels?.length > 1" class="reward"><span class="chip" data-testid="level-up-count">Has subido {{ levelUp.levels.length }} niveles</span></p>
             <p v-if="levelUp?.coins > 0" class="reward"><span class="chip coin" data-testid="level-up-coins"><PixelIcon name="coins" :size="16" />+{{ levelUp.coins }} {{ levelUp.coins === 1 ? 'moneda' : 'monedas' }} por subir de nivel</span></p>
             <p v-for="a in achievements" :key="a.slug" class="reward"><span class="chip coin" data-testid="achievement">Logro: {{ a.name }} (+{{ a.reward }})</span></p>
-            <p v-if="xp > 0" class="reward"><span class="chip" data-testid="reward-xp">+{{ xp }} XP</span></p>
-            <p v-if="coins" class="reward"><span class="chip coin" data-testid="reward-coins"><PixelIcon name="coins" :size="16" />+{{ coins }} {{ coins === 1 ? 'moneda' : 'monedas' }}</span></p>
-            <p v-else-if="capReached" class="reward"><span class="chip coin" data-testid="reward-cap">Ya has llegado al máximo de monedas de hoy</span></p>
-            <div v-if="progress" class="res-level" data-testid="end-level">
-                <span>Nivel {{ progress.level }}</span>
-                <div class="res-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="bar"><div class="res-fill" :style="{ width: `${bar}%` }"></div></div>
-                <span v-if="!progress.max" data-testid="end-level-xp">{{ progress.into }}/{{ progress.needed }} XP</span>
+            <div v-if="result === 'lose' && topCardName" class="res-lost">
+                <small>Lo que te ganó</small>
+                <p data-testid="end-top-damage">La carta que más daño te hizo: {{ topCardName }}</p>
             </div>
             <p v-if="error" class="reward" data-testid="rematch-error" role="alert">{{ error }}</p>
             <p v-if="friend && rivalDeleted" data-testid="rematch-unavailable" style="color: var(--muted)">Jugador eliminado: no se puede pedir la revancha</p>
-            <button v-if="friend" class="btn primary" style="min-height: 44px" :disabled="busy || rivalDeleted" data-testid="rematch" @click="$emit('rematch')">Revancha</button>
-            <button v-if="!friend" class="btn primary" data-testid="again" @click="$emit('again')">Otra partida</button>
-            <button class="btn" style="min-height: 44px" data-testid="back" @click="$emit('back')">Volver al menú</button>
+            <div class="res-actions">
+                <button v-if="friend" class="btn primary res-main" :disabled="busy || rivalDeleted" data-testid="rematch" @click="$emit('rematch')">Revancha</button>
+                <button v-if="!friend" class="btn primary res-main" data-testid="again" @click="$emit('again')">Otra partida</button>
+                <button class="btn res-back" data-testid="back" @click="$emit('back')">Volver al menú</button>
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-.res-win { border-color: var(--ok, #3fc47a); }
-.res-win h2 { color: var(--ok, #3fc47a); }
-.res-stats { display: flex; justify-content: center; gap: 14px; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 18px; }
-.res-stats strong { display: block; color: var(--ink-on, #fff); font-size: 22px; }
-.res-level { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 18px; }
-.res-track { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--muted) 30%, transparent); overflow: hidden; }
-.res-fill { height: 100%; background: var(--ok, #3fc47a); }
+.res-box { width: 100%; max-width: 420px; max-height: 100%; box-sizing: border-box; gap: 8px; padding: 14px; overflow-x: hidden; }
+.res-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.res-banner { font-family: var(--font-display); font-size: clamp(22px, 8vw, 34px); letter-spacing: 2px; color: var(--live-text); text-shadow: 3px 3px 0 var(--shadow); overflow-wrap: anywhere; }
+.res-win { border-color: var(--ok, #7ac74f); }
+.res-win .res-banner { color: var(--action); }
+.res-sub { margin: 0; font-size: 18px; }
+.res-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 18px; }
+.res-stats li { background: var(--ink); border: 2px solid var(--line); padding: 6px 2px; min-width: 0; }
+.res-stats strong { display: block; color: var(--text); font-size: 22px; }
+.res-rewards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.res-card { display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--ink); border: 2px solid var(--line); padding: 8px 4px; color: var(--text); font-size: 18px; min-width: 0; }
+.res-card.coin svg { color: var(--c-meme); }
+.res-card.xp svg { color: var(--r-legendaria); }
+.res-level { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 18px; background: var(--ink); border: 2px solid var(--line); padding: 6px 8px; }
+.res-level-head { display: flex; justify-content: space-between; }
+.res-track { height: 10px; background: color-mix(in srgb, var(--muted) 30%, transparent); overflow: hidden; }
+.res-fill { height: 100%; background: var(--r-legendaria); }
+.res-lost { background: var(--ink); border: 2px solid var(--line); padding: 6px 8px; text-align: left; }
+.res-lost small { color: var(--card-key); font-size: 18px; text-transform: uppercase; }
+.res-lost p { color: var(--text); }
+.res-actions { display: flex; flex-direction: column; gap: 8px; }
+.res-main { width: 100%; min-height: 48px; background: var(--card-key); border-color: var(--card-bits-bevel); color: var(--ink); }
+.res-back { width: 100%; min-height: 44px; background: transparent; border: 3px dashed var(--card-key); color: var(--card-key); box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) {
     .res-fx.res-win { animation: res-bounce 0.7s ease-out, res-glow 1.6s ease-in-out infinite alternate; }
 }
 @keyframes res-bounce { 0% { transform: scale(0.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@keyframes res-glow { from { box-shadow: 0 0 6px var(--ok, #3fc47a); } to { box-shadow: 0 0 28px var(--ok, #3fc47a); } }
+@keyframes res-glow { from { box-shadow: 0 0 6px var(--ok, #7ac74f); } to { box-shadow: 0 0 28px var(--ok, #7ac74f); } }
 </style>
