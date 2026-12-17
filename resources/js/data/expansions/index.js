@@ -7,6 +7,34 @@ export const ESTADO_PROXIMAMENTE = 'proximamente';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+const EMBLEM_SIZE = 24;
+
+/** Emblema válido: trazado SVG de una tinta, imagen, o rejilla 24×24 con paleta. */
+export function isValidEmblem(m) {
+    if (typeof m === 'string') return m !== '';
+    if (!m || typeof m !== 'object') return false;
+    if (typeof m.imagen === 'string') return m.imagen !== '';
+    const { rejilla, paleta } = m;
+    if (!Array.isArray(rejilla) || rejilla.length !== EMBLEM_SIZE || !paleta || typeof paleta !== 'object') return false;
+    return rejilla.every((row) => typeof row === 'string' && row.length === EMBLEM_SIZE && [...row].every((ch) => ch === '.' || HEX.test(paleta[ch] ?? '')));
+}
+
+/** Rectángulos (tramos horizontales del mismo color) de una rejilla de píxeles. */
+export function gridRects({ rejilla, paleta }) {
+    const rects = [];
+    rejilla.forEach((row, y) => {
+        let x = 0;
+        while (x < row.length) {
+            const ch = row[x];
+            let end = x;
+            while (end + 1 < row.length && row[end + 1] === ch) end++;
+            if (ch !== '.') rects.push({ x, y, w: end - x + 1, fill: paleta[ch] });
+            x = end + 1;
+        }
+    });
+    return rects;
+}
+
 /** Errores de un archivo de expansión; vacío si es válido. */
 export function validateExpansion(e) {
     const errors = [];
@@ -16,7 +44,7 @@ export function validateExpansion(e) {
     if (!Number.isInteger(e.numero) || e.numero < 1) errors.push('numero');
     if (!Array.isArray(e.colores) || e.colores.length !== 3 || !e.colores.every((c) => HEX.test(c))) errors.push('colores');
     if (!HEX.test(e.acento ?? '')) errors.push('acento');
-    if (typeof e.emblema !== 'string' || e.emblema === '') errors.push('emblema');
+    if (!isValidEmblem(e.emblema)) errors.push('emblema');
     if (!PATTERNS.includes(e.patron)) errors.push(`patron desconocido: ${e.patron}`);
     if (!PARTICLES.includes(e.particulas)) errors.push(`particulas desconocidas: ${e.particulas}`);
     if (!HEX.test(e.explosion ?? '')) errors.push('explosion');
