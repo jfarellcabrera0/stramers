@@ -16,7 +16,10 @@ const items = [
 ];
 const mountGrid = () => mount(CosmeticGrid, { props: { items }, global: { mocks: { route: (n, s) => `/${n}/${s}` } } });
 
-beforeEach(() => post.mockClear());
+beforeEach(() => {
+    post.mockClear();
+    globalThis.route = (n, s) => `/${n}/${s}`;
+});
 
 describe('CosmeticGrid (v0.6/46)', () => {
     it('V06_46 muestra el estado de cada cosmético', () => {

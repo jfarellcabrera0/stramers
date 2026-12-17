@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
@@ -58,6 +58,8 @@ const closeReveal = () => {
     result.value = null;
     refresh();
 };
+
+const page = usePage();
 </script>
 
 <template>
@@ -69,8 +71,8 @@ const closeReveal = () => {
             </p>
         </Panel>
 
-        <Panel v-if="$page.props.errors?.cosmetic" class="mb-4" data-testid="cosmetic-error">
-            <p class="text-live">{{ $page.props.errors.cosmetic }}</p>
+        <Panel v-if="page.props.errors?.cosmetic" class="mb-4" data-testid="cosmetic-error">
+            <p class="text-live">{{ page.props.errors.cosmetic }}</p>
         </Panel>
 
         <Panel v-if="error" class="mb-4" data-testid="error">
