@@ -20,7 +20,7 @@ defineEmits(['open']);
         <div class="grid min-w-0 gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
             <div class="relative mx-auto grid justify-items-center pb-4">
                 <!-- Foco de luz: trapecio violeta bajo el sobre. -->
-                <div class="pointer-events-none absolute inset-x-[-10%] bottom-0 top-1/3 -z-10 bg-gradient-to-b from-neon/30 to-neon/90 [clip-path:polygon(35%_0,65%_0,100%_100%,0_100%)]" aria-hidden="true" data-testid="featured-light" />
+                <div class="pointer-events-none absolute inset-x-[-10%] bottom-0 top-1/3 -z-10 bg-gradient-to-b from-neon/40 to-neon [clip-path:polygon(35%_0,65%_0,100%_100%,0_100%)]" aria-hidden="true" data-testid="featured-light" />
                 <div v-if="featured" class="relative">
                     <button
                         type="button"
@@ -77,6 +77,6 @@ defineEmits(['open']);
                 </button>
             </li>
         </ul>
-                <p class="mt-2 hidden text-center text-muted lg:block" data-testid="featured-footer">Cada expansión llega gratis y se anuncia aquí.</p>
+        <p class="mt-2 hidden text-center text-muted lg:block" data-testid="featured-footer">Cada expansión llega gratis y se anuncia aquí.</p>
     </div>
 </template>
