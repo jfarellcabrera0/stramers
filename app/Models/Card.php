@@ -75,4 +75,10 @@ class Card extends Model
     {
         return $this->belongsToMany(User::class)->withPivot('created_at');
     }
+
+    /** Copias máximas que se pueden tener y llevar en un mazo de una carta de esa rareza (GAP-095). */
+    public static function maxCopies(string $rarity): int
+    {
+        return (int) config("stramers.max_copies.{$rarity}", 1);
+    }
 }

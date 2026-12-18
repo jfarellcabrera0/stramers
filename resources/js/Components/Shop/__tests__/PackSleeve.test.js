@@ -2,7 +2,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import PackSleeve from '../PackSleeve.vue';
-import { BASE_EXPANSION } from '@/data/expansions/index.js';
+import { BASE_EXPANSION, validateExpansion } from '@/data/expansions/index.js';
 
 describe('PackSleeve (v0.6/04)', () => {
     it('Datos: usa colores, emblema, patrón y partículas del archivo', () => {
@@ -41,12 +41,44 @@ describe('PackSleeve (v0.6/04)', () => {
 });
 
 describe('PackSleeve como el diseño (v0.6/24)', () => {
-    it('CAP23 Emblema: el sobre Directo dibuja el monitor, no un círculo', () => {
+    it('CAP23 Emblema: el sobre Directo pinta el monitor a color en pixel art y ocupa más de la mitad del medallón', () => {
         const w = mount(PackSleeve);
-        const d = w.get('[data-testid=pack-emblem] path').attributes('d');
+        const svg = w.get('[data-testid=pack-emblem]');
+        const fills = new Set(svg.findAll('rect').map((r) => r.attributes('fill')));
 
-        expect(d).toBe('M2 3h20v14H2z M4 5v10h16V5z M10 8h4v4h-4z M10 17h4v3h-4z M7 20h10v2H7z');
-        expect(d).not.toMatch(/[aA]/); // sin arcos: nada de círculos
+        expect(svg.attributes('data-kind')).toBe('grid');
+        expect(svg.attributes('viewBox')).toBe('0 0 24 24');
+        expect(fills.size).toBeGreaterThanOrEqual(4);
+        expect(svg.find('path').exists()).toBe(false);
+
+        const src = import.meta.glob('../PackSleeve.vue', { query: '?raw', import: 'default', eager: true });
+        const css = Object.values(src)[0];
+        const medal = Number(css.match(/\.medal \{[^}]*width: (\d+)px/)[1]);
+        expect(Number(svg.attributes('width'))).toBeGreaterThanOrEqual(medal / 2);
+    });
+
+    it('CAP23 Manifiesto: una expansión con emblema de una sola tinta sigue funcionando', () => {
+        const e = { ...BASE_EXPANSION, emblema: 'M2 3h20v14H2z' };
+        const w = mount(PackSleeve, { props: { expansion: e } });
+
+        expect(validateExpansion(e)).toEqual([]);
+        expect(w.get('[data-testid=pack-emblem] path').attributes('d')).toBe('M2 3h20v14H2z');
+    });
+
+    it('CAP23 Manifiesto: el emblema también admite una imagen', () => {
+        const e = { ...BASE_EXPANSION, emblema: { imagen: '/img/e.png' } };
+        const w = mount(PackSleeve, { props: { expansion: e } });
+
+        expect(validateExpansion(e)).toEqual([]);
+        expect(w.get('img[data-testid=pack-emblem]').attributes('src')).toBe('/img/e.png');
+    });
+
+    it('CAP23 Aspecto: bordes dentados y degradado con líneas de escaneo', () => {
+        const src = import.meta.glob('../PackSleeve.vue', { query: '?raw', import: 'default', eager: true });
+        const css = Object.values(src)[0];
+
+        expect(css).toMatch(/\.staple \{[^}]*mask: repeating-linear-gradient/);
+        expect(css).toMatch(/\.body \{[^}]*repeating-linear-gradient\(0deg[^}]*linear-gradient\(160deg/);
     });
 
     it('CAP23 Aspecto: 240×344, grapado arriba y abajo, contorno de 3 px, medallón octogonal y pie', () => {

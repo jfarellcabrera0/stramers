@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\FriendCodes;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -73,6 +74,13 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->friend_code ??= app(FriendCodes::class)->generate();
+        });
+    }
+
     public function selectedDeck(): BelongsTo
     {
         return $this->belongsTo(Deck::class, 'selected_deck_id');
@@ -88,9 +96,9 @@ class User extends Authenticatable
         return $this->hasMany(Deck::class);
     }
 
-    /** Colección del jugador: como máximo una copia de cada carta. */
+    /** Colección del jugador: hasta `stramers.max_copies` copias de cada carta (pivote `copies`). */
     public function cards(): BelongsToMany
     {
-        return $this->belongsToMany(Card::class)->withPivot('created_at');
+        return $this->belongsToMany(Card::class)->withPivot('created_at', 'copies');
     }
 }

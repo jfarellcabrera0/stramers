@@ -34,8 +34,23 @@ class Friends
     {
         $recipient = User::whereRaw('lower(nick) = ?', [mb_strtolower($nick)])->first();
 
+        return $this->send($sender, $recipient, 'nick', 'No existe ningún jugador con ese nick');
+    }
+
+    /**
+     * Igual que `request`, pero buscando al jugador por su código de amigo (GAP-095).
+     *
+     * @throws ValidationException
+     */
+    public function requestByCode(User $sender, string $code): FriendRequest
+    {
+        return $this->send($sender, app(FriendCodes::class)->find($code), 'code', 'No existe ningún jugador con ese código');
+    }
+
+    private function send(User $sender, ?User $recipient, string $field, string $missing): FriendRequest
+    {
         $reason = match (true) {
-            $recipient === null => 'No existe ningún jugador con ese nick',
+            $recipient === null => $missing,
             $recipient->is($sender) => 'No puedes enviarte una solicitud a ti mismo',
             $this->areFriends($sender, $recipient) => 'Ya sois amigos',
             $this->hasPending($sender, $recipient) => 'Ya hay una solicitud pendiente entre vosotros',
@@ -43,7 +58,7 @@ class Friends
         };
 
         if ($reason) {
-            throw ValidationException::withMessages(['nick' => $reason]);
+            throw ValidationException::withMessages([$field => $reason]);
         }
 
         return DB::transaction(function () use ($sender, $recipient) {
