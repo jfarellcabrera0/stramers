@@ -20,7 +20,7 @@ defineEmits(['open']);
         <div class="grid min-w-0 gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
             <div class="relative mx-auto grid justify-items-center pb-4">
                 <!-- Foco de luz: trapecio violeta bajo el sobre. -->
-                <div class="pointer-events-none absolute inset-x-[-10%] bottom-0 top-1/3 -z-10 bg-gradient-to-b from-neon/10 to-neon/50 [clip-path:polygon(25%_0,75%_0,100%_100%,0_100%)]" aria-hidden="true" data-testid="featured-light" />
+                <div class="pointer-events-none absolute inset-x-[-10%] bottom-0 top-1/3 -z-10 bg-gradient-to-b from-neon/20 to-neon/70 [clip-path:polygon(25%_0,75%_0,100%_100%,0_100%)]" aria-hidden="true" data-testid="featured-light" />
                 <div v-if="featured" class="relative">
                     <button
                         type="button"
@@ -30,12 +30,19 @@ defineEmits(['open']);
                         data-testid="featured-pack"
                         @click="$emit('open', featured.pack)"
                     >
-                        <PackSleeve :expansion="featured.expansion" :rarity="PACK_RARITY[featured.pack.type]" :is-new="!!featured.expansion.nueva" />
+                        <!-- En móvil el sobre se ve al 70 % para que quepan el chip, el logo, el sobre y JUGAR sin desplazar. -->
+                        <span class="block h-[241px] w-[168px] lg:h-auto lg:w-auto" data-testid="featured-pack-frame">
+                            <span class="block w-[240px] origin-top-left scale-[0.7] lg:scale-100">
+                                <PackSleeve :expansion="featured.expansion" :rarity="PACK_RARITY[featured.pack.type]" :is-new="!!featured.expansion.nueva" />
+                            </span>
+                        </span>
                     </button>
                     <span class="pointer-events-none absolute -top-2 right-0 border-2 border-text bg-ink px-2 py-1 font-display text-[10px] text-text" data-testid="featured-count">×{{ featured.count }}</span>
                 </div>
                 <div v-else data-testid="featured-idle">
-                    <PackSleeve :expansion="latest" />
+                    <span class="block h-[241px] w-[168px] lg:h-auto lg:w-auto">
+                        <span class="block w-[240px] origin-top-left scale-[0.7] lg:scale-100"><PackSleeve :expansion="latest" /></span>
+                    </span>
                 </div>
                 <p v-if="featured" class="mt-3 bg-ink/70 px-2 text-center text-[18px] text-text lg:hidden">Toca el sobre para abrirlo</p>
                 <p v-else class="mt-3 bg-ink/70 px-2 text-center text-[18px] text-muted" data-testid="featured-none">No tienes sobres sin abrir.</p>

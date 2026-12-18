@@ -102,7 +102,7 @@ const closeReveal = () => {
             <!-- Solo a quien no ha completado ni saltado el tutorial (CAP22-F01-AC01). -->
             <TutorialCard v-if="page.props.tutorialOffer" class="lg:col-start-1" :start-href="route('tutorial.store')" :skip-href="route('tutorial.skip')" />
 
-            <!-- En móvil JUGAR queda pegado justo sobre la barra de 5 pestañas (tercio inferior); en escritorio, bajo el logo. -->
+            <!-- En móvil JUGAR queda pegado justo sobre la barra de 5 pestañas (tercio inferior); el sobre se reduce para que no lo tape. En escritorio, bajo el logo. -->
             <div class="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 bg-ink/90 lg:static lg:col-start-1 lg:bg-transparent" data-testid="play-dock">
                 <PlayDock
                     :selected-deck="page.props.selectedDeck"
