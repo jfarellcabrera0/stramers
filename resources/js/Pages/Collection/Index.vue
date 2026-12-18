@@ -90,7 +90,7 @@ const field = 'min-h-[44px] border-[3px] border-line bg-panel-2 px-2 text-[19px]
                     @click="selected = card"
                 >
                     <Card :card="card" :locked="!card.owned" fluid class="flex-1" />
-                    <span v-if="card.copies > 1" class="absolute right-1 top-1 z-10 border-2 border-line bg-panel-2 px-1 text-[16px] text-text" data-testid="copies">×{{ card.copies }}</span>
+                    <span v-if="card.copies > 1" class="absolute right-1 top-1 z-10 border-2 border-line bg-panel-2 px-1 text-[18px] text-text" data-testid="copies">×{{ card.copies }}</span>
                 </button>
                 <p v-if="!shown.length" class="col-span-3 text-[19px] lg:col-span-5 text-muted">Ninguna carta coincide.</p>
             </div>
