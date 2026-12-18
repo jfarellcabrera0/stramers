@@ -349,4 +349,12 @@ describe('Inicio rehecho (v0.6/49)', () => {
         await w.get('[data-testid=packs-back]').trigger('click');
         expect(w.find('[data-testid=packs-view]').exists()).toBe(false);
     });
+
+    it('V06_55 sin sobres, Inicio no anuncia una expansión sin cartas en el catálogo y anuncia la más reciente con cartas', () => {
+        const w = mountMenu({ unopenedPacks: { count: 0, packs: [] }, catalogExpansions: ['directo'] });
+        const card = w.get('[data-testid=featured-card]').text();
+        expect(card).toContain('DIRECTO');
+        expect(card).not.toContain('GLITCH');
+        expect(w.get('[data-testid=pack-sleeve]').attributes('data-expansion')).toBe('directo');
+    });
 });
