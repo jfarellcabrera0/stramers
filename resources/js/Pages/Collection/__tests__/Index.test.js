@@ -83,4 +83,30 @@ describe('Collection/Index', () => {
         await w2.get('[data-slug=a]').trigger('click');
         expect(w2.get('[data-testid=add-to-deck]').attributes('disabled')).toBeDefined();
     });
+
+    it('CAP23_GAP095 Alineación y silueta: la silueta no deja ver la rareza y ocupa la celda como una carta', () => {
+        const w = mountIndex();
+        expect(w.get('[data-testid=grid]').classes()).toEqual(expect.arrayContaining(['grid-cols-3', 'lg:grid-cols-5', 'items-stretch']));
+        const locked = w.get('[data-owned=false] .pcard');
+        expect(locked.classes()).toContain('fluid');
+        expect(locked.classes().some((c) => c.startsWith('rar-'))).toBe(false);
+        expect(w.get('[data-owned=true] .pcard').classes()).toContain('fluid');
+    });
+
+    it('CAP23_GAP095 Copias: el contador ×n se muestra sobre la carta', () => {
+        const w = mountIndex({ cards: [{ ...cards[0], copies: 2 }] });
+        expect(w.get('[data-testid=copies]').text()).toBe('×2');
+    });
+
+    it('V06_39 la rejilla empieza por las cartas que tiene y las que faltan van detrás', () => {
+        const w = mountIndex({ cards: [card('x', 'comun', 1, false), card('y', 'comun', 1, false), card('z', 'rara', 2, true)] });
+        const owned = w.findAll('[data-testid=grid] button').map((b) => b.attributes('data-owned'));
+        expect(owned).toEqual(['true', 'false', 'false']);
+    });
+
+    it('V06_39 el progreso no muestra expansiones sin cartas', () => {
+        const w = mountIndex();
+        const ids = w.findAll('[data-testid=progress] li').map((li) => li.attributes('data-expansion'));
+        expect(ids).toEqual(['directo']);
+    });
 });

@@ -9,6 +9,8 @@ import { RARITY_LABEL, hasRivets, hasStats, highlightText } from './labels.js';
 const props = defineProps({
     card: { type: Object, required: true },
     large: { type: Boolean, default: false },
+    // Ocupa el ancho y el alto de su celda (rejilla de la colección, v0.6/39).
+    fluid: { type: Boolean, default: false },
     // Carta que no se tiene: silueta oscura con «?» (v0.6/26, GAP-095). Sin nombre ni texto.
     locked: { type: Boolean, default: false },
 });
@@ -23,7 +25,7 @@ const parts = computed(() => highlightText(props.card.text));
     <div
         v-if="locked"
         class="pcard locked"
-        :class="[`rar-${card.rarity}`, { large }]"
+        :class="{ large, fluid }"
         :data-slug="card.slug"
     >
         <div class="pcard-art"><span class="pcard-mark" data-testid="silhouette">?</span></div>
@@ -31,7 +33,7 @@ const parts = computed(() => highlightText(props.card.text));
     <div
         v-else
         class="pcard"
-        :class="[`cat-${card.category}`, `rar-${card.rarity}`, { large, locked, token: card.is_token }]"
+        :class="[`cat-${card.category}`, `rar-${card.rarity}`, { large, fluid, locked, token: card.is_token }]"
         :data-slug="card.slug"
     >
         <div class="pcard-art">
@@ -62,9 +64,10 @@ const parts = computed(() => highlightText(props.card.text));
 </template>
 
 <style scoped>
-.pcard.locked { background: var(--card-silhouette); }
-.pcard.locked .pcard-art { align-items: center; background: var(--card-silhouette); }
-.pcard.locked { min-height: 0; }
+/* Silueta (v0.6/39): mismo tamaño y forma que una carta, sin color de rareza. */
+.pcard.locked { --r: var(--card-ink); background: var(--card-silhouette); }
+.pcard.locked .pcard-art { flex: 1; align-items: center; height: auto; background: var(--card-silhouette); border-bottom: 0; }
+.pcard.fluid { width: 100%; height: 100%; }
 .pcard-mark { color: var(--card-silhouette-mark); font-family: 'Press Start 2P', monospace; font-size: 32px; }
 .pcard {
     --r: var(--r-comun);
