@@ -63,7 +63,7 @@ const page = usePage();
 </script>
 
 <template>
-    <AppShell title="Tienda">
+    <AppShell title="Tienda" city>
         <Panel class="mb-4">
             <h1 class="font-display uppercase text-[12px]">Tienda</h1>
             <p class="mt-2">

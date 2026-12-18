@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
+import NightSky from '@/Components/Pixel/NightSky.vue';
 import InvitationNotice from '@/Components/Invitations/InvitationNotice.vue';
 import SideBar from '@/Components/Nav/SideBar.vue';
 import TabBar from '@/Components/Nav/TabBar.vue';
@@ -12,6 +13,8 @@ defineProps({
     title: { type: String, default: '' },
     // URL a la que vuelve «Atrás»; solo las pantallas de segundo nivel la declaran.
     back: { type: String, default: null },
+    // Muestra la silueta de la ciudad (Inicio y Sobres); el resto solo lleva el cielo con estrellas (v0.6/50).
+    city: { type: Boolean, default: false },
 });
 
 const page = usePage();
@@ -24,11 +27,12 @@ const unread = computed(() => page.props.notifications?.unread ?? 0);
 <template>
     <div class="game-root">
         <Head :title="title" />
+        <NightSky :city="city" />
         <InvitationNotice />
         <SideBar :url="page.url" :coins="coins" :current-match="currentMatch" :difficulty="difficulty" />
         <TopBar class="lg:left-60" :title="title" :back="back" :coins="coins" :unread="unread" />
 
-        <div class="mx-auto w-full max-w-xl px-3 pb-[calc(88px+env(safe-area-inset-bottom))] pt-[calc(72px+env(safe-area-inset-top))] sm:px-4 lg:ml-60 lg:w-auto lg:max-w-none lg:pb-8 lg:pl-6 lg:pr-6" data-testid="content-area">
+        <div class="relative z-10 mx-auto w-full max-w-xl px-3 pb-[calc(88px+env(safe-area-inset-bottom))] pt-[calc(72px+env(safe-area-inset-top))] sm:px-4 lg:ml-60 lg:w-auto lg:max-w-none lg:pb-8 lg:pl-6 lg:pr-6" data-testid="content-area">
             <main>
                 <slot />
             </main>

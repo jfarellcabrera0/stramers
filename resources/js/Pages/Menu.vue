@@ -64,7 +64,7 @@ const closeReveal = () => {
 </script>
 
 <template>
-    <AppShell title="Inicio">
+    <AppShell title="Inicio" city>
         <PackReveal v-if="result" :key="result.id" :pack="result.pack" :cards="result.cards" :balance="result.balance" :can-open-another="remaining > 0" :remaining="remaining" @again="openAnother" @collection="toCollection" @close="closeReveal" />
 
         <Panel v-if="error" class="mb-3" data-testid="error">
