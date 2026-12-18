@@ -43,3 +43,36 @@ describe('PacksView hueco Próximamente (v0.6/19)', () => {
         expect(validateExpansion(BASE_EXPANSION)).toEqual([]);
     });
 });
+
+describe('PacksView sobres por expansión (v0.6/52)', () => {
+    const multi = [
+        { id: 1, name: 'A', type: 'normal', expansion: 'directo' },
+        { id: 2, name: 'B', type: 'normal', expansion: 'maraton' },
+        { id: 3, name: 'C', type: 'normal', expansion: 'glitch' },
+    ];
+
+    it('CAP23 Aspecto: cada expansión se dibuja con sus colores y patrón; NUEVO solo en la nueva', () => {
+        const w = mount(PacksView, { props: { packs: multi } });
+        const sleeves = w.findAll('[data-testid=pack-sleeve]');
+        const looks = sleeves.map((s) => `${s.attributes('style')}|${s.attributes('data-pattern')}`);
+
+        expect(new Set(looks).size).toBe(3);
+        expect(w.findAll('[data-testid=pack-new]')).toHaveLength(1);
+        expect(sleeves[2].find('[data-testid=pack-new]').exists()).toBe(true);
+    });
+
+    it('CAP23 Carrusel: elegir un vecino cambia la expansión y ABRIR SOBRE abre la mostrada; hay un punto por sobre', async () => {
+        const w = mount(PacksView, { props: { packs: multi } });
+
+        expect(w.findAll('[data-testid=packs-dots] li')).toHaveLength(3);
+        await w.get('[data-testid=carousel-pack-2]').trigger('click');
+        expect(w.findAll('[data-testid=packs-dots] li')[1].attributes('data-active')).toBe('true');
+        await w.get('[data-testid=open-pack]').trigger('click');
+        expect(w.emitted('open')[0][0].id).toBe(2);
+    });
+
+    it('CAP23 Sin datos: un sobre sin expansión usa la base', () => {
+        const w = mount(PacksView, { props: { packs } });
+        expect(w.get('[data-testid=pack-sleeve]').attributes('data-expansion')).toBe('directo');
+    });
+});
