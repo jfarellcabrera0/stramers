@@ -2,6 +2,9 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 import typography from '@tailwindcss/typography';
 
+// Tailwind 3 no genera modificadores de opacidad (`bg-panel/90`) sobre colores `var(--x)` con hex (v0.6/59).
+const withAlpha = (name) => `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -20,17 +23,17 @@ export default {
                 body: ['VT323', '"Courier New"', 'monospace'],
             },
             colors: {
-                ink: 'var(--ink)',
-                panel: 'var(--panel)',
-                'panel-2': 'var(--panel-2)',
-                line: 'var(--line)',
-                text: 'var(--text)',
-                muted: 'var(--muted)',
-                live: 'var(--live)',
-                ok: 'var(--ok)',
-                coin: 'var(--coin)',
-                action: 'var(--action)',
-                neon: 'var(--neon)',
+                ink: withAlpha('ink'),
+                panel: withAlpha('panel'),
+                'panel-2': withAlpha('panel-2'),
+                line: withAlpha('line'),
+                text: withAlpha('text'),
+                muted: withAlpha('muted'),
+                live: withAlpha('live'),
+                ok: withAlpha('ok'),
+                coin: withAlpha('coin'),
+                action: withAlpha('action'),
+                neon: withAlpha('neon'),
             },
             // `text-live` usa el token claro: el rojo de fondo no llega a 4,5:1 sobre los paneles (CAP21-F01-AC01).
             textColor: {
