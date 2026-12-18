@@ -19,8 +19,8 @@ defineEmits(['open']);
     <div class="relative isolate grid min-w-0 content-start justify-items-center gap-3 py-2 lg:col-start-2 lg:row-span-6 lg:row-start-2 lg:justify-items-stretch" data-testid="featured-spotlight">
         <div class="grid min-w-0 gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
             <div class="relative mx-auto grid justify-items-center pb-4">
-                <!-- Foco de luz: trapecio violeta bajo el sobre. -->
-                <div class="pointer-events-none absolute inset-x-[-10%] bottom-0 top-1/3 -z-10 bg-gradient-to-b from-neon/40 to-neon [clip-path:polygon(35%_0,65%_0,100%_100%,0_100%)]" aria-hidden="true" data-testid="featured-light" />
+                <!-- Foco de luz: trapecio magenta bajo el sobre. «neon» es una variable CSS: Tailwind no genera from-neon/40, así que el degradado va escrito con color-mix. -->
+                <div class="pointer-events-none absolute inset-x-[-10%] bottom-0 top-1/3 -z-10 bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--neon)_45%,transparent),color-mix(in_srgb,var(--neon)_85%,transparent))] [clip-path:polygon(35%_0,65%_0,100%_100%,0_100%)]" aria-hidden="true" data-testid="featured-light" />
                 <div v-if="featured" class="relative">
                     <button
                         type="button"

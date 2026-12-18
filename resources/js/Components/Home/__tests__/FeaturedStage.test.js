@@ -47,4 +47,11 @@ describe('FeaturedStage (v0.6/49)', () => {
     it('V06_55 el emblema de Glitch es el rayo, no tres barras', () => {
         expect(glitch.emblema).toBe('M14 2L5 13h6l-2 9 10-12h-6z');
     });
+
+    it('V06_55 el foco pinta un degradado real: sin modificadores de opacidad sobre neon, que Tailwind no genera', () => {
+        const w = mount(FeaturedStage, { props: { featured, latest: directo } });
+        const cls = w.get('[data-testid=featured-light]').attributes('class');
+        expect(cls).not.toMatch(/(from|to|via)-neon\//);
+        expect(cls).toContain('linear-gradient');
+    });
 });
