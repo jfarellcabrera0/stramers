@@ -109,4 +109,10 @@ describe('Collection/Index', () => {
         const ids = w.findAll('[data-testid=progress] li').map((li) => li.attributes('data-expansion'));
         expect(ids).toEqual(['directo']);
     });
+
+    it('la ficha fija en escritorio queda bajo la barra superior, no detrás', () => {
+        const html = mountIndex().html();
+        expect(html).toContain('lg:top-[84px]');
+        expect(html).not.toContain('lg:top-4');
+    });
 });
