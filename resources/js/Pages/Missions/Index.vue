@@ -47,14 +47,14 @@ const claim = (key) => router.post(route('missions.claim', key), {}, { preserveS
                                 </div>
                                 <p class="mt-1 flex items-start gap-1 text-coin"><PixelIcon :name="mission.reward.pack && !mission.reward.coins ? 'packs' : 'coins'" :size="16" class="shrink-0" data-testid="reward-icon" /><span class="min-w-0 break-words" data-testid="reward">{{ rewardText(mission.reward) }}</span></p>
                             </div>
-                            <Chip v-if="mission.claimed" class="shrink-0" data-testid="claimed">Recogida</Chip>
-                            <PixelButton v-else primary class="shrink-0" :disabled="!mission.claimable" data-testid="claim" @click="claim(mission.key)">RECOGER</PixelButton>
+                            <Chip v-if="mission.claimed" class="w-[132px] shrink-0 justify-center" data-testid="claimed">Recogida</Chip>
+                            <div v-else class="w-[132px] shrink-0">
+                                <PixelButton :primary="mission.claimable" :disabled="!mission.claimable" data-testid="claim" @click="claim(mission.key)">RECOGER</PixelButton>
+                            </div>
                         </div>
                     </Panel>
                 </li>
             </ul>
         </section>
-
-        <PixelButton :href="route('menu')">Volver al menú</PixelButton>
     </AppShell>
 </template>

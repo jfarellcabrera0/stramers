@@ -72,8 +72,17 @@ describe('GAP095 Misiones', () => {
         expect(title.classes()).toContain('line-clamp-2');
         expect(title.classes()).toContain('w-full');
         const claim = w.find('[data-testid=claim]');
-        expect(claim.classes()).toContain('shrink-0');
+        expect(claim.element.parentElement.classList).toContain('shrink-0');
+        expect(claim.element.parentElement.className).toMatch(/w-\[\d+px\]/);
         expect(w.find('[data-testid=progress]').element.parentElement.contains(claim.element)).toBe(false);
         expect(w.find('[data-testid=reward-icon]').exists()).toBe(true);
+    });
+
+    it('v0.6/54 RECOGER va en lima solo si la misión está completa; si no, apagado', () => {
+        const w = mountPage({ daily: [mission(), mission({ key: 'b', progress: 3, claimable: true })], weekly: [] });
+        const btn = (k) => w.find(`[data-testid=mission-${k}] [data-testid=claim]`);
+        expect(btn('play_3').classes()).not.toContain('bg-action');
+        expect(btn('play_3').attributes('disabled')).toBeDefined();
+        expect(btn('b').classes()).toContain('bg-action');
     });
 });
