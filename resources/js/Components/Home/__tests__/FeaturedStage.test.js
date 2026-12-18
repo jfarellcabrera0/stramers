@@ -54,4 +54,12 @@ describe('FeaturedStage (v0.6/49)', () => {
         expect(cls).not.toMatch(/(from|to|via)-neon\//);
         expect(cls).toContain('linear-gradient');
     });
+
+    it('V06_55 «No tienes sobres sin abrir» lleva fondo sólido y texto claro: se lee sobre el foco', () => {
+        const w = mount(FeaturedStage, { props: { featured: null, latest: directo } });
+        const cls = w.get('[data-testid=featured-none]').classes();
+        expect(cls).toContain('bg-ink');
+        expect(cls).toContain('text-text');
+        expect(cls.some((c) => /\/\d+$/.test(c))).toBe(false);
+    });
 });
