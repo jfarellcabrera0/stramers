@@ -160,4 +160,21 @@ describe('fin de la partida', () => {
             window.matchMedia = original;
         }
     });
+
+    it('CAP23 v0.6/41 la victoria se ve como el diseño: título grande, turno, recompensas con icono y botón discontinuo', () => {
+        const wrapper = show({ result: 'win', xp: 120, reward: { coins: 60, dailyCapReached: false }, summary: { turns: 9, cardsPlayed: 11, damage: 34 }, progress: { level: 6, into: 340, needed: 500, ratio: 0.68, max: false } });
+
+        expect(wrapper.get('[data-testid=end-banner]').text()).toBe('VICTORIA');
+        expect(wrapper.get('[data-testid=end-turn]').text()).toBe('Has ganado en el turno 9');
+        expect(wrapper.get('[data-testid=reward-xp]').find('[data-icon=star]').exists()).toBe(true);
+        expect(wrapper.get('[data-testid=end-level-xp]').text()).toBe('340/500 XP');
+        expect(wrapper.get('[data-testid=back]').classes()).toContain('res-back');
+    });
+
+    it('CAP23 v0.6/41 la derrota muestra «DERROTA» y «Lo que te ganó»', () => {
+        const wrapper = show({ result: 'lose', topCardName: 'TheGrefg' });
+
+        expect(wrapper.get('[data-testid=end-banner]').text()).toBe('DERROTA');
+        expect(wrapper.text()).toContain('Lo que te ganó');
+    });
 });
