@@ -1,9 +1,11 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
+import Card from '@/Components/Card/Card.vue';
 import { spriteGrid } from '@/Components/Card/sprite';
 
 const props = defineProps({
@@ -23,13 +25,30 @@ const COLORS = { 1: '#8a5cc7', 2: '#5b3a8c', 3: '#c9a8f0', 4: '#100d16' };
 const cells = computed(() =>
     spriteGrid(props.profile.nick.toLowerCase(), 'streamer').flatMap((row, y) => row.map((v, x) => (v ? { x, y, fill: COLORS[v] } : null)).filter(Boolean)),
 );
+
+// Página de la cuenta de Jetstream (nick, correo): se rotula «Cuenta», no «Perfil» (GAP-071).
+const ACCOUNT_URL = '/user/profile';
+
+// Favoritas (v0.6/33, GAP-095): hasta 3 cartas de las que tiene, en el orden en que las marca.
+const MAX_FAVORITES = 3;
+const editing = ref(false);
+const picked = ref([]);
+const startEdit = () => {
+    picked.value = props.profile.favorites.map((c) => c.slug);
+    editing.value = true;
+};
+const toggle = (slug) => {
+    if (picked.value.includes(slug)) picked.value = picked.value.filter((s) => s !== slug);
+    else if (picked.value.length < MAX_FAVORITES) picked.value = [...picked.value, slug];
+};
+const saveFavorites = () => router.put(route('profile.favorites.update'), { cards: picked.value }, { preserveScroll: true, onSuccess: () => (editing.value = false) });
 </script>
 
 <template>
     <AppShell :back="route('more')" :title="`Perfil de ${profile.nick}`">
         <Panel class="mb-4">
             <div class="flex items-center gap-3">
-                <svg viewBox="0 0 8 8" class="h-16 w-16 border-[3px] border-line bg-panel-2" style="image-rendering: pixelated" shape-rendering="crispEdges" role="img" :aria-label="`Avatar de ${profile.nick}`" data-testid="avatar">
+                <svg viewBox="0 0 8 8" class="h-16 w-16 border-[3px] border-line bg-panel-2" style="image-rendering: pixelated" shape-rendering="crispEdges" role="img" :aria-label="`Avatar de ${profile.nick}`" :data-frame="profile.equipped?.frame" :data-avatar="profile.equipped?.avatar" data-testid="avatar">
                     <rect v-for="c in cells" :key="`${c.x}-${c.y}`" :x="c.x" :y="c.y" width="1" height="1" :fill="c.fill" />
                 </svg>
                 <div>
@@ -38,8 +57,57 @@ const cells = computed(() =>
                         <Chip data-testid="level">Nv. {{ profile.level }}</Chip>
                         <Chip data-testid="joined">Alta: {{ formatDate(profile.joined_at) }}</Chip>
                     </p>
+                    <div class="mt-2 h-2 w-40 border-2 border-line bg-panel-2" role="progressbar" :aria-valuenow="Math.round(profile.level_ratio * 100)" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de nivel" data-testid="level-bar">
+                        <div class="h-full bg-ok" :style="{ width: `${Math.round(profile.level_ratio * 100)}%` }"></div>
+                    </div>
                 </div>
             </div>
+            <div v-if="profile.own" class="mt-3 flex flex-wrap gap-2">
+                <PixelButton :href="ACCOUNT_URL" data-testid="edit-profile">Editar cuenta</PixelButton>
+                <PixelButton :href="route('settings.index')" data-testid="settings">Ajustes</PixelButton>
+            </div>
+        </Panel>
+
+        <Panel class="mb-4" data-testid="stats">
+            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <li><span class="block font-display text-[14px]" data-testid="stat-played">{{ profile.stats.played }}</span>Partidas</li>
+                <li><span class="block font-display text-[14px]" data-testid="stat-wins">{{ profile.stats.wins }}</span>Victorias</li>
+                <li><span class="block font-display text-[14px]" data-testid="stat-rate">{{ profile.stats.win_rate }}%</span>% de victorias</li>
+                <li><span class="block font-display text-[14px]" data-testid="stat-streak">{{ profile.stats.streak }}</span>Racha</li>
+            </ul>
+        </Panel>
+
+        <Panel class="mb-4" data-testid="favorites">
+            <h2 class="font-display uppercase text-[10px]">Cartas favoritas</h2>
+            <p v-if="profile.favorites.length === 0" class="mt-2 text-muted" data-testid="favorites-empty">Sin cartas favoritas</p>
+            <ul v-else class="mt-3 flex flex-wrap gap-3">
+                <li v-for="c in profile.favorites" :key="c.slug" :data-testid="`favorite-${c.slug}`"><Card :card="c" /></li>
+            </ul>
+            <template v-if="profile.own">
+                <PixelButton v-if="!editing" class="mt-3" data-testid="edit-favorites" @click="startEdit">Elegir favoritas</PixelButton>
+                <div v-else class="mt-3" data-testid="favorites-picker">
+                    <p class="text-muted">Elige hasta {{ MAX_FAVORITES }} ({{ picked.length }}/{{ MAX_FAVORITES }})</p>
+                    <ul class="mt-2 flex flex-wrap gap-2">
+                        <li v-for="c in profile.owned_cards" :key="c.slug">
+                            <button type="button" :aria-pressed="picked.includes(c.slug)" :aria-label="c.name" :data-testid="`pick-${c.slug}`" class="border-[3px] p-1" :class="picked.includes(c.slug) ? 'border-ok' : 'border-line'" @click="toggle(c.slug)">
+                                <Card :card="c" />
+                            </button>
+                        </li>
+                    </ul>
+                    <PixelButton primary class="mt-3" data-testid="save-favorites" @click="saveFavorites">Guardar</PixelButton>
+                </div>
+            </template>
+        </Panel>
+
+        <Panel class="mb-4" data-testid="badges">
+            <h2 class="font-display uppercase text-[10px]">Insignias</h2>
+            <ul class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+                <li v-for="b in profile.badges" :key="b.slug" :data-testid="`badge-${b.slug}`" :data-unlocked="b.unlocked" class="border-[3px] border-line bg-panel-2 p-2 text-center" :class="{ 'opacity-50 grayscale': !b.unlocked }">
+                    <span class="text-[28px] leading-none" aria-hidden="true">{{ b.unlocked ? b.icon : '🔒' }}</span>
+                    <span class="block text-[12px]">{{ b.name }}</span>
+                    <span v-if="!b.unlocked" class="sr-only">Pendiente</span>
+                </li>
+            </ul>
         </Panel>
 
         <Panel class="mb-4" data-testid="record">
@@ -70,6 +138,6 @@ const cells = computed(() =>
             </ul>
         </Panel>
 
-        <PixelButton :href="route(profile.own ? 'menu' : 'friends.index')">{{ profile.own ? 'Volver al menú' : 'Volver a amigos' }}</PixelButton>
+        <PixelButton v-if="!profile.own" :href="route('friends.index')">Volver a amigos</PixelButton>
     </AppShell>
 </template>

@@ -9,6 +9,7 @@ import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
 import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
 import { captureRects, lunge, playVisuals } from './effects.js';
 import { sound } from './sound.js';
+import { music } from '@/audio';
 import { vibrate } from '@/composables/useComfort.js';
 import { useAnimations } from './useAnimations.js';
 import { useStreamChat } from './useStreamChat.js';
@@ -51,6 +52,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const tutorialPack = ref(initial.tutorialPack ?? null); // sobre Normal gratis, solo en la respuesta que cierra el tutorial la primera vez (CAP22-F01-AC04)
     const xp = ref(initial.xp ?? null); // XP del fin de partida (CAP13-F01), también de la respuesta del fin
     const levelUp = ref(initial.levelUp ?? null); // niveles cruzados con la partida (CAP13-F01-AC03)
+    const summary = ref(initial.summary ?? null); // cifras de la partida (CAP23, v0.6/32)
+    const progress = ref(initial.progress ?? null); // barra de nivel con la XP ya sumada
     const achievements = ref(initial.achievements ?? []); // logros desbloqueados con la partida (CAP14-F01-AC05)
 
     // Cuenta atrás del tiempo de turno (CAP18-F02-AC04): solo muestra el plazo del servidor; un aviso perdido lo recoge la consulta de respaldo.
@@ -70,6 +73,9 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         needed: ui.sel?.type === 'hand' ? input.picksFor(ui.sel.idx) : 1, hasActions: legal.value.some((a) => a.type !== 'endTurn'),
     }));
 
+    // Capa de tensión de la música cuando queda poca vida (un cuarto de los viewers máximos).
+    const lowLife = () => Math.max(0, s().channels[me]?.viewers ?? MAX_VIEWERS) <= MAX_VIEWERS / 4;
+
     const flash = (set, uids) => {
         set.clear();
         uids.forEach((u) => set.add(u));
@@ -82,6 +88,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         reactionsFor(events, nameOf, after.cards, me).forEach(react);
         if (events.some((e) => e.type === 'comeback' && e.channel === me)) later(() => fake(pick(DONATIONS), { don: true }), 300);
 
+        if (after.over) music.stop();
+        else music.setTension(lowLife());
         const visuals = visualsFor(events, after.cards, me);
         flash(ui.entered, visuals.entered);
         flash(ui.hit, visuals.hit);
@@ -91,7 +99,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         nextTick().then(() => {
             if (!root.value || !layer.value) return;
             playVisuals(root.value, layer.value, visuals, oldRects);
-            visuals.sounds.slice(0, 3).forEach((name, i) => later(() => sound.play(name), i * 70));
+            [...new Set([...visuals.sounds.filter((n) => n !== 'win' && n !== 'lose').slice(0, 3), ...visuals.sounds.filter((n) => n === 'win' || n === 'lose')])].forEach((name, i) => later(() => sound.play(name), i * 70));
             if (visuals.sounds.includes('win')) vibrate([40, 60, 40, 60, 120]);
             else if (visuals.sounds.includes('lose')) vibrate(250);
             else if (events.some((e) => e.type === 'damage' && e.target === 'face' && e.channel === me)) vibrate(visuals.shake ? 90 : 40);
@@ -113,6 +121,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         if (response.reward) reward.value = response.reward;
         if (response.xp != null) xp.value = response.xp;
         if (response.levelUp) levelUp.value = response.levelUp;
+        if (response.summary) summary.value = response.summary;
+        if (response.progress) progress.value = response.progress;
         if (response.achievements?.length) achievements.value = response.achievements;
         ui.sel = null;
         if (response.view.over) ui.peek = null;
@@ -217,6 +227,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
     onMounted(() => {
         mq.addEventListener?.('change', onMq);
+        if (!s().over) music.play('partida', { tension: lowLife() });
         document.addEventListener('keydown', input.onKey);
         const first = s().firstChannel;
         pushChat({ sys: true, text: first === me ? 'Nueva partida. Empiezas tú.' : 'Nueva partida. Empieza el rival: tú robas una carta extra y recibes un Twitch.' });
@@ -229,6 +240,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
     onBeforeUnmount(() => {
         unmounted = true;
+        music.stop();
         stopListening();
         poll.stop();
         mq.removeEventListener?.('change', onMq);
@@ -238,7 +250,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
 
     return {
-        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound, skipAnimation,
+        state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, summary, progress, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound, skipAnimation,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canDrop: input.canDrop, canAttackUnit: input.canAttackUnit,
         closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, onPointerUp: input.onPointerUp, onPointerCancel: input.onPointerCancel, cancelPress: input.cancelPress,

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { BASE_EXPANSION, isUpcoming } from '@/data/expansions/index.js';
+import { BASE_EXPANSION, gridRects, isUpcoming } from '@/data/expansions/index.js';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
 
 // Sobre de 240×344 dibujado a partir de un archivo de expansión (v0.6/04).
@@ -12,6 +12,13 @@ const props = defineProps({
 });
 
 const RARITY_COLOR = { comun: '#b8c0cc', rara: '#4fa3ff', epica: '#b56cff', legendaria: '#f5a742' };
+
+const emblem = computed(() => {
+    const m = props.expansion.emblema;
+    if (typeof m === 'string') return { kind: 'path', d: m };
+    if (m?.imagen) return { kind: 'image', src: m.imagen };
+    return { kind: 'grid', rects: gridRects(m) };
+});
 
 const upcoming = computed(() => isUpcoming(props.expansion));
 
@@ -45,7 +52,11 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
             <span v-for="(p, i) in (upcoming ? [] : particles)" :key="i" class="particle" :style="{ left: p.left, animationDelay: p.delay }" aria-hidden="true"></span>
             <span v-if="isNew && !upcoming" class="new" data-testid="pack-new">NUEVO</span>
             <div class="medal" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" data-testid="pack-emblem"><path :d="expansion.emblema" fill="currentColor" fill-rule="evenodd" /></svg>
+                <svg v-if="emblem.kind !== 'image'" class="emblem" width="72" height="72" viewBox="0 0 24 24" shape-rendering="crispEdges" :data-kind="emblem.kind" data-testid="pack-emblem">
+                    <path v-if="emblem.kind === 'path'" :d="emblem.d" fill="currentColor" fill-rule="evenodd" />
+                    <rect v-for="(r, i) in emblem.rects" v-else :key="i" :x="r.x" :y="r.y" :width="r.w" height="1" :fill="r.fill" />
+                </svg>
+                <img v-else class="emblem" :src="emblem.src" width="72" height="72" alt="" data-kind="image" data-testid="pack-emblem" />
             </div>
             <p class="name" data-testid="pack-name">{{ expansion.nombre }}</p>
             <p class="num">Nº {{ expansion.numero }}</p>
@@ -77,7 +88,7 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
     flex: 1;
     overflow: hidden;
     border: 3px solid var(--acento);
-    background: linear-gradient(160deg, var(--c1), var(--c2) 60%, var(--c3));
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 3px), linear-gradient(160deg, var(--c1), var(--c2) 60%, var(--c3));
     color: var(--acento);
     text-align: center;
     animation: shine 3s linear infinite;
@@ -85,8 +96,8 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 .staple {
     height: 10px;
     background: var(--acento);
-    /* onda cuadrada */
-    --w: 12px;
+    /* onda cuadrada: bordes dentados */
+    --w: 8px;
     mask: repeating-linear-gradient(90deg, #000 0 var(--w), transparent var(--w) calc(var(--w) * 2));
     -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--w), transparent var(--w) calc(var(--w) * 2));
 }
@@ -99,16 +110,17 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 .part-barras .particle { width: 3px; height: 12px; }
 .medal {
     position: relative;
-    margin: 56px auto 0;
-    width: 88px;
-    height: 88px;
+    margin: 40px auto 0;
+    width: 112px;
+    height: 112px;
     display: grid;
     place-items: center;
     background: var(--c1);
     border: 3px solid var(--acento);
     clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
 }
-.name { position: relative; margin-top: 20px; font-family: var(--font-display, inherit); font-size: 18px; }
+.emblem { width: 72px; height: 72px; image-rendering: pixelated; }
+.name { position: relative; margin-top: 16px; font-family: var(--font-display, inherit); font-size: 18px; }
 .num { position: relative; margin-top: 4px; font-size: 18px; opacity: 0.8; }
 .foot { position: absolute; left: 0; right: 0; bottom: 14px; font-size: 18px; color: var(--rar); }
 .new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 18px; background: var(--neon); color: var(--ink); }

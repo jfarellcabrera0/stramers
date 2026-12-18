@@ -35,6 +35,25 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/33](33-perfil-tarjeta.md) | Perfil como tarjeta de jugador: estadísticas, cartas favoritas e insignias | M | PRG, COL, PLT | 22 |
 | [v0.6/34](34-amigos-y-chat.md) | Amigos y chat como en el diseño: retar en un toque, respuestas rápidas y cartas compartidas | L | SOC, PLT | 22 |
 | [v0.6/35](35-conectar-musica-y-sonidos.md) | Conectar la música y los sonidos que ya existen: música de partida, interfaz, sobres y resultado | M | PLT, CMB, TND | — |
+| [v0.6/36](36-mesa-fiel-al-diseno.md) | La mesa de la partida se parece a la imagen y no se sale de la pantalla | M | CMB, PLT | — |
+| [v0.6/37](37-inicio-fiel-al-diseno.md) | Inicio se parece a la imagen: lista de secciones con icono, sobre bajo el foco y JUGAR con subtítulo | M | PLT, TND | — |
+| [v0.6/38](38-emblema-pixel-art.md) | El sobre se parece a la imagen: emblema en pixel art a color, bordes dentados y degradado con escaneo | M | TND, PLT | — |
+| [v0.6/39](39-coleccion-fiel-al-diseno.md) | La colección se parece a la imagen: rejilla alineada con siluetas del tamaño de una carta | M | COL, PLT | 30 |
+| [v0.6/40](40-mazos-fiel-al-diseno.md) | Mazos y constructor se parecen a la imagen | M | COL, PLT | 31 |
+| [v0.6/41](41-resultado-fiel-al-diseno.md) | El resultado de la partida se parece a la imagen | S | CMB, PRG, PLT | 32 |
+| [v0.6/42](42-navegacion-sin-restos.md) | Sin restos de la navegación antigua: botones «Volver al menú» y Sonido duplicado | S | PLT | — |
+| [v0.6/43](43-copias-por-carta.md) | Se pueden tener y llevar en el mazo hasta 2 copias de cada carta (1 si es legendaria) | L | COL, TND, MAZ | — |
+| [v0.6/44](44-sobre-ganado.md) | Ganar una partida da un sobre Normal sin abrir | S | PRG, TND, CMB | — |
+| [v0.6/45](45-misiones.md) | Misiones diarias y semanales con RECOGER | L | PRG, COL | — |
+| [v0.6/46](46-tienda-de-cosmeticos.md) | Tienda de cosméticos: reversos, marcos y avatares | L | TND, COL, PRG, SOC | — |
+| [v0.6/47](47-amigos-por-codigo.md) | Añadir amigos por código, además de por nick | S | SOC, IDN | — |
+| [v0.6/48](48-estado-en-linea.md) | La lista de amigos muestra quién está en línea y qué hace | M | SOC, PLT | 34 |
+| [v0.6/49](49-inicio-rehecho.md) | Inicio rehecho desde cero con la composición del diseño, sin perder ninguna opción | L | PLT, TND, PRG | 50 (s), 52 (s) |
+| [v0.6/50](50-fondo-cielo-nocturno.md) | Fondo de cielo nocturno con estrellas y ciudad en las pantallas del juego | S | PLT | — |
+| [v0.6/51](51-tienda-fiel-al-diseno.md) | La tienda se parece a la imagen: pestañas, destacado con reloj y estados claros | M | TND, PLT | 52 (s) |
+| [v0.6/52](52-sobres-por-expansion.md) | Cada expansión tiene su sobre: colores, patrón, partículas y animación propios, y carrusel | M | TND, PLT | — |
+| [v0.6/53](53-partida-movil-fiel.md) | La partida en móvil se parece a la imagen: cartas en la mesa, retratos, gemas y FIN DE TURNO | L | CMB, PLT | — |
+| [v0.6/54](54-misiones-maqueta.md) | Las misiones se ven bien en móvil: título en una línea, progreso y RECOGER sin solaparse | S | PRG, PLT | — |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
@@ -78,3 +97,6 @@ Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y 
 ## Revisión
 - El revisor A revisa todas las unidades.
 - El revisor B revisa además la 01 (contrato compartido), la 04 (formato de datos de expansión), la 11 (cambia el estado guardado de las partidas) y la 15 (lo que ve cada canal).
+- **Fidelidad al diseño (2026-12-17):** las artboards se exportan a `docs/design/rediseno/` porque los agentes no pueden abrir el lienzo; cada unidad cita sus imágenes y el PR adjunta capturas junto a ellas. Se añaden 36 a 42 para ajustar las pantallas a las imágenes. Paleta: violeta mientras GAP-096 siga abierto.
+- **Revisión del front-end (2026-12-18):** Inicio no se parece al diseño; se rehace su apartado visual desde cero conservando todas las opciones (49), con fondo de cielo nocturno común (50), sobres por expansión (52), tienda (51), partida móvil (53) y maqueta de misiones (54).
+- **Decisiones de GAP-095 y GAP-096 (2026-12-17):** entran en v0.6 sobre ganado, misiones, cosméticos, copias, código de amigo y estado en línea (43 a 48), con las cifras de ejemplo del diseño como provisionales; la clasificatoria pasa a `LATER.md`; manda la paleta violeta.

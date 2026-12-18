@@ -30,6 +30,12 @@ describe('fin de la partida', () => {
         expect(wrapper.find('[data-testid=reward-cap]').exists()).toBe(false);
     });
 
+    it('GAP095 una victoria con sobre ganado lo avisa y derrota o empate no', () => {
+        const won = show({ result: 'win', reward: { coins: 0, dailyCapReached: true, pack: 'normal' } });
+        expect(won.get('[data-testid=reward-pack]').text()).toBe('+1 sobre Normal sin abrir');
+        expect(show({ result: 'lose', reward: { coins: 0, dailyCapReached: false, pack: null } }).find('[data-testid=reward-pack]').exists()).toBe(false);
+    });
+
     it('CAP11_F02_AC02 una victoria sin monedas por el tope avisa de que ya llegó al máximo de hoy', () => {
         const wrapper = show({ result: 'win', reward: { coins: 0, dailyCapReached: true } });
 
@@ -109,5 +115,66 @@ describe('fin de la partida', () => {
         expect(wrapper.get('[data-testid=rematch-unavailable]').text()).toBe('Jugador eliminado: no se puede pedir la revancha');
         expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).find('[data-testid=rematch-unavailable]').exists()).toBe(false);
         expect(show({ result: 'win', friend: true, rivalNick: 'Luis' }).get('[data-testid=end-rival]').attributes('style')).toBeUndefined();
+    });
+
+    it('CAP23_F01_AC01 cifras: muestra turnos, daño y cartas jugadas', () => {
+        const wrapper = show({ result: 'win', summary: { turns: 7, damage: 22, cardsPlayed: 9, topDamageSource: null } });
+
+        expect(wrapper.findAll('[data-testid=end-stats] li').map((li) => li.text())).toEqual(['7 turnos', '22 daño', '9 cartas jugadas']);
+        expect(show({ result: 'win' }).find('[data-testid=end-stats]').exists()).toBe(false);
+    });
+
+    it('CAP23_F01_AC02 recompensas: monedas, XP y barra de nivel', () => {
+        const wrapper = show({ result: 'win', xp: 45, reward: { coins: 100, dailyCapReached: false }, progress: { level: 2, into: 50, needed: 200, ratio: 0.25, max: false } });
+
+        expect(wrapper.get('[data-testid=reward-coins]').text()).toBe('+100 monedas');
+        expect(wrapper.get('[data-testid=reward-xp]').text()).toBe('+45 XP');
+        expect(wrapper.get('[data-testid=end-level]').text()).toContain('Nivel 2');
+        expect(wrapper.get('[data-testid=end-level-xp]').text()).toBe('50/200 XP');
+        expect(wrapper.get('[role=progressbar]').attributes('aria-valuenow')).toBe('25');
+    });
+
+    it('CAP23_F01_AC03 la derrota es amable y dice qué carta hizo más daño', () => {
+        const wrapper = show({ result: 'lose', rivalViewers: 3, topCardName: 'Xokas' });
+
+        expect(wrapper.get('[data-testid=end-message]').text()).toBe('Casi. Al rival le quedaban 3 viewers.');
+        expect(wrapper.get('[data-testid=end-top-damage]').text()).toBe('La carta que más daño te hizo: Xokas');
+        expect(show({ result: 'win', topCardName: 'Xokas' }).find('[data-testid=end-top-damage]').exists()).toBe(false);
+    });
+
+    it('CAP23_F01_AC04 otra partida: «Otra partida» avisa para repetir mazo y dificultad', async () => {
+        const wrapper = show({ result: 'lose' });
+
+        await wrapper.get('[data-testid=again]').trigger('click');
+        expect(wrapper.emitted('again')).toHaveLength(1);
+    });
+
+    it('CAP23_F01_AC05 movimiento reducido: sin rebote ni brillo', () => {
+        const original = window.matchMedia;
+        try {
+            window.matchMedia = () => ({ matches: true });
+            expect(show({ result: 'win' }).get('[data-testid=end-box]').classes()).not.toContain('res-fx');
+            window.matchMedia = () => ({ matches: false });
+            expect(show({ result: 'win' }).get('[data-testid=end-box]').classes()).toContain('res-fx');
+        } finally {
+            window.matchMedia = original;
+        }
+    });
+
+    it('CAP23 v0.6/41 la victoria se ve como el diseño: título grande, turno, recompensas con icono y botón discontinuo', () => {
+        const wrapper = show({ result: 'win', xp: 120, reward: { coins: 60, dailyCapReached: false }, summary: { turns: 9, cardsPlayed: 11, damage: 34 }, progress: { level: 6, into: 340, needed: 500, ratio: 0.68, max: false } });
+
+        expect(wrapper.get('[data-testid=end-banner]').text()).toBe('VICTORIA');
+        expect(wrapper.get('[data-testid=end-turn]').text()).toBe('Has ganado en el turno 9');
+        expect(wrapper.get('[data-testid=reward-xp]').find('[data-icon=star]').exists()).toBe(true);
+        expect(wrapper.get('[data-testid=end-level-xp]').text()).toBe('340/500 XP');
+        expect(wrapper.get('[data-testid=back]').classes()).toContain('res-back');
+    });
+
+    it('CAP23 v0.6/41 la derrota muestra «DERROTA» y «Lo que te ganó»', () => {
+        const wrapper = show({ result: 'lose', topCardName: 'TheGrefg' });
+
+        expect(wrapper.get('[data-testid=end-banner]').text()).toBe('DERROTA');
+        expect(wrapper.text()).toContain('Lo que te ganó');
     });
 });

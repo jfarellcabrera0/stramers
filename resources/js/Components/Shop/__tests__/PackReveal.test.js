@@ -111,4 +111,45 @@ describe('PackReveal (v0.6/05)', () => {
         expect(w.text()).not.toContain('Continuar');
         expect(w.find('[data-testid=open-another]').exists()).toBe(false);
     });
+
+    it('CAP23 Tres vías: tocar el sobre, deslizar hacia arriba o el botón lo abren', async () => {
+        const opened = async (act) => {
+            const w = mountReveal();
+            await act(w);
+            vi.advanceTimersByTime(700);
+            await w.vm.$nextTick();
+            return w.findAll('[data-testid=face-down]').length;
+        };
+        expect(await opened((w) => w.get('[data-testid=sealed]').trigger('click'))).toBe(5);
+        expect(await opened((w) => w.get('[data-testid=open-pack]').trigger('click'))).toBe(5);
+        expect(await opened(async (w) => {
+            const s = w.get('[data-testid=sealed]');
+            await s.trigger('pointerdown', { clientY: 300 });
+            await s.trigger('pointerup', { clientY: 200 });
+        })).toBe(5);
+        const w = mountReveal();
+        const s = w.get('[data-testid=sealed]');
+        await s.trigger('pointerdown', { clientY: 300 });
+        await s.trigger('pointerup', { clientY: 290 });
+        expect(w.find('[data-testid=sealed]').classes()).not.toContain('tearing');
+    });
+
+    it('CAP23 Voltear: cada carta se revela al tocarla y el progreso marca cuántas van', async () => {
+        const w = await open(mountReveal());
+        const done = () => w.findAll('[data-testid=progress-mark].done').length;
+        expect(w.findAll('[data-testid=progress-mark]')).toHaveLength(5);
+        expect(done()).toBe(0);
+        await w.findAll('[data-testid=face-down]')[3].trigger('click');
+        expect(done()).toBe(1);
+        await w.findAll('[data-testid=face-down]')[0].trigger('click');
+        expect(done()).toBe(2);
+    });
+
+    it('CAP23 Otro sobre: dice cuántos quedan y ofrece ir a la colección', async () => {
+        const w = await open(mountReveal({ canOpenAnother: true, remaining: 3 }));
+        await w.get('[data-testid=reveal-all]').trigger('click');
+        expect(w.get('[data-testid=open-another]').text()).toContain('te quedan 3');
+        await w.get('[data-testid=to-collection]').trigger('click');
+        expect(w.emitted('collection')).toHaveLength(1);
+    });
 });

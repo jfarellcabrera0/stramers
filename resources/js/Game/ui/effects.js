@@ -25,8 +25,10 @@ function spawnFloat(layer, rect, text, kind, i) {
     el.className = `float ${kind}`;
     el.textContent = text;
     const big = kind === 'banner' || kind === 'cast';
-    el.style.left = `${rect.left + rect.width / 2}px`;
-    el.style.top = `${rect.top + rect.height / 2 - (big ? 0 : i * 18)}px`;
+    // Los bits salen por el borde inferior derecho del retrato y suben sin tapar el nombre del canal (v0.6/36).
+    const bit = kind === 'bit';
+    el.style.left = `${bit ? rect.right - Math.min(48, rect.width / 3) : rect.left + rect.width / 2}px`;
+    el.style.top = `${(bit ? rect.bottom : rect.top + rect.height / 2) - (big ? 0 : i * 18)}px`;
     layer.appendChild(el);
     const rm = reducedMotion();
     const frames = big

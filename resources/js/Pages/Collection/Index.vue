@@ -4,7 +4,6 @@ import { router, usePage } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import SubTabs from '@/Components/Nav/SubTabs.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
-import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 import Card from '@/Components/Card/Card.vue';
 import CardDetail from '@/Components/Card/CardDetail.vue';
@@ -91,14 +90,11 @@ const field = 'min-h-[44px] border-[3px] border-line bg-panel-2 px-2 text-[19px]
                     @click="selected = card"
                 >
                     <Card :card="card" :locked="!card.owned" />
+                    <span v-if="card.copies > 1" class="block text-center text-muted" data-testid="copies">×{{ card.copies }}</span>
                 </button>
                 <p v-if="!shown.length" class="col-span-3 text-[19px] text-muted">Ninguna carta coincide.</p>
             </div>
             <CardDetail class="lg:sticky lg:top-4" :card="selected" :deck="deck" :error="error" @add="add" @close="selected = null" />
-        </div>
-
-        <div class="mt-4">
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
         </div>
     </AppShell>
 </template>

@@ -41,6 +41,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Resultado (1 · Victoria y 2 · Derrota) y ResultadoPC. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/resultado.png` `docs/design/rediseno/resultado-pc.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

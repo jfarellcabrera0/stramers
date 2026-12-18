@@ -35,6 +35,7 @@ Términos de `GLOSSARY.md`.
 
 ## Diseño
 Sistema de carta, Comunes, Raras, Épicas y Legendarias. Comparar con capturas a 390 px y 1280 px.
+Imágenes en el repo: `docs/design/rediseno/sistema-de-carta.png` `docs/design/rediseno/comunes.png` `docs/design/rediseno/raras.png` `docs/design/rediseno/epicas.png` `docs/design/rediseno/legendarias.png` `docs/design/rediseno/invocaciones.png` 
 
 ## Relaciones y prerrequisitos
 GAP-095, CAP23.

@@ -5,13 +5,16 @@ use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\CollectionDeckController;
+use App\Http\Controllers\CosmeticController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\FavoriteCardController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\GiftedPackController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MatchHeartbeatController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\MissionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RematchController;
@@ -105,17 +108,26 @@ Route::middleware([
     Route::post('/amigos/solicitudes/{friendRequest}/rechazar', [FriendController::class, 'reject'])->name('friends.requests.reject');
     Route::get('/mensajes/{nick}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/mensajes/{nick}', [MessageController::class, 'store'])->middleware('throttle:messages')->name('messages.store');
+    Route::post('/mensajes/{nick}/carta', [MessageController::class, 'storeCard'])->middleware('throttle:messages')->name('messages.card');
+    Route::post('/mensajes/{nick}/reto', [MessageController::class, 'storeChallenge'])->middleware('throttle:invitations')->name('messages.challenge');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
     Route::delete('/notificaciones/{id}', [NotificationController::class, 'destroy'])->whereUuid('id')->name('notifications.destroy');
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
+    Route::post('/tienda/cosmeticos/{slug}/comprar', [CosmeticController::class, 'buy'])->name('shop.cosmetics.buy'); // v0.6/46
+    Route::post('/tienda/cosmeticos/{slug}/equipar', [CosmeticController::class, 'equip'])->name('shop.cosmetics.equip');
     Route::post('/sobres/{pack}/abrir', [GiftedPackController::class, 'open'])->whereNumber('pack')->name('packs.open');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
 
     // Perfil público: nick de formato válido o 404 (GAP-030).
     Route::get('/jugadores/{nick}', [ProfileController::class, 'show'])->where('nick', '[A-Za-z0-9_]{3,20}')->middleware('throttle:profiles')->name('players.show');
+
+    Route::put('/favoritas', [FavoriteCardController::class, 'update'])->name('profile.favorites.update'); // v0.6/33
+
+    Route::get('/misiones', [MissionController::class, 'index'])->name('missions.index'); // v0.6/45
+    Route::post('/misiones/{mission}/recoger', [MissionController::class, 'claim'])->where('mission', '[a-z0-9_]+')->name('missions.claim');
 
     Route::get('/logros', [AchievementController::class, 'index'])->name('achievements.index');
 });

@@ -86,4 +86,26 @@ class AddToDeckTest extends TestCase
         $this->post('/coleccion/raid/anadir-al-mazo')->assertRedirect('/login');
         $this->assertSame(0, Deck::count());
     }
+
+    public function test_v06_43_add_suma_una_segunda_copia_si_la_tienes_y_no_es_legendaria(): void
+    {
+        [$user, $deck, $cards] = $this->playerWithDeck(10);
+        $card = $cards->take(10)->first(fn ($c) => $c->rarity !== 'legendaria');
+        $user->cards()->updateExistingPivot($card->id, ['copies' => 2]);
+
+        $this->actingAs($user)->post("/coleccion/{$card->slug}/anadir-al-mazo")->assertSessionHasNoErrors();
+        $this->assertSame(2, (int) $deck->cards()->whereKey($card->id)->first()->pivot->copies);
+
+        $this->actingAs($user)->post("/coleccion/{$card->slug}/anadir-al-mazo")->assertSessionHasErrors();
+        $this->assertSame(2, (int) $deck->cards()->whereKey($card->id)->first()->pivot->copies);
+    }
+
+    public function test_v06_43_add_no_pasa_de_las_copias_que_tienes(): void
+    {
+        [$user, $deck, $cards] = $this->playerWithDeck(10);
+        $card = $cards->take(10)->first(fn ($c) => $c->rarity !== 'legendaria');
+
+        $this->actingAs($user)->post("/coleccion/{$card->slug}/anadir-al-mazo")->assertSessionHasErrors();
+        $this->assertSame(1, (int) $deck->cards()->whereKey($card->id)->first()->pivot->copies);
+    }
 }

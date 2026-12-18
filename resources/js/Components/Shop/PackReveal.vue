@@ -5,6 +5,7 @@ import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Card from '@/Components/Card/Card.vue';
 import PackSleeve from '@/Components/Shop/PackSleeve.vue';
 import RevealFx from '@/Components/Shop/RevealFx.vue';
+import { sound } from '@/Game/ui/sound.js';
 import { useAnimations } from '@/Game/ui/useAnimations.js';
 import { flipDuration, visibleEffect } from '@/Components/Shop/revealEffects.js';
 
@@ -17,11 +18,13 @@ const props = defineProps({
     balance: { type: Number, required: true },
     closable: { type: Boolean, default: true }, // sin «Continuar» cuando lo cierra quien lo aloja (el tutorial, CAP22-F01-AC04)
     canOpenAnother: { type: Boolean, default: false }, // quedan monedas para otro sobre del mismo tipo
+    remaining: { type: Number, default: 0 }, // cuántos sobres más del mismo tipo da el saldo («te quedan n»)
 });
 
-const emit = defineEmits(['close', 'again']);
+const emit = defineEmits(['close', 'again', 'collection']);
 
 const anim = useAnimations();
+const RARITY_SOUND = { comun: 'plop', rara: 'ding', epica: 'acorde', legendaria: 'fanfarria' };
 const TEAR_MS = 700; // temblor + rasgado + destello
 
 const phase = ref('sealed'); // sealed → tearing → open
@@ -53,7 +56,20 @@ const openPack = () => {
     if (phase.value !== 'sealed') return;
     if (anim.reducedMotion) { phase.value = 'open'; scheduleAuto(); return; }
     phase.value = 'tearing';
+    sound.play('temblor');
+    later(() => sound.play('rasgado'), 400);
+    later(() => sound.play('destello'), 600);
     later(() => { phase.value = 'open'; scheduleAuto(); }, TEAR_MS);
+};
+
+// Deslizar hacia arriba sobre el sobre lo abre, como tocarlo o pulsar ABRIR SOBRE (apertura móvil, GAP-095).
+const SWIPE_PX = 40;
+let swipeY = null;
+const swipeStart = (e) => { swipeY = e.clientY; };
+const swipeEnd = (e) => {
+    const up = swipeY !== null && swipeY - e.clientY >= SWIPE_PX;
+    swipeY = null;
+    if (up) openPack();
 };
 
 const clearFx = () => {
@@ -75,6 +91,7 @@ const reveal = (i) => {
     revealed.add(i);
     scheduleAuto();
     const rarity = props.cards[i].card.rarity;
+    sound.play(RARITY_SOUND[rarity] ?? 'plop');
     const fx = visibleEffect(rarity, anim.reducedMotion);
     if (fx.pop || fx.halo || fx.ring || fx.wave || fx.particles || fx.rays) fxBySlot[i] = { rarity, fx };
     if (fx.flash) flash.value = true;
@@ -108,14 +125,20 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
                 data-testid="sealed"
                 aria-label="Abrir el sobre"
                 @click="openPack"
+                @pointerdown="swipeStart"
+                @pointerup="swipeEnd"
             >
                 <PackSleeve />
             </button>
             <p class="font-display text-[10px]">PULSA PARA ABRIR</p>
+            <PixelButton v-if="phase === 'sealed'" primary data-testid="open-pack" @click="openPack">ABRIR SOBRE</PixelButton>
         </div>
 
         <template v-else>
             <p class="mt-2 text-muted">Pulsa cada carta para darle la vuelta</p>
+            <div class="mt-2 flex gap-1" data-testid="progress" role="progressbar" aria-valuemin="0" :aria-valuemax="cards.length" :aria-valuenow="revealed.size">
+                <span v-for="(_, i) in cards" :key="i" class="mark" :class="{ done: i < revealed.size }" data-testid="progress-mark"></span>
+            </div>
             <div v-if="!finished" class="mt-2">
                 <PixelButton data-testid="reveal-all" @click="revealAll">REVELAR TODAS</PixelButton>
             </div>
@@ -152,15 +175,16 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
         <div v-if="finished" class="mt-4" data-testid="final">
             <p class="text-muted">Saldo: <span class="text-coin" data-testid="balance">{{ balance }}</span> monedas</p>
             <div v-if="closable" class="mt-3 flex flex-wrap gap-2">
-                <PixelButton v-if="canOpenAnother" primary data-testid="open-another" @click="emit('again')">ABRIR OTRO SOBRE</PixelButton>
+                <PixelButton v-if="canOpenAnother" primary data-testid="open-another" @click="emit('again')">ABRIR OTRO SOBRE<span data-testid="remaining"> (te quedan {{ remaining }})</span></PixelButton>
                 <PixelButton :primary="!canOpenAnother" @click="emit('close')">Continuar</PixelButton>
+                <PixelButton data-testid="to-collection" @click="emit('collection')">A LA COLECCIÓN</PixelButton>
             </div>
         </div>
     </Panel>
 </template>
 
 <style scoped>
-.sealed { background: none; border: 0; padding: 0; touch-action: manipulation; max-width: 100%; }
+.sealed { background: none; border: 0; padding: 0; touch-action: none; max-width: 100%; }
 .sealed.tearing { animation: tremble 0.4s steps(4), tear 0.3s 0.4s steps(3) forwards; }
 .card-back {
     display: grid;
@@ -175,6 +199,8 @@ const label = (item) => (item.isNew ? 'Nueva' : `Repetida: +${item.coins} moneda
     font-size: 20px;
     touch-action: manipulation;
 }
+.mark { width: 24px; height: 8px; border: 2px solid var(--line); background: var(--panel); }
+.mark.done { background: var(--coin, #ffd86b); }
 .pop { animation: pop 0.14s steps(3); }
 .flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: #ffd86b; animation: flash 0.6s steps(5) forwards; }
 @keyframes tremble { 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }

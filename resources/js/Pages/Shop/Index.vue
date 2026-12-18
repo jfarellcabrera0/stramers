@@ -1,17 +1,20 @@
 <script setup>
 import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import PackSleeve from '@/Components/Shop/PackSleeve.vue';
+import CosmeticGrid from '@/Components/Shop/CosmeticGrid.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
+import { sound } from '@/Game/ui/sound.js';
 
 const props = defineProps({
     packs: Array,
+    cosmetics: { type: Array, default: () => [] },
     coins: Number,
 });
 
@@ -33,6 +36,7 @@ const buy = async (pack) => {
     try {
         const { data } = await window.axios.post(route('shop.packs.open', pack.type));
         // El saldo de la cabecera se actualiza al terminar el revelado, para no adelantar el resultado.
+        sound.play('bit'); // gasta monedas
         result.value = { id: Date.now(), type: pack.type, price: pack.price, pack: pack.name, cards: data.cards, balance: data.balance };
     } catch (e) {
         result.value = null;
@@ -54,6 +58,8 @@ const closeReveal = () => {
     result.value = null;
     refresh();
 };
+
+const page = usePage();
 </script>
 
 <template>
@@ -63,6 +69,10 @@ const closeReveal = () => {
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coins" :size="16" />Monedas: {{ coins }}</Chip>
             </p>
+        </Panel>
+
+        <Panel v-if="page.props.errors?.cosmetic" class="mb-4" data-testid="cosmetic-error">
+            <p class="text-live">{{ page.props.errors.cosmetic }}</p>
         </Panel>
 
         <Panel v-if="error" class="mb-4" data-testid="error">
@@ -76,6 +86,8 @@ const closeReveal = () => {
             :cards="result.cards"
             :balance="result.balance"
             :can-open-another="result.balance >= result.price"
+            :remaining="Math.floor(result.balance / result.price)"
+            @collection="router.visit(route('collection.index'))"
             @close="closeReveal"
             @again="again"
         />
@@ -107,8 +119,6 @@ const closeReveal = () => {
             </Panel>
         </div>
 
-        <div class="mt-4">
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
-        </div>
+        <CosmeticGrid class="mt-4" :items="cosmetics" />
     </AppShell>
 </template>

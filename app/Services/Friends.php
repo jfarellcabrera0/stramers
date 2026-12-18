@@ -8,6 +8,7 @@ use App\Models\Friendship;
 use App\Models\User;
 use App\Notifications\FriendRequestReceived;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -33,8 +34,23 @@ class Friends
     {
         $recipient = User::whereRaw('lower(nick) = ?', [mb_strtolower($nick)])->first();
 
+        return $this->send($sender, $recipient, 'nick', 'No existe ningún jugador con ese nick');
+    }
+
+    /**
+     * Igual que `request`, pero buscando al jugador por su código de amigo (GAP-095).
+     *
+     * @throws ValidationException
+     */
+    public function requestByCode(User $sender, string $code): FriendRequest
+    {
+        return $this->send($sender, app(FriendCodes::class)->find($code), 'code', 'No existe ningún jugador con ese código');
+    }
+
+    private function send(User $sender, ?User $recipient, string $field, string $missing): FriendRequest
+    {
         $reason = match (true) {
-            $recipient === null => 'No existe ningún jugador con ese nick',
+            $recipient === null => $missing,
             $recipient->is($sender) => 'No puedes enviarte una solicitud a ti mismo',
             $this->areFriends($sender, $recipient) => 'Ya sois amigos',
             $this->hasPending($sender, $recipient) => 'Ya hay una solicitud pendiente entre vosotros',
@@ -42,7 +58,7 @@ class Friends
         };
 
         if ($reason) {
-            throw ValidationException::withMessages(['nick' => $reason]);
+            throw ValidationException::withMessages([$field => $reason]);
         }
 
         return DB::transaction(function () use ($sender, $recipient) {
@@ -95,13 +111,19 @@ class Friends
         });
     }
 
-    /** Amigos del jugador, por nick. @return \Illuminate\Support\Collection<int, array{id: int, nick: string}> */
+    /**
+     * Amigos del jugador, por nick, con lo que hacen (`FriendPresence`).
+     *
+     * @return Collection<int, array{id: int, nick: string, status: string, turn: int|null, lastSeenAt: string|null}>
+     */
     public function friendsOf(User $user)
     {
-        return User::whereIn('id', Friendship::where('user_id', $user->id)->select('friend_id'))
+        $friends = User::whereIn('id', Friendship::where('user_id', $user->id)->select('friend_id'))
             ->orderByRaw('lower(nick)')
-            ->get(['id', 'nick'])
-            ->map(fn (User $friend) => ['id' => $friend->id, 'nick' => $friend->nick]);
+            ->get(['id', 'nick', 'last_seen_at']);
+        $presence = app(FriendPresence::class)->for($friends);
+
+        return $friends->map(fn (User $friend) => ['id' => $friend->id, 'nick' => $friend->nick] + $presence[$friend->id]);
     }
 
     /** Solicitudes de amistad pendientes que ha recibido el jugador, de la más reciente a la más antigua. @return \Illuminate\Support\Collection<int, array{id: int, nick: string}> */

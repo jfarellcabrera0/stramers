@@ -152,7 +152,7 @@ class MessagesTest extends TestCase
         $props = $this->actingAs($ana)->get('/mensajes/luis99')->viewData('page')['props'];
 
         $this->assertSame(['nick'], array_keys($props['friend']));
-        $this->assertEqualsCanonicalizing(['id', 'mine', 'body', 'created_at'], array_keys($props['messages'][0]));
+        $this->assertEqualsCanonicalizing(['id', 'mine', 'kind', 'body', 'created_at', 'card', 'challenge'], array_keys($props['messages'][0]));
         $this->assertStringNotContainsString($luis->email, json_encode($props), 'No se expone el correo del amigo');
     }
 

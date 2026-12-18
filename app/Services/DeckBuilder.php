@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Crea mazos. Las reglas de construcción (20 cartas distintas de la colección, sin invocaciones)
+ * Crea mazos. Las reglas de construcción (20 cartas de la colección, con hasta 2 copias (1 si es legendaria), sin invocaciones)
  * las valida DeckRequest; aquí solo se guarda, de forma atómica, para el jugador recibido.
  */
 class DeckBuilder
@@ -17,7 +17,7 @@ class DeckBuilder
     {
         return DB::transaction(function () use ($user, $name, $cardIds) {
             $deck = $user->decks()->create(['name' => $name]);
-            $deck->cards()->attach($cardIds);
+            $deck->cards()->attach($this->copies($cardIds));
 
             return $deck;
         });
@@ -32,9 +32,20 @@ class DeckBuilder
     {
         return DB::transaction(function () use ($deck, $name, $cardIds) {
             $deck->update(['name' => $name]);
-            $deck->cards()->sync($cardIds);
+            $deck->cards()->sync($this->copies($cardIds));
 
             return $deck;
         });
+    }
+
+    /**
+     * Ids con repeticiones -> [id => ['copies' => n]] para el pivote.
+     *
+     * @param  array<int, int>  $cardIds
+     * @return array<int, array{copies: int}>
+     */
+    private function copies(array $cardIds): array
+    {
+        return array_map(fn (int $n) => ['copies' => $n], array_count_values($cardIds));
     }
 }
