@@ -79,7 +79,17 @@ jobs:
           # Solo cambian las líneas «image:» de la app (stramers:… o ghcr.io/…/stramers:…); postgres no se toca.
           nuevo="$(printf '%s\n' "$anterior" | sed -E "s#^([[:space:]]*image:[[:space:]]*['\"]?)(stramers|ghcr\.io/[^/]+/stramers):[^'\"[:space:]]+#\1${IMAGE}#")"
           nuevo="$(printf '%s\n' "$nuevo" | sed -E "s#^([[:space:]]*pull_policy:[[:space:]]*)['\"]?never['\"]?#\1missing#")"
-          [ "$nuevo" != "$anterior" ] || { echo "::error::No se encontró ninguna imagen de la app en el compose del servicio."; exit 1; }
+          if [ "$nuevo" = "$anterior" ]; then
+            # Mismo commit ya configurado (un despliegue repetido o varios merges seguidos): solo hace falta reiniciar.
+            grep -Eq "^[[:space:]]*image:[[:space:]]*['\"]?${IMAGE}['\"]?[[:space:]]*$" <<<"$anterior" \
+              || { echo "::error::No se encontró ninguna imagen de la app en el compose del servicio."; exit 1; }
+            echo "El compose ya usa ${IMAGE}: se reinicia el servicio."
+            api -X POST "${COOLIFY_URL}/api/v1/services/${SERVICE}/restart" >/dev/null
+            sleep 30 # que Coolify empiece a reiniciar antes de mirar el estado
+            esperar "$IMAGE" && { echo "Servicio en marcha con ${IMAGE}."; exit 0; }
+            echo "::error::El servicio no arrancó tras reiniciar con ${IMAGE}. Mira los logs de migrate y web en Coolify."
+            exit 1
+          fi
           echo "Imagen nueva: ${IMAGE}"
           diff <(printf '%s\n' "$anterior") <(printf '%s\n' "$nuevo") || true
 
