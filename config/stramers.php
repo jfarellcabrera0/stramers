@@ -171,4 +171,26 @@ return [
         'mega' => ['price' => (int) env('STRAMERS_PACK_MEGA_PRICE', 5000)],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cosméticos (v0.6/46, GAP-095)
+    |--------------------------------------------------------------------------
+    |
+    | Reversos de carta, marcos de perfil y avatares. Cifras de ejemplo del diseño, provisionales. Cada uno
+    | se compra por `price` monedas o se desbloquea al llegar a `unlock_level`. No dan ventaja en partida.
+    |
+    */
+
+    'cosmetics' => [
+        ['slug' => 'reverso-nocturno', 'kind' => 'card_back', 'name' => 'Reverso nocturno', 'price' => 400],
+        ['slug' => 'reverso-glitch', 'kind' => 'card_back', 'name' => 'Reverso glitch', 'price' => 600],
+        ['slug' => 'reverso-clasico', 'kind' => 'card_back', 'name' => 'Reverso clásico', 'unlock_level' => 12],
+        ['slug' => 'marco-dorado', 'kind' => 'frame', 'name' => 'Marco dorado', 'price' => 400],
+        ['slug' => 'marco-neon', 'kind' => 'frame', 'name' => 'Marco neón', 'price' => 250],
+        ['slug' => 'marco-veterano', 'kind' => 'frame', 'name' => 'Marco veterano', 'unlock_level' => 25],
+        ['slug' => 'avatar-llamas', 'kind' => 'avatar', 'name' => 'Avatar llamas', 'price' => 250],
+        ['slug' => 'avatar-directo', 'kind' => 'avatar', 'name' => 'Avatar directo', 'price' => 400],
+        ['slug' => 'avatar-estrella', 'kind' => 'avatar', 'name' => 'Avatar estrella', 'price' => 600],
+    ],
+
 ];

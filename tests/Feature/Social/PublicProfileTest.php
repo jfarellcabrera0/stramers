@@ -19,7 +19,7 @@ class PublicProfileTest extends TestCase
     use RefreshDatabase;
 
     /** Claves exactas de la prop `profile`: añadir un dato más (privado o no) pone el test en rojo (CAP15-F01-AC03). */
-    private const PROFILE_KEYS = ['achievements', 'badges', 'collection', 'favorites', 'friend_record', 'joined_at', 'level', 'level_ratio', 'nick', 'own', 'owned_cards', 'record', 'stats', 'unlocked_count'];
+    private const PROFILE_KEYS = ['achievements', 'badges', 'collection', 'equipped', 'favorites', 'friend_record', 'joined_at', 'level', 'level_ratio', 'nick', 'own', 'owned_cards', 'record', 'stats', 'unlocked_count'];
 
     private const ACHIEVEMENT_KEYS = ['description', 'icon', 'name', 'slug', 'unlocked_at'];
 

@@ -48,7 +48,7 @@ const saveFavorites = () => router.put(route('profile.favorites.update'), { card
     <AppShell :back="route('more')" :title="`Perfil de ${profile.nick}`">
         <Panel class="mb-4">
             <div class="flex items-center gap-3">
-                <svg viewBox="0 0 8 8" class="h-16 w-16 border-[3px] border-line bg-panel-2" style="image-rendering: pixelated" shape-rendering="crispEdges" role="img" :aria-label="`Avatar de ${profile.nick}`" data-testid="avatar">
+                <svg viewBox="0 0 8 8" class="h-16 w-16 border-[3px] border-line bg-panel-2" style="image-rendering: pixelated" shape-rendering="crispEdges" role="img" :aria-label="`Avatar de ${profile.nick}`" :data-frame="profile.equipped?.frame" :data-avatar="profile.equipped?.avatar" data-testid="avatar">
                     <rect v-for="c in cells" :key="`${c.x}-${c.y}`" :x="c.x" :y="c.y" width="1" height="1" :fill="c.fill" />
                 </svg>
                 <div>
