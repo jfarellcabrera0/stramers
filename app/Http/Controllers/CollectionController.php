@@ -24,6 +24,19 @@ class CollectionController extends Controller
             'cards' => $cards,
             'owned' => $cards->where('owned', true)->count(),
             'total' => $cards->count(),
+            'deck' => $this->selectedDeck($request),
         ]);
+    }
+
+    /** @return array{id: int, name: string, slugs: array<int, string>}|null */
+    private function selectedDeck(Request $request): ?array
+    {
+        $deck = $request->user()->selectedDeck;
+
+        return $deck ? [
+            'id' => $deck->id,
+            'name' => $deck->name,
+            'slugs' => $deck->cards()->pluck('cards.slug')->all(),
+        ] : null;
     }
 }

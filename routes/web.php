@@ -4,6 +4,7 @@ use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\CollectionDeckController;
 use App\Http\Controllers\CosmeticController;
 use App\Http\Controllers\DeckController;
 use App\Http\Controllers\FavoriteCardController;
@@ -76,6 +77,7 @@ Route::middleware([
     });
 
     Route::get('/coleccion', [CollectionController::class, 'index'])->name('collection.index');
+    Route::post('/coleccion/{card:slug}/anadir-al-mazo', [CollectionDeckController::class, 'store'])->name('collection.add-to-deck');
     Route::get('/mazos', [DeckController::class, 'index'])->name('decks.index');
     Route::get('/mazos/nuevo', [DeckController::class, 'create'])->name('decks.create');
     Route::post('/mazos', [DeckController::class, 'store'])->name('decks.store');
