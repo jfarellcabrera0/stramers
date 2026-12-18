@@ -43,4 +43,12 @@ describe('Tienda (v0.6/51)', () => {
         await w.get('[data-testid=tab-packs]').trigger('click');
         expect(w.get('[data-testid=pack-normal] [data-testid=buy]').exists()).toBe(true);
     });
+
+    it('V06_51 el sobre de la pestaña Sobres se reduce en su caja, no en el propio sobre (su hover no lo agranda)', async () => {
+        const w = mountShop();
+        await w.get('[data-testid=tab-packs]').trigger('click');
+        const box = w.get('[data-testid=pack-normal] [data-testid=pack-scale]');
+        expect(box.classes()).toContain('scale-50');
+        expect(box.get('.pack-sleeve').classes()).not.toContain('scale-50');
+    });
 });
