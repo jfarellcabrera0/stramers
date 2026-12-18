@@ -19,6 +19,8 @@ const sections = [
 const rewardText = (reward) =>
     [reward.coins > 0 && `+${reward.coins} monedas`, reward.pack && `1 sobre ${reward.pack === 'normal' ? 'Normal' : reward.pack}`].filter(Boolean).join(' y ');
 
+const stateOf = (m) => (m.claimed ? 'claimed' : m.claimable ? 'complete' : 'incomplete');
+
 const claim = (key) => router.post(route('missions.claim', key), {}, { preserveScroll: true });
 </script>
 
@@ -32,17 +34,21 @@ const claim = (key) => router.post(route('missions.claim', key), {}, { preserveS
 
             <ul class="grid gap-3">
                 <li v-for="mission in missions[section.scope]" :key="mission.key" :data-testid="`mission-${mission.key}`" :data-claimed="mission.claimed ? 'true' : 'false'">
-                    <Panel class="flex items-center justify-between gap-3">
-                        <div class="min-w-0 flex-1">
-                            <h2 class="font-display uppercase text-[10px]">{{ mission.title }}</h2>
-                            <div class="mt-2 h-2 w-full bg-black/40" role="progressbar" :aria-valuenow="mission.progress" aria-valuemin="0" :aria-valuemax="mission.target">
-                                <div class="h-full bg-accent" :style="{ width: `${(mission.progress / mission.target) * 100}%` }" />
+                    <Panel class="flex flex-col gap-2" :data-state="stateOf(mission)">
+                        <h2 class="font-display uppercase text-[10px] leading-snug w-full break-normal line-clamp-2" data-testid="title">{{ mission.title }}</h2>
+                        <div class="flex items-center gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <div class="h-2 min-w-0 flex-1 bg-black/40" role="progressbar" :aria-valuenow="mission.progress" aria-valuemin="0" :aria-valuemax="mission.target">
+                                        <div class="h-full bg-accent" :style="{ width: `${Math.min(100, (mission.progress / mission.target) * 100)}%` }" />
+                                    </div>
+                                    <p class="shrink-0 text-muted" data-testid="progress">{{ mission.progress }}/{{ mission.target }}</p>
+                                </div>
+                                <p class="mt-1 flex items-start gap-1 text-coin"><span aria-hidden="true" data-testid="reward-icon">{{ mission.reward.pack && !mission.reward.coins ? '🎁' : '🪙' }}</span><span class="min-w-0 break-words" data-testid="reward">{{ rewardText(mission.reward) }}</span></p>
                             </div>
-                            <p class="mt-1 text-muted" data-testid="progress">{{ mission.progress }}/{{ mission.target }}</p>
-                            <p class="text-coin" data-testid="reward">{{ rewardText(mission.reward) }}</p>
+                            <Chip v-if="mission.claimed" class="shrink-0" data-testid="claimed">Recogida</Chip>
+                            <PixelButton v-else primary class="shrink-0" :disabled="!mission.claimable" data-testid="claim" @click="claim(mission.key)">RECOGER</PixelButton>
                         </div>
-                        <Chip v-if="mission.claimed" data-testid="claimed">Recogida</Chip>
-                        <PixelButton v-else primary :disabled="!mission.claimable" data-testid="claim" @click="claim(mission.key)">RECOGER</PixelButton>
                     </Panel>
                 </li>
             </ul>
