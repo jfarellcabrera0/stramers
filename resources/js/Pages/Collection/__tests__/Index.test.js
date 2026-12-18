@@ -97,4 +97,16 @@ describe('Collection/Index', () => {
         const w = mountIndex({ cards: [{ ...cards[0], copies: 2 }] });
         expect(w.get('[data-testid=copies]').text()).toBe('×2');
     });
+
+    it('V06_39 la rejilla empieza por las cartas que tiene y las que faltan van detrás', () => {
+        const w = mountIndex({ cards: [card('x', 'comun', 1, false), card('y', 'comun', 1, false), card('z', 'rara', 2, true)] });
+        const owned = w.findAll('[data-testid=grid] button').map((b) => b.attributes('data-owned'));
+        expect(owned).toEqual(['true', 'false', 'false']);
+    });
+
+    it('V06_39 el progreso no muestra expansiones sin cartas', () => {
+        const w = mountIndex();
+        const ids = w.findAll('[data-testid=progress] li').map((li) => li.attributes('data-expansion'));
+        expect(ids).toEqual(['directo']);
+    });
 });

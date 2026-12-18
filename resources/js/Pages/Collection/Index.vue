@@ -7,7 +7,6 @@ import Panel from '@/Components/Pixel/Panel.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 import Card from '@/Components/Card/Card.vue';
 import CardDetail from '@/Components/Card/CardDetail.vue';
-import { EXPANSIONS, isUpcoming } from '@/data/expansions/index.js';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
 import { filterCards, progressByExpansion } from '@/Components/Card/collection.js';
 
@@ -25,7 +24,7 @@ const cost = ref('');
 const query = ref('');
 const selected = ref(null);
 
-const expansions = EXPANSIONS.filter((e) => !isUpcoming(e));
+const expansions = computed(() => progressByExpansion(props.cards));
 const rarities = Object.entries(RARITY_LABEL);
 const costs = [0, 1, 2, 3, 4, 5, 6, 7];
 const progress = computed(() => progressByExpansion(props.cards));
