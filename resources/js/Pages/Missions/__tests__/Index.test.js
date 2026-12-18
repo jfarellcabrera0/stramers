@@ -54,4 +54,35 @@ describe('GAP095 Misiones', () => {
         expect(w.find('[data-testid=claimed]').exists()).toBe(true);
         expect(w.find('[data-testid=claim]').exists()).toBe(false);
     });
+
+    it('v0.6/54 estados: incompleta, completa y recogida', () => {
+        const w = mountPage({
+            daily: [mission(), mission({ key: 'b', progress: 3, claimable: true }), mission({ key: 'c', progress: 3, claimed: true })],
+            weekly: [],
+        });
+        const state = (k) => w.find(`[data-testid=mission-${k}] [data-state]`).attributes('data-state');
+        expect(state('play_3')).toBe('incomplete');
+        expect(state('b')).toBe('complete');
+        expect(state('c')).toBe('claimed');
+    });
+
+    it('v0.6/54 maqueta: título a todo el ancho limitado a dos líneas y botón fuera del progreso', () => {
+        const w = mountPage({ daily: [mission({ claimable: true, progress: 3 })], weekly: [] });
+        const title = w.find('[data-testid=title]');
+        expect(title.classes()).toContain('line-clamp-2');
+        expect(title.classes()).toContain('w-full');
+        const claim = w.find('[data-testid=claim]');
+        expect(claim.element.parentElement.classList).toContain('shrink-0');
+        expect(claim.element.parentElement.className).toMatch(/w-\[\d+px\]/);
+        expect(w.find('[data-testid=progress]').element.parentElement.contains(claim.element)).toBe(false);
+        expect(w.find('[data-testid=reward-icon]').exists()).toBe(true);
+    });
+
+    it('v0.6/54 RECOGER va en lima solo si la misión está completa; si no, apagado', () => {
+        const w = mountPage({ daily: [mission(), mission({ key: 'b', progress: 3, claimable: true })], weekly: [] });
+        const btn = (k) => w.find(`[data-testid=mission-${k}] [data-testid=claim]`);
+        expect(btn('play_3').classes()).not.toContain('bg-action');
+        expect(btn('play_3').attributes('disabled')).toBeDefined();
+        expect(btn('b').classes()).toContain('bg-action');
+    });
 });
