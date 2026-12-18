@@ -36,6 +36,12 @@ describe('AppShell', () => {
         expect(wrapper.get('[data-testid=content]').text()).toBe('hola');
     });
 
+    it('CAP23_F01_AC01 el cielo va siempre y la ciudad solo si la pantalla la pide', () => {
+        expect(mountShell().find('[data-testid=night-star]').exists()).toBe(true);
+        expect(mountShell().find('[data-testid=night-city]').exists()).toBe(false);
+        expect(mountShell({ city: true }).find('[data-testid=night-city]').exists()).toBe(true);
+    });
+
     it('CAP20_F03_AC01 «Atrás» solo aparece si la pantalla declara a dónde vuelve', () => {
         expect(mountShell().find('[data-testid=top-back]').exists()).toBe(false);
         expect(mountShell({ back: '/amigos' }).get('[data-testid=top-back]').attributes('href')).toBe('/amigos');
