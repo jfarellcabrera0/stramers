@@ -93,7 +93,7 @@ const field = 'min-h-[44px] border-[3px] border-line bg-panel-2 px-2 text-[19px]
                 </button>
                 <p v-if="!shown.length" class="col-span-3 text-[19px] lg:col-span-5 text-muted">Ninguna carta coincide.</p>
             </div>
-            <CardDetail class="lg:sticky lg:top-4" :card="selected" :deck="deck" :error="error" @add="add" @close="selected = null" />
+            <CardDetail class="lg:sticky lg:top-[84px]" :card="selected" :deck="deck" :error="error" @add="add" @close="selected = null" />
         </div>
     </AppShell>
 </template>
