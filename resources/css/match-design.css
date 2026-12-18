@@ -144,3 +144,28 @@
   .match .attack-trail line { animation: none; }
   .match #endTurn.pulse { animation: none; }
 }
+
+/* ===== v0.6/53 (revisión): paleta violeta, mesas con altura fija, viewers en chip y bits como gemas. ===== */
+
+/* La mesa mantiene su altura aunque esté vacía: sin hueco vacío en el centro */
+.match .board { min-height: 132px; align-content: center; background: color-mix(in srgb, var(--shadow) 55%, transparent); border: 3px solid var(--line); border-radius: 8px; }
+.match .board:empty::before { content: ''; }
+
+/* Retrato: avatar cuadrado de píxel y los viewers en un chip con corazón */
+.match .portrait .avatar { border-radius: 4px; background: var(--panel-2); width: 44px; height: 44px; }
+.match .portrait .count { display: inline-flex; align-items: center; gap: 4px; width: fit-content; background: var(--shadow); border: 2px solid var(--live); border-radius: 4px; padding: 1px 8px 1px 4px; font-size: 18px; }
+
+/* Bits: etiqueta pequeña y las gemas como protagonistas */
+.match .chip.bits .bits-label { font-family: var(--font-body); font-size: 12px; color: var(--muted); }
+.match .chip.bits b { font-family: var(--font-body); font-size: 12px; color: var(--muted); }
+.match .gem { width: 14px; height: 14px; }
+
+@media (max-width: 600px) {
+  .match .board { min-height: 92px; flex: 0 0 auto; }
+  .match .hand-wrap { flex: 0 0 auto; }
+  /* Mano y mazo como reversos: sin las píldoras de texto */
+  .match .meta .chip:not(.bits) { display: none; }
+  .match .dock .chip.bits { flex-direction: row; align-items: center; gap: 6px; }
+  .match .dock .gems { gap: 5px; }
+  .match .dock .gem { width: 16px; height: 16px; }
+}
