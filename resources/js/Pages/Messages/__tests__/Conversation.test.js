@@ -54,6 +54,12 @@ describe('conversación privada', () => {
         vi.useRealTimers();
     });
 
+    it('GAP-096 el botón Enviar usa el lima de la acción principal, no bg-live', () => {
+        const btn = mountPage().find('[data-testid=message-send]');
+        expect(btn.classes()).toContain('bg-action');
+        expect(btn.classes()).not.toContain('bg-live');
+    });
+
     it('CAP10_F02_AC03 muestra los mensajes en el orden recibido y marca los propios', () => {
         const wrapper = mountPage();
 
