@@ -88,7 +88,8 @@ class OpenPackTest extends TestCase
             $this->onlyObtainable(match ($type) {
                 'normal' => 'streamer', 'super' => 'streamer', 'mega' => 'horcus'
             });
-            $user->cards()->syncWithoutDetaching(Card::whereIn('slug', ['streamer', 'horcus'])->pluck('id')->all());
+            // Con todas las copias posibles, la repetida da monedas (GAP-095).
+            $user->cards()->syncWithoutDetaching(Card::whereIn('slug', ['streamer', 'horcus'])->pluck('id')->mapWithKeys(fn ($id) => [$id => ['copies' => 2]])->all());
 
             $balance = $this->actingAs($user)->postJson("/tienda/sobres/{$type}")->assertOk()->json('balance');
 
@@ -143,7 +144,7 @@ class OpenPackTest extends TestCase
             $this->assertSame($rarity, Card::where('slug', $slug)->value('rarity'));
 
             $user = $this->playerWith(10000);
-            $user->cards()->attach(Card::where('slug', $slug)->value('id'));
+            $user->cards()->attach(Card::where('slug', $slug)->value('id'), ['copies' => Card::maxCopies($rarity)]);
 
             $response = $this->actingAs($user)->postJson("/tienda/sobres/{$pack}")->assertOk();
 
@@ -163,11 +164,13 @@ class OpenPackTest extends TestCase
 
         $cards = $this->actingAs($user)->postJson('/tienda/sobres/normal')->assertOk()->json('cards');
 
+        // Nueva, segunda copia (sin monedas, GAP-095) y tres repetidas por encima del límite.
         $this->assertSame([true, false, false, false, false], array_column($cards, 'isNew'));
-        $this->assertSame([0, 50, 50, 50, 50], array_column($cards, 'coins'));
+        $this->assertSame([0, 0, 50, 50, 50], array_column($cards, 'coins'));
         $this->assertSame(1, $user->cards()->count());
-        $this->assertSame(200, $user->fresh()->coins); // 1000 − 1000 + 4 × 50
-        $this->assertSame(4, CoinTransaction::where('reason', 'duplicate_refund')->count());
+        $this->assertSame(2, (int) $user->cards()->first()->pivot->copies);
+        $this->assertSame(150, $user->fresh()->coins); // 1000 − 1000 + 3 × 50
+        $this->assertSame(3, CoinTransaction::where('reason', 'duplicate_refund')->count());
     }
 
     public function test_ca_p05_f02_a_c04_fallo_a_mitad_no_cobra_ni_entrega(): void
@@ -287,5 +290,16 @@ class OpenPackTest extends TestCase
     public function test_comprar_requiere_sesion(): void
     {
         $this->postJson('/tienda/sobres/normal')->assertUnauthorized();
+    }
+
+    public function test_ca_p05_f02_a_c10_legendaria_solo_admite_una_copia(): void
+    {
+        $this->onlyObtainable('grefg');
+        $user = $this->playerWith(5000);
+
+        $cards = $this->actingAs($user)->postJson('/tienda/sobres/mega')->assertOk()->json('cards');
+
+        $this->assertSame([0, 800, 800, 800, 800], array_column($cards, 'coins'));
+        $this->assertSame(1, (int) $user->cards()->first()->pivot->copies);
     }
 }

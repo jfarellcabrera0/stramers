@@ -22,15 +22,16 @@ Términos canónicos de Stramers:
 | Echar un escenario | `replace stage` | Jugar un escenario cuando ya hay otro: el anterior se descarta. | pisar (en la interfaz), destruir (para esto) |
 | Invocación | `is_token` | Carta que solo aparece por el efecto de otra (IlloJuan, Golem NFT, Roedor, Espectador). No se obtiene en sobres ni va en mazos. | token (en la interfaz), summon |
 | Obtenible | `obtainable` | Indica si la carta puede salir en sobres. | obtenible (como clave de datos), disponible |
-| Colección | `collection` (`card_user`) | Cartas que posee un jugador. Como máximo una copia de cada carta. | inventario, cartas del usuario |
+| Colección | `collection` (`card_user`) | Cartas que posee un jugador. Hasta 2 copias de cada carta, 1 si es legendaria (`stramers.max_copies`). | inventario, cartas del usuario |
+| Copia | `copy` (`copies`) | Cada ejemplar de una carta en una colección o en un mazo. | duplicado (salvo la que da monedas) |
 | Kit inicial | `StarterKit` | Cartas (y, según OQ-003, un mazo) que recibe un jugador al registrarse para poder jugar desde el principio. | pack de bienvenida, starter |
 | Repetida | `duplicate` | Carta de un sobre que el jugador ya posee o que sale dos veces en el mismo sobre; se convierte en monedas. | duplicado (en la interfaz), sobrante |
 | Monedas | `coins` | Moneda de la cuenta del jugador. Sirve para comprar sobres. Nombre pendiente de confirmar en OQ-001. | money, dinero, oro, cripto, ethereum |
 | Movimiento de monedas | `CoinTransaction` | Registro de cada cambio de saldo: motivo, cantidad y saldo resultante. | log de dinero |
 | Tienda | `shop` | Pantalla donde se compran sobres. | market, store (en la interfaz) |
 | Sobre | `Pack` | Producto de la tienda que da 5 cartas. Tipos: Normal, Súper y Mega. | booster, caja, loot box |
-| Sobre sin abrir | `unopened pack` | Sobre regalado que se guarda en el inventario del jugador y se abre cuando quiere, sin coste. Solo se consigue como regalo. | sobre guardado, booster |
-| Mazo | `Deck` | 20 cartas distintas de la colección de un jugador, con nombre. | baraja, deck (en la interfaz) |
+| Sobre sin abrir | `unopened pack` | Sobre regalado que se guarda en el inventario del jugador y se abre cuando quiere, sin coste. Se consigue como regalo o al ganar una partida válida (GAP-095). | sobre guardado, booster |
+| Mazo | `Deck` | 20 cartas de la colección de un jugador, con nombre; una carta puede repetirse hasta su máximo de copias. | baraja, deck (en la interfaz) |
 | Mazo seleccionado | `selected_deck_id` | El único mazo con el que el jugador entra en partida. | mazo activo, mazo principal |
 | Menú principal | `menu` | Nombre en la spec de la pantalla tras iniciar sesión. Desde v0.4, en la interfaz se llama «Inicio» (OQ-031); los ACs antiguos que dicen «menú principal» se refieren a ella. | dashboard, lobby |
 | Partida | `Match` | Combate entre dos canales, de principio a fin. | duelo, batalla (como término técnico), game |
@@ -67,6 +68,7 @@ Términos canónicos de Stramers:
 | Tutorial | `tutorial` | Partida guiada de iniciación con mazos y azar fijos. No cuenta en el historial ni da recompensas, salvo el sobre de la primera vez. | onboarding (en la interfaz), guía |
 | Amigo | `friend` | Jugador con quien hay una amistad aceptada por ambos. | contacto, seguidor |
 | Solicitud de amistad | `FriendRequest` | Petición pendiente de amistad, que se acepta o se rechaza. | invitación |
+| Código de amigo | `friend_code` | Identificador del jugador (`ST-` y 4 caracteres, único) con el que otro le envía una solicitud de amistad sin saber su nick. | friend ID, tag |
 | Mensaje | `Message` | Texto privado entre dos amigos. | chat, DM (en la interfaz), whisper |
 | Notificación | `Notification` | Aviso dentro del juego (solicitud de amistad, mensaje nuevo). | alerta (en código), noti |
 | Misión | `mission` | Objetivo diario o semanal (jugar partidas, ganar, jugar streamers, jugar días distintos) que da monedas y/o un sobre al pulsar RECOGER, una vez por periodo. Las diarias se renuevan a medianoche y la semanal el lunes (Europe/Madrid). | tarea, reto (para esto), quest |

@@ -72,7 +72,7 @@ class PackOpener
     private function draw(User $user, array $pool, CoinReason $refundReason): array
     {
         // Con el saldo ya bloqueado, nadie más abre sobres de este jugador hasta el final.
-        $owned = array_flip($user->cards()->pluck('cards.id')->all());
+        $owned = $user->cards()->pluck('card_user.copies', 'cards.id')->map(fn ($n) => (int) $n)->all();
 
         $result = [];
         for ($i = 0; $i < self::CARDS_PER_PACK; $i++) {
@@ -81,8 +81,12 @@ class PackOpener
             $coins = 0;
 
             if ($isNew) {
-                $user->cards()->attach($card->id);
-                $owned[$card->id] = true;
+                $user->cards()->attach($card->id, ['copies' => 1]);
+                $owned[$card->id] = 1;
+            } elseif ($owned[$card->id] < Card::maxCopies($card->rarity)) {
+                // Segunda copia (GAP-095): entra en la colección y no da monedas.
+                $owned[$card->id]++;
+                $user->cards()->updateExistingPivot($card->id, ['copies' => $owned[$card->id]]);
             } else {
                 $coins = (int) config("stramers.duplicate_coins.{$card->rarity}");
                 $this->wallet->credit($user, $coins, $refundReason, ['card' => $card->slug]);

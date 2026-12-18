@@ -49,7 +49,7 @@ class MatchRewardTest extends TestCase
             $this->assertSame($match->id, $movement->meta['match_id']);
             $this->assertSame($coins, $match->reward_coins);
             $this->assertSame($before + $coins + $achievementCoins, $user->fresh()->coins);
-            $this->finish->assertJsonPath('reward', ['coins' => $coins, 'dailyCapReached' => false]);
+            $this->finish->assertJsonPath('reward', ['coins' => $coins, 'dailyCapReached' => false, 'pack' => 'normal']);
         }
     }
 
@@ -71,7 +71,7 @@ class MatchRewardTest extends TestCase
 
         $retry = $this->act($user, $match, 2, ['type' => 'attack', 'attacker' => 901, 'target' => 'face'])->assertOk();
 
-        $retry->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false]);
+        $retry->assertJsonPath('reward', ['coins' => 100, 'dailyCapReached' => false, 'pack' => 'normal']);
         $this->assertSame($coins, $user->fresh()->coins);
         $this->assertSame(1, $this->rewards($user)->count());
     }
@@ -82,7 +82,7 @@ class MatchRewardTest extends TestCase
         $match = $this->win($user);
 
         $this->actingAs($user)->get("/partidas/{$match->id}")
-            ->assertInertia(fn ($page) => $page->where('reward', ['coins' => 100, 'dailyCapReached' => false]));
+            ->assertInertia(fn ($page) => $page->where('reward', ['coins' => 100, 'dailyCapReached' => false, 'pack' => 'normal']));
     }
 
     public function test_ca_p11_f02_a_c03_derrota_empate_y_abandonada_no_dan_monedas(): void
@@ -97,7 +97,7 @@ class MatchRewardTest extends TestCase
         $lost->state = $state;
         $lost->save();
         $this->act($user, $lost, 1, ['type' => 'endTurn'])->assertOk()->assertJsonPath('over', 'lose')
-            ->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => false]);
+            ->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => false, 'pack' => null]);
 
         // Abandonada: caduca a las 24 h.
         $stale = $this->start($user);
@@ -124,7 +124,7 @@ class MatchRewardTest extends TestCase
         $before = $user->coins;
 
         $this->act($user, $match, 1, ['type' => 'endTurn'])->assertOk()->assertJsonPath('over', 'draw')
-            ->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => false]);
+            ->assertJsonPath('reward', ['coins' => 0, 'dailyCapReached' => false, 'pack' => null]);
 
         $fresh = $match->fresh();
         $this->assertSame([MatchStatus::Finished, 'draw', 0], [$fresh->status, $fresh->result, $fresh->reward_coins]);

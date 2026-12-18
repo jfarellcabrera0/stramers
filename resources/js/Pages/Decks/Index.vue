@@ -33,24 +33,25 @@ const destroy = (deck) => {
 <template>
     <AppShell title="Colección">
         <SubTabs active="decks" />
-        <Panel class="mb-4">
+        <Panel class="mb-4 flex items-center justify-between">
             <h1 class="font-display uppercase text-[12px]">Mis mazos</h1>
+            <Chip data-testid="deck-total">{{ decks.length }} mazos</Chip>
         </Panel>
 
         <p v-if="decks.length === 0" class="mb-4 text-muted">Todavía no tienes ningún mazo.</p>
 
         <ul class="space-y-3" data-testid="decks">
-            <li v-for="deck in decks" :key="deck.id" class="border-[3px] border-line bg-panel p-3 shadow-pixel" :data-deck="deck.id">
+            <li v-for="deck in decks" :key="deck.id" class="border-[3px] bg-panel p-3 shadow-pixel" :class="deck.id === selectedDeck ? 'border-ok' : 'border-line'" :data-deck="deck.id">
                 <div class="flex items-center gap-3">
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center border-[3px] border-line bg-panel-2 font-display text-[14px]" data-testid="deck-icon" aria-hidden="true">
                         {{ deck.name.charAt(0).toUpperCase() }}
                     </span>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate font-display text-[10px]" data-testid="deck-name">{{ deck.name }}</p>
-                        <p v-if="deck.id === selectedDeck" class="mt-1">
-                            <Chip class="!text-ok" data-testid="selected">Mazo seleccionado</Chip>
+                        <p class="flex items-center justify-between gap-2">
+                            <span class="truncate font-display text-[10px]" data-testid="deck-name">{{ deck.name }}</span>
+                            <Chip v-if="deck.id === selectedDeck" class="shrink-0 !text-ok" data-testid="selected">ACTIVO</Chip>
                         </p>
-                        <p class="text-muted" data-testid="deck-count">{{ deck.cards_count }} cartas</p>
+                        <p class="text-muted" data-testid="deck-count">{{ deck.cards_count }}/{{ DECK_SIZE }} cartas</p>
                         <div
                             class="mt-1 h-2 border-[2px] border-line bg-panel-2"
                             role="progressbar"
@@ -60,7 +61,7 @@ const destroy = (deck) => {
                             :aria-valuemax="DECK_SIZE"
                             data-testid="deck-progress"
                         >
-                            <div class="h-full bg-ok" :style="{ width: `${Math.min(100, (deck.cards_count / DECK_SIZE) * 100)}%` }" data-testid="deck-progress-bar"></div>
+                            <div class="h-full bg-action" :style="{ width: `${Math.min(100, (deck.cards_count / DECK_SIZE) * 100)}%` }" data-testid="deck-progress-bar"></div>
                         </div>
                     </div>
                 </div>
@@ -90,14 +91,10 @@ const destroy = (deck) => {
 
         <Link
             :href="route('decks.create')"
-            class="mt-3 flex min-h-[44px] items-center justify-center border-[3px] border-dashed border-line p-3 font-display text-[10px] text-muted"
+            class="mt-3 flex min-h-[72px] items-center justify-center border-[3px] border-dashed border-line p-3 font-display text-[10px] text-muted"
             data-testid="new-deck"
         >
             + NUEVO MAZO
         </Link>
-
-        <div class="mt-4">
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
-        </div>
     </AppShell>
 </template>

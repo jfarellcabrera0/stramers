@@ -90,7 +90,9 @@ class MatchService
     /** @return array<int, string> */
     public function slugsOf(Deck $deck): array
     {
-        return $deck->cards()->orderBy('cards.id')->pluck('slug')->values()->all();
+        return $deck->cards()->orderBy('cards.id')->get()
+            ->flatMap(fn ($card) => array_fill(0, (int) $card->pivot->copies, $card->slug))
+            ->values()->all();
     }
 
     /**
@@ -223,7 +225,7 @@ class MatchService
                     $response['achievements'] = $this->matchAchievements->evaluate(User::findOrFail($match->user_id), GameMatch::findOrFail($match->id));
                     $response['xp'] = $reward['xp'];
                     $response['levelUp'] = $reward['levelUp'];
-                    $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached']];
+                    $response['reward'] = ['coins' => $reward['coins'], 'dailyCapReached' => $reward['dailyCapReached'], 'pack' => $reward['pack']];
                     // Pantalla de resultado (CAP23, GAP-095): cifras de la partida y barra de nivel con la XP ya sumada.
                     $stats = $values['stats'] === null ? [] : (json_decode($values['stats'], true) ?? []);
                     $response['summary'] = [

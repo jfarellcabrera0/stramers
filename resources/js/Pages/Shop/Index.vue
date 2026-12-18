@@ -110,9 +110,5 @@ const closeReveal = () => {
                 </div>
             </Panel>
         </div>
-
-        <div class="mt-4">
-            <PixelButton :href="route('menu')">Volver al menú</PixelButton>
-        </div>
     </AppShell>
 </template>
