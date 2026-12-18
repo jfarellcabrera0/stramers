@@ -45,7 +45,7 @@ defineEmits(['open']);
                     </span>
                 </div>
                 <p v-if="featured" class="mt-3 bg-ink/70 px-2 text-center text-[18px] text-text lg:hidden">Toca el sobre para abrirlo</p>
-                <p v-else class="mt-3 bg-ink/70 px-2 text-center text-[18px] text-muted" data-testid="featured-none">No tienes sobres sin abrir.</p>
+                <p v-else class="relative mt-3 border-2 border-line bg-ink px-2 text-center text-[18px] text-text" data-testid="featured-none">No tienes sobres sin abrir.</p>
             </div>
 
             <div class="border-[3px] border-neon bg-panel/90 p-4 shadow-pixel" data-testid="featured-card">
