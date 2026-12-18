@@ -7,6 +7,7 @@ use App\Http\Requests\InviteFriendRequest;
 use App\Http\Requests\StoreMessageRequest;
 use App\Models\User;
 use App\Services\ChatAttachments;
+use App\Services\Friends;
 use App\Services\Invitations;
 use App\Services\Messages;
 use Illuminate\Http\RedirectResponse;
@@ -18,11 +19,12 @@ use Inertia\Response;
 class MessageController extends Controller
 {
     /** Conversación con un amigo (403 si no lo es, 404 si el nick no existe). */
-    public function show(Request $request, string $nick, Messages $messages): Response
+    public function show(Request $request, string $nick, Messages $messages, Friends $friends): Response
     {
         $friend = $this->friend($nick);
 
         return Inertia::render('Messages/Conversation', [
+            'friends' => $friends->friendsOf($request->user()),
             'friend' => ['nick' => $friend->nick],
             'messages' => $messages->conversation($request->user(), $friend),
             'myCards' => $request->user()->cards()->catalog()->get()->map->toCatalogArray()->values(),
