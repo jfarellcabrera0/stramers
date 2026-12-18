@@ -74,3 +74,11 @@ describe('AppShell', () => {
         expect(play.attributes('href')).toBe('/match.store');
     });
 });
+
+describe('AppShell sin barra superior (v0.6/49)', () => {
+    it('CAP23_Inicio: con topbar=false no hay barra superior y el contenido sube', () => {
+        const w = mount(AppShell, { props: { title: 'Inicio', topbar: false }, slots: { default: '<p>x</p>' }, global: { mocks: { route: (n) => `/${n}` }, stubs: { InvitationNotice: true, Bell: true } } });
+        expect(w.find('[data-testid=top-title]').exists()).toBe(false);
+        expect(w.get('[data-testid=content-area]').classes().join(' ')).not.toContain('pt-[calc(72px');
+    });
+});

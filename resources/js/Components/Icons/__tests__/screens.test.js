@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 import Shop from '@/Pages/Shop/Index.vue';
-import PlayerSummary from '../../Home/PlayerSummary.vue';
+import PlayerChip from '../../Home/PlayerChip.vue';
 import EndOverlay from '../../Match/EndOverlay.vue';
 import StreamChat from '../../Match/StreamChat.vue';
 
@@ -26,7 +26,7 @@ describe('iconos exigidos en cada pantalla', () => {
     });
 
     it('CAP21_F02_AC04 el resumen de Inicio muestra el icono de monedas', () => {
-        const wrapper = mount(PlayerSummary, { props: { nick: 'ana', coins: 120 } });
+        const wrapper = mount(PlayerChip, { props: { nick: 'ana', coins: 120 }, global: { stubs: { Bell: true } } });
 
         expect(icons(wrapper.get('[data-testid=coins]'))).toEqual(['coins']);
     });
