@@ -6,6 +6,12 @@ import { playRarity } from './rarityFx.js';
 // «Reducir movimiento» (v0.6/09) parte de prefers-reduced-motion, pero la persona puede cambiarlo.
 import { attackScale, reducedMotion } from '@/composables/useComfort.js';
 
+/** Curva suave de los deslizamientos y entradas (v0.6/60). Los gestos de estilo pixel piden `steps()` explícito. */
+export const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';
+/** Duración mínima de cada evento de una respuesta antes de pasar al siguiente (v0.6/60). */
+export const EVENT_MIN_MS = 350;
+export const FLIP_MS = 280;
+
 export const keyEl = (root, key) => root.querySelector(`[data-key="${key}"]`);
 
 /** Posición de cada elemento con data-key (y el centro de la mesa) para animar donde estaban. */
@@ -53,7 +59,7 @@ function spawnFloat(layer, rect, text, kind, i) {
             { opacity: 1, transform: `translate(-50%,${up}%) scale(1)`, offset: 0.6 },
             { opacity: 0, transform: `translate(-50%,${rm ? -50 : -150}%) scale(1)` });
     }
-    const animation = el.animate(frames, { duration: big ? 1100 : 1000, delay: big ? 0 : i * 120, easing: 'steps(8)', fill: 'both' });
+    const animation = el.animate(frames, { duration: big ? 1100 : 1000, delay: big ? 0 : i * 120, easing: EASE_OUT, fill: 'both' });
     animation.onfinish = () => el.remove();
 }
 
@@ -86,10 +92,103 @@ function stageSwap(root, layer, oldRect) {
         ghost.className = 'stage-tile stage-ghost';
         ghost.style.cssText = `position:absolute;left:${oldRect.left}px;top:${oldRect.top}px;width:${oldRect.width}px;height:${oldRect.height}px`;
         layer.appendChild(ghost);
-        const out = ghost.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: 280, easing: 'steps(4)', fill: 'both' });
+        const out = ghost.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: 280, easing: EASE_OUT, fill: 'both' });
         out.onfinish = () => ghost.remove();
     }
-    tile?.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 280, delay: 140, easing: 'steps(4)', fill: 'backwards' });
+    tile?.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 280, delay: 140, easing: EASE_OUT, fill: 'backwards' });
+}
+
+const isCardKey = (key) => /^(h)?\d+$/.test(key);
+
+/**
+ * Movimientos continuos (FLIP, v0.6/60): las cartas que han cambiado de sitio desde `oldRects` se deslizan desde su posición anterior;
+ * las que entran sin sitio anterior aparecen con un fundido y una escala corta (desde `origin`, si se sabe de dónde vienen).
+ * No bloquea. Con «Reducir movimiento» no hace nada.
+ */
+export function flipCards(root, oldRects, { origin = null, entered = [] } = {}) {
+    if (reducedMotion()) return;
+    const enteredKeys = new Set(entered.map(String));
+    root.querySelectorAll('[data-key]').forEach((el) => {
+        const key = el.dataset.key;
+        if (!isCardKey(key)) return;
+        const now = el.getBoundingClientRect();
+        const old = oldRects[key] ?? (enteredKeys.has(key) ? origin : null);
+        if (old) {
+            const dx = old.left - now.left;
+            const dy = old.top - now.top;
+            if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+            el.animate?.([{ transform: `translate(${dx}px,${dy}px) scale(${old.width && now.width ? old.width / now.width : 1})` }, { transform: 'none' }], { duration: FLIP_MS, easing: EASE_OUT });
+        } else if (Object.keys(oldRects).length) {
+            el.animate?.([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: FLIP_MS, easing: EASE_OUT });
+        }
+    });
+}
+
+/** Las cartas que salen (sin muerte) se desvanecen y encogen un poco en su sitio anterior. */
+export function fadeOut(layer, rect) {
+    if (reducedMotion() || !rect) return;
+    const ghost = document.createElement('div');
+    ghost.className = 'card ghost-out';
+    ghost.style.cssText = `position:absolute;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;pointer-events:none`;
+    layer.appendChild(ghost);
+    const a = ghost.animate?.([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.85)' }], { duration: FLIP_MS, easing: EASE_OUT, fill: 'both' });
+    if (a) a.onfinish = () => ghost.remove();
+    else ghost.remove();
+}
+
+/**
+ * Respuesta inmediata (v0.6/60): un fantasma de la carta de la mano vuela a la mesa en cuanto se suelta, antes de la respuesta.
+ * `back()` lo devuelve a la mano (animación al revés) si el servidor la rechaza; `done()` lo retira cuando llega el estado real.
+ */
+export function flyToBoard(root, layer, handRect) {
+    if (reducedMotion() || !root || !layer || !handRect) return { target: null, back() {}, done() {} };
+    const board = root.querySelector('[data-drop="board"]')?.getBoundingClientRect();
+    if (!board) return { target: null, back() {}, done() {} };
+    const w = handRect.width;
+    const h = handRect.height;
+    const target = { left: board.left + board.width / 2 - w / 2, top: board.top + board.height / 2 - h / 2, width: w, height: h };
+    const ghost = document.createElement('div');
+    ghost.className = 'card fly-ghost';
+    ghost.style.cssText = `position:absolute;left:${target.left}px;top:${target.top}px;width:${w}px;height:${h}px;pointer-events:none`;
+    layer.appendChild(ghost);
+    const dx = handRect.left - target.left;
+    const dy = handRect.top - target.top;
+    const there = { transform: 'none' };
+    const here = { transform: `translate(${dx}px,${dy}px)` };
+    ghost.animate?.([here, there], { duration: FLIP_MS, easing: EASE_OUT, fill: 'both' });
+
+    return {
+        target,
+        back() {
+            const a = ghost.animate?.([there, here], { duration: FLIP_MS, easing: EASE_OUT, fill: 'both' });
+            if (a) a.onfinish = () => ghost.remove();
+            else ghost.remove();
+        },
+        done() { ghost.remove(); },
+    };
+}
+
+/**
+ * Presenta los efectos evento a evento: cada uno termina (mínimo `minMs`) antes de que empiece el siguiente. Un `skip()` los
+ * dibuja de golpe. Los eventos sin efecto visible no esperan.
+ */
+export async function playEventsInOrder(root, layer, events, cards, me, oldRects, { visualsFor, minMs = EVENT_MIN_MS }) {
+    const anim = useAnimations();
+    const epoch = anim.epoch;
+    // Un `enter` va con el `play` que lo provoca: el efecto de rareza los necesita juntos.
+    const groups = [];
+    for (const event of events) {
+        if (event.type === 'enter' && groups.length) groups[groups.length - 1].push(event);
+        else groups.push([event]);
+    }
+    for (const group of groups) {
+        const v = visualsFor(group, cards, me);
+        if (!(v.floats.length || v.dying.length || v.played.length || v.stageSwap || v.shake)) continue;
+        playVisuals(root, layer, v, oldRects);
+        // Tras un clic (`skip`) el resto se dibuja sin esperas.
+        if (anim.reducedMotion || anim.epoch !== epoch) continue;
+        await anim.play('pop', null, { duration: minMs });
+    }
 }
 
 /** Dibuja los efectos de una acción. `oldRects` son las posiciones antes de aplicarla. */
@@ -161,14 +260,14 @@ export async function lunge(root, attackerKey, targetKey) {
         arrow.remove();
         if (anim.epoch !== epoch) return;
         const table = root.querySelector('.table');
-        if (table) anim.play('shake', table, { duration: ATTACK_HITSTOP_MS * k, px: 4, parallel: true });
-        anim.play('hitstop', b, { parallel: true });
-        await anim.play('hitstop', a, { duration: ATTACK_HITSTOP_MS * k, frames: [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy}px)` }] });
+        if (table) anim.play('shake', table, { duration: ATTACK_HITSTOP_MS * k, px: 4, parallel: true, easing: 'steps(4)' });
+        anim.play('hitstop', b, { parallel: true, easing: 'steps(4)' });
+        await anim.play('hitstop', a, { duration: ATTACK_HITSTOP_MS * k, easing: 'steps(4)', frames: [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy}px)` }] });
     } finally {
         arrow.remove();
         if (anim.epoch !== epoch) a.style.zIndex = '';
     }
     if (anim.epoch !== epoch) return;
-    anim.play('slide', a, { duration: ATTACK_RECOIL_MS * k, parallel: true, easing: 'steps(6)', frames: [{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }] })
+    anim.play('slide', a, { duration: ATTACK_RECOIL_MS * k, parallel: true, easing: EASE_OUT, frames: [{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }] })
         .then(() => (a.style.zIndex = ''));
 }

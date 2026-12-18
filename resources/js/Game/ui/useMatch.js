@@ -7,7 +7,7 @@ import { logLines, makeNameOf, turnHint } from './describe.js';
 import { allEvents, hasSteps, playSteps } from './aiSteps.js';
 import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
 import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
-import { captureRects, lunge, playVisuals } from './effects.js';
+import { captureRects, flipCards, flyToBoard, lunge, playEventsInOrder } from './effects.js';
 import { sound } from './sound.js';
 import { music } from '@/audio';
 import { vibrate } from '@/composables/useComfort.js';
@@ -82,7 +82,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         later(() => set.clear(), 600);
     };
 
-    function present(before, after, events, oldRects) {
+    function present(before, after, events, oldRects, origin = null) {
         const nameOf = makeNameOf(before, after, events, after.cards);
         logLines(events, nameOf, after.cards, me).forEach((text) => pushChat({ sys: true, text }));
         reactionsFor(events, nameOf, after.cards, me).forEach(react);
@@ -98,7 +98,9 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
         nextTick().then(() => {
             if (!root.value || !layer.value) return;
-            playVisuals(root.value, layer.value, visuals, oldRects);
+            // Las cartas se deslizan desde donde estaban (FLIP) y los efectos de cada evento se presentan uno tras otro (v0.6/60).
+            flipCards(root.value, oldRects, { origin, entered: visuals.entered });
+            playEventsInOrder(root.value, layer.value, events, after.cards, me, oldRects, { visualsFor }).catch(() => {});
             [...new Set([...visuals.sounds.filter((n) => n !== 'win' && n !== 'lose').slice(0, 3), ...visuals.sounds.filter((n) => n === 'win' || n === 'lose')])].forEach((name, i) => later(() => sound.play(name), i * 70));
             if (visuals.sounds.includes('win')) vibrate([40, 60, 40, 60, 120]);
             else if (visuals.sounds.includes('lose')) vibrate(250);
@@ -110,8 +112,8 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
      * Aplica una respuesta del servidor: nuevo estado visible y animación de sus eventos. Con `steps` (CAP11-F01-AC15) los
      * eventos de la acción del jugador se presentan primero y después cada acción de la IA con su estado visible, a su ritmo.
      */
-    async function apply(response, oldRects) {
-        const before = s();
+    async function apply(response, oldRects, { prior = null, origin = null } = {}) {
+        const before = prior ?? s();
         legal.value = response.legalActions;
         seq = response.seq;
         if (response.view.over) turnTime.set(null);
@@ -128,12 +130,12 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         if (response.view.over) ui.peek = null;
         if (!hasSteps(response)) {
             state.value = withCards(response.view);
-            present(before, s(), allEvents(response), oldRects);
+            present(before, s(), allEvents(response), oldRects, origin);
 
             return;
         }
         try {
-            present(before, before, response.events, oldRects);
+            present(before, before, response.events, oldRects, origin);
             await playSteps(response.steps, {
                 me,
                 alive: () => !unmounted,
@@ -167,22 +169,53 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     async function dispatch(action) {
         if (ui.busy) return;
         const oldRects = root.value ? captureRects(root.value) : {};
+        const prior = s();
+        const optimistic = action.type === 'play' ? playNow(action, oldRects) : null;
         ui.busy = true;
         try {
             const response = await sendOnce(action);
             // Si una resincronización ya llevó la pantalla más allá (llegó antes que esta respuesta), el estado no retrocede.
-            if (response.seq > seq) await apply(response, oldRects);
+            if (response.seq > seq) {
+                optimistic?.fly.done();
+                await apply(response, oldRects, { prior, origin: optimistic?.origin ?? null });
+            } else if (optimistic) giveBack(optimistic);
         } catch (error) {
             const data = error?.response?.data;
             // 409: la partida ya iba por otro punto (otra pestaña o un reintento): se retoma desde el estado del servidor.
-            if (error?.response?.status === 409 && data?.view) await apply({ ...data, events: [], steps: [] }, {});
-            else {
+            if (error?.response?.status === 409 && data?.view) {
+                optimistic?.fly.done();
+                await apply({ ...data, events: [], steps: [] }, {});
+            } else {
+                if (optimistic) giveBack(optimistic);
                 ui.sel = null;
                 pushChat({ sys: true, text: 'No se ha podido aplicar, inténtalo de nuevo.' });
             }
         } finally {
             ui.busy = false;
         }
+    }
+
+    /**
+     * Respuesta inmediata (v0.6/60): la carta sale de la mano y vuela a la mesa en cuanto se suelta, antes de la respuesta.
+     * Solo es presentación: el estado de verdad sigue siendo el del servidor y `giveBack` lo devuelve si la rechaza.
+     */
+    function playNow(action, oldRects) {
+        const before = s();
+        const entry = before.channels[me].hand[action.handIndex];
+        if (!entry) return null;
+        const fly = flyToBoard(root.value, layer.value, oldRects[`h${entry.cid}`]);
+        state.value = { ...before, channels: before.channels.map((ch, i) => (i === me ? { ...ch, hand: ch.hand.filter((_, k) => k !== action.handIndex), handCount: ch.handCount - 1 } : ch)) };
+        ui.sel = null;
+
+        return { before, fly, origin: fly.target ?? oldRects[`h${entry.cid}`] ?? null };
+    }
+
+    /** El servidor la ha rechazado: la carta vuelve a la mano con la animación al revés y el estado es el de antes. */
+    function giveBack({ before, fly }) {
+        const rects = root.value ? captureRects(root.value) : {};
+        state.value = before;
+        fly.back();
+        nextTick().then(() => root.value && flipCards(root.value, rects));
     }
 
     /** La acción del rival llegada por websocket: sus pasos se reproducen como el turno de la IA y se bloquea la mesa mientras (CAP18-F02-AC02). */

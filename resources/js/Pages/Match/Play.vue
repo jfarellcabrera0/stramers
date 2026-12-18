@@ -235,7 +235,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                                 v-for="(entry, i) in mine.hand" :key="entry.cid" :card="st.cards[entry.id]" :art="arts[entry.id]"
                                 :class="[m.canPlayCard(i) ? 'playable' : 'unplayable', { selected: m.ui.sel?.type === 'hand' && m.ui.sel.idx === i, dragging: m.ui.drag?.idx === i }]"
                                 :style="dragStyle(i)"
-                                :data-hand="i" tabindex="0" role="button" :aria-label="`${st.cards[entry.id].name}, coste ${st.cards[entry.id].cost}`"
+                                :data-hand="i" :data-key="`h${entry.cid}`" tabindex="0" role="button" :aria-label="`${st.cards[entry.id].name}, coste ${st.cards[entry.id].cost}`"
                             />
                             <span v-if="!mine.hand.length" class="sub">Sin cartas en la mano</span>
                         </div>
