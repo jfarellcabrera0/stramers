@@ -60,6 +60,8 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/58](58-restos-estilo-antiguo.md) | Quedan fuera los rojos y estilos de la versión anterior en Mensajes, Mazos, ficha de carta y avisos | S | PLT | — |
 | [v0.6/59](59-colores-con-transparencia.md) | Las clases de color con transparencia (bg-panel/90 y similares) pintan su fondo | S | PLT | — |
 | [v0.6/60](60-partida-suave.md) | La partida se mueve con suavidad: respuesta inmediata, cartas que se deslizan y números que cuentan | M | CMB, PLT | — |
+| [v0.6/61](61-ia-mas-lenta.md) | La IA juega más despacio: pausas más largas, ataque anunciado y aviso de que está pensando | S | CMB, PLT | — |
+| [v0.6/62](62-mesa-pc-a-pantalla.md) | La mesa de PC cabe en pantalla, la vista previa de carta flota encima y FIN DE TURNO va a la derecha | M | CMB, PLT | — |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
