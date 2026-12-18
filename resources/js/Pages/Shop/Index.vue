@@ -10,6 +10,7 @@ import FeaturedCosmetic from '@/Components/Shop/FeaturedCosmetic.vue';
 import PackSleeve from '@/Components/Shop/PackSleeve.vue';
 import CosmeticGrid from '@/Components/Shop/CosmeticGrid.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
+import { EXPANSIONS } from '@/data/expansions/index.js';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
 import { sound } from '@/Game/ui/sound.js';
 
@@ -30,7 +31,12 @@ const TABS = [
 ];
 const tab = ref('featured');
 // El destacado es el reverso más reciente del catálogo (el último de los reversos).
-const featured = computed(() => props.cosmetics.filter((i) => i.kind === 'card_back').at(-1) ?? null);
+// El destacado es el reverso de la expansión más reciente (la marcada como nueva); si no hay, el último reverso a la venta.
+const featured = computed(() => {
+    const backs = props.cosmetics.filter((i) => i.kind === 'card_back');
+    const fresh = EXPANSIONS.find((e) => e.nueva);
+    return (fresh && backs.find((i) => i.slug.includes(fresh.id))) ?? backs.filter((i) => i.price).at(-1) ?? backs.at(-1) ?? null;
+});
 
 // Resultado de la última compra: se revela carta a carta (v0.1/12).
 const opening = ref(false);
@@ -83,8 +89,10 @@ const page = usePage();
             <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coins" :size="16" />{{ coins }}</Chip>
         </header>
 
-        <div class="mb-4 flex gap-1 overflow-x-auto" role="tablist">
-            <PixelButton v-for="t in TABS" :key="t.key" :primary="tab === t.key" role="tab" :aria-selected="tab === t.key" :data-testid="`tab-${t.key}`" class="shrink-0" @click="tab = t.key">{{ t.label }}</PixelButton>
+        <div class="mb-4 flex flex-wrap gap-1" role="tablist" data-testid="tabs">
+            <div v-for="t in TABS" :key="t.key" class="shrink-0">
+                <PixelButton :primary="tab === t.key" role="tab" :aria-selected="tab === t.key" :data-testid="`tab-${t.key}`" @click="tab = t.key">{{ t.label }}</PixelButton>
+            </div>
         </div>
 
         <Panel v-if="page.props.errors?.cosmetic" class="mb-4" data-testid="cosmetic-error">

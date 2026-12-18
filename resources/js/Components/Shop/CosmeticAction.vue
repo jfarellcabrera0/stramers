@@ -18,6 +18,6 @@ const act = (action) => router.post(route(`shop.cosmetics.${action}`, props.item
         <PixelButton v-else-if="item.state === 'owned'" data-testid="equip" @click="act('equip')">Equipar</PixelButton>
         <PixelButton v-else-if="item.state === 'locked'" disabled data-testid="state">Nivel {{ item.unlockLevel }}</PixelButton>
         <PixelButton v-else-if="item.state === 'too_expensive'" disabled data-testid="state"><PixelIcon name="coins" :size="16" />{{ item.price }}</PixelButton>
-        <PixelButton v-else primary data-testid="buy" @click="act('buy')">Comprar <PixelIcon name="coins" :size="16" />{{ item.price }}</PixelButton>
+        <PixelButton v-else primary data-testid="buy" @click="act('buy')"><span class="flex items-center gap-2">Comprar <PixelIcon name="coins" :size="16" />{{ item.price }}</span></PixelButton>
     </div>
 </template>
