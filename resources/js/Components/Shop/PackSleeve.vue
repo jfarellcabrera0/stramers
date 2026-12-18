@@ -105,6 +105,10 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 .patron-cielo .body::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0, rgb(255 255 255 / 0.25), transparent 60%); }
 .patron-calor .body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgb(255 120 0 / 0.2) 0 6px, transparent 6px 14px); }
 .patron-glitch .body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(255 0 120 / 0.2) 0 4px, rgb(0 255 255 / 0.2) 4px 8px, transparent 8px 20px); }
+.patron-cielo .body::after { content: ''; position: absolute; top: 18%; left: -20%; width: 40px; height: 2px; background: #fff; box-shadow: 0 0 6px #fff; rotate: 25deg; animation: meteor 3s linear infinite; }
+.patron-calor .body::after { content: ''; position: absolute; inset: auto 0 0; height: 24px; background: repeating-linear-gradient(90deg, var(--explosion) 0 10px, transparent 10px 18px); clip-path: polygon(0 100%, 8% 20%, 16% 100%, 30% 40%, 42% 100%, 58% 10%, 70% 100%, 84% 35%, 100% 100%); opacity: 0.6; }
+.patron-glitch .body { animation: shine 3s linear infinite, shake 3s steps(2, end) infinite; }
+.patron-glitch .name { text-shadow: 2px 0 #ff2d95, -2px 0 #00e5ff; }
 .particle { position: absolute; bottom: 0; width: 4px; height: 4px; background: var(--acento); opacity: 0.8; animation: rise 3.6s linear infinite; }
 .part-brasas .particle { background: var(--explosion); }
 .part-barras .particle { width: 3px; height: 12px; }
@@ -123,7 +127,7 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 .name { position: relative; margin-top: 16px; font-family: var(--font-display, inherit); font-size: 18px; }
 .num { position: relative; margin-top: 4px; font-size: 18px; opacity: 0.8; }
 .foot { position: absolute; left: 0; right: 0; bottom: 14px; font-size: 18px; color: var(--rar); }
-.new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 18px; background: var(--neon); color: var(--ink); }
+.new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 18px; background: #ff2dd4; color: var(--ink); }
 .soon { position: relative; margin-top: 8px; font-size: 18px; }
 .foot.free { color: inherit; }
 /* Hueco anunciado: gris, sin brillo, flotación ni partículas, y no reacciona al contacto. */
@@ -133,8 +137,10 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({ left: `${8
 @keyframes float { 50% { translate: 0 -6px; } }
 @keyframes breathe { 50% { filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.35)); } }
 @keyframes shine { 0%, 80% { filter: brightness(1); } 90% { filter: brightness(1.3); } 100% { filter: brightness(1); } }
+@keyframes meteor { 0%, 70% { transform: translateX(0); opacity: 0; } 75% { opacity: 1; } 100% { transform: translateX(340px) translateY(120px); opacity: 0; } }
+@keyframes shake { 0%, 90%, 100% { transform: none; } 93% { transform: translateX(-3px); } 96% { transform: translateX(3px); } }
 @keyframes rise { to { transform: translateY(-340px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-    .pack-sleeve, .body, .particle { animation: none; transition: none; }
+    .pack-sleeve, .body, .particle, .body::after, .patron-glitch .body { animation: none; transition: none; }
 }
 </style>

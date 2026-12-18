@@ -1,4 +1,7 @@
 import directo from './directo.js';
+import maraton from './maraton.js';
+import subs from './subs.js';
+import glitch from './glitch.js';
 
 export const PATTERNS = ['scan', 'cielo', 'calor', 'glitch'];
 export const PARTICLES = ['estrellas', 'brasas', 'barras'];
@@ -55,6 +58,9 @@ export function validateExpansion(e) {
 /** Una expansión anunciada pero aún no disponible (GAP-094). */
 export const isUpcoming = (e) => e?.estado === ESTADO_PROXIMAMENTE;
 
-export const EXPANSIONS = [directo];
+export const EXPANSIONS = [directo, maraton, subs, glitch];
+
+/** Expansión de un sobre: la que nombra por id o, sin datos, la base (v0.6/52). */
+export const expansionOf = (id) => EXPANSIONS.find((e) => e.id === id) ?? directo;
 export const BASE_EXPANSION = directo;
 export const UPCOMING_EXPANSIONS = EXPANSIONS.filter(isUpcoming);
