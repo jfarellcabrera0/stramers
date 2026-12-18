@@ -14,13 +14,14 @@ const slot = { setup: (_, { slots }) => () => h('div', slots.default?.()) };
 
 // Quitar el icono de cualquiera de estas pantallas pone rojo su test.
 describe('iconos exigidos en cada pantalla', () => {
-    it('CAP21_F02_AC04 la tienda muestra el icono de monedas en el saldo y en el precio de cada sobre', () => {
+    it('CAP21_F02_AC04 la tienda muestra el icono de monedas en el saldo y en el precio de cada sobre', async () => {
         const wrapper = mount(Shop, {
             props: { coins: 50, packs: [{ type: 'basic', name: 'Básico', price: 100, missing: 50, rarities: ['comun'] }] },
             global: { stubs: { AppShell: slot }, mocks: { route: (name) => `/${name}` } },
         });
 
         expect(icons(wrapper.get('[data-testid=coins]'))).toEqual(['coins']);
+        await wrapper.get('[data-testid=tab-packs]').trigger('click');
         expect(icons(wrapper.get('[data-testid=price]'))).toEqual(['coins']);
     });
 
