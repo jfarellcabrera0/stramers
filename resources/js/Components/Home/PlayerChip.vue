@@ -34,8 +34,8 @@ const cells = computed(() =>
                 <p class="truncate font-display text-[10px]" data-testid="player-name">{{ nick }}</p>
                 <div class="mt-1 flex items-center gap-2">
                     <Chip data-testid="level-chip">Nv. {{ progress.level }}</Chip>
-                    <span class="flex gap-[2px]" role="progressbar" aria-label="Experiencia" aria-valuemin="0" :aria-valuenow="progress.into" :aria-valuemax="progress.needed" data-testid="xp-bar">
-                        <span v-for="i in 10" :key="i" :data-filled="i <= filled" :class="['h-2 w-2 border border-line', i <= filled ? 'bg-coin' : 'bg-panel-2']" />
+                    <span class="flex min-w-0 flex-1 gap-[2px]" role="progressbar" aria-label="Experiencia" aria-valuemin="0" :aria-valuenow="progress.into" :aria-valuemax="progress.needed" data-testid="xp-bar">
+                        <span v-for="i in 10" :key="i" :data-filled="i <= filled" :class="['h-2 w-2 min-w-[3px] shrink border border-line', i <= filled ? 'bg-coin' : 'bg-panel-2']" />
                     </span>
                 </div>
                 <p class="mt-1 truncate text-muted" data-testid="xp-text">{{ progress.max ? 'Nivel máximo' : `${progress.into} / ${progress.needed} XP` }}</p>
