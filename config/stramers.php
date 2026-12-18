@@ -11,6 +11,20 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Código de amigo
+    |--------------------------------------------------------------------------
+    |
+    | Prefijo y caracteres del código de amigo (GAP-095). Cifras provisionales del diseño.
+    |
+    */
+
+    'friend_code' => [
+        'prefix' => 'ST-',
+        'length' => 4,
+    ],
+
     'starting_coins' => (int) env('STRAMERS_STARTING_COINS', 2000),
 
     /*
@@ -42,6 +56,18 @@ return [
     */
 
     /*
+    | Copias máximas de una carta, en la colección y en un mazo, según su rareza (GAP-095, cifras provisionales):
+    | 2 de cada carta y 1 si es legendaria. Una repetida por encima del límite da monedas (`duplicate_coins`).
+    */
+
+    'max_copies' => [
+        'comun' => 2,
+        'rara' => 2,
+        'epica' => 2,
+        'legendaria' => 1,
+    ],
+
+    /*
     | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC08, OQ-021). Regla (CAP05-F02-AC09): 5 repetidas
     | de la rareza más valiosa de un sobre deben valer menos que su precio; si cambias un valor o un precio,
     | PackEconomyTest comprueba que ningún sobre da beneficio.
@@ -64,6 +90,8 @@ return [
         'coins' => ['easy' => 50, 'normal' => 100, 'hard' => 200],
         'daily_cap' => 5,
         'timezone' => 'Europe/Madrid',
+        // Sobre sin abrir por cada victoria válida (GAP-095, cifras provisionales). Sin tope diario. `count` 0 = ninguno.
+        'won_pack' => ['type' => 'normal', 'count' => 1],
     ],
 
     /*

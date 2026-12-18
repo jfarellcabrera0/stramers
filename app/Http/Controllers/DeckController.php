@@ -18,12 +18,12 @@ class DeckController extends Controller
 {
     public function index(Request $request): Response
     {
-        $decks = $request->user()->decks()->withCount('cards')
+        $decks = $request->user()->decks()->withSum('cards as cards_count', 'card_deck.copies')
             ->orderBy('id')->get()
             ->map(fn ($deck) => [
                 'id' => $deck->id,
                 'name' => $deck->name,
-                'cards_count' => $deck->cards_count,
+                'cards_count' => (int) $deck->cards_count,
             ]);
 
         return Inertia::render('Decks/Index', [
@@ -46,7 +46,8 @@ class DeckController extends Controller
             'deck' => [
                 'id' => $deck->id,
                 'name' => $deck->name,
-                'cards' => $deck->cards()->pluck('cards.id')->all(),
+                'cards' => $deck->cards()->orderBy('cards.id')->get()
+                    ->flatMap(fn (Card $card) => array_fill(0, (int) $card->pivot->copies, $card->id))->all(),
             ],
         ]);
     }
@@ -89,6 +90,6 @@ class DeckController extends Controller
     private function collection(Request $request)
     {
         return $request->user()->cards()->catalog()->get()
-            ->map(fn (Card $card) => ['id' => $card->id, ...$card->toCatalogArray()]);
+            ->map(fn (Card $card) => ['id' => $card->id, ...$card->toCatalogArray(), 'copies' => (int) $card->pivot->copies, 'max_copies' => Card::maxCopies($card->rarity)]);
     }
 }

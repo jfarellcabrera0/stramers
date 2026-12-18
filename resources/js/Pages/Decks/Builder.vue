@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
-import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 import Card from '@/Components/Card/Card.vue';
 import CardSheet from '@/Components/Card/CardSheet.vue';
@@ -22,24 +21,31 @@ const DECK_SIZE = 20;
 const editing = props.deck !== null;
 const form = useForm({ name: props.deck?.name ?? '', cards: [...(props.deck?.cards ?? [])] });
 const opened = ref(null);
-// En el móvil el mazo empieza plegado para dejar sitio a la colección; el contador X/20 sigue visible.
-const deckOpen = ref(!window.matchMedia('(max-width: 600px)').matches);
+// En el móvil la colección se abre con AÑADIR CARTAS; en escritorio está siempre a la vista.
+const adding = ref(false);
 
-const selected = computed(() => props.cards.filter((card) => form.cards.includes(card.id)));
+// Copias de una carta en el mazo y máximo que admite: lo que tiene, con tope por rareza (GAP-095).
+const count = (card) => form.cards.filter((id) => id === card.id).length;
+const limit = (card) => Math.min(card.copies ?? 1, card.max_copies ?? 1);
+const selected = computed(() => props.cards.filter((card) => form.cards.includes(card.id)).flatMap((card) => Array(count(card)).fill(card)));
 const costFilter = ref(null);
 const shown = computed(() => (costFilter.value === null ? selected.value : selected.value.filter((c) => bucket(c.cost) === costFilter.value)));
 const complete = computed(() => form.cards.length === DECK_SIZE);
 
-const toggle = (card) => {
-    const i = form.cards.indexOf(card.id);
-    if (i >= 0) form.cards.splice(i, 1);
-    else if (form.cards.length < DECK_SIZE) form.cards.push(card.id);
+// Tocar añade una copia mientras queden; con todas las copias puestas, tocar las quita (quitar una desde el mazo).
+const add = (card) => {
+    if (form.cards.length < DECK_SIZE && count(card) < limit(card)) form.cards.push(card.id);
 };
+const remove = (card) => {
+    const i = form.cards.lastIndexOf(card.id);
+    if (i >= 0) form.cards.splice(i, 1);
+};
+const toggle = (card) => (count(card) >= limit(card) ? remove(card) : add(card));
 
 // En escritorio se arrastra una carta de la colección al mazo.
 const drop = (e) => {
     const card = props.cards.find((c) => String(c.id) === e.dataTransfer?.getData('text/plain'));
-    if (card && !form.cards.includes(card.id)) toggle(card);
+    if (card) add(card);
 };
 
 // En pantallas de 600 px o menos, una pulsación larga abre la carta en grande.
@@ -76,20 +82,19 @@ const submit = () => {
                 <span v-if="form.errors.cards" class="mt-2 block text-live" data-error="cards">{{ form.errors.cards }}</span>
             </Panel>
 
-            <details :open="deckOpen" class="mb-4 lg:col-start-2 lg:row-start-2 border-[3px] border-line bg-panel shadow-pixel-lg" data-testid="deck" @toggle="deckOpen = $event.target.open" @dragover.prevent @drop.prevent="drop">
-                <summary class="min-h-[44px] cursor-pointer p-3 font-display text-[10px]">
+            <section class="mb-4 lg:col-start-2 lg:row-start-2 border-[3px] border-line bg-panel p-3 shadow-pixel-lg" data-testid="deck" @dragover.prevent @drop.prevent="drop">
+                <h2 class="mb-2 font-display text-[10px]">
                     Tu mazo <Chip data-testid="counter">{{ form.cards.length }}/{{ DECK_SIZE }}</Chip>
-                </summary>
-                <div class="p-3 pt-0">
-                    <DeckCurve :cards="selected" :active="costFilter" @pick="costFilter = $event" />
-                    <ul class="mt-3 space-y-1" data-testid="deck-list">
-                        <li v-if="selected.length === 0" class="text-muted">Toca cartas de tu colección para añadirlas.</li>
-                        <DeckRow v-for="card in shown" :key="card.id" :card="card" @remove="toggle" />
-                    </ul>
-                </div>
-            </details>
+                </h2>
+                <DeckCurve :cards="selected" :active="costFilter" @pick="costFilter = $event" />
+                <ul class="mt-3 max-h-[34vh] space-y-1 overflow-y-auto" data-testid="deck-list">
+                    <li v-if="selected.length === 0" class="text-muted">Toca cartas de tu colección para añadirlas.</li>
+                    <DeckRow v-for="(card, i) in shown" :key="`${card.id}-${i}`" :card="card" @remove="remove" />
+                </ul>
+                <p class="mt-2 text-center text-[18px] text-muted">Desliza una carta a la izquierda para quitarla</p>
+            </section>
 
-            <div class="mb-4 grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mb-0 items-start justify-items-center gap-3" data-testid="collection">
+            <div class="mb-4 grid-cols-[repeat(auto-fill,minmax(136px,1fr))] lg:grid lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mb-0 items-start justify-items-center gap-3" :class="adding ? 'grid' : 'hidden'" data-testid="collection">
                 <button
                     v-for="card in cards"
                     :key="card.id"
@@ -108,20 +113,30 @@ const submit = () => {
                     @dragstart="$event.dataTransfer?.setData('text/plain', String(card.id))"
                 >
                     <Card :card="card" />
+                    <span v-if="limit(card) > 1" class="block text-center text-muted" data-testid="copies">{{ count(card) }}/{{ limit(card) }}</span>
                 </button>
             </div>
 
             <div class="grid gap-3 lg:col-start-2 lg:row-start-3">
                 <button
+                    type="button"
+                    class="flex min-h-[52px] w-full flex-col items-center justify-center border-[3px] border-action bg-action px-3 py-2 font-display text-[10px] text-ink shadow-pixel lg:hidden"
+                    :aria-expanded="adding"
+                    data-testid="add-cards"
+                    @click="adding = !adding"
+                >
+                    <span>+ AÑADIR CARTAS</span>
+                    <span class="mt-1 font-body text-[18px] normal-case">{{ complete ? 'Mazo completo' : `Faltan ${DECK_SIZE - form.cards.length} para completar` }}</span>
+                </button>
+                <button
                     type="submit"
                     :disabled="!complete || form.processing"
-                    class="flex min-h-[44px] w-full items-center justify-center border-[3px] border-[#f07a6a] bg-live px-3 py-2 font-display text-[10px] text-white shadow-pixel disabled:opacity-50"
+                    class="flex min-h-[44px] w-full items-center justify-center border-[3px] border-dashed border-action px-3 py-2 font-display text-[10px] text-action disabled:opacity-50"
+                    :class="{ '!border-solid !bg-live !text-white': complete }"
                     data-testid="save"
                 >
-                    {{ complete ? 'GUARDAR MAZO' : `${form.cards.length}/${DECK_SIZE}` }}
+                    GUARDAR MAZO
                 </button>
-                <PixelButton :href="route('decks.index')">Cancelar</PixelButton>
-                <p class="text-muted lg:hidden">AÑADIR CARTAS: toca las de tu colección, abajo.</p>
             </div>
         </form>
 
