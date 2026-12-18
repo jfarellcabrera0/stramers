@@ -13,6 +13,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MatchHeartbeatController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\MissionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RematchController;
@@ -122,6 +123,9 @@ Route::middleware([
     Route::get('/jugadores/{nick}', [ProfileController::class, 'show'])->where('nick', '[A-Za-z0-9_]{3,20}')->middleware('throttle:profiles')->name('players.show');
 
     Route::put('/favoritas', [FavoriteCardController::class, 'update'])->name('profile.favorites.update'); // v0.6/33
+
+    Route::get('/misiones', [MissionController::class, 'index'])->name('missions.index'); // v0.6/45
+    Route::post('/misiones/{mission}/recoger', [MissionController::class, 'claim'])->where('mission', '[a-z0-9_]+')->name('missions.claim');
 
     Route::get('/logros', [AchievementController::class, 'index'])->name('achievements.index');
 });

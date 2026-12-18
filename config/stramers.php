@@ -166,6 +166,24 @@ return [
     ],
 
     /*
+    | Misiones diarias y semanales (v0.6/45, GAP-095). Cifras provisionales del diseño. `type`: `matches_played` (partidas válidas
+    | terminadas), `wins` (victorias), `streamers_played` (cartas streamer jugadas) o `days_played` (días distintos con partida).
+    | Recompensa: `coins` y/o `pack` (tipo de sobre sin abrir). Las diarias se renuevan a medianoche y la semanal el lunes, en
+    | la zona de `rewards.timezone`.
+    */
+
+    'missions' => [
+        'daily' => [
+            ['key' => 'play_3', 'title' => 'Juega 3 partidas', 'type' => 'matches_played', 'target' => 3, 'coins' => 50],
+            ['key' => 'win_1', 'title' => 'Gana una partida', 'type' => 'wins', 'target' => 1, 'pack' => 'normal'],
+            ['key' => 'streamers_10', 'title' => 'Juega 10 streamers', 'type' => 'streamers_played', 'target' => 10, 'coins' => 50],
+        ],
+        'weekly' => [
+            ['key' => 'days_5', 'title' => 'Juega 5 días distintos de la semana', 'type' => 'days_played', 'target' => 5, 'coins' => 200, 'pack' => 'normal'],
+        ],
+    ],
+
+    /*
     | Estado en línea de los amigos (v0.6/48, GAP-095, cifras provisionales): un jugador está «en el menú» si usó la web hace menos de
     | `online_seconds`; si no, está desconectado. `seen_throttle_seconds` es cada cuánto se guarda su última actividad.
     */

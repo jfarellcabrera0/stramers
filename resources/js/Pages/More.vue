@@ -11,6 +11,7 @@ const entries = computed(() => {
     const has = route().has('tutorial.store');
 
     return [
+        { key: 'missions', label: 'Misiones', href: route('missions.index') },
         { key: 'achievements', label: 'Logros', href: route('achievements.index') },
         { key: 'my-profile', label: 'Mi perfil', href: route('players.show', page.props.auth.user.nick) },
         { key: 'account', label: 'Cuenta', href: route('profile.show') },
