@@ -7,6 +7,7 @@ import { getEcho } from '@/echo';
 import { coachFor } from '@/Game/tutorial/coach.js';
 import { reloadView } from '@/Game/ui/reloadView.js';
 import { findUnit } from '@/Game/engine/index.js';
+import { placePreview } from '@/Game/ui/hoverPlacement.js';
 import { useMatch } from '@/Game/ui/useMatch.js';
 import { clock, usePresence } from '@/Game/ui/usePresence.js';
 import { splitEmotes } from '@/Game/ui/chat.js';
@@ -127,6 +128,37 @@ const stage = computed(() => st.value.stage ?? null);
 const stageCard = computed(() => (stage.value ? st.value.cards[stage.value.slug] : null));
 const peekStage = ref(false);
 
+// Vista previa flotante (v0.6/62): solo con ratón; capa fija junto a la carta, sin tocar la composición de la mesa.
+const HOVER_SIZE = { w: 232, h: 330 };
+const hover = ref(null); // { type: 'unit'|'hand', key, x, y }
+const onHoverIn = (e) => {
+    if (e.pointerType !== 'mouse' || m.ui.drag) return;
+    const el = e.target.closest?.('[data-unit], [data-hand]');
+    if (!el) return;
+    const type = el.dataset.unit !== undefined ? 'unit' : 'hand';
+    const key = +(type === 'unit' ? el.dataset.unit : el.dataset.hand);
+    if (hover.value?.type === type && hover.value.key === key) return;
+    hover.value = { type, key, ...placePreview(el.getBoundingClientRect(), HOVER_SIZE, { w: window.innerWidth, h: window.innerHeight }) };
+};
+const onHoverOut = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const to = e.relatedTarget?.closest?.('[data-unit], [data-hand]');
+    if (!to) hover.value = null;
+};
+const hoverCard = computed(() => {
+    const h = hover.value;
+    if (!h || !st.value || m.ui.drag || m.ui.peek) return null;
+    if (h.type === 'unit') {
+        const u = findUnit(st.value, h.key);
+
+        return u ? { card: st.value.cards[u.id], art: arts[u.id], atk: u.atk, hp: u.hp, text: u.silenced ? '(Silenciado)' : null } : null;
+    }
+    const entry = mine.value.hand[h.key];
+
+    return entry ? { card: st.value.cards[entry.id], art: arts[entry.id] } : null;
+});
+const hoverStyle = computed(() => ({ left: `${hover.value.x}px`, top: `${hover.value.y}px` }));
+
 const topCardName = computed(() => (m.summary.value?.topDamageSource ? st.value.cards[m.summary.value.topDamageSource]?.name ?? null : null));
 const again = () => router.post(route('match.store'), { difficulty: props.difficulty });
 // Revancha (CAP18-F03-AC03, GAP-060): el servidor decide a quién invita; aquí solo se pide y se muestra el motivo si no se pudo.
@@ -191,6 +223,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                     id="table" class="table"
                     @click="m.onTableClick" @pointerdown="m.onPointerDown" @pointermove="m.onPointerMove"
                     @pointerup="m.onPointerUp" @pointercancel="m.onPointerCancel" @contextmenu.prevent
+                    @pointerover="onHoverIn" @pointerout="onHoverOut" @pointerleave="hover = null"
                 >
                     <ChannelSide
                         :channel="rival" :cards="st.cards" :arts="arts" :viewers="m.viewers.value[1 - me]" :prev-viewers="m.ui.prevViewers[1 - me]" :label="friend ? rivalLabel : null"
@@ -216,7 +249,6 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                                     <span v-for="chip in unitInfo(inspectUnit).chips" :key="chip" class="chip">{{ chip }}</span>
                                 </div>
                             </template>
-                            <p v-else class="inspect-empty">Pasa el ratón o toca una carta de la mesa para verla entera.</p>
                         </div>
                     </div>
 
@@ -251,6 +283,10 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                 <StreamChat :messages="m.chat.value" :viewers="m.viewers.value[me]" @send="m.sendChat" />
             </div>
 
+        </div>
+
+        <div v-if="hoverCard" class="hover-preview" :style="hoverStyle" data-testid="hover-preview" aria-hidden="true">
+            <MatchCard :card="hoverCard.card" :art="hoverCard.art" :atk="hoverCard.atk" :hp="hoverCard.hp" :text="hoverCard.text" />
         </div>
 
         <CardPeek v-if="peekStage && stageCard" @close="peekStage = false">

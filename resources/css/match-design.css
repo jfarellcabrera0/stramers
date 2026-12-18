@@ -169,3 +169,49 @@
   .match .dock .gems { gap: 5px; }
   .match .dock .gem { width: 16px; height: 16px; }
 }
+
+/* ===== v0.6/62: la mesa de PC cabe en pantalla, la vista previa flota y FIN DE TURNO va a la derecha. Solo escritorio (lg). ===== */
+
+/* Vista previa flotante: capa fija por encima de todo; no interviene en la composición ni recibe el ratón */
+.match .hover-preview { position: fixed; z-index: 40; pointer-events: none; width: 232px; }
+.match .hover-preview .card { width: 100%; min-height: 330px; box-shadow: 5px 5px 0 var(--shadow), 0 0 0 3px var(--text); }
+.match .hover-preview .card .art { height: 110px; }
+.match .hover-preview .card .art img { height: 90px; width: auto; }
+.match .hover-preview .card .body { padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.match .hover-preview .card .name { font-size: 20px; white-space: normal; }
+.match .hover-preview .card .txt { font-size: 17px; line-height: 1.05; display: block; }
+.match .hover-preview .card .kws { display: flex; }
+.match .hover-preview .card .stat { min-width: 28px; height: 28px; font-size: 11px; }
+@media (max-width: 1023px), (hover: none) { .match .hover-preview { display: none; } }
+
+@media (min-width: 1024px) {
+  .match { height: 100dvh; overflow: hidden; padding-block: 8px; display: flex; flex-direction: column; --hand-h: clamp(110px, 21dvh, 204px); --board-h: clamp(70px, 13dvh, 132px); }
+  .match .wrap { flex: 1; min-height: 0; width: 100%; gap: 8px; }
+  .match header.top { flex-wrap: nowrap; }
+  .match .logo { font-size: 16px; }
+  .match .stage { flex: 1; min-height: 0; align-items: stretch; }
+  .match .chat { height: auto; position: static; min-height: 0; }
+  .match .chat-list { min-height: 0; }
+
+  /* La mesa es una rejilla: la columna derecha lleva FIN DE TURNO, centrado entre las dos mesas */
+  .match .table { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: auto; align-content: stretch; gap: 6px 12px; min-height: 0; padding: 8px; overflow: hidden; }
+  .match .table > :not(.dock):not(.attack-trail) { grid-column: 1; min-width: 0; }
+  .match .dock { display: contents; }
+  .match .dock > :not(#endTurn) { grid-column: 1; }
+  .match #endTurn { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .match .table:has(.stage-strip) #endTurn { grid-row: 1 / span 4; }
+
+  .match .board { height: var(--board-h); min-height: 0; }
+  .match .side { gap: 6px; }
+  .match .mid { flex-wrap: nowrap; min-height: 0; }
+  .match .inspect { display: none; }
+  .match .portrait .avatar { width: 36px; height: 36px; }
+
+  /* Mano: se ajusta al alto disponible y se superpone */
+  .match .hand-wrap { padding-top: 6px; padding-bottom: 0; }
+  .match .hand .card { height: var(--hand-h); min-height: 0; width: calc(var(--hand-h) * 0.667); margin-inline: -10px; }
+  .match .hand .card .art { height: 34%; }
+  .match .hand .card .art img { height: 100%; max-height: 100%; }
+  .match .hand .card .txt { display: none; }
+  .match .hand .card .name { font-size: 16px; }
+}
