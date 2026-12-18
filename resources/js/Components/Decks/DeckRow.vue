@@ -35,7 +35,7 @@ const up = (e) => {
         <span class="min-h-[40px] min-w-0 flex-1 truncate leading-[40px]" data-testid="row-name">{{ card.name }}</span>
         <span class="h-2.5 w-2.5 shrink-0 rotate-45" :class="DIAMOND[card.rarity] ?? 'bg-muted'" data-testid="row-rarity" :title="RARITY[card.rarity] ?? card.rarity" role="img" :aria-label="RARITY[card.rarity] ?? card.rarity"></span>
         <span class="shrink-0 border-[2px] border-line bg-panel px-1 font-display text-[10px]" data-testid="row-count">×1</span>
-        <button v-if="revealed" type="button" class="min-h-[44px] bg-live px-3 font-display text-[10px] text-white" data-testid="remove" :aria-label="`Quitar ${card.name}`" @click="emit('remove', card)">
+        <button v-if="revealed" type="button" class="min-h-[44px] border-[2px] border-line bg-panel-2 px-3 font-display text-[10px] text-text" data-testid="remove" :aria-label="`Quitar ${card.name}`" @click="emit('remove', card)">
             QUITAR
         </button>
     </li>

@@ -92,7 +92,7 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
                 >
                     <div
                         class="max-w-[85%] border-[3px] px-2 py-1"
-                        :class="message.mine ? 'border-[#f07a6a] bg-live text-white' : 'border-line bg-panel-2 text-text'"
+                        :class="message.mine ? 'border-action bg-action text-ink' : 'border-line bg-panel-2 text-text'"
                     >
                         <div v-if="message.kind === 'card' && message.card" class="flex justify-center py-1" data-testid="message-card">
                             <Card :card="message.card" />
@@ -141,7 +141,7 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
                 <button
                     type="submit"
                     :disabled="form.processing || form.body.trim() === ''"
-                    class="flex min-h-[44px] w-full items-center justify-center border-[3px] border-[#f07a6a] bg-live px-3 py-2 font-display text-[10px] text-white shadow-pixel disabled:opacity-50"
+                    class="flex min-h-[44px] w-full items-center justify-center border-[3px] border-action bg-action px-3 py-2 font-display text-[10px] text-ink shadow-pixel disabled:opacity-50"
                     data-testid="message-send"
                 >
                     Enviar

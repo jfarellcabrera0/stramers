@@ -24,7 +24,7 @@ const top = computed(() => Math.max(1, ...bars.value.map((b) => b.count)));
             <span class="text-[18px] text-muted">{{ bar.count }}</span>
             <span
                 class="w-full border-[2px] border-line"
-                :class="active === bar.cost ? 'bg-ok' : 'bg-live'"
+                :class="active === bar.cost ? 'bg-ok' : 'bg-action'"
                 :style="{ height: `${(bar.count / top) * 60}%`, minHeight: bar.count ? '4px' : '0' }"
             ></span>
             <span class="font-display text-[10px]">{{ bar.cost === 7 ? '7+' : bar.cost }}</span>

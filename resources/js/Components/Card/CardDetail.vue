@@ -37,7 +37,7 @@ const inDeck = () => !!props.deck?.slugs.includes(props.card.slug);
                     <p v-else class="text-text" data-testid="detail-locked">Aún no tienes esta carta.</p>
                 </div>
             </div>
-            <p v-if="error" class="mt-2 text-[19px] text-red-400" role="alert" data-testid="detail-error">{{ error }}</p>
+            <p v-if="error" class="mt-2 text-[19px] text-live" role="alert" data-testid="detail-error">{{ error }}</p>
             <div class="mt-3 flex flex-wrap gap-2">
                 <PixelButton
                     data-testid="add-to-deck" primary

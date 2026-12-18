@@ -132,7 +132,7 @@ const submit = () => {
                     type="submit"
                     :disabled="!complete || form.processing"
                     class="flex min-h-[44px] w-full items-center justify-center border-[3px] border-dashed border-action px-3 py-2 font-display text-[10px] text-action disabled:opacity-50"
-                    :class="{ '!border-solid !bg-live !text-white': complete }"
+                    :class="{ '!border-solid !bg-action !text-ink': complete }"
                     data-testid="save"
                 >
                     GUARDAR MAZO
