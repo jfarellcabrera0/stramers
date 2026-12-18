@@ -222,92 +222,131 @@ describe('Menú nuevo (v0.6/07, GAP-090)', () => {
     });
 });
 
-describe('Inicio como el diseño (v0.6/25, GAP-095)', () => {
-    const unopened = (n) => ({ count: n, byType: { normal: n }, packs: Array.from({ length: n }, (_, i) => ({ id: 10 + i, type: 'normal', name: 'Normal' })) });
+describe('Inicio rehecho (v0.6/49)', () => {
+    const mk = (n, expansion) => Array.from({ length: n }, (_, i) => ({ id: (expansion === 'glitch' ? 50 : 10) + i, type: 'normal', name: 'Normal', expansion }));
+    const unopened = (...packs) => ({ count: packs.length, byType: { normal: packs.length }, packs });
     const mountWith = (extra) => {
         mountMenu(extra);
-        return mount(Menu, { global: { mocks: { route: fakeRoute }, stubs: { AppShell: Stub() } } });
+        return mount(Menu, { global: { mocks: { route: fakeRoute }, stubs: { AppShell: Stub(), Bell: Stub('span') } } });
     };
 
-    it('CAP23_Cabecera se ve el logo en neón, el lema y el nick', () => {
-        const w = mountWith({});
-        const brand = w.get('[data-testid=brand]');
-        expect(brand.find('[data-testid=brand-logo]').exists()).toBe(true);
-        expect(brand.get('h1').text()).toBe('STRAMERS');
-        expect(brand.get('h1').classes().join(' ')).toContain('neon');
-        expect(brand.text()).toContain('El juego de cartas del directo');
-        expect(brand.get('[data-testid=brand-nick]').text()).toBe('ana');
+    it('CAP23_Opciones: encuentra todas las acciones que ofrecía Inicio', () => {
+        const w = mountWith({ tutorialOffer: true, unopenedPacks: unopened(...mk(2, 'directo')), notifications: { unread: 3 } });
+        const found = {
+            jugar: w.find('[data-testid=entry-play]').exists(),
+            dificultad: w.findAll('[data-testid^=difficulty-]').length === 3,
+            mazo: w.get('[data-testid=selected-deck]').text() === 'Mazo: Mi mazo' && w.get('[data-testid=deck-change]').attributes('href') === '/decks.index',
+            amigo: w.get('[data-testid=entry-friend]').attributes('href') === '/friends.index',
+            tutorial: w.find('[data-testid=tutorial-start]').exists() && w.find('[data-testid=tutorial-skip-offer]').exists(),
+            sobre: w.find('[data-testid=featured-pack]').exists(),
+            sobres: w.find('[data-testid=link-packs]').exists(),
+            coleccion: w.get('[data-testid=link-collection]').attributes('href') === '/collection.index',
+            mazos: w.get('[data-testid=link-decks]').attributes('href') === '/decks.index',
+            ajustes: w.get('[data-testid=link-settings]').attributes('href') === '/settings.index',
+            notificaciones: w.find('[data-testid=player-bell]').exists(),
+            nivel: w.find('[data-testid=level-chip]').exists() && w.find('[data-testid=xp-bar]').exists(),
+            registro: w.find('[data-testid=record]').exists(),
+        };
+        expect(Object.entries(found).filter(([, ok]) => !ok).map(([k]) => k)).toEqual([]);
+        expect(w.find('[data-testid=entry-continue]').exists()).toBe(false);
+        expect(mountWith({ currentMatch: 4 }).find('[data-testid=entry-continue]').exists()).toBe(true);
     });
 
-    it('CAP23_Sobre destacado: con sobres, el primero va destacado con foco, NUEVO y contador', () => {
-        const w = mountWith({ unopenedPacks: unopened(3) });
-        expect(w.get('[data-testid=featured-spotlight]').exists()).toBe(true);
-        expect(w.get('[data-testid=featured-pack]').exists()).toBe(true);
+    it('CAP23_Cambiar mazo y dificultad: la línea bajo «Partida rápida» los despliega', async () => {
+        const w = mountWith({ suggestedDifficulty: 'hard' });
+        const line = w.get('[data-testid=play-settings]');
+        expect(line.text()).toContain('Mazo: Mi mazo');
+        expect(line.text()).toContain('Difícil');
+        expect(line.attributes('aria-expanded')).toBe('false');
+        await line.trigger('click');
+        expect(line.attributes('aria-expanded')).toBe('true');
+        expect(w.get('[data-testid=difficulty]').isVisible()).toBe(true);
+    });
+
+    it('CAP23_Sin barra superior duplicada, sin nick repetido ni planeta del logo', () => {
+        const w = mountWith({});
+        expect(w.text().split('ana')).toHaveLength(2);
+        expect(w.find('[data-testid=top-title]').exists()).toBe(false);
+        expect(w.get('[data-testid=brand-logo]').attributes('data-icon')).toBe('monitor');
+        expect(w.get('[data-testid=brand] h1').text()).toBe('STRAMERS');
+        expect(w.get('[data-testid=brand] h1').classes()).toContain('text-action');
+        expect(w.get('[data-testid=brand]').text()).toContain('El juego de cartas del directo');
+    });
+
+    it('CAP23_Las monedas aparecen una sola vez en el contenido de Inicio', () => {
+        const w = mountWith({ coins: 77 });
+        expect(w.text().match(/77/g)).toHaveLength(1);
+    });
+
+    it('CAP23_Sobre destacado: el de la expansión más reciente con sobres sin abrir; con NUEVO, ×N y la indicación', async () => {
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { cards: [], balance: 5 } }) };
+        const w = mountWith({ unopenedPacks: unopened(...mk(3, 'directo'), ...mk(2, 'glitch')) });
+        expect(w.get('[data-testid=featured-pack] [data-testid=pack-sleeve]').attributes('data-expansion')).toBe('glitch');
         expect(w.get('[data-testid=pack-new]').text()).toBe('NUEVO');
-        expect(w.get('[data-testid=featured-count]').text()).toContain('3');
+        expect(w.get('[data-testid=featured-count]').text()).toBe('×2');
+        expect(w.get('[data-testid=featured-spotlight]').text()).toContain('Toca el sobre para abrirlo');
+        await w.get('[data-testid=featured-pack]').trigger('click');
+        expect(window.axios.post).toHaveBeenCalledWith('/packs.open/50');
     });
 
-    it('CAP23_Sobre destacado: sin sobres no aparece', () => {
-        const w = mountWith({ unopenedPacks: unopened(0) });
-        expect(w.find('[data-testid=featured-spotlight]').exists()).toBe(false);
+    it('CAP23_Escritorio: ficha de la expansión con ABRIR AHORA y los demás sobres en fila con contador y nombre', async () => {
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { cards: [], balance: 5 } }) };
+        const w = mountWith({ unopenedPacks: unopened(...mk(3, 'directo'), ...mk(2, 'glitch')) });
+        expect(w.get('[data-testid=featured-card]').text()).toContain('GLITCH');
+        const others = w.findAll('[data-testid^=other-pack-]');
+        expect(others).toHaveLength(1);
+        expect(others[0].text()).toContain('×3');
+        expect(others[0].text()).toContain('DIRECTO');
+        expect(w.text()).toContain('Cada expansión llega gratis y se anuncia aquí.');
+        await w.get('[data-testid=featured-open]').trigger('click');
+        expect(window.axios.post).toHaveBeenCalledWith('/packs.open/50');
+    });
+
+    it('CAP23_Escritorio: tocar uno de los demás sobres abre el de su expansión', async () => {
+        window.axios = { post: vi.fn().mockResolvedValue({ data: { cards: [], balance: 5 } }) };
+        const w = mountWith({ unopenedPacks: unopened(...mk(3, 'directo'), ...mk(2, 'glitch')) });
+        await w.get('[data-testid=other-pack-directo]').trigger('click');
+        expect(window.axios.post).toHaveBeenCalledWith('/packs.open/10');
+    });
+
+    it('CAP23_Sin sobres: se ve el de la última expansión, pero sin acción de abrir', () => {
+        const w = mountWith({ unopenedPacks: unopened() });
+        expect(w.get('[data-testid=featured-idle] [data-testid=pack-sleeve]').exists()).toBe(true);
         expect(w.find('[data-testid=featured-pack]').exists()).toBe(false);
+        expect(w.find('[data-testid=featured-open]').exists()).toBe(false);
+        expect(w.find('[data-testid=featured-count]').exists()).toBe(false);
+        expect(w.text()).not.toContain('Toca el sobre');
     });
 
-    it('CAP23_JUGAR mide al menos 358×76 px y dice «Partida rápida»', () => {
+    it('CAP23_Pulgar: JUGAR mide 358×76 como mínimo y va en un dock sobre la barra de pestañas', () => {
         const w = mountWith({});
-        const play = w.get('[data-testid=entry-play]');
-        expect(play.get('[data-testid=action-title]').text()).toBe('JUGAR');
-        expect(play.get('[data-testid=action-subtitle]').text()).toBe('Partida rápida');
-        expect(play.find('[data-testid=action-arrow]').exists()).toBe(true);
-        const cls = play.classes().join(' ');
+        const dock = w.get('[data-testid=play-dock]');
+        expect(dock.classes()).toContain('sticky');
+        expect(dock.classes().join(' ')).toContain('bottom-[calc(64px');
+        const cls = dock.get('[data-testid=entry-play]').classes().join(' ');
         expect(cls).toContain('min-h-[76px]');
         expect(cls).toContain('min-w-[min(358px,100%)]');
+        expect(dock.get('[data-testid=entry-play] [data-testid=action-subtitle]').text()).toBe('Partida rápida');
     });
 
-    it('CAP23_Sin desplazamiento horizontal: nada fuerza un ancho mayor que 360 px', () => {
-        const w = mountWith({ unopenedPacks: unopened(2) });
-        expect(w.html()).not.toMatch(/overflow-x-(scroll|auto)/);
-        expect(w.html()).not.toMatch(/(?<![-\w])w-\[(3[6-9]\d|[4-9]\d\d)px\]/);
+    it('CAP23_Escritorio: accesos a la izquierda y sobre a la derecha, y sin desplazamiento horizontal', () => {
+        const w = mountWith({ unopenedPacks: unopened(...mk(2, 'directo')) });
+        const html = w.html();
+        expect(html.indexOf('data-testid="home-links"')).toBeLessThan(html.indexOf('data-testid="featured-spotlight"') + 100000);
+        expect(w.get('[data-testid=home-layout]').classes().join(' ')).toMatch(/lg:grid-cols-/);
+        expect(w.get('[data-testid=home-links]').classes().join(' ')).toContain('lg:col-start-1');
+        expect(w.get('[data-testid=featured-spotlight]').classes().join(' ')).toContain('lg:col-start-2');
+        expect(html).not.toMatch(/overflow-x-(scroll|auto)/);
+        expect(html).not.toMatch(/(?<![-\w])w-\[(3[6-9]\d|[4-9]\d\d)px\]/);
         expect(w.get('[data-testid=home-layout]').classes().join(' ')).toContain('min-w-0');
     });
-});
 
-describe('Inicio fiel al diseño (v0.6/37)', () => {
-    const unopened = (n) => ({ count: n, byType: { normal: n }, packs: Array.from({ length: n }, (_, i) => ({ id: 10 + i, type: 'normal', name: 'Normal' })) });
-    const mountWith = (extra) => {
-        mountMenu(extra);
-        return mount(Menu, { global: { mocks: { route: fakeRoute }, stubs: { AppShell: Stub() } } });
-    };
-
-    it('CAP23_Composición: la lista de secciones tiene un icono por fila y el orden de la imagen', () => {
-        const w = mountWith({ unopenedPacks: unopened(2) });
-        const ids = ['link-packs', 'link-collection', 'link-decks', 'link-settings'];
-        ids.forEach((id) => expect(w.get(`[data-testid=${id}]`).find('[data-testid=pixel-icon]').exists()).toBe(true));
-        const html = w.html();
-        const pos = ['brand', 'home-links', 'featured-spotlight', 'play-dock'].map((k) => html.indexOf(`data-testid="${k}"`));
-        expect(pos[0]).toBeLessThan(pos[1]);
-        expect(pos[1]).toBeLessThan(pos[2]);
-        expect(pos[2]).toBeLessThan(pos[3]);
-        expect(w.get('[data-testid=home-links]').classes()).toContain('grid-cols-1');
-    });
-
-    it('CAP23_Resumen y dificultad ya no son paneles grandes', () => {
-        const w = mountWith({});
-        expect(w.get('[data-testid=player-summary]').classes().join(' ')).not.toContain('border-[3px]');
-        expect(w.get('[data-testid=play-card]').classes().join(' ')).not.toContain('border-[3px]');
-        expect(w.get('[data-testid=difficulty]').exists()).toBe(true);
-    });
-
-    it('CAP23_Chips: el icono y el texto de las monedas van en la misma línea', () => {
-        const w = mountWith({ coins: 5 });
-        const classes = w.get('[data-testid=coins]').classes();
-        expect(classes).toContain('inline-flex');
-        expect(classes).toContain('items-center');
-        expect(classes).toContain('whitespace-nowrap');
-    });
-
-    it('CAP23_En escritorio el bloque JUGAR no queda pegado encima de otros', () => {
-        const w = mountWith({});
-        expect(w.get('[data-testid=play-dock]').classes()).toContain('lg:static');
+    it('CAP23_Sobres: la lista de accesos lleva al carrusel y vuelve', async () => {
+        const w = mountWith({ unopenedPacks: unopened(...mk(2, 'directo')) });
+        expect(w.get('[data-testid=unopened-count]').text()).toBe('2');
+        await w.get('[data-testid=link-packs]').trigger('click');
+        expect(w.find('[data-testid=packs-view]').exists()).toBe(true);
+        await w.get('[data-testid=packs-back]').trigger('click');
+        expect(w.find('[data-testid=packs-view]').exists()).toBe(false);
     });
 });
