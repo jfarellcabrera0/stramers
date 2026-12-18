@@ -123,7 +123,7 @@ const page = usePage();
                     <Chip class="!text-coin" data-testid="price"><PixelIcon name="coins" :size="16" />{{ pack.price }} monedas</Chip>
                 </div>
                 <div class="mt-3 mx-auto h-[172px] w-[120px]">
-                    <PackSleeve class="origin-top-left scale-50"  :rarity="pack.rarities[pack.rarities.length - 1]" />
+                    <div class="w-[240px] origin-top-left scale-50" data-testid="pack-scale"><PackSleeve :rarity="pack.rarities[pack.rarities.length - 1]" /></div>
                 </div>
                 <p class="mt-2 text-muted">5 cartas. Pueden salir:</p>
                 <p class="mt-1 flex flex-wrap gap-2">
