@@ -4,6 +4,7 @@ import { MAX_VIEWERS } from '@/Game/engine/constants.js';
 import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import UnitCard from './UnitCard.vue';
 import BitsGems from './BitsGems.vue';
+import { useCountUp } from '@/Game/ui/useCountUp.js';
 
 // Un canal: su retrato con los viewers (el público), los bits, la mano y el mazo, y su mesa.
 const props = defineProps({
@@ -26,6 +27,9 @@ const props = defineProps({
     label: { type: String, default: null }, // nick del rival en una partida entre amigos
     bitsInDock: { type: Boolean, default: false }, // los bits propios se pintan en el dock de la mano, no en el retrato
 });
+
+// Los viewers cuentan hasta su nuevo valor (v0.6/60).
+const shownViewers = useCountUp(() => props.viewers);
 
 // Vida del canal: sus viewers sobre los iniciales (v0.6/27).
 const life = computed(() => Math.max(0, Math.min(100, Math.round((props.viewers / MAX_VIEWERS) * 100))));
@@ -58,7 +62,7 @@ const deckBacks = computed(() => Math.min(props.channel.deckCount, 3));
                 <div class="avatar">{{ mine ? 'TÚ' : label ? label.slice(0, 2).toUpperCase() : 'IA' }}</div>
                 <div class="who-box">
                     <div class="who">{{ mine ? 'Tu canal' : label ? `Canal de ${label}` : 'IA' }}</div>
-                    <div class="count"><span class="rec"></span><span class="heart"><PixelIcon name="viewers" :size="16" /></span><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
+                    <div class="count"><span class="rec"></span><span class="heart"><PixelIcon name="viewers" :size="16" /></span><span data-testid="viewers">{{ shownViewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
                     <div class="life" role="presentation"><div class="life-fill" data-testid="life" :style="{ width: `${life}%` }"></div></div>
                 </div>
             </div>

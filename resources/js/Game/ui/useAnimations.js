@@ -8,6 +8,8 @@
 
 export const GESTURES = { pop: 140, slide: 220, shake: 350, flip: 450, hitstop: 70 };
 
+// Curva por defecto suave (v0.6/60); los gestos de estilo pixel piden `steps()` explícito.
+const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';
 import { reducedMotion } from '@/composables/useComfort.js';
 
 // Ajuste «Reducir movimiento» (v0.6/09): por defecto sigue a prefers-reduced-motion.
@@ -47,7 +49,7 @@ function start(job) {
     };
     active.add(entry);
     if (!opts.parallel) running = entry;
-    animation = el?.animate?.(frames, { duration, easing: opts.easing ?? 'steps(4)' }) ?? null;
+    animation = el?.animate?.(frames, { duration, easing: opts.easing ?? EASE_OUT }) ?? null;
     timer = setTimeout(entry.finish, duration);
 }
 
