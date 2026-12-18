@@ -6,7 +6,7 @@ import { chooseAction } from '../../ai/index.js';
 import { applyAction, eventSlugs, filterEvents, legalActionsFor, viewFor } from '../../engine/index.js';
 import { giveTurn, newMatch, setBoard } from '../../engine/__tests__/helpers.js';
 import { lunge } from '../effects.js';
-import { AI_ATTACK_PAUSE_MS, AI_FIRST_PAUSE_MS, AI_PLAY_PAUSE_MS, aiAttackOf } from '../aiSteps.js';
+import { AI_ANNOUNCE_MS, AI_ATTACK_PAUSE_MS, AI_FIRST_PAUSE_MS, AI_PLAY_PAUSE_MS, aiAttackOf } from '../aiSteps.js';
 import { useMatch } from '../useMatch.js';
 
 vi.mock('../effects.js', async (importOriginal) => ({ ...(await importOriginal()), lunge: vi.fn(() => Promise.resolve()) }));
@@ -56,7 +56,7 @@ afterEach(() => {
 });
 
 describe('turno de la IA paso a paso', () => {
-    it('CAP11_F01_AC15 reproduce los steps en orden, con las pausas de v0.1 (700 ms, 800 tras jugar, 650 tras atacar) y la acción en vuelo bloqueando', async () => {
+    it('CAP11_F01_AC15 reproduce los steps en orden, con las pausas de v0.6/61 (1200 ms, 1400 tras jugar, 1200 tras atacar, 500 de anuncio antes de embestir) y la acción en vuelo bloqueando', async () => {
         vi.useFakeTimers();
         const { api, wrapper, server } = setup((state) => serverResponse(state, 1, { type: 'endTurn' }));
         expect(server.steps.length).toBeGreaterThanOrEqual(3);
@@ -70,7 +70,8 @@ describe('turno de la IA paso a paso', () => {
         let previous = api.state.value.channels;
         let pause = AI_FIRST_PAUSE_MS;
         for (const step of server.steps) {
-            await vi.advanceTimersByTimeAsync(pause - 1);
+            const announce = aiAttackOf(step.events) ? AI_ANNOUNCE_MS : 0;
+            await vi.advanceTimersByTimeAsync(pause + announce - 1);
             expect(api.state.value.channels).toEqual(previous); // sigue la pausa: nada nuevo
             expect(api.ui.busy).toBe(true);
             await vi.advanceTimersByTimeAsync(1);
@@ -86,6 +87,38 @@ describe('turno de la IA paso a paso', () => {
         const attacks = server.steps.flatMap((s) => s.events).filter((e) => e.type === 'attack' && e.channel === 1);
         expect(lunge).toHaveBeenCalledTimes(attacks.length);
         wrapper.unmount();
+    });
+
+    it('CAP11_F01_AC15 las pausas son 1200, 1400 y 1200 ms', () => {
+        expect([AI_FIRST_PAUSE_MS, AI_PLAY_PAUSE_MS, AI_ATTACK_PAUSE_MS, AI_ANNOUNCE_MS]).toEqual([1200, 1400, 1200, 500]);
+    });
+
+    it('CAP11_F01_AC15 el aviso «pensando» (ui.thinking) está visible mientras se reproducen los pasos y se apaga al acabar', async () => {
+        vi.useFakeTimers();
+        const { api, wrapper, server } = setup((state) => serverResponse(state, 1, { type: 'endTurn' }));
+        const index = server.steps.findIndex((step) => aiAttackOf(step.events));
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(api.ui.thinking).toBe(false);
+
+        const done = api.endTurn();
+        await vi.advanceTimersByTimeAsync(AI_FIRST_PAUSE_MS - 1);
+        expect(api.ui.thinking).toBe(true);
+        await vi.advanceTimersByTimeAsync(10000);
+        await done;
+        expect(api.ui.thinking).toBe(false);
+        expect(lunge).toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
+    it('CAP11_F01_AC15 markAttack marca y desmarca atacante y objetivo', async () => {
+        const { markAttack } = await vi.importActual('../effects.js');
+        const root = document.createElement('div');
+        root.innerHTML = '<div data-key="5"></div><div data-key="face0"></div>';
+        const clear = markAttack(root, '5', 'face0');
+        expect(root.querySelector('[data-key="5"]').classList.contains('ai-attacker')).toBe(true);
+        expect(root.querySelector('[data-key="face0"]').classList.contains('ai-target')).toBe(true);
+        clear();
+        expect(root.querySelectorAll('.ai-attacker, .ai-target').length).toBe(0);
     });
 
     it('CAP11_F01_AC15 si falla la animación de un paso la pantalla acaba en el estado visible final, sin error', async () => {

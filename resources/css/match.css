@@ -692,3 +692,8 @@
 .match .table .card.rar-legendaria { box-shadow: 0 0 12px 2px #ffa62b; animation: legend-glow 1.6s steps(4) infinite alternate; }
 @keyframes legend-glow { from { box-shadow: 0 0 6px 1px #ffa62b; } to { box-shadow: 0 0 16px 4px #ffe680; } }
 @media (prefers-reduced-motion: reduce) { .match .table .card.rar-legendaria { animation: none; } }
+
+/* La IA anuncia su ataque (v0.6/61): atacante y objetivo marcados antes de la embestida. */
+.match .ai-attacker, .match .ai-target { outline: 3px solid var(--live); outline-offset: 2px; }
+.match .status .thinking { font-size: 12px; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .match .ai-attacker, .match .ai-target { outline: none; } }

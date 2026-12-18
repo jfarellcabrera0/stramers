@@ -14,6 +14,14 @@ export const FLIP_MS = 280;
 
 export const keyEl = (root, key) => root.querySelector(`[data-key="${key}"]`);
 
+/** Marca atacante y objetivo con un contorno (v0.6/61); devuelve la función que lo quita. */
+export function markAttack(root, attackerKey, targetKey) {
+    const els = [keyEl(root, attackerKey), keyEl(root, targetKey)].filter(Boolean);
+    els.forEach((el, i) => el.classList.add(i === 0 && els.length === 2 ? 'ai-attacker' : 'ai-target'));
+
+    return () => els.forEach((el) => el.classList.remove('ai-attacker', 'ai-target'));
+}
+
 /** Posición de cada elemento con data-key (y el centro de la mesa) para animar donde estaban. */
 export function captureRects(root) {
     const out = {};

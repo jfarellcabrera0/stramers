@@ -7,7 +7,7 @@ import { logLines, makeNameOf, turnHint } from './describe.js';
 import { allEvents, hasSteps, playSteps } from './aiSteps.js';
 import { hasOpening, markOpeningPlayed } from './firstAiTurn.js';
 import { createRivalFeed, createSeqPoll, listenRival } from './rivalFeed.js';
-import { captureRects, flipCards, flyToBoard, lunge, playEventsInOrder } from './effects.js';
+import { captureRects, flipCards, flyToBoard, lunge, markAttack, playEventsInOrder } from './effects.js';
 import { sound } from './sound.js';
 import { music } from '@/audio';
 import { vibrate } from '@/composables/useComfort.js';
@@ -42,7 +42,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const state = shallowRef(withCards(opening ? initial.initialView : initial.view));
     const legal = shallowRef(opening ? [] : initial.legalActions);
     const me = channel;
-    const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS], drag: null });
+    const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, thinking: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS], drag: null });
     const sfxOn = ref(sound.on);
     let seq = initial.seq;
     let unmounted = false;
@@ -134,11 +134,13 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
             return;
         }
+        ui.thinking = true;
         try {
             present(before, before, response.events, oldRects, origin);
             await playSteps(response.steps, {
                 me,
                 alive: () => !unmounted,
+                announce: (attacker, target) => (root.value ? markAttack(root.value, attacker, target) : null),
                 lunge: (attacker, target) => (root.value ? lunge(root.value, attacker, target) : Promise.resolve()),
                 show: (step) => {
                     const prev = s();
@@ -150,6 +152,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
         } catch {
             // Un fallo de animación no debe dejar la pantalla en un estado visible intermedio: abajo se pinta el final.
         } finally {
+            ui.thinking = false;
             state.value = withCards(response.view);
         }
     }

@@ -3,12 +3,14 @@
 // Con `prefers-reduced-motion` los pasos se muestran seguidos, sin pausas.
 
 /**
- * Pausas de v0.1 (`runAi`, prototipo): 700 ms antes de la primera acción, 800 tras jugar una carta y 650 tras atacar.
- * La sección «Diseño» de la unidad dice ~450 ms, pero manda el AC15 («pausas de v0.1», GAP-035).
+ * Pausas del ritmo de v0.6/61 (cifras de la persona responsable, 2026-12-18; sustituyen a las de v0.1: 700, 800 y 650 ms):
+ * antes de la primera acción, tras jugar una carta y tras atacar. Antes de cada embestida, el atacante y su objetivo
+ * quedan marcados `AI_ANNOUNCE_MS`.
  */
-export const AI_FIRST_PAUSE_MS = 700;
-export const AI_PLAY_PAUSE_MS = 800;
-export const AI_ATTACK_PAUSE_MS = 650;
+export const AI_FIRST_PAUSE_MS = 1200;
+export const AI_PLAY_PAUSE_MS = 1400;
+export const AI_ATTACK_PAUSE_MS = 1200;
+export const AI_ANNOUNCE_MS = 500;
 
 const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -30,16 +32,25 @@ export function aiAttackOf(events, me = 0) {
 }
 
 /**
- * Reproduce los pasos en orden. `show(step)` pinta el paso; `lunge(attacker, target)` anima la embestida y se espera antes
- * de pintarlo; `alive()` dice si la pantalla sigue montada. Devuelve false si se interrumpió.
+ * Reproduce los pasos en orden. `show(step)` pinta el paso; `announce(attacker, target)` marca atacante y objetivo y devuelve la función que los desmarca;
+ * `lunge(attacker, target)` anima la embestida y se espera antes de pintarlo; `alive()` dice si la pantalla sigue montada. Devuelve false si se interrumpió.
  */
-export async function playSteps(steps, { show, lunge, alive, me = 0 }) {
+export async function playSteps(steps, { show, lunge, alive, announce = null, me = 0 }) {
     const reduced = reducedMotion();
     if (!reduced) await wait(AI_FIRST_PAUSE_MS);
     for (const [i, step] of steps.entries()) {
         if (!alive()) return false;
         const attack = aiAttackOf(step.events, me);
-        if (attack) await lunge(attack.attacker, attack.target);
+        if (attack) {
+            const clear = announce?.(attack.attacker, attack.target);
+            try {
+                if (!reduced) await wait(AI_ANNOUNCE_MS);
+            } finally {
+                clear?.();
+            }
+            if (!alive()) return false;
+            await lunge(attack.attacker, attack.target);
+        }
         if (!alive()) return false;
         show(step);
         if (!reduced && i < steps.length - 1) await wait(attack ? AI_ATTACK_PAUSE_MS : AI_PLAY_PAUSE_MS);
