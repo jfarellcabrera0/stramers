@@ -79,20 +79,20 @@ const field = 'min-h-[44px] border-[3px] border-line bg-panel-2 px-2 text-[19px]
         </form>
 
         <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-4">
-            <div class="grid grid-cols-3 items-start justify-items-center gap-3" data-testid="grid">
+            <div class="grid grid-cols-3 items-stretch gap-3 lg:grid-cols-5" data-testid="grid">
                 <button
                     v-for="card in shown"
                     :key="card.slug"
                     type="button"
-                    class="text-left"
+                    class="relative flex min-w-0 flex-col text-left"
                     :data-owned="card.owned"
                     :aria-label="card.owned ? card.name : `${card.name} (no la tienes)`"
                     @click="selected = card"
                 >
-                    <Card :card="card" :locked="!card.owned" />
-                    <span v-if="card.copies > 1" class="block text-center text-muted" data-testid="copies">×{{ card.copies }}</span>
+                    <Card :card="card" :locked="!card.owned" fluid class="flex-1" />
+                    <span v-if="card.copies > 1" class="absolute right-1 top-1 z-10 border-2 border-line bg-panel-2 px-1 text-[16px] text-text" data-testid="copies">×{{ card.copies }}</span>
                 </button>
-                <p v-if="!shown.length" class="col-span-3 text-[19px] text-muted">Ninguna carta coincide.</p>
+                <p v-if="!shown.length" class="col-span-3 text-[19px] lg:col-span-5 text-muted">Ninguna carta coincide.</p>
             </div>
             <CardDetail class="lg:sticky lg:top-4" :card="selected" :deck="deck" :error="error" @add="add" @close="selected = null" />
         </div>

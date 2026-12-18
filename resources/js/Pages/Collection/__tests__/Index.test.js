@@ -83,4 +83,18 @@ describe('Collection/Index', () => {
         await w2.get('[data-slug=a]').trigger('click');
         expect(w2.get('[data-testid=add-to-deck]').attributes('disabled')).toBeDefined();
     });
+
+    it('CAP23_GAP095 Alineación y silueta: la silueta no deja ver la rareza y ocupa la celda como una carta', () => {
+        const w = mountIndex();
+        expect(w.get('[data-testid=grid]').classes()).toEqual(expect.arrayContaining(['grid-cols-3', 'lg:grid-cols-5', 'items-stretch']));
+        const locked = w.get('[data-owned=false] .pcard');
+        expect(locked.classes()).toContain('fluid');
+        expect(locked.classes().some((c) => c.startsWith('rar-'))).toBe(false);
+        expect(w.get('[data-owned=true] .pcard').classes()).toContain('fluid');
+    });
+
+    it('CAP23_GAP095 Copias: el contador ×n se muestra sobre la carta', () => {
+        const w = mountIndex({ cards: [{ ...cards[0], copies: 2 }] });
+        expect(w.get('[data-testid=copies]').text()).toBe('×2');
+    });
 });
