@@ -17,6 +17,7 @@ import ChannelSide from '@/Components/Match/ChannelSide.vue';
 import StreamChat from '@/Components/Match/StreamChat.vue';
 import StageTile from '@/Components/Match/StageTile.vue';
 import CardPeek from '@/Components/Match/CardPeek.vue';
+import AttackTrail from '@/Components/Match/AttackTrail.vue';
 import TurnCountdown from '@/Components/Match/TurnCountdown.vue';
 import Coachmark from '@/Components/Tutorial/Coachmark.vue';
 import TutorialDone from '@/Components/Tutorial/TutorialDone.vue';
@@ -158,6 +159,13 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                     <div class="logo">STRAMERS <span class="live-dot">EN DIRECTO</span></div>
                     <div class="sub">{{ tutorial ? 'Tutorial' : friend ? `Tú contra ${rivalLabel}` : 'Tú contra la IA' }}</div>
                 </div>
+                <div class="ticker" role="button" aria-label="Ir al chat">
+                    <template v-if="lastChat">
+                        <span :style="{ color: lastChat.color }">{{ lastChat.user }}</span>{{ lastChat.don ? ' dona 1 bit' : '' }}:
+                        <template v-for="(part, j) in splitEmotes(lastChat.text)" :key="j"><span v-if="part.emote" class="emote">{{ part.word }}</span><template v-else>{{ part.word }}</template>{{ ' ' }}</template>
+                    </template>
+                    <template v-else>El chat está entrando…</template>
+                </div>
                 <button class="btn sound" :aria-pressed="m.sfxOn.value" aria-label="Sonido" :title="m.sfxOn.value ? 'Sonido activado' : 'Sonido desactivado'" data-testid="sound" @click="m.toggleSound">
                     <PixelIcon :name="m.sfxOn.value ? 'sound' : 'mute'" :size="20" />
                 </button>
@@ -184,26 +192,18 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                     @click="m.onTableClick" @pointerdown="m.onPointerDown" @pointermove="m.onPointerMove"
                     @pointerup="m.onPointerUp" @pointercancel="m.onPointerCancel" @contextmenu.prevent
                 >
-                    <div class="ticker" role="button" aria-label="Ir al chat">
-                        <template v-if="lastChat">
-                            <span :style="{ color: lastChat.color }">{{ lastChat.user }}</span>{{ lastChat.don ? ' dona 1 bit' : '' }}:
-                            <template v-for="(part, j) in splitEmotes(lastChat.text)" :key="j"><span v-if="part.emote" class="emote">{{ part.word }}</span><template v-else>{{ part.word }}</template>{{ ' ' }}</template>
-                        </template>
-                        <template v-else>El chat está entrando…</template>
-                    </div>
-
                     <ChannelSide
                         :channel="rival" :cards="st.cards" :arts="arts" :viewers="m.viewers.value[1 - me]" :prev-viewers="m.ui.prevViewers[1 - me]" :label="friend ? rivalLabel : null"
                         :face-target="targets.has('face')" :targets="targets" :entered="m.ui.entered" :hit="m.ui.hit" :can-attack="m.canAttackUnit"
                     />
 
-                    <div v-if="st.experiments?.stage || stage" class="stage-strip">
+                    <div v-if="stage" class="stage-strip">
                         <StageTile :stage="stage" :card="stageCard" :art="stage ? arts[stage.slug] : null" :me="me" @open="peekStage = true" />
                     </div>
 
                     <div class="mid" :class="dropClass('mid')" data-drop="mid">
                         <div class="status">
-                            <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? 'Tu turno' : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
+                            <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? (selectedUnit !== null ? 'Atacando' : 'Tu turno') : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
                             <TurnCountdown v-if="m.turnTime.visible.value" :seconds="m.turnTime.seconds.value" :mine="st.cur === me" />
                         </div>
@@ -227,6 +227,8 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                         :drop-class="dropClass('board')" :ghost="ghost" bits-in-dock
                     />
 
+                    <AttackTrail :from="selectedUnit" :targets="targets" :root="root" />
+
                     <div class="hand-wrap">
                         <div class="hand" data-testid="hand">
                             <MatchCard
@@ -242,7 +244,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                     <!-- Mano, fin de turno y bits juntos, al alcance del pulgar (GAP-090). -->
                     <div class="dock">
                         <BitsGems :bits="mine.bits" :max-bits="mine.maxBits" tut="bits" />
-                        <button id="endTurn" class="btn primary" :class="{ pulse: m.noMoves() }" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Pasar turno</button>
+                        <button id="endTurn" class="btn primary" :class="{ pulse: m.noMoves() }" :disabled="!m.canEndTurn()" data-testid="end-turn" @click.stop="m.endTurn">Fin de turno</button>
                     </div>
                 </section>
 

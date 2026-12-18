@@ -30,7 +30,11 @@ const props = defineProps({
 // Vida del canal: sus viewers sobre los iniciales (v0.6/27).
 const life = computed(() => Math.max(0, Math.min(100, Math.round((props.viewers / MAX_VIEWERS) * 100))));
 // Huecos libres de la mesa propia, hasta 5 unidades.
-const slots = computed(() => Math.max(0, 5 - props.channel.board.length - (props.ghost ? 1 : 0)));
+// Solo se marcan cuando hay una carta que se puede jugar en ellos (v0.6/53); si no, la mesa son solo cartas.
+const slots = computed(() => (props.drop ? Math.max(0, 5 - props.channel.board.length - (props.ghost ? 1 : 0)) : 0));
+// Reversos: la mano del rival (la mía se ve entera) y el mazo, como en el diseño.
+const handBacks = computed(() => (props.mine ? 0 : Math.min(props.channel.handCount, 10)));
+const deckBacks = computed(() => Math.min(props.channel.deckCount, 3));
 </script>
 
 <template>
@@ -43,6 +47,7 @@ const slots = computed(() => Math.max(0, 5 - props.channel.board.length - (props
             />
             <div v-if="ghost" class="drop-ghost" data-testid="drop-ghost" aria-hidden="true">{{ ghost.name }}</div>
             <span v-for="n in slots" :key="`slot${n}`" class="slot" aria-hidden="true"></span>
+            <p v-if="drop" class="slot-hint" data-testid="slot-hint">Toca el hueco para jugarla</p>
         </div>
 
         <div class="bar">
@@ -53,9 +58,13 @@ const slots = computed(() => Math.max(0, 5 - props.channel.board.length - (props
                 <div class="avatar">{{ mine ? 'TÚ' : label ? label.slice(0, 2).toUpperCase() : 'IA' }}</div>
                 <div class="who-box">
                     <div class="who">{{ mine ? 'Tu canal' : label ? `Canal de ${label}` : 'IA' }}</div>
-                    <div class="count"><span class="rec"></span><PixelIcon name="viewers" :size="16" /><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
+                    <div class="count"><span class="rec"></span><span class="heart"><PixelIcon name="viewers" :size="16" /></span><span data-testid="viewers">{{ viewers }}</span><small>{{ viewers === 1 ? 'viewer' : 'viewers' }}</small></div>
                     <div class="life" role="presentation"><div class="life-fill" data-testid="life" :style="{ width: `${life}%` }"></div></div>
                 </div>
+            </div>
+            <div class="backs" aria-hidden="true">
+                <span v-if="handBacks" class="hand-backs" data-testid="hand-backs"><span v-for="n in handBacks" :key="`hb${n}`" class="back"></span></span>
+                <span class="deck-backs" data-testid="deck-backs"><span v-for="n in deckBacks" :key="`db${n}`" class="back"></span></span>
             </div>
             <div class="meta">
                 <BitsGems v-if="!(mine && bitsInDock)" :bits="channel.bits" :max-bits="channel.maxBits" :tut="mine ? 'bits' : 'rival-bits'" />
@@ -70,7 +79,6 @@ const slots = computed(() => Math.max(0, 5 - props.channel.board.length - (props
                 v-for="unit in channel.board" :key="unit.uid" :unit="unit" :card="cards[unit.id]" :art="arts[unit.id]"
                 :entering="entered.has(unit.uid)" :hit="hit.has(unit.uid)" :target="targets.has(unit.uid)"
             />
-            <span v-for="n in Math.max(0, 5 - channel.board.length)" :key="`slot${n}`" class="slot" aria-hidden="true"></span>
         </div>
     </div>
 </template>

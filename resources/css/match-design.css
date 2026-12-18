@@ -82,3 +82,65 @@
   .match #endTurn { flex: none; min-width: 150px; }
   .match .board .card .name { font-size: 11px; }
 }
+
+/* ===== v0.6/53: la partida en móvil se parece a la imagen. Colores: los de estilo.md (GAP-096). ===== */
+
+/* Fondo con la retícula del diseño en vez del gris liso */
+.match {
+  background-image: linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.match .table { position: relative; background: transparent; }
+
+/* Unidades: cartas con arte, nombre, ataque y vida (proporción de carta, no cuadradas) */
+.match .board .card, .match .slot, .match .drop-ghost { aspect-ratio: 4 / 5; }
+.match .board .card .art { flex: 1 1 auto; min-height: 0; }
+.match .board .card .art img, .match .board .card .unit-portrait { height: 100%; max-height: none; width: 100%; object-fit: cover; }
+.match .board .card .body { padding: 1px 2px; }
+.match .board .card .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
+.match .board .card .stats { display: flex; justify-content: space-between; padding: 0 2px 2px; }
+
+/* Huecos: solo cuando se puede jugar en ellos, con su pista */
+.match .slot { border-color: var(--ok); opacity: 0.9; animation: slot-pulse 1s steps(2) infinite; }
+.match .board { position: relative; flex-wrap: wrap; }
+.match .slot-hint { flex: 1 0 100%; margin: 0; text-align: center; color: var(--ok); font-size: 14px; }
+@keyframes slot-pulse { 50% { opacity: 0.45; } }
+
+/* Retratos pequeños con viewers en un chip (♥24) y reversos de mazo y mano */
+.match .portrait .heart { display: inline-flex; color: var(--live); margin-right: 2px; }
+.match .portrait .count svg { color: var(--live); }
+.match .backs { display: flex; align-items: center; gap: 8px; }
+.match .back { display: inline-block; width: 18px; height: 26px; border: 2px solid var(--line); border-radius: 3px; background: repeating-linear-gradient(45deg, var(--panel-2) 0 3px, var(--panel) 3px 6px); }
+.match .hand-backs, .match .deck-backs { display: inline-flex; }
+.match .hand-backs .back + .back, .match .deck-backs .back + .back { margin-left: -12px; }
+
+/* FIN DE TURNO: oscuro, 160×64; late solo cuando no quedan jugadas */
+.match #endTurn { width: 160px; height: 64px; min-width: 160px; min-height: 64px; flex: none; background: var(--ink); color: var(--text); border: 3px solid var(--line); box-shadow: 3px 3px 0 var(--shadow); font-family: var(--font-display); font-size: 12px; text-transform: uppercase; }
+.match #endTurn:disabled { color: var(--muted); }
+.match #endTurn.pulse { border-color: var(--ok); }
+
+/* Rastro punteado de ataque */
+.match .attack-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }
+.match .attack-trail line { stroke: var(--live); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: square; animation: trail-flow .6s linear infinite; }
+@keyframes trail-flow { to { stroke-dashoffset: -10; } }
+
+/* La carta elegida de la mano sube y se ilumina */
+.match .hand .card.selected { z-index: 2; box-shadow: 3px 3px 0 var(--shadow), 0 0 0 3px var(--text), 0 0 16px 4px color-mix(in srgb, var(--ok) 70%, transparent) !important; }
+
+/* Móvil: el ticker del chat va en la cabecera y no resta sitio a la mesa; el escenario, solo si existe */
+@media (max-width: 600px) {
+  .match header.top .ticker { flex: 1 1 0; min-width: 0; }
+  .match header.top .top-title { display: none; }
+  .match .portrait .who { display: none; }
+  .match .portrait .count small { display: none; }
+  .match .portrait .life { min-width: 40px; }
+  .match .dock { min-height: 72px; }
+  .match .dock .chip.bits { border: 0; background: transparent; }
+  .match .table { min-height: calc(100dvh - 76px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match .slot { animation: none; }
+  .match .attack-trail line { animation: none; }
+  .match #endTurn.pulse { animation: none; }
+}
