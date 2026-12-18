@@ -11,7 +11,7 @@ import HomeBrand from '@/Components/Home/HomeBrand.vue';
 import FeaturedStage from '@/Components/Home/FeaturedStage.vue';
 import PacksView from '@/Components/Home/PacksView.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
-import { EXPANSIONS, expansionOf, isUpcoming } from '@/data/expansions/index.js';
+import { BASE_EXPANSION, EXPANSIONS, expansionOf, isUpcoming } from '@/data/expansions/index.js';
 
 // Inicio (CAP20-F01) rehecho con la composición del diseño (v0.6/49): chip del jugador, logo, sobre destacado bajo el foco y JUGAR sobre la barra inferior.
 const page = usePage();
@@ -36,7 +36,9 @@ const groups = computed(() => {
 });
 const featured = computed(() => groups.value[0] ?? null);
 const others = computed(() => groups.value.slice(1));
-const latest = EXPANSIONS.filter((e) => !isUpcoming(e)).sort((a, b) => b.numero - a.numero)[0];
+// Solo se anuncia una expansión con cartas en el catálogo (v0.6/55); sin dato del servidor, la base.
+const catalogIds = computed(() => page.props.catalogExpansions ?? [BASE_EXPANSION.id]);
+const latest = computed(() => EXPANSIONS.filter((e) => !isUpcoming(e) && catalogIds.value.includes(e.id)).sort((a, b) => b.numero - a.numero)[0] ?? BASE_EXPANSION);
 
 const view = ref('home'); // 'home' | 'packs'
 const opening = ref(false);

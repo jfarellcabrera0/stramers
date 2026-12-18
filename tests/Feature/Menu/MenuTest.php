@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Menu;
 
+use App\Models\Card;
 use App\Models\GameMatch;
 use App\Models\User;
+use Database\Seeders\CardSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -86,5 +88,18 @@ class MenuTest extends TestCase
         foreach (['/menu', '/catalogo'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
+    }
+
+    public function test_v06_55_inicio_recibe_solo_las_expansiones_con_cartas_en_el_catalogo(): void
+    {
+        $user = User::factory()->create();
+
+        // Sin cartas en el catálogo no se anuncia ninguna expansión.
+        Card::query()->delete();
+        $this->actingAs($user)->get('/menu')->assertInertia(fn ($page) => $page->where('catalogExpansions', []));
+
+        // Con cartas, solo la base (Directo): Glitch, Maratón y Subs no tienen cartas.
+        $this->seed(CardSeeder::class);
+        $this->actingAs($user)->get('/menu')->assertInertia(fn ($page) => $page->where('catalogExpansions', ['directo']));
     }
 }
