@@ -1,9 +1,12 @@
 <script setup>
 import { router, useForm } from '@inertiajs/vue3';
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
+import FriendList from '@/Components/Social/FriendList.vue';
+import FriendSheet from '@/Components/Social/FriendSheet.vue';
+import { activity } from '@/Components/Social/presence.js';
 import Card from '@/Components/Card/Card.vue';
 import { accept, decline, feedback } from '@/Components/Invitations/useInvitations';
 
@@ -12,6 +15,8 @@ import { accept, decline, feedback } from '@/Components/Invitations/useInvitatio
 const props = defineProps({
     friend: { type: Object, required: true },
     messages: { type: Array, default: () => [] },
+    // Amigos para la columna de lista en escritorio (v0.6/57).
+    friends: { type: Array, default: () => [] },
     // Cartas propias que se pueden compartir (v0.6/34).
     myCards: { type: Array, default: () => [] },
     // Cada cuántos milisegundos se refresca la conversación.
@@ -70,11 +75,21 @@ onBeforeUnmount(() => {
 });
 
 const time = (iso) => new Date(iso).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+const me = computed(() => props.friends.find((f) => f.nick === props.friend.nick) ?? null);
+const submit =
+    'flex min-h-[44px] w-full items-center justify-center border-[3px] border-action bg-action px-3 py-2 font-display text-[10px] uppercase text-ink shadow-pixel disabled:opacity-50';
 const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-body text-[19px] text-text';
 </script>
 
 <template>
     <AppShell :back="route('friends.index')" :title="`Mensajes con ${friend.nick}`">
+        <div class="grid gap-4 lg:grid-cols-[minmax(240px,300px)_minmax(0,1fr)_minmax(220px,280px)]">
+            <Panel class="hidden self-start lg:block" data-testid="friends-column">
+                <h2 class="font-display uppercase text-[10px]">Amigos</h2>
+                <FriendList :friends="friends" :active="friend.nick" />
+            </Panel>
+
+            <div class="min-w-0" data-testid="conversation-column">
         <Panel class="mb-4">
             <h1 class="font-display uppercase text-[12px]" data-testid="conversation-title">{{ friend.nick }}</h1>
         </Panel>
@@ -141,7 +156,7 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
                 <button
                     type="submit"
                     :disabled="form.processing || form.body.trim() === ''"
-                    class="flex min-h-[44px] w-full items-center justify-center border-[3px] border-action bg-action px-3 py-2 font-display text-[10px] text-ink shadow-pixel disabled:opacity-50"
+                    :class="submit"
                     data-testid="message-send"
                 >
                     Enviar
@@ -149,8 +164,14 @@ const field = 'min-h-[88px] w-full border-[3px] border-line bg-panel-2 p-2 font-
             </form>
         </Panel>
 
-        <div class="mt-4">
+        <div class="mt-4 lg:hidden">
             <PixelButton :href="route('friends.index')">Volver a amigos</PixelButton>
+        </div>
+            </div>
+
+            <Panel class="hidden self-start lg:block" data-testid="sheet-column">
+                <FriendSheet :friend="friend" :activity="me ? activity(me) : ''" />
+            </Panel>
         </div>
     </AppShell>
 </template>

@@ -20,6 +20,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RematchController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\TutorialController;
+use App\Services\CatalogExpansions;
 use App\Services\DifficultyRecord;
 use App\Services\MatchLifecycle;
 use App\Services\Progression;
@@ -59,6 +60,8 @@ Route::middleware([
         'progress' => app(Progression::class)->progressFor((int) $request->user()->xp),
         // Se ofrece el tutorial a quien no lo ha completado ni saltado, salvo con una partida en curso que no sea la suya (CAP22-F01-AC01, GAP-082).
         'tutorialOffer' => app(TutorialOffer::class)->shouldOffer($request->user()),
+        // Expansiones con cartas en el catálogo (v0.6/55): Inicio solo anuncia estas.
+        'catalogExpansions' => app(CatalogExpansions::class)->ids(),
     ]))->name('menu');
 
     // «Más» de la barra inferior (CAP20-F02-AC01): lista de enlaces; el servidor no le pasa datos propios.
