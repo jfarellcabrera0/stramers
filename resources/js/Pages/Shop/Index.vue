@@ -1,18 +1,20 @@
 <script setup>
 import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
 import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 import PackSleeve from '@/Components/Shop/PackSleeve.vue';
+import CosmeticGrid from '@/Components/Shop/CosmeticGrid.vue';
 import PackReveal from '@/Components/Shop/PackReveal.vue';
 import { RARITY_LABEL } from '@/Components/Card/labels.js';
 import { sound } from '@/Game/ui/sound.js';
 
 const props = defineProps({
     packs: Array,
+    cosmetics: { type: Array, default: () => [] },
     coins: Number,
 });
 
@@ -56,6 +58,8 @@ const closeReveal = () => {
     result.value = null;
     refresh();
 };
+
+const page = usePage();
 </script>
 
 <template>
@@ -65,6 +69,10 @@ const closeReveal = () => {
             <p class="mt-2">
                 <Chip class="!text-coin" data-testid="coins"><PixelIcon name="coins" :size="16" />Monedas: {{ coins }}</Chip>
             </p>
+        </Panel>
+
+        <Panel v-if="page.props.errors?.cosmetic" class="mb-4" data-testid="cosmetic-error">
+            <p class="text-live">{{ page.props.errors.cosmetic }}</p>
         </Panel>
 
         <Panel v-if="error" class="mb-4" data-testid="error">
@@ -110,5 +118,7 @@ const closeReveal = () => {
                 </div>
             </Panel>
         </div>
+
+        <CosmeticGrid class="mt-4" :items="cosmetics" />
     </AppShell>
 </template>

@@ -36,6 +36,34 @@ describe('Friends/Index', () => {
         expect(w.get('[data-testid=profile]').attributes('href')).toBe('/players.show/luis99');
     });
 
+    describe('estado en línea (GAP-095)', () => {
+        const mountWith = (friends) =>
+            mount(Index, {
+                props: { friends, pending: [] },
+                global: { mocks: { route: (n, a) => `/${n}/${a ?? ''}` }, stubs: { AppShell: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }) } },
+            });
+
+        it('CAP23_GAP095 agrupa en línea y desconectados, con su cuenta, y dice qué hace cada uno', () => {
+            const ago = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+            const w = mountWith([
+                { id: 1, nick: 'noctaluna', status: 'menu', turn: null, lastSeenAt: null },
+                { id: 2, nick: 'pixelbro', status: 'playing', turn: 6, lastSeenAt: null },
+                { id: 3, nick: 'retrobyte', status: 'offline', turn: null, lastSeenAt: ago },
+            ]);
+
+            const titles = w.findAll('[data-testid=group-title]').map((t) => t.text());
+            expect(titles).toEqual(['En línea · 2', 'Desconectados · 1']);
+            const text = w.findAll('[data-testid=friend-activity]').map((t) => t.text());
+            expect(text).toEqual(['En el menú', 'Jugando · turno 6', 'Hace 2 h']);
+        });
+
+        it('CAP23_GAP095 no pinta un grupo vacío', () => {
+            const w = mountWith([{ id: 1, nick: 'noctaluna', status: 'menu', turn: null, lastSeenAt: null }]);
+
+            expect(w.findAll('[data-testid=group-title]').map((t) => t.text())).toEqual(['En línea · 1']);
+        });
+    });
+
     it('CAP09_F01_AC12 muestra el código de amigo propio', () => {
         const w = mount(Index, {
             props: { friends: [], pending: [], friendCode: 'ST-AB12' },

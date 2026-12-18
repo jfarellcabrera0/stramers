@@ -4,6 +4,7 @@ use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\Admin\CardController as AdminCardController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\CosmeticController;
 use App\Http\Controllers\DeckController;
 use App\Http\Controllers\FavoriteCardController;
 use App\Http\Controllers\FriendController;
@@ -112,6 +113,8 @@ Route::middleware([
 
     Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/tienda/sobres/{type}', [ShopController::class, 'open'])->name('shop.packs.open');
+    Route::post('/tienda/cosmeticos/{slug}/comprar', [CosmeticController::class, 'buy'])->name('shop.cosmetics.buy'); // v0.6/46
+    Route::post('/tienda/cosmeticos/{slug}/equipar', [CosmeticController::class, 'equip'])->name('shop.cosmetics.equip');
     Route::post('/sobres/{pack}/abrir', [GiftedPackController::class, 'open'])->whereNumber('pack')->name('packs.open');
 
     Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
