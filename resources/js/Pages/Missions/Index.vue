@@ -4,6 +4,7 @@ import AppShell from '@/Layouts/AppShell.vue';
 import Panel from '@/Components/Pixel/Panel.vue';
 import PixelButton from '@/Components/Pixel/PixelButton.vue';
 import Chip from '@/Components/Pixel/Chip.vue';
+import PixelIcon from '@/Components/Icons/PixelIcon.vue';
 
 // Misiones diarias y semanales (v0.6/45, GAP-095). El servidor decide el progreso y si se puede recoger.
 defineProps({
@@ -44,7 +45,7 @@ const claim = (key) => router.post(route('missions.claim', key), {}, { preserveS
                                     </div>
                                     <p class="shrink-0 text-muted" data-testid="progress">{{ mission.progress }}/{{ mission.target }}</p>
                                 </div>
-                                <p class="mt-1 flex items-start gap-1 text-coin"><span aria-hidden="true" data-testid="reward-icon">{{ mission.reward.pack && !mission.reward.coins ? '🎁' : '🪙' }}</span><span class="min-w-0 break-words" data-testid="reward">{{ rewardText(mission.reward) }}</span></p>
+                                <p class="mt-1 flex items-start gap-1 text-coin"><PixelIcon :name="mission.reward.pack && !mission.reward.coins ? 'packs' : 'coins'" :size="16" class="shrink-0" data-testid="reward-icon" /><span class="min-w-0 break-words" data-testid="reward">{{ rewardText(mission.reward) }}</span></p>
                             </div>
                             <Chip v-if="mission.claimed" class="shrink-0" data-testid="claimed">Recogida</Chip>
                             <PixelButton v-else primary class="shrink-0" :disabled="!mission.claimable" data-testid="claim" @click="claim(mission.key)">RECOGER</PixelButton>
