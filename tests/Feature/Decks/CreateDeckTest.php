@@ -6,6 +6,7 @@ use App\Models\Card;
 use App\Models\Deck;
 use App\Models\User;
 use App\Services\DeckBuilder;
+use App\Services\MatchService;
 use App\Services\StarterKit;
 use Database\Seeders\CardSeeder;
 use Illuminate\Database\QueryException;
@@ -46,7 +47,8 @@ class CreateDeckTest extends TestCase
 
         $this->actingAs($user)->get('/mazos/nuevo')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Decks/Builder')->has('cards', 20));
+            ->assertInertia(fn ($page) => $page->component('Decks/Builder')->has('cards', 20)
+                ->where('cards.0.max_copies', fn ($n) => $n >= 1));
 
         $this->actingAs($user)->post('/mazos', ['name' => 'Mi mazo', 'cards' => $ids])
             ->assertRedirect('/mazos')
@@ -105,7 +107,7 @@ class CreateDeckTest extends TestCase
         $casos = [
             'no poseída' => [[...array_slice($ids, 0, 19), Card::where('slug', 'jagger')->value('id')], 'Solo puedes usar cartas de tu colección'],
             'invocación' => [[...array_slice($ids, 0, 19), $invocacion], 'Las invocaciones no van en el mazo'],
-            'repetidas' => [[...array_slice($ids, 0, 19), $ids[0]], 'Hay cartas repetidas: no puede haber dos copias de la misma'],
+            'copias que no tiene' => [[...array_slice($ids, 0, 19), $ids[0]], 'Hay cartas con más copias de las que tienes o de las permitidas'],
             '19 cartas' => [array_slice($ids, 0, 19), 'Un mazo tiene exactamente 20 cartas'],
             '21 cartas' => [[...$ids, $propia], 'Un mazo tiene exactamente 20 cartas'],
             'sin cartas' => [[], 'Un mazo tiene exactamente 20 cartas'],
@@ -220,5 +222,24 @@ class CreateDeckTest extends TestCase
             $this->get($url)->assertRedirect('/login');
         }
         $this->post('/mazos', [])->assertRedirect('/login');
+    }
+
+    public function test_ca_p06_f01_a_c03_copias_hasta_las_que_tiene_y_una_si_es_legendaria(): void
+    {
+        $user = $this->player();
+        $ids = $this->owned($user);
+        $user->cards()->updateExistingPivot($ids[0], ['copies' => 2]);
+        $legendaria = Card::where('rarity', 'legendaria')->where('is_token', false)->value('id');
+        $user->cards()->attach($legendaria, ['copies' => 2]); // dato inconsistente: el tope de rareza manda
+
+        $this->actingAs($user)->post('/mazos', ['name' => 'Dos', 'cards' => [...array_slice($ids, 1, 18), $ids[0], $ids[0]]])
+            ->assertSessionHasNoErrors();
+        $deck = Deck::where('user_id', $user->id)->sole();
+        $this->assertSame(2, (int) $deck->cards()->where('cards.id', $ids[0])->first()->pivot->copies);
+        $this->assertCount(20, app(MatchService::class)->slugsOf($deck));
+
+        $this->actingAs($user)->post('/mazos', ['name' => 'Leyenda', 'cards' => [...array_slice($ids, 1, 18), $legendaria, $legendaria]])
+            ->assertSessionHasErrors('cards');
+        $this->assertSame(1, Deck::count());
     }
 }

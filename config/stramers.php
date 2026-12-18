@@ -56,6 +56,18 @@ return [
     */
 
     /*
+    | Copias máximas de una carta, en la colección y en un mazo, según su rareza (GAP-095, cifras provisionales):
+    | 2 de cada carta y 1 si es legendaria. Una repetida por encima del límite da monedas (`duplicate_coins`).
+    */
+
+    'max_copies' => [
+        'comun' => 2,
+        'rara' => 2,
+        'epica' => 2,
+        'legendaria' => 1,
+    ],
+
+    /*
     | Monedas que da una carta repetida, según su rareza (CAP05-F02-AC08, OQ-021). Regla (CAP05-F02-AC09): 5 repetidas
     | de la rareza más valiosa de un sobre deben valer menos que su precio; si cambias un valor o un precio,
     | PackEconomyTest comprueba que ningún sobre da beneficio.

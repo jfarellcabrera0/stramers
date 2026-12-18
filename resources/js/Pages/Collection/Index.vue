@@ -42,6 +42,7 @@ const open = (card) => {
                 @click="open(card)"
             >
                 <Card :card="card" :locked="!card.owned" />
+                <span v-if="card.copies > 1" class="block text-center text-muted" data-testid="copies">×{{ card.copies }}</span>
             </button>
         </div>
 

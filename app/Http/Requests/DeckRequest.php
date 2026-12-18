@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Card;
 use App\Models\Deck;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Reglas de construcción de un mazo (CAP06-F01-AC03, OQ-005 opción A): nombre de 1 a 30 caracteres y
- * exactamente 20 cartas distintas de la colección del jugador de la sesión que no sean invocaciones.
+ * exactamente 20 cartas de la colección (hasta 2 copias de cada una, 1 si es legendaria) del jugador de la sesión que no sean invocaciones.
  */
 class DeckRequest extends FormRequest
 {
@@ -61,19 +62,18 @@ class DeckRequest extends FormRequest
             }
 
             $ids = array_map('intval', $ids);
-            if (count(array_unique($ids)) !== count($ids)) {
-                $validator->errors()->add('cards', 'Hay cartas repetidas: no puede haber dos copias de la misma');
+            $wanted = array_count_values($ids);
 
-                return;
-            }
+            // Solo cuentan las cartas de la colección del jugador de la sesión, con sus copias.
+            $owned = $this->user()->cards()->whereIn('cards.id', array_keys($wanted))->get();
 
-            // Solo cuentan las cartas de la colección del jugador de la sesión.
-            $owned = $this->user()->cards()->whereIn('cards.id', $ids)->get(['cards.id', 'cards.is_token']);
-
-            if ($owned->count() !== count($ids)) {
+            if ($owned->count() !== count($wanted)) {
                 $validator->errors()->add('cards', 'Solo puedes usar cartas de tu colección');
             } elseif ($owned->contains('is_token', true)) {
                 $validator->errors()->add('cards', 'Las invocaciones no van en el mazo');
+            } elseif ($owned->contains(fn ($card) => $wanted[$card->id] > min((int) $card->pivot->copies, Card::maxCopies($card->rarity)))) {
+                // GAP-095: no más copias que las que tiene ni que el máximo de su rareza.
+                $validator->errors()->add('cards', 'Hay cartas con más copias de las que tienes o de las permitidas');
             }
         }];
     }
