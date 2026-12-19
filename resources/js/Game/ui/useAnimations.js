@@ -8,7 +8,7 @@
 
 export const GESTURES = { pop: 140, slide: 220, shake: 350, flip: 450, hitstop: 70 };
 
-// Curva por defecto suave (v0.6/60); los gestos de estilo pixel piden `steps()` explícito.
+// Curva por defecto suave (v0.6/60); todos los gestos usan curvas continuas (v0.6/65).
 const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';
 import { reducedMotion } from '@/composables/useComfort.js';
 
@@ -18,7 +18,7 @@ const isReduced = () => reducedMotion();
 const FRAMES = {
     pop: [{ transform: 'scale(1)' }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'scale(1)' }],
     slide: [{ transform: 'translateX(-12px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-    shake: (px = 4) => [{ transform: 'none' }, { transform: `translate(${-px}px, 0)`, offset: 0.25 }, { transform: `translate(${px}px, 0)`, offset: 0.75 }, { transform: 'none' }],
+    shake: (px = 4) => [{ transform: 'none' }, { transform: `translate(${-px}px, 0)`, offset: 0.2 }, { transform: `translate(${px * 0.7}px, 0)`, offset: 0.45 }, { transform: `translate(${-px * 0.35}px, 0)`, offset: 0.7 }, { transform: 'none' }],
     flip: [{ transform: 'rotateY(0)' }, { transform: 'rotateY(180deg)' }],
     hitstop: [{ opacity: 1 }, { opacity: 0.2, offset: 0.5 }, { opacity: 1 }],
 };

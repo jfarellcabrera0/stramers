@@ -6,6 +6,8 @@ import { useAnimations } from './useAnimations.js';
 
 export const FLIGHT_MS = 280;
 export const RARITY_SPARKS = { comun: 0, rara: 6, epica: 0, legendaria: 24 };
+// Curva continua de todos los efectos (v0.6/65).
+const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';
 const COLORS = { rara: '#4aa3ff', epica: '#b56cff', legendaria: '#ffa62b' };
 
 function fx(layer, cls, rect, css, frames, duration) {
@@ -13,7 +15,7 @@ function fx(layer, cls, rect, css, frames, duration) {
     el.className = cls;
     el.style.cssText = `position:absolute;left:${rect.left + rect.width / 2}px;top:${rect.top + rect.height / 2}px;${css}`;
     layer.appendChild(el);
-    const a = el.animate?.(frames, { duration, easing: 'steps(6)', fill: 'both' });
+    const a = el.animate?.(frames, { duration, easing: EASE_OUT, fill: 'both' });
     if (a) a.onfinish = () => el.remove();
     else el.remove();
 }
