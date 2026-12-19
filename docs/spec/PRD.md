@@ -360,7 +360,7 @@ Dominios: CMB, SOC, MSG, PLT. Origen: idea original del proyecto (V2 y las ramas
 - **CAP18-F02-AC04:** Dado un turno, entonces dura como máximo 75 segundos. Los dos jugadores ven una cuenta atrás en los últimos 15 segundos y, si se agota, el servidor pasa el turno.
 - **CAP18-F02-AC05:** Dado un jugador que agota seguidos el número de turnos de OQ-019, entonces pierde la partida por abandono.
 - **CAP18-F02-AC06:** Dado un jugador que pierde la conexión, entonces el rival ve «Esperando a <nick>», el turno sigue corriendo y, si no vuelve en 2 minutos, pierde por abandono. Si vuelve antes, retoma la partida en el mismo punto.
-- **CAP18-F02-AC07:** Dada una partida entre amigos, entonces el chat del directo simulado sigue reaccionando para cada jugador desde su punto de vista.
+- **CAP18-F02-AC07:** (retirado en v0.6: la partida ya no muestra el chat del directo, decisión de la persona responsable del 2026-12-19, GAP-098) Dada una partida entre amigos, entonces el chat del directo simulado sigue reaccionando para cada jugador desde su punto de vista.
 - **CAP18-F02-AC08:** Dado un aviso del rival que no llega por el websocket, entonces el navegador lo detecta en 10 segundos como máximo, consultando al servidor, y se pone al día sin recargar.
 
 ### CAP18-F03: Resultado
@@ -442,7 +442,7 @@ Dominios: CMB, CAT, PLT. Se queda tras el experimento (OQ-026, 2026-12-17). Orig
 
 ### CAP19-F03: Interfaz
 - **CAP19-F03-AC01:** Dado un escenario en juego, entonces se ve en el centro de la mesa, entre las dos mesas, con el color de su dueño y la indicación «tuyo» o «del rival». Al tocarlo se abre en grande. En pantallas de 600 px o menos no aparece desplazamiento horizontal.
-- **CAP19-F03-AC02:** Dado un escenario que echa a otro, entonces el cambio se anima, suena y el chat del directo reacciona.
+- **CAP19-F03-AC02:** Dado un escenario que echa a otro, entonces el cambio se anima y suena. (La reacción del chat del directo se retira en v0.6, GAP-098.)
 
 ### CAP19-F04: IA y medición
 - **CAP19-F04-AC01:** Dada cualquiera de las tres dificultades, entonces la IA sabe jugar escenarios y decide cuándo echar el del rival.

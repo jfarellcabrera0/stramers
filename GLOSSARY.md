@@ -44,7 +44,7 @@ Términos canónicos de Stramers:
 | Mesa | `board` | Zona de cada canal con hasta 5 creadores o lugares (estos, solo con el experimento de escenarios apagado). | tablero, campo |
 | Mano | `hand` | Cartas robadas y aún no jugadas. | — |
 | Remontada | `comeback` | Bit extra que dona el chat al canal que va 5 o más viewers por detrás. | ayuda, handicap |
-| Chat del directo | `stream_chat` | Chat simulado que reacciona a la partida. No es mensajería entre jugadores. | chat (a secas, en código) |
+| Chat del directo | `stream_chat` | Chat simulado que reacciona a la partida. No es mensajería entre jugadores. Desde v0.6/64 no se muestra en la partida (GAP-098); la remontada sigue. | chat (a secas, en código) |
 | Motor de combate | `engine` | Módulo puro que aplica las reglas de la partida. | lógica del juego, game manager |
 | Semilla | `seed` | Número que fija el azar de una partida para reproducirla. | random id |
 | Partida válida | `MatchStatus::Finished` | Partida que el servidor ha llevado hasta el final (ADR-0006). Solo estas cuentan en las victorias y derrotas y dan recompensas. | partida verificada, legit |
