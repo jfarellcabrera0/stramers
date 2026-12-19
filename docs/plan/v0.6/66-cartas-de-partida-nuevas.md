@@ -18,7 +18,7 @@
 1. La carta de la mano, el inspector y la hoja de carta del móvil se dibujan como la carta nueva de `docs/design/estilo.md` («Cartas»): coste turquesa sobre el retrato, retrato con fondo vivo de la categoría ocupando más de la mitad, nombre con el rombo de rareza, texto del efecto con palabras clave resaltadas, y daño y vida biselados si es creador o lugar.
 2. Sin fila de categoría ni de rareza, como en `Card.vue`.
 3. Marco por rareza (liso, doble filo con remaches, filo dorado con brillo) y sello INVOCACIÓN, igual que fuera de la partida.
-4. En la mano del móvil se usa la versión compacta del diseño (`partida-movil.png`: retrato, nombre, daño y vida); la carta entera se ve al mantener pulsado, como hoy.
+4. En la mano del móvil se usa la versión compacta del diseño (`partida-movil.png`: retrato, nombre, daño y vida); la carta entera se ve en la ficha grande que abre v0.6/64 al tocarla.
 5. Se conservan los estados de la partida: jugable (borde lima), no jugable (apagada), seleccionada, y el resaltado por rareza de v0.6/03.
 
 ## Alcance y camino
