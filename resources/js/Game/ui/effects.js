@@ -6,8 +6,10 @@ import { playRarity } from './rarityFx.js';
 // «Reducir movimiento» (v0.6/09) parte de prefers-reduced-motion, pero la persona puede cambiarlo.
 import { attackScale, reducedMotion } from '@/composables/useComfort.js';
 
-/** Curva suave de los deslizamientos y entradas (v0.6/60). Los gestos de estilo pixel piden `steps()` explícito. */
+/** Curva suave de los deslizamientos y entradas (v0.6/60). Todas las animaciones de la partida usan curvas continuas (v0.6/65). */
 export const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';
+/** Curva de la embestida: arranca despacio y acelera hacia el golpe. */
+export const EASE_IN = 'cubic-bezier(.55,.06,.68,.19)';
 /** Duración mínima de cada evento de una respuesta antes de pasar al siguiente (v0.6/60). */
 export const EVENT_MIN_MS = 350;
 export const FLIP_MS = 280;
@@ -45,6 +47,13 @@ function spawnFloat(layer, rect, text, kind, i) {
     el.style.top = `${(bit ? rect.bottom : rect.top + rect.height / 2) - (big ? 0 : i * 18)}px`;
     layer.appendChild(el);
     const rm = reducedMotion();
+    if (rm) {
+        // «Reducir movimiento»: el número aparece quieto y se retira sin animar nada.
+        el.style.transform = 'translate(-50%,-50%)';
+        setTimeout(() => el.remove(), big ? 1100 : 1000);
+
+        return;
+    }
     const frames = big
         ? [
             { opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' },
@@ -58,7 +67,7 @@ function spawnFloat(layer, rect, text, kind, i) {
             { opacity: 0, transform: `translate(-50%,${rm ? -50 : -150}%)` },
         ];
     if (kind === 'dmg' && !big) {
-        // Crece en dos fotogramas (de .6 a 1.3 y a 1) y sube mientras se apaga.
+        // Crece con un pequeño rebote (de .6 a 1.3 y a 1) y sube mientras se desvanece de forma continua.
         const up = rm ? -50 : -110;
         frames.splice(0, frames.length,
             { opacity: 1, transform: 'translate(-50%,-50%) scale(.6)' },
@@ -71,7 +80,7 @@ function spawnFloat(layer, rect, text, kind, i) {
     animation.onfinish = () => el.remove();
 }
 
-/** Muerte en píxeles: la carta se deshace en una rejilla de 4×4 que desaparece en cuatro pasos. No bloquea nada. */
+/** Muerte en píxeles: la carta se deshace en una rejilla de 4×4 cuyas celdas se funden de forma escalonada. No bloquea nada. */
 function pixelDeath(layer, rect) {
     if (reducedMotion()) return;
     const n = 4;
@@ -82,15 +91,15 @@ function pixelDeath(layer, rect) {
         const h = rect.height / n;
         cell.style.cssText = `left:${rect.left + (i % n) * w}px;top:${rect.top + Math.floor(i / n) * h}px;width:${w}px;height:${h}px;background:#ece3cc`;
         layer.appendChild(cell);
-        const lastStep = 1 + ((i * 7) % n); // en qué paso (1–4) se apaga
-        const animation = cell.animate([{ opacity: 1 }, { opacity: 1, offset: (lastStep - 1) / n }, { opacity: 0 }], { duration: 280, easing: 'steps(1)', fill: 'both' });
+        const delay = ((i * 7) % n) * 45; // cada celda empieza a fundirse en su turno
+        const animation = cell.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.8)' }], { duration: 240, delay, easing: EASE_OUT, fill: 'both' });
         animation.onfinish = () => cell.remove();
     }
 }
 
 /**
  * Echar un escenario: la ficha antigua (un fantasma en su sitio) sale hacia la izquierda y la nueva entra desde la derecha,
- * ambas en pasos. Con prefers-reduced-motion no se anima nada. No bloquea.
+ * ambas con curvas continuas. Con prefers-reduced-motion no se anima nada. No bloquea.
  */
 function stageSwap(root, layer, oldRect) {
     if (reducedMotion()) return;
@@ -243,11 +252,14 @@ function aimArrow(root, ra, rb) {
 export const ATTACK_ANTICIPATION_MS = 80;
 export const ATTACK_HITSTOP_MS = 70;
 export const ATTACK_RECOIL_MS = 200;
+/** Cuántos px retrocede el atacante antes de embestir. */
+export const ATTACK_WINDUP_PX = 8;
 
 /**
- * Ataque en tres tiempos: anticipación (80 ms, la carta se encoge y sale la flecha), golpe con hit-stop (70 ms, la víctima
- * parpadea y el tablero vibra 4 px) y retroceso (200 ms). La promesa se resuelve al acabar el golpe (150 ms): el retroceso
- * no bloquea, así que el jugador nunca espera más de 250 ms. Un clic (`skip`) lo termina al instante.
+ * Ataque en tres tiempos, todos con curvas continuas: anticipación (80 ms, el atacante retrocede unos px y se encoge y sale la
+ * flecha), impacto (70 ms, embestida con `ease-in` y un pequeño rebote; la víctima destella y la mesa vibra amortiguada) y
+ * retorno (200 ms, `ease-out`). La promesa se resuelve al acabar el impacto (150 ms): el retorno no bloquea, así que el jugador
+ * nunca espera más de 250 ms. Un clic (`skip`) lo termina al instante.
  */
 export async function lunge(root, attackerKey, targetKey) {
     const anim = useAnimations();
@@ -258,24 +270,38 @@ export async function lunge(root, attackerKey, targetKey) {
     if (!a || !b) return;
     const ra = a.getBoundingClientRect();
     const rb = b.getBoundingClientRect();
-    const dx = (rb.left + rb.width / 2 - ra.left - ra.width / 2) * 0.75;
-    const dy = (rb.top + rb.height / 2 - ra.top - ra.height / 2) * 0.75;
+    const fx = rb.left + rb.width / 2 - ra.left - ra.width / 2;
+    const fy = rb.top + rb.height / 2 - ra.top - ra.height / 2;
+    const dx = fx * 0.75;
+    const dy = fy * 0.75;
+    const len = Math.hypot(fx, fy) || 1;
+    const bx = Math.round((-fx / len) * ATTACK_WINDUP_PX * 10) / 10;
+    const by = Math.round((-fy / len) * ATTACK_WINDUP_PX * 10) / 10;
+    const windup = `translate(${bx}px,${by}px) scale(.94)`;
     a.style.zIndex = 5;
     const arrow = aimArrow(root, ra, rb);
     const epoch = anim.epoch;
     try {
-        await anim.play('pop', a, { duration: ATTACK_ANTICIPATION_MS * k, frames: [{ transform: 'scale(1)' }, { transform: 'scale(.9)' }] });
+        await anim.play('pop', a, { duration: ATTACK_ANTICIPATION_MS * k, easing: 'ease-out', frames: [{ transform: 'none' }, { transform: windup }] });
         arrow.remove();
         if (anim.epoch !== epoch) return;
         const table = root.querySelector('.table');
-        if (table) anim.play('shake', table, { duration: ATTACK_HITSTOP_MS * k, px: 4, parallel: true, easing: 'steps(4)' });
-        anim.play('hitstop', b, { parallel: true, easing: 'steps(4)' });
-        await anim.play('hitstop', a, { duration: ATTACK_HITSTOP_MS * k, easing: 'steps(4)', frames: [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy}px)` }] });
+        if (table) anim.play('shake', table, { duration: ATTACK_HITSTOP_MS * k, px: 4, parallel: true, easing: 'ease-out' });
+        anim.play('hitstop', b, { parallel: true, duration: ATTACK_HITSTOP_MS * k, easing: 'ease-out' });
+        await anim.play('slide', a, {
+            duration: ATTACK_HITSTOP_MS * k,
+            easing: EASE_IN,
+            frames: [
+                { transform: windup },
+                { transform: `translate(${dx}px,${dy}px) scale(1.04)`, offset: 0.7, easing: EASE_OUT },
+                { transform: `translate(${dx * 0.96}px,${dy * 0.96}px) scale(1)` },
+            ],
+        });
     } finally {
         arrow.remove();
         if (anim.epoch !== epoch) a.style.zIndex = '';
     }
     if (anim.epoch !== epoch) return;
-    anim.play('slide', a, { duration: ATTACK_RECOIL_MS * k, parallel: true, easing: EASE_OUT, frames: [{ transform: `translate(${dx}px,${dy}px)`, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }] })
+    anim.play('slide', a, { duration: ATTACK_RECOIL_MS * k, parallel: true, easing: EASE_OUT, frames: [{ transform: `translate(${dx * 0.96}px,${dy * 0.96}px)` }, { transform: 'translate(0,0)' }] })
         .then(() => (a.style.zIndex = ''));
 }

@@ -101,7 +101,7 @@
 .match .board .card .stats { display: flex; justify-content: space-between; padding: 0 2px 2px; }
 
 /* Huecos: solo cuando se puede jugar en ellos, con su pista */
-.match .slot { border-color: var(--ok); opacity: 0.9; animation: slot-pulse 1s steps(2) infinite; }
+.match .slot { border-color: var(--ok); opacity: 0.9; animation: slot-pulse 1s ease-in-out infinite; }
 .match .board { position: relative; flex-wrap: wrap; }
 .match .slot-hint { flex: 1 0 100%; margin: 0; text-align: center; color: var(--ok); font-size: 14px; }
 @keyframes slot-pulse { 50% { opacity: 0.45; } }
@@ -121,8 +121,8 @@
 
 /* Rastro punteado de ataque */
 .match .attack-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }
-.match .attack-trail line { stroke: var(--live); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: square; animation: trail-flow .6s linear infinite; }
-@keyframes trail-flow { to { stroke-dashoffset: -10; } }
+.match .attack-trail line { stroke: var(--live); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: square; animation: trail-flow .6s ease-in-out infinite alternate; }
+@keyframes trail-flow { to { opacity: .45; } }
 
 /* La carta elegida de la mano sube y se ilumina */
 .match .hand .card.selected { z-index: 2; box-shadow: 3px 3px 0 var(--shadow), 0 0 0 3px var(--text), 0 0 16px 4px color-mix(in srgb, var(--ok) 70%, transparent) !important; }
