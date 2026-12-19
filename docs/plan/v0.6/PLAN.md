@@ -62,6 +62,9 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/60](60-partida-suave.md) | La partida se mueve con suavidad: respuesta inmediata, cartas que se deslizan y números que cuentan | M | CMB, PLT | — |
 | [v0.6/61](61-ia-mas-lenta.md) | La IA juega más despacio: pausas más largas, ataque anunciado y aviso de que está pensando | S | CMB, PLT | — |
 | [v0.6/62](62-mesa-pc-a-pantalla.md) | La mesa de PC cabe en pantalla, la vista previa de carta flota encima y FIN DE TURNO va a la derecha | M | CMB, PLT | — |
+| [v0.6/63](63-jugada-del-rival-visible.md) | Cada carta que juega el rival se muestra en grande antes de resolverse, con su texto y sus objetivos | M | CMB, PLT | — |
+| [v0.6/64](64-toque-abre-carta-movil.md) | En el móvil, tocar una carta la abre en grande con JUGAR y CANCELAR | S | CMB, PLT | — |
+| [v0.6/65](65-animaciones-fluidas.md) | Las animaciones de la partida son fluidas: sin pasos, con anticipación y a 60 fps | M | CMB, PLT | — |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
