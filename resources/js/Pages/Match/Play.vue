@@ -239,6 +239,7 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                             <div class="turn" data-testid="turn">Turno {{ st.turn }} · {{ st.cur === me ? (selectedUnit !== null ? 'Atacando' : 'Tu turno') : friend ? 'Turno del rival' : m.compact.value ? 'IA' : 'Turno de la IA' }}</div>
                             <div v-if="m.ui.thinking" class="thinking" data-testid="thinking" role="status">{{ friend ? `${rivalLabel} está jugando…` : 'La IA está pensando…' }}</div>
                             <div class="hint" data-testid="hint">{{ m.hint.value }}</div>
+                            <button v-if="selectedUnit !== null" class="btn" data-testid="peek-selected" @click.stop="m.peekSelected">Ver</button>
                             <TurnCountdown v-if="m.turnTime.visible.value" :seconds="m.turnTime.seconds.value" :mine="st.cur === me" />
                         </div>
                         <div class="inspect" aria-live="polite">

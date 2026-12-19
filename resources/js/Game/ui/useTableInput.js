@@ -69,6 +69,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     };
     let press = null;
     let pressFired = false;
+    let finger = false; // el último gesto fue con dedo o lápiz, no con ratón (v0.6/64)
     let hold = null; // pulsación larga en curso: la carta entera se ve mientras el dedo siga puesto
     const SWIPE_UP = 60; // px hacia arriba con la carta entera para jugarla
     const cancelPress = () => {
@@ -104,6 +105,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     /** Pulsación larga sobre una carta de la mano o de la mesa: la abre en grande (móvil y tableta). */
     function onPointerDown(e) {
         pressFired = false;
+        finger = e.pointerType !== undefined && e.pointerType !== 'mouse';
         drag.onDown(e);
         if (e.pointerType === 'mouse') return;
         const el = e.target.closest?.('[data-unit], [data-hand]');
@@ -181,6 +183,13 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
 
             return;
         }
+        // Con dedo, un toque corto sobre una carta de la mano la abre entera con JUGAR y CANCELAR (v0.6/64).
+        const touched = finger && e.target.closest('[data-hand]');
+        if (touched) {
+            openPeek(touched);
+
+            return;
+        }
         const unitEl = e.target.closest('[data-unit]');
         if (unitEl) ui.inspect = +unitEl.dataset.unit;
         if (compact.value) {
@@ -211,6 +220,10 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     }
 
     const closePeek = () => (ui.peek = null);
+    /** Abre la ficha de la carta de la mesa elegida (botón «Ver» de la selección). */
+    const peekSelected = () => {
+        if (ui.sel?.type === 'unit') ui.peek = { type: 'unit', uid: ui.sel.uid };
+    };
     const playPeeked = () => {
         const idx = ui.peek?.idx;
         ui.peek = null;
@@ -222,7 +235,7 @@ export function useTableInput({ state, legal, ui, compact, myTurn, dispatch, roo
     };
 
     return {
-        canPlayCard, canAttackUnit, canDrop, noMoves, picksFor, validTargets, playPeeked, closePeek, onKey,
+        canPlayCard, canAttackUnit, canDrop, noMoves, picksFor, validTargets, playPeeked, closePeek, peekSelected, onKey,
         onTableClick, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, cancelPress, endHold,
     };
 }
