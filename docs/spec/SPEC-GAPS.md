@@ -751,3 +751,24 @@ Formato:
 - **Hueco:** las artboards de Dirección, Menú y Sobres usan violeta con acción lima (la paleta elegida en P1 y aplicada en v0.6/03). Las pantallas móviles y de escritorio (Partida móvil, Economía, Mazos, Resultado, Social y las PC) usan azul marino con acción turquesa.
 - **Defecto aplicado:** manda la paleta violeta de `docs/design/estilo.md`; de esas pantallas se copia la composición y no los colores. Es reversible: cambiar los tokens de `resources/css/app.css`.
 - **Decide:** la persona responsable.
+
+## GAP-097: Las cartas de la partida pasan al diseño nuevo
+- Ref: GAP-088, GAP-086, `docs/design/estilo.md` («Cartas»)
+- Detectado en: revisión de la app frente al diseño, 2026-12-19 / `resources/js/Components/Match/MatchCard.vue`
+- Hueco: GAP-088 se cerró con v0.6/08 poniendo el retrato compacto en `MatchCard.vue`, pero la carta de la partida conserva la fila de categoría y rareza y no muestra el texto del efecto, a diferencia de `Card.vue` y de `partida.png`.
+- Decisión (2026-12-19, persona responsable): «las cartas han de pasar al nuevo diseño». La mano, el inspector y la hoja de la partida usan la carta nueva. Lo construye v0.6/66; la carta de la mesa, v0.6/69.
+- Estado: cerrado (2026-12-19).
+
+## GAP-098: La partida deja de mostrar el chat del directo
+- Ref: CAP18-F02-AC07, CAP19-F03-AC02, glosario «Chat del directo» y «Remontada»
+- Detectado en: revisión de la app frente al diseño, 2026-12-19 / `resources/js/Components/Match/StreamChat.vue`, `resources/js/Pages/Match/Play.vue`
+- Hueco: el diseño de la mesa (`partida.png`, `partida-movil.png`) no muestra el chat del directo; la app lo muestra en una columna (escritorio) y una cinta (móvil).
+- Decisión (2026-12-19, persona responsable): «hay que quitar el chat del directo». Se retiran CAP18-F02-AC07 y la reacción del chat de CAP19-F03-AC02. La remontada no cambia y su aviso pasa a la mesa. Lo construye v0.6/67.
+- Estado: cerrado (2026-12-19).
+
+## GAP-099: La tienda vende sobres por expansión, no por tipo
+- Ref: CAP05-F01, CAP05-F02, CAP23-F02, OQ-033, `economia.png`, `tienda-pc.png`
+- Detectado en: revisión de la app frente al diseño, 2026-12-19 / `resources/js/Pages/Shop/`, `app/Enums/PackType.php`
+- Hueco: la Tienda tiene una pestaña SOBRES con los tipos Normal, Súper y Mega. El diseño no los muestra, y todos los sobres que se regalan o se ganan son Normal (común y rara), así que sin la compra las épicas y legendarias no se podrían conseguir.
+- Decisión (2026-12-19, persona responsable): «los sobres van por temática. Entonces los sobres pueden dar todas las cartas. Solo que se centran en la expansión que toca, habría que plantear la tienda para que funcione por expansiones». Se sustituyen los tipos Normal, Súper y Mega por un sobre por expansión que puede dar cualquier rareza. Las cifras quedan en OQ-033; CAP05 se reescribe en un PR de documentación cuando se cierre. Lo construye v0.6/68.
+- Estado: abierto hasta cerrar OQ-033.

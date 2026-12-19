@@ -65,6 +65,18 @@ La página «Cartas» del mismo diseño ya se aplicó en v0.4/10. Esta versión 
 | [v0.6/63](63-jugada-del-rival-visible.md) | Cada carta que juega el rival se muestra en grande antes de resolverse, con su texto y sus objetivos | M | CMB, PLT | — |
 | [v0.6/64](64-toque-abre-carta-movil.md) | En el móvil, tocar una carta la abre en grande con JUGAR y CANCELAR | S | CMB, PLT | — |
 | [v0.6/65](65-animaciones-fluidas.md) | Las animaciones de la partida son fluidas: sin pasos, con anticipación y a 60 fps | M | CMB, PLT | — |
+| [v0.6/66](66-cartas-de-partida-nuevas.md) | Las cartas de la partida usan el diseño nuevo: retrato grande, nombre, efecto y daño y vida, sin fila de categoría | M | CMB, PLT | — |
+| [v0.6/67](67-sin-chat-del-directo.md) | La partida no muestra el chat del directo: ni columna en escritorio ni cinta en el móvil | M | CMB, PLT | — |
+| [v0.6/68](68-sobres-por-expansion-en-tienda.md) | La tienda vende un sobre por expansión, que puede dar cartas de cualquier rareza | L | TND, COL, CAT, PRG | 73 (i), OQ-033 |
+| [v0.6/69](69-mesa-con-retratos-y-gemas.md) | La mesa sigue el diseño: retrato de cada canal, bits en gemas, pastilla de turno y cartas compactas en la mesa | L | CMB, PLT | 66 (i), 67 |
+| [v0.6/70](70-navegacion-sin-rojo-y-titulos.md) | La navegación usa el color de acción y cada pantalla lleva su título grande; en escritorio no hay barra superior | S | PLT | — |
+| [v0.6/71](71-perfil-como-pestana.md) | La pestaña Perfil abre la tarjeta de jugador, con EDITAR PERFIL y AJUSTES abajo | M | PRG, COL, PLT | — |
+| [v0.6/72](72-amigos-con-chat-dentro.md) | Amigos lleva el chat dentro: conversación en burbujas, respuestas rápidas en chips y ficha del amigo con su perfil | L | SOC, PLT | — |
+| [v0.6/73](73-tienda-destacado-y-articulos.md) | La tienda muestra el destacado con su precio, la rejilla de artículos con sus cuatro estados y «Tu equipo» | M | TND, PLT | — |
+| [v0.6/74](74-coleccion-filtros-y-ficha.md) | Colección con CARTAS y MAZOS, filtros desplegables en una fila, progreso fino por expansión y ficha siempre llena | M | COL, PLT | — |
+| [v0.6/75](75-mazos-lista-y-constructor.md) | Mazos en filas con icono y récord, y constructor de escritorio con la colección a la izquierda y el mazo a la derecha | M | COL, PLT | 74 (i) |
+| [v0.6/76](76-misiones-con-pestanas.md) | Misiones con pestañas DIARIAS y SEMANAL, cuenta atrás y sus tres estados | S | PRG, PLT | — |
+| [v0.6/77](77-inicio-movil-sin-solapes.md) | En Inicio nada queda tapado por JUGAR en el móvil y la columna de escritorio cabe en pantalla | S | PLT, TND | 71 (i) |
 | [v0.6/11](11-tracer-escenario.md) | Tracer: con el interruptor encendido, Andorra se juega en el escenario compartido y se ve entre las dos mesas | L | CMB, CAT, PLT | — |
 | [v0.6/12](12-lugares-y-escenarios-nuevos.md) | La categoría pasa a «Lugar» y se añaden 4 escenarios con su efecto | M | CAT, CMB, TND, MAZ | 11 (s) |
 | [v0.6/13](13-ia-juega-escenarios.md) | La IA juega escenarios y decide cuándo echar el del rival | M | CMB | 12 (s) |
@@ -111,4 +123,5 @@ Si se cumple, un PR de documentación convierte CAP19 en una capacidad normal y 
 - **Fidelidad al diseño (2026-12-17):** las artboards se exportan a `docs/design/rediseno/` porque los agentes no pueden abrir el lienzo; cada unidad cita sus imágenes y el PR adjunta capturas junto a ellas. Se añaden 36 a 42 para ajustar las pantallas a las imágenes. Paleta: violeta mientras GAP-096 siga abierto.
 - **Revisión del front-end (2026-12-18):** Inicio no se parece al diseño; se rehace su apartado visual desde cero conservando todas las opciones (49), con fondo de cielo nocturno común (50), sobres por expansión (52), tienda (51), partida móvil (53) y maqueta de misiones (54).
 - **Revisión en producción (2026-12-18):** Glitch se anunciaba en Inicio sin tener cartas, el fondo y Amigos no siguen la maqueta y quedan rojos de la versión anterior: se añaden 55 a 58.
+- **Revisión frente al diseño (2026-12-19):** se compararon capturas de `main` (61daada) a 390 y 1280 px con las 26 imágenes. La persona responsable decidió quitar el chat del directo de la partida (GAP-098), pasar las cartas de la partida al diseño nuevo (GAP-097) y que la Tienda venda un sobre por expansión, que puede dar cualquier rareza, en lugar de Normal, Súper y Mega (GAP-099; cifras en OQ-033). Se añaden 66 a 77; la 68 no empieza hasta cerrar OQ-033.
 - **Decisiones de GAP-095 y GAP-096 (2026-12-17):** entran en v0.6 sobre ganado, misiones, cosméticos, copias, código de amigo y estado en línea (43 a 48), con las cifras de ejemplo del diseño como provisionales; la clasificatoria pasa a `LATER.md`; manda la paleta violeta.
