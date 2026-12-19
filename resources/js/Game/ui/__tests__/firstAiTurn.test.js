@@ -11,6 +11,9 @@ import { useMatch } from '../useMatch.js';
 
 vi.mock('../effects.js', async (importOriginal) => ({ ...(await importOriginal()), lunge: vi.fn(() => Promise.resolve()) }));
 
+// Este test mide el ritmo del turno sin la carta en escena (la cubre rivalPlay.test.js): su duración vale 0 y no se muestra.
+vi.mock('../rivalPlay.js', async (importOriginal) => ({ ...(await importOriginal()), sceneMs: () => 0 }));
+
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 
 /** Lo que hace cli.js `create` cuando empieza la IA (CAP11-F01-AC16): vista antes de su turno, y un paso por acción suya. */
