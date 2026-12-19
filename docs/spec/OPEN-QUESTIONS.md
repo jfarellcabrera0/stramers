@@ -417,3 +417,9 @@ La numeración nunca se reutiliza. Cada pregunta propone una opción por defecto
 - **Decisión:** no. Se siguen adjuntando capturas manuales a 360 y 390 px en cada PR, como establece GAP-004.
 - **Estado:** resuelta (2026-12-02, por la persona responsable del proyecto, en sesión).
 
+
+## OQ-033: Cifras de los sobres por expansión
+- **Contexto / ref:** GAP-099, CAP05-F01, CAP05-F02, v0.6/68.
+- **Pregunta:** con los sobres por expansión (cada sobre puede dar cartas de cualquier rareza y se centra en su expansión), ¿cuánto cuesta un sobre en monedas, con qué probabilidad sale cada rareza, cuántas de sus 5 cartas son de su expansión y de qué expansión son los sobres que se regalan o se ganan (victoria y misiones)?
+- **Propuesta provisional para decidir:** 1000 monedas; común 70 %, rara 22 %, épica 7 %, legendaria 1 %; 4 de 5 cartas de su expansión y 1 de cualquiera; los sobres regalados y ganados son de la expansión más reciente con cartas.
+- **Estado:** abierta. Decide la persona responsable.

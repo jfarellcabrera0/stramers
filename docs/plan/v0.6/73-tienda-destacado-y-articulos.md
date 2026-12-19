@@ -41,7 +41,7 @@ Imágenes en el repo: `docs/design/rediseno/economia.png`, `docs/design/rediseno
 Paleta violeta y lima de `docs/design/estilo.md` (GAP-096): de la imagen se copia la composición, no los colores. El PR adjunta capturas de la app a 390 px y 1280 px junto a la imagen (ver `docs/design/rediseno/README.md`).
 
 ## Relaciones y prerrequisitos
-v0.6/46, v0.6/51. La pestaña SOBRES la trata v0.6/68.
+v0.6/46, v0.6/51. Los sobres por expansión los trata v0.6/68.
 
 ## Primer checkpoint
 Captura de la pantalla actual junto a la imagen, con la lista de diferencias de «Diagnóstico» comprobada.
@@ -55,4 +55,4 @@ Captura de la pantalla actual junto a la imagen, con la lista de diferencias de 
 M: composición nueva con un dato opcional, sin cambio de economía.
 
 ## Fuera de alcance
-Precios y artículos nuevos (decisión de producto) y la venta de sobres (v0.6/68).
+Precios y artículos nuevos (decisión de producto) y los sobres por expansión (v0.6/68).
