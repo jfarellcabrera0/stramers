@@ -319,7 +319,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     return {
         state, ui, turnTime, tutorial, tutorialPack, resync: resyncFromServer, reward, xp, levelUp, summary, progress, achievements, chat, sfxOn, compact, hint, viewers, myTurn, canEndTurn, noMoves: input.noMoves, endTurn, sendChat, toggleSound, skipAnimation,
         validTargets: input.validTargets, canPlayCard: input.canPlayCard, canDrop: input.canDrop, canAttackUnit: input.canAttackUnit,
-        closePeek: input.closePeek, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
+        closePeek: input.closePeek, peekSelected: input.peekSelected, playPeeked: input.playPeeked, onTableClick: input.onTableClick,
         onPointerDown: input.onPointerDown, onPointerMove: input.onPointerMove, onPointerUp: input.onPointerUp, onPointerCancel: input.onPointerCancel, cancelPress: input.cancelPress,
     };
 }
