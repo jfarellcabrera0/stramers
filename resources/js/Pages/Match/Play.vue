@@ -77,7 +77,16 @@ const me = props.channel;
 const st = computed(() => m.state.value);
 const arts = props.arts;
 
-const targets = computed(() => (st.value ? m.validTargets() : new Set()));
+// Objetivos de la carta en escena (v0.6/63): llevan el mismo contorno que los objetivos válidos mientras dura.
+const targets = computed(() => {
+    const valid = st.value ? m.validTargets() : new Set();
+    if (!m.ui.sceneTargets.size) return valid;
+
+    return new Set([...valid, ...[...m.ui.sceneTargets].map((t) => (t === `face${1 - me}` ? 'face' : t))]);
+});
+const sceneCard = computed(() => (m.ui.scene ? st.value.cards[m.ui.scene.card] : null));
+const historyOpen = ref(null);
+const historyCard = computed(() => (historyOpen.value ? st.value.cards[historyOpen.value] : null));
 const mine = computed(() => st.value.channels[me]);
 const rival = computed(() => st.value.channels[1 - me]);
 const rivalLabel = computed(() => (props.friend ? props.rivalNick ?? 'Rival' : 'IA'));
@@ -218,6 +227,15 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                 Esperando a {{ rivalLabel }}… {{ clock(presence.away.value.secondsLeft) }}
             </p>
 
+            <ol v-if="m.ui.history.length" class="play-history" data-testid="play-history" aria-label="Últimas jugadas">
+                <li v-for="(p, i) in m.ui.history" :key="`${i}-${p.card}`">
+                    <button
+                        type="button" class="play-chip" :class="p.channel === me ? 'is-mine' : 'is-rival'" data-testid="play-history-item" :data-channel="p.channel"
+                        @pointerenter="historyOpen = p.card" @pointerleave="historyOpen = null" @click.stop="historyOpen = historyOpen === p.card ? null : p.card"
+                    >{{ st.cards[p.card]?.name ?? p.card }}</button>
+                </li>
+            </ol>
+
             <div class="stage">
                 <section
                     id="table" class="table"
@@ -284,6 +302,13 @@ const exit = () => (st.value.over || m.tutorial.value?.done ? back() : (confirmE
                 <StreamChat :messages="m.chat.value" :viewers="m.viewers.value[me]" @send="m.sendChat" />
             </div>
 
+        </div>
+
+        <div v-if="sceneCard" class="rival-scene" :class="`is-${m.ui.scene.kind}`" role="status" data-testid="scene" @click.stop="m.skipAnimation">
+            <MatchCard :card="sceneCard" :art="arts[sceneCard.id]" />
+        </div>
+        <div v-if="historyCard && !sceneCard" class="rival-scene is-history" data-testid="history-card" aria-hidden="true">
+            <MatchCard :card="historyCard" :art="arts[historyCard.id]" />
         </div>
 
         <div v-if="hoverCard" class="hover-preview" :style="hoverStyle" data-testid="hover-preview" aria-hidden="true">

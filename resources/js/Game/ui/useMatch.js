@@ -15,6 +15,7 @@ import { useAnimations } from './useAnimations.js';
 import { useStreamChat } from './useStreamChat.js';
 import { useTableInput } from './useTableInput.js';
 import { useTurnTime } from './useTurnTime.js';
+import { playsOf, pushHistory, sceneMs, sceneOf } from './rivalPlay.js';
 import { visualsFor } from './visuals.js';
 
 const MAX_VIEWERS = 20;
@@ -42,7 +43,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const state = shallowRef(withCards(opening ? initial.initialView : initial.view));
     const legal = shallowRef(opening ? [] : initial.legalActions);
     const me = channel;
-    const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, thinking: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS], drag: null });
+    const ui = reactive({ sel: null, peek: null, inspect: null, busy: false, thinking: false, anim: false, entered: new Set(), hit: new Set(), prevViewers: [MAX_VIEWERS, MAX_VIEWERS], drag: null, scene: null, sceneTargets: new Set(), history: [], historyPeek: null });
     const sfxOn = ref(sound.on);
     let seq = initial.seq;
     let unmounted = false;
@@ -90,6 +91,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
 
         if (after.over) music.stop();
         else music.setTension(lowLife());
+        ui.history = pushHistory(ui.history, playsOf(events, after.cards));
         const visuals = visualsFor(events, after.cards, me);
         flash(ui.entered, visuals.entered);
         flash(ui.hit, visuals.hit);
@@ -105,6 +107,29 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
             if (visuals.sounds.includes('win')) vibrate([40, 60, 40, 60, 120]);
             else if (visuals.sounds.includes('lose')) vibrate(250);
             else if (events.some((e) => e.type === 'damage' && e.target === 'face' && e.channel === me)) vibrate(visuals.shake ? 90 : 40);
+        });
+    }
+
+    // Carta en escena (v0.6/63): la jugada del rival en grande, con sus objetivos marcados, hasta su tiempo o hasta un toque.
+    let closeScene = null;
+    function showScene(step) {
+        const scene = sceneOf(step.events, withCards(step.view).cards, me);
+        const ms = scene ? sceneMs(scene.kind) : 0;
+        if (!scene || ms <= 0) return Promise.resolve();
+
+        return new Promise((resolve) => {
+            let timer = null;
+            const close = () => {
+                clearTimeout(timer);
+                closeScene = null;
+                ui.scene = null;
+                ui.sceneTargets = new Set();
+                resolve();
+            };
+            closeScene = close;
+            ui.scene = { card: scene.card, channel: scene.channel, kind: scene.kind };
+            ui.sceneTargets = new Set(scene.targets);
+            timer = setTimeout(close, ms);
         });
     }
 
@@ -140,6 +165,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
             await playSteps(response.steps, {
                 me,
                 alive: () => !unmounted,
+                scene: showScene,
                 announce: (attacker, target) => (root.value ? markAttack(root.value, attacker, target) : null),
                 lunge: (attacker, target) => (root.value ? lunge(root.value, attacker, target) : Promise.resolve()),
                 show: (step) => {
@@ -153,6 +179,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
             // Un fallo de animación no debe dejar la pantalla en un estado visible intermedio: abajo se pinta el final.
         } finally {
             ui.thinking = false;
+            closeScene?.();
             state.value = withCards(response.view);
         }
     }
@@ -258,7 +285,10 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     const endTurn = () => canEndTurn() && dispatch({ type: 'endTurn' });
 
     // Un clic en cualquier sitio salta la animación en curso (v0.6/01).
-    const skipAnimation = () => useAnimations().skip();
+    const skipAnimation = () => {
+        closeScene?.();
+        useAnimations().skip();
+    };
     const toggleSound = () => (sfxOn.value = sound.toggle());
 
     onMounted(() => {
@@ -276,6 +306,7 @@ export function useMatch({ initial, send, root, layer, channel = 0, friend = fal
     });
     onBeforeUnmount(() => {
         unmounted = true;
+        closeScene?.();
         music.stop();
         stopListening();
         poll.stop();

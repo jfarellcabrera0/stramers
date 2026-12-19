@@ -14,6 +14,9 @@ import { useMatch } from '../useMatch.js';
 
 vi.mock('../effects.js', async (importOriginal) => ({ ...(await importOriginal()), lunge: vi.fn(() => Promise.resolve()) }));
 
+// Estos tests miden el ritmo del turno sin la carta en escena (la cubre rivalPlay.test.js): su duración vale 0 y no se muestra.
+vi.mock('../rivalPlay.js', async (importOriginal) => ({ ...(await importOriginal()), sceneMs: () => 0 }));
+
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 
 const HEX = '0123456789abcdef0123456789abcdef';

@@ -215,3 +215,15 @@
   .match .hand .card .txt { display: none; }
   .match .hand .card .name { font-size: 16px; }
 }
+
+/* Jugada del rival visible (v0.6/63): carta en grande en el centro y tira de las últimas jugadas. */
+.match .rival-scene { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(8, 10, 22, .55); cursor: pointer; animation: scene-in 140ms ease-out; }
+.match .rival-scene.is-history { pointer-events: none; background: transparent; }
+.match .rival-scene .card { width: min(260px, 70vw); min-height: 360px; box-shadow: 6px 6px 0 var(--shadow), 0 0 0 3px var(--text); }
+.match .play-history { display: flex; gap: 4px; margin: 0; padding: 2px 6px; list-style: none; overflow-x: auto; }
+.match .play-chip { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px; border: 2px solid var(--line, #2f3552); border-radius: 6px; background: var(--panel-2, #21263d); color: var(--text, #eef0fa); font: inherit; font-size: 16px; cursor: pointer; }
+.match .play-chip.is-mine { border-color: var(--coin, #36d6c3); }
+.match .play-chip.is-rival { border-color: var(--live, #ff3b5c); }
+@keyframes scene-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.comfort-reduce-motion .match .rival-scene { animation: none; }
+@media (prefers-reduced-motion: reduce) { .match .rival-scene { animation: none; } }

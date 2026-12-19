@@ -33,9 +33,10 @@ export function aiAttackOf(events, me = 0) {
 
 /**
  * Reproduce los pasos en orden. `show(step)` pinta el paso; `announce(attacker, target)` marca atacante y objetivo y devuelve la función que los desmarca;
+ * `scene(step)` (v0.6/63) muestra la carta que juega el rival y devuelve una promesa que se resuelve al cerrarse, antes de pintar el paso;
  * `lunge(attacker, target)` anima la embestida y se espera antes de pintarlo; `alive()` dice si la pantalla sigue montada. Devuelve false si se interrumpió.
  */
-export async function playSteps(steps, { show, lunge, alive, announce = null, me = 0 }) {
+export async function playSteps(steps, { show, lunge, alive, announce = null, scene = null, me = 0 }) {
     const reduced = reducedMotion();
     if (!reduced) await wait(AI_FIRST_PAUSE_MS);
     for (const [i, step] of steps.entries()) {
@@ -51,6 +52,8 @@ export async function playSteps(steps, { show, lunge, alive, announce = null, me
             if (!alive()) return false;
             await lunge(attack.attacker, attack.target);
         }
+        if (!alive()) return false;
+        if (scene) await scene(step);
         if (!alive()) return false;
         show(step);
         if (!reduced && i < steps.length - 1) await wait(attack ? AI_ATTACK_PAUSE_MS : AI_PLAY_PAUSE_MS);
