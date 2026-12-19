@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/63", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 63, "tier": "M", "dependencies": [], "domains": ["CMB", "PLT"], "paths": ["resources/js/Components/Match/MatchCard.vue", "resources/css/match.css", "resources/css/match-design.css", "resources/js/Pages/Match/"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/66", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 66, "tier": "M", "dependencies": [], "domains": ["CMB", "PLT"], "paths": ["resources/js/Components/Match/MatchCard.vue", "resources/css/match.css", "resources/css/match-design.css", "resources/js/Pages/Match/"], "hotspots": []}}
 ---
-# Unidad v0.6/63: Las cartas de la partida usan el diseño nuevo: retrato grande, nombre, efecto y daño y vida, sin fila de categoría
+# Unidad v0.6/66: Las cartas de la partida usan el diseño nuevo: retrato grande, nombre, efecto y daño y vida, sin fila de categoría
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-63-cartas-de-partida-nuevas`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-66-cartas-de-partida-nuevas`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** la persona responsable, 2026-12-19, tras la revisión de la app frente al diseño: «las cartas han de pasar al nuevo diseño» (GAP-097).
@@ -56,4 +56,4 @@ Captura de la pantalla actual junto a la imagen, con la lista de diferencias de 
 M: toca un componente compartido por mano, inspector y hoja, sin persistencia ni contrato nuevo.
 
 ## Fuera de alcance
-La carta de la mesa (`UnitCard.vue`, la cubre v0.6/66), las reglas y los retratos nuevos.
+La carta de la mesa (`UnitCard.vue`, la cubre v0.6/69), las reglas y los retratos nuevos.

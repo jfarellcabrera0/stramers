@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/66", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 66, "tier": "L", "dependencies": [{"task": "v0.6/63", "gate": "integration"}, {"task": "v0.6/64", "gate": "start"}], "domains": ["CMB", "PLT"], "paths": ["resources/js/Pages/Match/", "resources/js/Components/Match/", "resources/css/match.css", "resources/css/match-design.css"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/69", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 69, "tier": "L", "dependencies": [{"task": "v0.6/66", "gate": "integration"}, {"task": "v0.6/67", "gate": "start"}], "domains": ["CMB", "PLT"], "paths": ["resources/js/Pages/Match/", "resources/js/Components/Match/", "resources/css/match.css", "resources/css/match-design.css"], "hotspots": []}}
 ---
-# Unidad v0.6/66: La mesa sigue el diseño: retrato de cada canal, bits en gemas, pastilla de turno y cartas compactas en la mesa
+# Unidad v0.6/69: La mesa sigue el diseño: retrato de cada canal, bits en gemas, pastilla de turno y cartas compactas en la mesa
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-66-mesa-con-retratos-y-gemas`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-69-mesa-con-retratos-y-gemas`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** v0.6/63 (integration), v0.6/64 (start).
+- **Depende de:** v0.6/66 (integration), v0.6/67 (start).
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.
 
 ## Diagnóstico (estado de `main` en 61daada, medido en local a 390 y 1280 px)
@@ -57,4 +57,4 @@ Captura de la pantalla actual junto a la imagen, con la lista de diferencias de 
 L: tamaño grande; toca toda la composición de la mesa en dos tamaños.
 
 ## Fuera de alcance
-Reglas, IA, el chat (v0.6/64) y la carta de la mano (v0.6/63).
+Reglas, IA, el chat (v0.6/67) y la carta de la mano (v0.6/66).

@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/73", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 73, "tier": "S", "dependencies": [], "domains": ["PRG", "PLT"], "paths": ["resources/js/Pages/Missions/", "resources/js/Components/Missions/"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/76", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 76, "tier": "S", "dependencies": [], "domains": ["PRG", "PLT"], "paths": ["resources/js/Pages/Missions/", "resources/js/Components/Missions/"], "hotspots": []}}
 ---
-# Unidad v0.6/73: Misiones con pestañas DIARIAS y SEMANAL, cuenta atrás y sus tres estados
+# Unidad v0.6/76: Misiones con pestañas DIARIAS y SEMANAL, cuenta atrás y sus tres estados
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-73-misiones-con-pestanas`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-76-misiones-con-pestanas`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.

@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/67", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 67, "tier": "S", "dependencies": [], "domains": ["PLT"], "paths": ["resources/js/Components/Nav/", "resources/js/Layouts/"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/70", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 70, "tier": "S", "dependencies": [], "domains": ["PLT"], "paths": ["resources/js/Components/Nav/", "resources/js/Layouts/"], "hotspots": []}}
 ---
-# Unidad v0.6/67: La navegación usa el color de acción y cada pantalla lleva su título grande; en escritorio no hay barra superior
+# Unidad v0.6/70: La navegación usa el color de acción y cada pantalla lleva su título grande; en escritorio no hay barra superior
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-67-navegacion-sin-rojo-y-titulos`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-70-navegacion-sin-rojo-y-titulos`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.
@@ -55,4 +55,4 @@ Captura de la pantalla actual junto a la imagen, con la lista de diferencias de 
 S: pequeña, sin contrato compartido nuevo.
 
 ## Fuera de alcance
-El contenido de cada pantalla (unidades 68 a 74).
+El contenido de cada pantalla (unidades 71 a 77).

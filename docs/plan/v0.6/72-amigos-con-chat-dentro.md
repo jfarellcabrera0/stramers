@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/69", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 69, "tier": "L", "dependencies": [], "domains": ["SOC", "PLT"], "paths": ["resources/js/Pages/Friends/", "resources/js/Pages/Messages/", "resources/js/Components/Friends/"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/72", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 72, "tier": "L", "dependencies": [], "domains": ["SOC", "PLT"], "paths": ["resources/js/Pages/Friends/", "resources/js/Pages/Messages/", "resources/js/Components/Friends/"], "hotspots": []}}
 ---
-# Unidad v0.6/69: Amigos lleva el chat dentro: conversación en burbujas, respuestas rápidas en chips y ficha del amigo con su perfil
+# Unidad v0.6/72: Amigos lleva el chat dentro: conversación en burbujas, respuestas rápidas en chips y ficha del amigo con su perfil
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-69-amigos-con-chat-dentro`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-72-amigos-con-chat-dentro`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.

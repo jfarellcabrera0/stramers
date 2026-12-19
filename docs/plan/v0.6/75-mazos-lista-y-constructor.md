@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/72", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 72, "tier": "M", "dependencies": [{"task": "v0.6/71", "gate": "integration"}], "domains": ["COL", "PLT"], "paths": ["resources/js/Pages/Decks/", "resources/js/Components/Decks/"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/75", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 75, "tier": "M", "dependencies": [{"task": "v0.6/74", "gate": "integration"}], "domains": ["COL", "PLT"], "paths": ["resources/js/Pages/Decks/", "resources/js/Components/Decks/"], "hotspots": []}}
 ---
-# Unidad v0.6/72: Mazos en filas con icono y récord, y constructor de escritorio con la colección a la izquierda y el mazo a la derecha
+# Unidad v0.6/75: Mazos en filas con icono y récord, y constructor de escritorio con la colección a la izquierda y el mazo a la derecha
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-72-mazos-lista-y-constructor`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-75-mazos-lista-y-constructor`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** v0.6/71 (integration).
+- **Depende de:** v0.6/74 (integration).
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.
 
 ## Diagnóstico (estado de `main` en 61daada, medido en local a 390 y 1280 px)
@@ -16,7 +16,7 @@
 
 ## Qué construir
 1. Lista: cada mazo en una fila con el icono de la expansión que más usa, nombre, «N/20 cartas · NV ND» (victorias y derrotas con ese mazo), barra de progreso, ACTIVO si es el seleccionado y una flecha. Tocar la fila abre el constructor; borrar pasa dentro del constructor.
-2. Constructor de escritorio como `mazos-pc.png`: a la izquierda la colección con los filtros de v0.6/71; a la derecha el panel del mazo (icono, nombre, «Activo», contador, curva de coste, lista compacta, GUARDAR MAZO y PROBAR EN PARTIDA), todo visible a 1280×800.
+2. Constructor de escritorio como `mazos-pc.png`: a la izquierda la colección con los filtros de v0.6/74; a la derecha el panel del mazo (icono, nombre, «Activo», contador, curva de coste, lista compacta, GUARDAR MAZO y PROBAR EN PARTIDA), todo visible a 1280×800.
 3. PROBAR EN PARTIDA guarda el mazo y empieza una partida contra la IA con él.
 4. Constructor móvil: cabecera «‹ NOMBRE · N/20» y GUARDAR MAZO bajo AÑADIR CARTAS.
 
@@ -39,7 +39,7 @@ Imágenes en el repo: `docs/design/rediseno/mazos.png`, `docs/design/rediseno/ma
 Paleta violeta y lima de `docs/design/estilo.md` (GAP-096): de la imagen se copia la composición, no los colores. El PR adjunta capturas de la app a 390 px y 1280 px junto a la imagen (ver `docs/design/rediseno/README.md`).
 
 ## Relaciones y prerrequisitos
-CAP06, v0.6/31, v0.6/40, v0.6/71 (filtros).
+CAP06, v0.6/31, v0.6/40, v0.6/74 (filtros).
 
 ## Primer checkpoint
 Captura de la pantalla actual junto a la imagen, con la lista de diferencias de «Diagnóstico» comprobada.

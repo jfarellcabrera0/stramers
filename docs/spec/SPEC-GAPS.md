@@ -756,12 +756,12 @@ Formato:
 - Ref: GAP-088, GAP-086, `docs/design/estilo.md` («Cartas»)
 - Detectado en: revisión de la app frente al diseño, 2026-12-19 / `resources/js/Components/Match/MatchCard.vue`
 - Hueco: GAP-088 se cerró con v0.6/08 poniendo el retrato compacto en `MatchCard.vue`, pero la carta de la partida conserva la fila de categoría y rareza y no muestra el texto del efecto, a diferencia de `Card.vue` y de `partida.png`.
-- Decisión (2026-12-19, persona responsable): «las cartas han de pasar al nuevo diseño». La mano, el inspector y la hoja de la partida usan la carta nueva. Lo construye v0.6/63; la carta de la mesa, v0.6/66.
+- Decisión (2026-12-19, persona responsable): «las cartas han de pasar al nuevo diseño». La mano, el inspector y la hoja de la partida usan la carta nueva. Lo construye v0.6/66; la carta de la mesa, v0.6/69.
 - Estado: cerrado (2026-12-19).
 
 ## GAP-098: La partida deja de mostrar el chat del directo
 - Ref: CAP18-F02-AC07, CAP19-F03-AC02, glosario «Chat del directo» y «Remontada»
 - Detectado en: revisión de la app frente al diseño, 2026-12-19 / `resources/js/Components/Match/StreamChat.vue`, `resources/js/Pages/Match/Play.vue`
 - Hueco: el diseño de la mesa (`partida.png`, `partida-movil.png`) no muestra el chat del directo; la app lo muestra en una columna (escritorio) y una cinta (móvil).
-- Decisión (2026-12-19, persona responsable): «hay que quitar el chat del directo». Se retiran CAP18-F02-AC07 y la reacción del chat de CAP19-F03-AC02. La remontada no cambia y su aviso pasa a la mesa. Lo construye v0.6/64.
+- Decisión (2026-12-19, persona responsable): «hay que quitar el chat del directo». Se retiran CAP18-F02-AC07 y la reacción del chat de CAP19-F03-AC02. La remontada no cambia y su aviso pasa a la mesa. Lo construye v0.6/67.
 - Estado: cerrado (2026-12-19).

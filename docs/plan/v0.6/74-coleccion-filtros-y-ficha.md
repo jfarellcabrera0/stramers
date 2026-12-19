@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/71", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 71, "tier": "M", "dependencies": [], "domains": ["COL", "PLT"], "paths": ["resources/js/Pages/Collection/", "resources/js/Components/Collection/", "resources/js/Components/Card/CardDetail.vue", "resources/js/Components/Nav/SubTabs.vue"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/74", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 74, "tier": "M", "dependencies": [], "domains": ["COL", "PLT"], "paths": ["resources/js/Pages/Collection/", "resources/js/Components/Collection/", "resources/js/Components/Card/CardDetail.vue", "resources/js/Components/Nav/SubTabs.vue"], "hotspots": []}}
 ---
-# Unidad v0.6/71: Colección con CARTAS y MAZOS, filtros desplegables en una fila, progreso fino por expansión y ficha siempre llena
+# Unidad v0.6/74: Colección con CARTAS y MAZOS, filtros desplegables en una fila, progreso fino por expansión y ficha siempre llena
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-71-coleccion-filtros-y-ficha`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-74-coleccion-filtros-y-ficha`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.

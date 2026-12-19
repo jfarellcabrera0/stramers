@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/68", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 68, "tier": "M", "dependencies": [], "domains": ["PRG", "COL", "PLT"], "paths": ["resources/js/Pages/More.vue", "resources/js/Pages/Profile/", "resources/js/Components/Nav/", "routes/web.php"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/71", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 71, "tier": "M", "dependencies": [], "domains": ["PRG", "COL", "PLT"], "paths": ["resources/js/Pages/More.vue", "resources/js/Pages/Profile/", "resources/js/Components/Nav/", "routes/web.php"], "hotspots": []}}
 ---
-# Unidad v0.6/68: La pestaña Perfil abre la tarjeta de jugador, con EDITAR PERFIL y AJUSTES abajo
+# Unidad v0.6/71: La pestaña Perfil abre la tarjeta de jugador, con EDITAR PERFIL y AJUSTES abajo
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-68-perfil-como-pestana`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-71-perfil-como-pestana`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.

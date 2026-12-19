@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/70", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 70, "tier": "M", "dependencies": [], "domains": ["TND", "PLT"], "paths": ["resources/js/Pages/Shop/", "resources/js/Components/Shop/"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/73", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 73, "tier": "M", "dependencies": [], "domains": ["TND", "PLT"], "paths": ["resources/js/Pages/Shop/", "resources/js/Components/Shop/"], "hotspots": []}}
 ---
-# Unidad v0.6/70: La tienda muestra el destacado con su precio, la rejilla de artículos con sus cuatro estados y «Tu equipo»
+# Unidad v0.6/73: La tienda muestra el destacado con su precio, la rejilla de artículos con sus cuatro estados y «Tu equipo»
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-70-tienda-destacado-y-articulos`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-73-tienda-destacado-y-articulos`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.
@@ -41,7 +41,7 @@ Imágenes en el repo: `docs/design/rediseno/economia.png`, `docs/design/rediseno
 Paleta violeta y lima de `docs/design/estilo.md` (GAP-096): de la imagen se copia la composición, no los colores. El PR adjunta capturas de la app a 390 px y 1280 px junto a la imagen (ver `docs/design/rediseno/README.md`).
 
 ## Relaciones y prerrequisitos
-v0.6/46, v0.6/51. La pestaña SOBRES la trata v0.6/65.
+v0.6/46, v0.6/51. La pestaña SOBRES la trata v0.6/68.
 
 ## Primer checkpoint
 Captura de la pantalla actual junto a la imagen, con la lista de diferencias de «Diagnóstico» comprobada.
@@ -55,4 +55,4 @@ Captura de la pantalla actual junto a la imagen, con la lista de diferencias de 
 M: composición nueva con un dato opcional, sin cambio de economía.
 
 ## Fuera de alcance
-Precios y artículos nuevos (decisión de producto) y la venta de sobres (v0.6/65).
+Precios y artículos nuevos (decisión de producto) y la venta de sobres (v0.6/68).

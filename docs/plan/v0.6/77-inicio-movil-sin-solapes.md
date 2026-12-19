@@ -1,12 +1,12 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/74", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 74, "tier": "S", "dependencies": [{"task": "v0.6/68", "gate": "integration"}], "domains": ["PLT", "TND"], "paths": ["resources/js/Pages/Menu.vue", "resources/js/Components/Home/"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/77", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 77, "tier": "S", "dependencies": [{"task": "v0.6/71", "gate": "integration"}], "domains": ["PLT", "TND"], "paths": ["resources/js/Pages/Menu.vue", "resources/js/Components/Home/"], "hotspots": []}}
 ---
-# Unidad v0.6/74: En Inicio nada queda tapado por JUGAR en el móvil y la columna de escritorio cabe en pantalla
+# Unidad v0.6/77: En Inicio nada queda tapado por JUGAR en el móvil y la columna de escritorio cabe en pantalla
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-74-inicio-movil-sin-solapes`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-77-inicio-movil-sin-solapes`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
-- **Depende de:** v0.6/68 (integration).
+- **Depende de:** v0.6/71 (integration).
 - **Origen:** revisión de la app frente al diseño, 2026-12-19, pedida por la persona responsable.
 
 ## Diagnóstico (estado de `main` en 61daada, medido en local a 390 y 1280 px)
@@ -17,7 +17,7 @@
 
 ## Qué construir
 1. Móvil: el contenido tiene margen inferior igual al alto de JUGAR más la barra, para que nada quede detrás; JUGAR queda justo sobre las pestañas.
-2. Cabecera compacta como el diseño: chip con avatar y nick (abre el perfil); nivel, XP y récord pasan al perfil (v0.6/68).
+2. Cabecera compacta como el diseño: chip con avatar y nick (abre el perfil); nivel, XP y récord pasan al perfil (v0.6/71).
 3. Bajo el sobre destacado, «Toca el sobre para abrirlo» si hay sobres sin abrir.
 4. Escritorio: la columna izquierda cabe en 1280×800; la tarjeta del tutorial se reduce a una fila con EMPEZAR y SALTAR, y el selector de mazo va dentro de la tarjeta JUGAR.
 

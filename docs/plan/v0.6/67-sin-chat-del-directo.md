@@ -1,10 +1,10 @@
 ---
-{"scheduling": {"version": 1, "id": "v0.6/64", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 64, "tier": "M", "dependencies": [], "domains": ["CMB", "PLT"], "paths": ["resources/js/Pages/Match/Play.vue", "resources/js/Components/Match/StreamChat.vue", "resources/js/Game/ui/", "resources/css/match.css"], "hotspots": []}}
+{"scheduling": {"version": 1, "id": "v0.6/67", "tracker": null, "repository": "jfarellcabrera0/stramers", "order": 67, "tier": "M", "dependencies": [], "domains": ["CMB", "PLT"], "paths": ["resources/js/Pages/Match/Play.vue", "resources/js/Components/Match/StreamChat.vue", "resources/js/Game/ui/", "resources/css/match.css"], "hotspots": []}}
 ---
-# Unidad v0.6/64: La partida no muestra el chat del directo: ni columna en escritorio ni cinta en el móvil
+# Unidad v0.6/67: La partida no muestra el chat del directo: ni columna en escritorio ni cinta en el móvil
 
 ## Identidad y resultado
-- **Tipo:** feat. **Rama:** `feat/v0.6-64-sin-chat-del-directo`, desde `main`.
+- **Tipo:** feat. **Rama:** `feat/v0.6-67-sin-chat-del-directo`, desde `main`.
 - **Preparación:** la del perfil `docs/process/laravel-profile.md`.
 - **Depende de:** ninguna.
 - **Origen:** la persona responsable, 2026-12-19: «hay que quitar el chat del directo» (GAP-098).
@@ -53,4 +53,4 @@ Captura de la pantalla actual junto a la imagen, con la lista de diferencias de 
 M: toca la composición de la partida en los tres modos y quita una entrada del cliente.
 
 ## Fuera de alcance
-Cambiar la regla de la remontada, los mensajes entre amigos (CAP10-F02) y el rediseño de la mesa (v0.6/66).
+Cambiar la regla de la remontada, los mensajes entre amigos (CAP10-F02) y el rediseño de la mesa (v0.6/69).
