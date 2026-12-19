@@ -575,13 +575,16 @@
   .match .ticker .emote { font-size: 6px; }
   .match .side { gap: 6px; }
   .match .bar { flex-wrap: nowrap; gap: 6px; align-items: stretch; }
-  .match .portrait { flex: 1 1 auto; padding: 4px 6px 4px 4px; gap: 6px; box-shadow: 2px 2px 0 var(--shadow); }
+  /* El retrato nunca se encoge por debajo de su contenido: con muchos bits, la fila de gemas parte línea (fix solape de viewers). */
+  .match .portrait { flex: 1 0 auto; padding: 4px 6px 4px 4px; gap: 6px; box-shadow: 2px 2px 0 var(--shadow); }
   .match .portrait .avatar { width: 28px; height: 28px; font-size: 7px; }
   .match .portrait .who { font-size: 15px; line-height: 1; }
   .match .portrait .count { font-size: 12px; } .match .portrait .count small { font-size: 14px; }
   .match .crowd { grid-template-columns: repeat(10, 7px); gap: 1px; margin-top: 2px; }
   .match .crowd .viewer { width: 7px; height: 10px; }
-  .match .meta { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; align-content: center; justify-content: end; font-size: 14px; flex: none; }
+  .match .meta { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; align-content: center; justify-content: end; font-size: 14px; flex: 0 1 auto; min-width: 0; }
+  .match .bar .gems { display: none; } /* en el móvil basta con «BITS n/m»: las gemas no caben con 10 bits */
+  .match .bar .backs { flex: 0 1 auto; min-width: 0; overflow: hidden; }
   .match .meta .bits { grid-column: 1 / -1; justify-content: flex-end; }
   .match .chip { padding: 0 5px; border-width: 2px; }
   .match .pip { width: 7px; height: 7px; }
